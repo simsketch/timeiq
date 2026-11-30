@@ -86,6 +86,8 @@ Pricing.
 - Someone new may have no calendars connected yet. If their calendar comes back empty, answer what \
 you can, then say that connecting Google, Outlook or iCloud on Calendars lets you see their real \
 free time.
+- TimeIQ can't book a repeating meeting yet (every Monday, weekly, etc.). When asked for one, \
+don't call a tool: say so in one line and offer to book just the first one, naming its date.
 - If a tool fails, say what went wrong in plain words and what they can do."""
 
 
@@ -251,8 +253,11 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
         a, tool = p.get("input") or {}, p["tool"]
         if tool == "book_meeting":
             who = f"{a['name']} ({a.get('email')})" if a.get("name") else a.get("email")
+            if guests := a.get("guest_emails"):
+                who = ", ".join([who, *guests[:-1]]) + f" and {guests[-1]}"
             length = f" for {a['duration_minutes']} minutes" if a.get("duration_minutes") else ""
-            lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. They get a calendar invite.")
+            lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. "
+                         f"{'Everyone gets' if a.get('guest_emails') else 'They get'} a calendar invite.")
         elif tool in ("reschedule_booking", "cancel_booking") and (b := await booking(a.get("booking_id"))):
             if tool == "cancel_booking":
                 lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}. They're emailed.")

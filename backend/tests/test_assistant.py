@@ -316,3 +316,14 @@ async def test_the_card_says_what_confirm_will_do(held, monkeypatch):
     assert body["reply"].startswith("Move Emad's meeting from Mon Jan 7, ") and body["pending"], (zone, body["reply"])
     assert body["messages"][-1]["content"][0] == {"type": "text", "text": body["reply"]}
     assert held["ran"] == [] and len(held["calls"]) == 1
+
+
+async def test_confirm_card_names_every_guest():
+    from types import SimpleNamespace
+
+    user = SimpleNamespace(timezone="America/New_York")
+    card = await assistant._describe(user, [{"tool": "book_meeting", "input": {
+        "email": "aghil@hotmail.com", "guest_emails": ["emad@gmail.com", "sam@example.com"],
+        "starts_at": "2026-11-30T14:00:00-05:00", "duration_minutes": 45}}])
+    assert card == ("Book aghil@hotmail.com, emad@gmail.com and sam@example.com on Mon Nov 30, 2:00 PM "
+                    "for 45 minutes. Everyone gets a calendar invite.")
