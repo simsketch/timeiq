@@ -473,7 +473,7 @@ async def test_series_is_one_repeating_invite_that_keeps_wall_clock_time_and_ski
     assert all(b["series_id"] == body["series_id"] for b in body["bookings"])
     guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
     assert len(guest) == 1 and guest[0]["cc"] == ["emad@example.com"]  # one email for the whole series
-    assert "for 4 weeks" in guest[0]["html"] and "Not on Nov 9" in guest[0]["html"]
+    assert "4 meetings" in guest[0]["html"] and "Not on Nov 9" in guest[0]["html"]
     cal = _invite(guest[0])
     assert "TZID=America/New_York" in guest[0]["attachments"][0]["content"] and cal.walk("VTIMEZONE")
     assert _weeks(cal) == starts  # the invite's own expansion matches the booked weeks
@@ -520,3 +520,44 @@ async def test_cancelling_the_series_withdraws_the_invite(env):
     assert "The weekly meeting was cancelled." in guest[0]["html"]
     again = await env["client"].post(f"/api/bookings/{body['bookings'][0]['id']}/cancel-series")
     assert again.status_code == 400
+
+
+async def test_guest_cancelling_or_moving_one_week_keeps_the_series(env):
+    await set_hours(env)
+    body = await _series(env)
+    first, last = body["bookings"][0], body["bookings"][-1]
+    env["mail"].clear()
+    r = await env["client"].post(f"/api/public/bookings/{first['id']}/cancel?token={first['cancel_token']}")
+    assert r.status_code == 200, r.text
+    r = await env["client"].post(f"/api/public/bookings/{last['id']}/reschedule?token={last['cancel_token']}",
+                                 json=host_payload({"id": first["event_type_id"]}, "2026-11-17T10:00:00-05:00"))
+    assert r.status_code == 201, r.text
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    series_uid = f"{body['series_id']}@timeiq.app"
+    for mail in guest:
+        event = _invite(mail).walk("VEVENT")[0]
+        assert not (str(event["UID"]) == series_uid and "method=CANCEL" in mail["attachments"][0]["content_type"])
+    async with async_session() as db:
+        moved = await db.get(Booking, uuid.UUID(r.json()["id"]))
+        assert moved.series_id is None and moved.ical_uid != series_uid
+    remaining = _weeks(_invite([m for m in guest if str(_invite(m).walk("VEVENT")[0]["UID"]) == series_uid][-1]))
+    assert remaining == [datetime.fromisoformat(b["starts_at"]) for b in body["bookings"][1:3]]
+
+
+async def test_ending_a_series_after_some_weeks_keeps_the_ones_that_happened(env, monkeypatch):
+    body = await _series(env)
+    later = datetime(2026, 11, 5, 12, tzinfo=timezone.utc)  # after the first two weeks
+
+    class Later(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return later if tz is None else later.astimezone(tz)
+
+    monkeypatch.setattr(bookings_router, "datetime", Later)
+    env["mail"].clear()
+    r = await env["client"].post(f"/api/bookings/{body['bookings'][0]['id']}/cancel-series")
+    assert r.status_code == 200, r.text
+    assert len(r.json()) == 2  # the two upcoming weeks
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    assert len(guest) == 1 and "method=REQUEST" in guest[0]["attachments"][0]["content_type"]
+    assert _weeks(_invite(guest[0])) == [datetime.fromisoformat(b["starts_at"]) for b in body["bookings"][:2]]

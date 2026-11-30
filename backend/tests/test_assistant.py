@@ -336,5 +336,22 @@ async def test_confirm_card_describes_a_weekly_series(env):
     card = await assistant._describe(user, [{"tool": "book_meeting", "input": {
         "email": "aghil@hotmail.com", "guest_emails": ["emad@gmail.com"], "starts_at": "2030-01-07T14:00:00-05:00",
         "duration_minutes": 45, "repeat_weeks": 12}}])
-    assert card == ("Book aghil@hotmail.com and emad@gmail.com every Monday at 2:00 PM for 45 minutes, "
-                    "12 weeks from Jan 7 to Mar 25. Everyone gets one repeating calendar invite.")
+    assert card.startswith("Book aghil@hotmail.com and emad@gmail.com every Monday at 2:00 PM for 45 minutes, "
+                           "12 meetings from Jan 7 to Mar 25. Everyone gets one repeating calendar invite.")
+    assert "only checked through" in card  # 2030 is past the calendar sync horizon
+
+
+async def test_book_meeting_with_repeat_weeks_books_a_series(monkeypatch):
+    from app import mcp_server
+
+    calls = []
+
+    async def api(method, path, *, params=None, body=None):
+        calls.append((method, path, body))
+        return [{"id": "et1", "duration_minutes": 45}] if path == "/api/event-types" else {"timezone": "America/New_York"}
+
+    monkeypatch.setattr(mcp_server, "_api", api)
+    await mcp_server.book_meeting(email="a@example.com", starts_at="2030-01-07T14:00:00-05:00", duration_minutes=45,
+                                  repeat_weeks=12, every_weeks=2)
+    method, path, body = calls[-1]
+    assert (method, path, body["weeks"], body["interval_weeks"], body["event_type_id"]) == ("POST", "/api/bookings/series", 12, 2, "et1")

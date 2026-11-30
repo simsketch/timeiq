@@ -87,7 +87,7 @@ Pricing.
 you can, then say that connecting Google, Outlook or iCloud on Calendars lets you see their real \
 free time.
 - For a repeating meeting (every Monday, weekly, every other week), use book_meeting with \
-repeat_weeks. If they don't say how long, use 12 weeks and say so.
+repeat_weeks (the number of meetings). If they don't say how many, use 12 and say so.
 - If a tool fails, say what went wrong in plain words and what they can do."""
 
 
@@ -284,6 +284,7 @@ async def _describe_series(user: User, a: dict[str, Any], who: str, length: str,
     from app.database import async_session
     from app.services.availability import find_conflicts
     from app.services.booking_series import week_starts
+    from app.services.calendar_sync import SYNC_DAYS_AHEAD
 
     zone = ZoneInfo(user.timezone or "UTC")
     try:
@@ -303,8 +304,12 @@ async def _describe_series(user: User, a: dict[str, Any], who: str, length: str,
     local = starts[0].astimezone(zone)
     every_text = "every" if every == 1 else f"every {every} weeks on"
     text = (f"Book {who} {every_text} {local.strftime('%A')} at {local.strftime('%-I:%M %p')}{length}, "
-            f"{weeks} weeks from {local.strftime('%b %-d')} to {starts[-1].astimezone(zone).strftime('%b %-d')}. "
+            f"{weeks} meetings from {local.strftime('%b %-d')} to {starts[-1].astimezone(zone).strftime('%b %-d')}. "
             f"{invite} one repeating calendar invite.")
+    synced_until = datetime.now(timezone.utc) + timedelta(days=SYNC_DAYS_AHEAD)
+    if starts[-1] > synced_until:
+        text += (f" Your calendars are only checked through {synced_until.astimezone(zone).strftime('%b %-d')}, "
+                 "so later clashes won't be caught.")
     if len(clashes) == len(starts):
         return text + " Every week clashes with your calendar, so this will be refused."
     if clashes:

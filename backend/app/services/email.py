@@ -65,7 +65,7 @@ def _when(starts_at: datetime, ends_at: datetime, tz_name: str) -> str:
     return f"{_format_datetime(starts_at, tz_name)} to {_format_time(ends_at, tz_name)}"
 
 def _repeats(booking: Booking, tz_name: str) -> str:
-    """For a week of a series: "Every Monday for 12 weeks, Nov 30 to Feb 15", plus skipped weeks."""
+    """For a week of a series: "Every Monday, 12 meetings, Nov 30 to Feb 15", plus skipped weeks."""
     series = getattr(booking, "series", None)
     if not series:
         return ""
@@ -74,7 +74,7 @@ def _repeats(booking: Booking, tz_name: str) -> str:
     weeks, live = all_starts(series), live_starts(series)
     day = lambda d: d.astimezone(zone).strftime("%b %-d")
     every = "Every" if series.interval_weeks == 1 else f"Every {series.interval_weeks} weeks on"
-    text = f"{every} {weeks[0].astimezone(zone).strftime('%A')} for {series.count} weeks, {day(weeks[0])} to {day(weeks[-1])}"
+    text = f"{every} {weeks[0].astimezone(zone).strftime('%A')}, {series.count} meetings, {day(weeks[0])} to {day(weeks[-1])}"
     skipped = [day(w) for w in weeks if w not in live]
     return text + (f". Not on {', '.join(skipped)}" if skipped else "")
 

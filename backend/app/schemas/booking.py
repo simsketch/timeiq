@@ -56,7 +56,7 @@ class HostBookingCreate(BaseModel):
 
 
 class HostSeriesCreate(HostBookingCreate):
-    """A weekly meeting booked by the host: `weeks` occurrences, every `interval_weeks`."""
+    """A weekly meeting booked by the host: `weeks` is the number of meetings, one every `interval_weeks`."""
     weeks: int = Field(..., ge=2, le=52)
     interval_weeks: int = Field(default=1, ge=1, le=4)
 

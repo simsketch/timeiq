@@ -120,8 +120,9 @@ async def book_meeting(
     every_weeks: int = 1,
 ) -> str:
     """Book a meeting at a fixed time and send the person a calendar invite, like booking by hand
-    from the dashboard. For a repeating meeting ("every Monday"), set `repeat_weeks` (2-52; use 12
-    when the user doesn't say) and `every_weeks` (1 weekly, 2 every other week): everyone gets one
+    from the dashboard. For a repeating meeting ("every Monday"), set `repeat_weeks` to the number of
+    meetings (2-52; use 12 when the user doesn't say) and `every_weeks` (1 weekly, 2 every other
+    week, so 12 meetings every other week span 24 weeks): everyone gets one
     repeating invite, and weeks that clash with the user's calendar are skipped unless
     `allow_conflict`. `starts_at` is ISO 8601 with an offset. The meeting uses `event_type_id`, or
     else the event type whose length matches `duration_minutes`, or else the first one. Any future
