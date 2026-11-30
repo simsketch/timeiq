@@ -149,6 +149,32 @@ const fmtTimeRange = (a: Date, b: Date, locale: string) =>
 const fmtDay = (d: Date, locale: string, options: Intl.DateTimeFormatOptions) => d.toLocaleDateString(locale, options);
 const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric" };
 
+/** Join button, the link written out, and a button that copies the invite (title, time, link). */
+export function JoinMeeting({ url, invite }: { url: string; invite: string[] }) {
+  const t = useTranslations("calendars.grid");
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText([...invite, t("joinLine", { url })].join("\n"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <div className="space-y-2">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-primary underline underline-offset-2">{url}</a>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm">
+          <a href={url} target="_blank" rel="noopener noreferrer">{t("joinMeeting")}</a>
+        </Button>
+        <Button size="sm" variant="outline" onClick={copy} aria-live="polite">{copied ? t("inviteCopied") : t("copyInvite")}</Button>
+      </div>
+    </div>
+  );
+}
+
 interface Placed {
   ev: CalEvent;
   top: number;
@@ -509,9 +535,12 @@ export function WeekCalendar({
               {detail.details?.map((line) => <p key={line}>{line}</p>)}
             </div>
             {detail.joinUrl && (
-              <Button asChild className="self-start">
-                <a href={detail.joinUrl} target="_blank" rel="noopener noreferrer">{t("joinMeeting")}</a>
-              </Button>
+              <JoinMeeting
+                url={detail.joinUrl}
+                invite={[detail.title, detail.allDay
+                  ? fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" })
+                  : `${fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" })} · ${fmtTimeRange(detail.start, detail.end, locale)}`]}
+              />
             )}
             {detail.href ? (
               <Button asChild className="self-start">

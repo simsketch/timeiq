@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { format, startOfWeek } from "date-fns";
-import { CalEvent, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
+import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { bookingPrice } from "@/lib/booking-payments";
 import { Plus } from "lucide-react";
@@ -380,9 +380,12 @@ export default function BookingsPage() {
                     {selectedSynced.source_name ? t("fromCalendarNamed", { name: selectedSynced.source_name }) : t("fromCalendar")}
                   </p>
                   {selectedSynced.meeting_url && (
-                    <Button asChild size="sm" className="mt-3">
-                      <a href={selectedSynced.meeting_url} target="_blank" rel="noopener noreferrer">{t("joinMeeting")}</a>
-                    </Button>
+                    <div className="mt-3">
+                      <JoinMeeting
+                        url={selectedSynced.meeting_url}
+                        invite={[selectedSynced.title || "", `${new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })} · ${new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })} – ${new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`].filter(Boolean)}
+                      />
+                    </div>
                   )}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => setSelectedId(null)}>{tc("close")}</Button>
