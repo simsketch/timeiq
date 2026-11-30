@@ -438,3 +438,85 @@ async def test_guest_booking_pushes_to_host_phone_and_drops_dead_tokens(env, mon
     assert (await env["client"].post("/api/me/push-devices/remove", json={"token": live})).status_code == 204
     async with async_session() as db:
         assert not (await db.execute(select(PushDevice).where(PushDevice.user_id == env["host"].id))).first()
+
+
+# --- Weekly series -------------------------------------------------------------------------------
+
+SERIES_START = "2026-10-26T14:00:00-04:00"  # Monday 2 PM; daylight saving ends on Nov 1
+
+
+def _invite(mail):
+    return Calendar.from_ical(mail["attachments"][0]["content"])
+
+
+def _weeks(cal):
+    import recurring_ical_events
+    return sorted(e["DTSTART"].dt.astimezone(timezone.utc) for e in recurring_ical_events.of(cal).between(NOW, NOW + timedelta(days=400)))
+
+
+async def _series(env, weeks=4, **kw):
+    event = await make_event(env)
+    r = await env["client"].post("/api/bookings/series", json={
+        **host_payload(event, SERIES_START, guest_emails=["emad@example.com"], duration_minutes=45), "weeks": weeks, **kw})
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+async def test_series_is_one_repeating_invite_that_keeps_wall_clock_time_and_skips_clashes(env):
+    await add_busy(env, datetime(2026, 11, 9, 19, tzinfo=timezone.utc), datetime(2026, 11, 9, 20, tzinfo=timezone.utc))
+    body = await _series(env)
+    starts = [datetime.fromisoformat(b["starts_at"]) for b in body["bookings"]]
+    # 2 PM New York each week: 18:00 UTC before the change, 19:00 after.
+    assert starts == [datetime(2026, 10, 26, 18, tzinfo=timezone.utc), datetime(2026, 11, 2, 19, tzinfo=timezone.utc),
+                      datetime(2026, 11, 16, 19, tzinfo=timezone.utc)]
+    assert [s["starts_at"] for s in body["skipped"]] == ["2026-11-09T19:00:00Z"] and body["skipped"][0]["conflicts"] == ["Busy"]
+    assert all(b["series_id"] == body["series_id"] for b in body["bookings"])
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    assert len(guest) == 1 and guest[0]["cc"] == ["emad@example.com"]  # one email for the whole series
+    assert "for 4 weeks" in guest[0]["html"] and "Not on Nov 9" in guest[0]["html"]
+    cal = _invite(guest[0])
+    assert "TZID=America/New_York" in guest[0]["attachments"][0]["content"] and cal.walk("VTIMEZONE")
+    assert _weeks(cal) == starts  # the invite's own expansion matches the booked weeks
+    async with async_session() as db:
+        from app.services.billing import meetings_used
+        assert await meetings_used(db, env["host"].id) == 1  # a series counts once
+
+
+async def test_cancelling_one_week_updates_the_series_instead_of_cancelling_it(env):
+    body = await _series(env)
+    env["mail"].clear()
+    week = body["bookings"][1]
+    r = await env["client"].patch(f"/api/bookings/{week['id']}")
+    assert r.status_code == 200, r.text
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    assert len(guest) == 1 and "method=REQUEST" in guest[0]["attachments"][0]["content_type"]
+    assert "rest of the weekly meeting stays on" in guest[0]["html"]
+    cal = _invite(guest[0])
+    assert str(cal.walk("VEVENT")[0]["UID"]) == f"{body['series_id']}@timeiq.app"
+    assert datetime.fromisoformat(week["starts_at"]) not in _weeks(cal) and len(_weeks(cal)) == 3
+
+
+async def test_moving_one_week_takes_it_out_of_the_series(env):
+    body = await _series(env)
+    env["mail"].clear()
+    week = body["bookings"][2]
+    r = await env["client"].post(f"/api/bookings/{week['id']}/reschedule", json={"starts_at": "2026-11-10T10:00:00-05:00"})
+    assert r.status_code == 201, r.text
+    assert r.json()["series_id"] is None
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    series_update, moved = (_invite(m) for m in guest)
+    assert datetime.fromisoformat(week["starts_at"]) not in _weeks(series_update)
+    assert str(moved.walk("VEVENT")[0]["UID"]) != f"{body['series_id']}@timeiq.app" and "RRULE" not in moved.walk("VEVENT")[0]
+
+
+async def test_cancelling_the_series_withdraws_the_invite(env):
+    body = await _series(env, weeks=3)
+    env["mail"].clear()
+    r = await env["client"].post(f"/api/bookings/{body['bookings'][0]['id']}/cancel-series")
+    assert r.status_code == 200, r.text
+    assert {b["status"] for b in r.json()} == {"cancelled"} and len(r.json()) == 3
+    guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
+    assert len(guest) == 1 and "method=CANCEL" in guest[0]["attachments"][0]["content_type"]
+    assert "The weekly meeting was cancelled." in guest[0]["html"]
+    again = await env["client"].post(f"/api/bookings/{body['bookings'][0]['id']}/cancel-series")
+    assert again.status_code == 400

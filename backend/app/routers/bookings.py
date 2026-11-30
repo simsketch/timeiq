@@ -14,10 +14,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user
 from app.config import settings
 from app.database import get_db
-from app.models.booking import Booking
+from app.models.booking import Booking, BookingSeries
 from app.models.event_type import EventType
 from app.models.user import User
-from app.schemas.booking import BookingCreate, BookingPublicResponse, BookingResponse, HostBookingCreate, HostReschedule
+from app.schemas.booking import (
+    BookingCreate, BookingPublicResponse, BookingResponse, HostBookingCreate, HostReschedule, HostSeriesCreate, SeriesResponse,
+)
 from app.services.availability import (
     booking_window_error,
     find_conflicts,
@@ -26,6 +28,7 @@ from app.services.availability import (
 )
 from app.services.email import send_booking_confirmation, send_cancellation_notice
 from app.services.ics_generator import ical_uid_for
+from app.services.booking_series import drop_week, live_starts, week_starts
 from app.services import billing
 from app.services import booking_payments as payments
 from app.services import push
@@ -241,6 +244,101 @@ async def create_booking_as_host(
     return booking
 
 
+@router.post("/api/bookings/series", response_model=SeriesResponse, status_code=status.HTTP_201_CREATED)
+async def create_series_as_host(
+    payload: HostSeriesCreate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Book a weekly meeting: one repeating invite for everyone, one booking per week.
+    Weeks that clash with the host's calendar are left off (and listed) unless
+    allow_conflict; if every week clashes, nothing is booked."""
+    event_type = (await db.execute(
+        select(EventType).where(EventType.id == payload.event_type_id, EventType.user_id == user.id)
+    )).scalar_one_or_none()
+    if event_type is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event type not found")
+    first = payload.starts_at if payload.starts_at.tzinfo else payload.starts_at.replace(tzinfo=timezone.utc)
+    if first < datetime.now(timezone.utc) - HOST_GRACE:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Pick a time that hasn't passed yet")
+    length = timedelta(minutes=payload.duration_minutes or event_type.duration_minutes)
+    starts = week_starts(first, payload.timezone, payload.weeks, payload.interval_weeks)
+
+    await freshen_host_calendars(user)
+    await lock_host_bookings(db, user.id)
+    skipped = []
+    if not payload.allow_conflict:
+        for start in starts:
+            if conflicts := await find_conflicts(db, user, start, start + length):
+                skipped.append({"starts_at": start, "conflicts": conflicts[:3]})
+    if len(skipped) == len(starts):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Every week overlaps your calendar, starting with: " + ", ".join(skipped[0]["conflicts"]))
+
+    series_id = uuid.uuid4()
+    series = BookingSeries(
+        id=series_id, host_user_id=user.id, ical_uid=f"{series_id}@timeiq.app", timezone=payload.timezone,
+        first_starts_at=starts[0], duration_minutes=int(length.total_seconds() // 60),
+        interval_weeks=payload.interval_weeks, count=payload.weeks,
+        exdates=[s["starts_at"].isoformat() for s in skipped],
+    )
+    db.add(series)
+    guests = list(dict.fromkeys(str(e) for e in payload.guest_emails if str(e).lower() != str(payload.visitor_email).lower()))
+    bookings = [Booking(
+        event_type_id=event_type.id, host_user_id=user.id, series=series,
+        visitor_name=payload.visitor_name, visitor_email=payload.visitor_email, visitor_notes=payload.visitor_notes,
+        guest_emails=guests, starts_at=start, ends_at=start + length, timezone=payload.timezone,
+        status="confirmed", cancel_token=secrets.token_urlsafe(32), ical_uid=series.ical_uid, ical_sequence=0,
+    ) for start in live_starts(series)]
+    db.add_all(bookings)
+    await db.commit()
+    # One email each way: the first week's confirmation carries the series invite.
+    await send_booking_confirmation(bookings[0], event_type, user)
+    await billing.note_meeting_booked(db, user)
+    return {"series_id": series_id, "bookings": bookings, "skipped": skipped}
+
+
+@router.post("/api/bookings/{booking_id}/cancel-series", response_model=list[BookingResponse])
+async def cancel_series_as_host(
+    booking_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """End the weekly meeting a booking belongs to: every upcoming week is cancelled.
+    Weeks already held stay on guests' calendars; with none held the invite is withdrawn."""
+    await lock_host_bookings(db, user.id)
+    booking = (await db.execute(
+        select(Booking).where(Booking.id == booking_id, Booking.host_user_id == user.id)
+    )).scalar_one_or_none()
+    if booking is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Booking not found")
+    series = booking.series
+    if series is None or series.ended_at:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="This booking isn't part of a weekly meeting that's still on")
+    now = datetime.now(timezone.utc)
+    upcoming = (await db.execute(
+        select(Booking).where(Booking.series_id == series.id, Booking.status == "confirmed", Booking.starts_at > now)
+        .order_by(Booking.starts_at).with_for_update()
+    )).scalars().all()
+    if not upcoming:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="There are no upcoming weeks to cancel")
+    held = [s for s in live_starts(series) if s <= now]
+    starts = week_starts(series.first_starts_at, series.timezone, series.count, series.interval_weeks)
+    if held:
+        series.count = starts.index(held[-1]) + 1  # the invite ends after the last week that happened
+    else:
+        series.exdates = [s.isoformat() for s in starts]  # nothing left: the invite becomes a CANCEL
+    series.ended_at = now
+    series.ical_sequence = (series.ical_sequence or 0) + 1
+    for week in upcoming:
+        week.status, week.cancelled_at = "cancelled", now
+        week.ical_sequence = (week.ical_sequence or 0) + 1
+    await db.commit()
+    event_type = (await db.execute(select(EventType).where(EventType.id == upcoming[0].event_type_id))).scalar_one_or_none()
+    if event_type:
+        await send_cancellation_notice(upcoming[0], event_type, user)
+    return upcoming
+
+
 @router.post("/api/bookings/{booking_id}/reschedule", response_model=BookingResponse, status_code=status.HTTP_201_CREATED)
 async def reschedule_booking_as_host(
     booking_id: uuid.UUID,
@@ -287,6 +385,7 @@ async def reschedule_booking_as_host(
 
     old.status = "rescheduled" if old.price_cents is not None else "cancelled"
     old.cancelled_at = datetime.now(timezone.utc)
+    drop_week(old)
 
     from app.services.booking_agent import confirmation_id
 
@@ -308,8 +407,9 @@ async def reschedule_booking_as_host(
         status="confirmed",
         cancel_token=secrets.token_urlsafe(32),
         rescheduled_from_id=old.id,
-        ical_uid=ical_uid_for(old),
-        ical_sequence=(old.ical_sequence or 0) + 1,
+        # A moved series week leaves the series and becomes its own meeting with its own invite.
+        ical_uid=f"{new_id}@timeiq.app" if old.series_id else ical_uid_for(old),
+        ical_sequence=0 if old.series_id else (old.ical_sequence or 0) + 1,
         price_cents=old.price_cents,
         currency=old.currency,
         stripe_connect_account_id=old.stripe_connect_account_id,
@@ -320,6 +420,8 @@ async def reschedule_booking_as_host(
     await db.flush()
     await db.refresh(new)
     await db.commit()
+    if old.series_id:
+        await send_cancellation_notice(old, event_type, user)  # the series invite, minus this week
     await send_booking_confirmation(new, event_type, user)
     return new
 
@@ -628,15 +730,18 @@ async def reschedule_booking(
     # REQUEST carries the same UID and replaces the event.
     old_booking.status = "rescheduled" if old_booking.price_cents is not None else "cancelled"
     old_booking.cancelled_at = datetime.now(timezone.utc)
+    drop_week(old_booking)
 
     from app.services.booking_agent import confirmation_id
 
+    new_id = uuid.uuid4()
     new_booking = _booking_from_payload(
         payload, event_type, host, starts_at, ends_at,
         rescheduled_from_id=old_booking.id,
         source_ip_hash=ip_hash,
-        ical_uid=ical_uid_for(old_booking),
-        ical_sequence=(old_booking.ical_sequence or 0) + 1,
+        ical_uid=f"{new_id}@timeiq.app" if old_booking.series_id else ical_uid_for(old_booking),
+        ical_sequence=0 if old_booking.series_id else (old_booking.ical_sequence or 0) + 1,
+        id=new_id,
         price_cents=old_booking.price_cents,
         currency=old_booking.currency,
         stripe_connect_account_id=old_booking.stripe_connect_account_id,
@@ -649,6 +754,8 @@ async def reschedule_booking(
     await db.refresh(new_booking)
     await db.commit()
 
+    if old_booking.series_id:
+        await send_cancellation_notice(old_booking, event_type, host)  # the series invite, minus this week
     # Send confirmation for the new booking
     await send_booking_confirmation(new_booking, event_type, host)
     await push.booking_event("rescheduled", new_booking, event_type, host)

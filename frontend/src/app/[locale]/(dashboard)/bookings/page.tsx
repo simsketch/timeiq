@@ -30,6 +30,7 @@ interface Booking {
   visitor_url: string | null;
   guest_emails?: string[];
   rescheduled_from_id?: string | null;
+  series_id?: string | null;
   event_type_id: number;
 }
 
@@ -66,6 +67,7 @@ function BookingCard({
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <h3 className="font-semibold">{booking.visitor_name}</h3>
+              {booking.series_id && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
             </div>
             <p className="text-sm text-muted-foreground mb-1">
               {booking.visitor_email}

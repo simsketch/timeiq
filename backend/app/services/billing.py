@@ -73,7 +73,9 @@ async def meetings_used(db: AsyncSession, user_id) -> int:
     from app.models.booking import Booking
 
     count = await db.scalar(
-        select(func.count(Booking.id)).where(Booking.host_user_id == user_id, Booking.status == "confirmed")
+        # A weekly series counts once, however many weeks it has.
+        select(func.count(func.distinct(func.coalesce(Booking.series_id, Booking.id))))
+        .where(Booking.host_user_id == user_id, Booking.status == "confirmed")
     )
     return count or 0
 

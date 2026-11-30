@@ -206,6 +206,8 @@ def mark_cancelled(booking: Booking) -> None:
     booking.status = "cancelled"
     booking.cancelled_at = datetime.now(timezone.utc)
     booking.ical_sequence = (booking.ical_sequence or 0) + 1
+    from app.services.booking_series import drop_week
+    drop_week(booking)
 
 
 async def cancel_upcoming_bookings(db: AsyncSession, host: User) -> int:

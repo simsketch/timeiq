@@ -64,6 +64,31 @@ def _format_time(dt, tz_name: str) -> str:
 def _when(starts_at: datetime, ends_at: datetime, tz_name: str) -> str:
     return f"{_format_datetime(starts_at, tz_name)} to {_format_time(ends_at, tz_name)}"
 
+def _repeats(booking: Booking, tz_name: str) -> str:
+    """For a week of a series: "Every Monday for 12 weeks, Nov 30 to Feb 15", plus skipped weeks."""
+    series = getattr(booking, "series", None)
+    if not series:
+        return ""
+    from app.services.booking_series import all_starts, live_starts
+    zone = ZoneInfo(tz_name)
+    weeks, live = all_starts(series), live_starts(series)
+    day = lambda d: d.astimezone(zone).strftime("%b %-d")
+    every = "Every" if series.interval_weeks == 1 else f"Every {series.interval_weeks} weeks on"
+    text = f"{every} {weeks[0].astimezone(zone).strftime('%A')} for {series.count} weeks, {day(weeks[0])} to {day(weeks[-1])}"
+    skipped = [day(w) for w in weeks if w not in live]
+    return text + (f". Not on {', '.join(skipped)}" if skipped else "")
+
+
+def _series_cancel_heading(booking: Booking, tz_name: str) -> str | None:
+    series = getattr(booking, "series", None)
+    if not series:
+        return None
+    from app.services.booking_series import live_starts
+    if not live_starts(series) or series.ended_at:
+        return "The weekly meeting was cancelled."
+    return f"{_format_datetime(booking.starts_at, tz_name)} is cancelled. The rest of the weekly meeting stays on."
+
+
 
 def _fmt_date(d: date) -> str:
     return d.strftime("%b %d, %Y")
@@ -241,10 +266,39 @@ def _location_row(event_type: EventType) -> tuple[str, str]:
     return ("Location", html_escape(loc))
 
 
+def _invite_method(booking: Booking, method: str) -> str:
+    """A week of a series always carries the series' repeating invite: cancelling one
+    week re-sends it with that date removed, and it's only a CANCEL once no week is left."""
+    if getattr(booking, "series", None):
+        from app.services.booking_series import live_starts
+        return "REQUEST" if live_starts(booking.series) else "CANCEL"
+    return method
+
+
 def _ics(booking: Booking, event_type: EventType, host: User, summary: str, method: str = "REQUEST") -> str:
     """The booking's invite. Its UID is shared across the reschedule chain and
     its SEQUENCE grows with each change, so calendars update or (CANCEL) remove
-    the one event instead of keeping a stale copy."""
+    the one event instead of keeping a stale copy. A week of a series sends the
+    series' invite instead (see _invite_method)."""
+    series = getattr(booking, "series", None)
+    if series:
+        return generate_booking_ics(
+            booking_id=booking.id,
+            summary=summary,
+            description=f"Weekly meeting with {host.name or host.email}\nEvent: {event_type.name}",
+            starts_at=series.first_starts_at,
+            ends_at=series.first_starts_at + timedelta(minutes=series.duration_minutes),
+            host_name=host.name,
+            host_email=host.email,
+            visitor_name=booking.visitor_name,
+            visitor_email=booking.visitor_email,
+            location=event_type.location,
+            uid=series.ical_uid,
+            sequence=series.ical_sequence or 0,
+            method=_invite_method(booking, method),
+            guest_emails=list(booking.guest_emails or []),
+            repeat={"zone": series.timezone, "interval": series.interval_weeks, "count": series.count, "exdates": series.exdates},
+        )
     return generate_booking_ics(
         booking_id=booking.id,
         summary=summary,
@@ -273,6 +327,7 @@ def _cc_guests(booking: Booking) -> dict:
 
 
 def _invite(booking: Booking, event_type: EventType, host: User, summary: str, method: str = "REQUEST") -> dict:
+    method = _invite_method(booking, method)
     return {
         "filename": "cancel.ics" if method == "CANCEL" else "invite.ics",
         "content": _ics(booking, event_type, host, summary, method),
@@ -311,13 +366,16 @@ def render_booking_confirmation_visitor(booking: Booking, event_type: EventType,
             [
                 ("Event", html_escape(event_type.name)),
                 ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz))),
+                ("Repeats", html_escape(_repeats(booking, tz))),
                 ("Duration", f"{event_type.duration_minutes} minutes"),
                 _location_row(event_type),
             ],
             rows_html=True,
         )
         + _payment_copy(booking)
-        + t.buttons(t.button("Reschedule", reschedule_url, secondary=True), t.button("Cancel booking", cancel_url, secondary=True))
+        + (t.buttons(t.button("Move the first week", reschedule_url, secondary=True), t.button("Cancel the first week", cancel_url, secondary=True))
+           if getattr(booking, "series", None) else
+           t.buttons(t.button("Reschedule", reschedule_url, secondary=True), t.button("Cancel booking", cancel_url, secondary=True)))
         + t.p(
             "Reply to this email to reschedule or cancel."
             if _white_label(host)
@@ -372,6 +430,7 @@ def render_booking_confirmation_host(booking: Booking, event_type: EventType, ho
     rows = [
         ("Guest", f"{html_escape(booking.visitor_name)}<br><span style=\"color:{t.MUTED};\">{html_escape(booking.visitor_email)}</span>"),
         ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz))),
+        ("Repeats", html_escape(_repeats(booking, tz))),
         ("Event", html_escape(event_type.name)),
         ("Phone", html_escape(booking.visitor_phone or "")),
         ("Company", html_escape(booking.visitor_company or "")),
@@ -429,7 +488,7 @@ def render_cancellation_visitor(booking: Booking, event_type: EventType, host: U
     tz = booking.timezone or "UTC"
     rebook_url = f"{_site()}/book/{host.username}/{event_type.slug}"
     body = (
-        t.h1("This booking was cancelled.")
+        t.h1(_series_cancel_heading(booking, tz) or "This booking was cancelled.")
         + t.details(
             [
                 ("Event", event_type.name),
@@ -447,7 +506,7 @@ def render_cancellation_visitor(booking: Booking, event_type: EventType, host: U
 def render_cancellation_host(booking: Booking, event_type: EventType, host: User) -> str:
     tz = host.timezone or "UTC"
     body = (
-        t.h1(f"{booking.visitor_name} cancelled.")
+        t.h1(_series_cancel_heading(booking, tz) or f"{booking.visitor_name} cancelled.")
         + t.details(
             [
                 ("Guest", f"{booking.visitor_name} ({booking.visitor_email})"),

@@ -116,9 +116,14 @@ async def book_meeting(
     guest_emails: Optional[list[str]] = None,
     note: Optional[str] = None,
     allow_conflict: bool = False,
+    repeat_weeks: Optional[int] = None,
+    every_weeks: int = 1,
 ) -> str:
     """Book a meeting at a fixed time and send the person a calendar invite, like booking by hand
-    from the dashboard. `starts_at` is ISO 8601 with an offset. The meeting uses `event_type_id`, or
+    from the dashboard. For a repeating meeting ("every Monday"), set `repeat_weeks` (2-52; use 12
+    when the user doesn't say) and `every_weeks` (1 weekly, 2 every other week): everyone gets one
+    repeating invite, and weeks that clash with the user's calendar are skipped unless
+    `allow_conflict`. `starts_at` is ISO 8601 with an offset. The meeting uses `event_type_id`, or
     else the event type whose length matches `duration_minutes`, or else the first one. Any future
     time works, or one up to 10 minutes ago; a time that overlaps the user's calendar is refused unless `allow_conflict` (ask the
     user first). To change the time of an existing booking, use reschedule_booking instead. Confirm
@@ -143,12 +148,17 @@ async def book_meeting(
         "timezone": me.get("timezone") or "UTC",
         "allow_conflict": allow_conflict,
     }
-    return _out(await _api("POST", "/api/bookings", body={k: v for k, v in body.items() if v is not None}))
+    body = {k: v for k, v in body.items() if v is not None}
+    if repeat_weeks:
+        return _out(await _api("POST", "/api/bookings/series", body={**body, "weeks": repeat_weeks, "interval_weeks": every_weeks}))
+    return _out(await _api("POST", "/api/bookings", body=body))
 
 
 @mcp.tool(annotations=OUTWARD)
 async def reschedule_booking(booking_id: str, starts_at: str, allow_conflict: bool = False) -> str:
-    """Move a booking to a new start time (ISO 8601 with an offset), keeping its length. A start up to
+    """Move a booking to a new start time (ISO 8601 with an offset), keeping its length. For one week
+    of a weekly meeting, this moves only that week (it becomes its own meeting); to move every week,
+    cancel with whole_series and book a new series. A start up to
     10 minutes ago is fine (the user is running late). The guest's
     calendar invite moves to the new time. Use this, not cancel_booking plus book_meeting, to change a
     booking's time. A time that overlaps the user's calendar is refused unless `allow_conflict` (ask the
@@ -158,9 +168,12 @@ async def reschedule_booking(booking_id: str, starts_at: str, allow_conflict: bo
 
 
 @mcp.tool(annotations=OUTWARD)
-async def cancel_booking(booking_id: str) -> str:
-    """Cancel a booking as the host. The guest is emailed and the invite is withdrawn.
-    Confirm with the user first."""
+async def cancel_booking(booking_id: str, whole_series: bool = False) -> str:
+    """Cancel a booking as the host. The guest is emailed and the invite is withdrawn. For a week of
+    a weekly meeting (it has a series_id), this cancels just that week; `whole_series` cancels every
+    upcoming week instead. Confirm with the user first."""
+    if whole_series:
+        return _out(await _api("POST", f"/api/bookings/{booking_id}/cancel-series"))
     return _out(await _api("PATCH", f"/api/bookings/{booking_id}"))
 
 

@@ -75,6 +75,10 @@ class Booking(Base):
     rescheduled_from_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), nullable=True
     )
+    # A week of a weekly series. Its invite is the series' one repeating event, not its own.
+    series_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("timeiq.booking_series.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     # Calendar invite identity, shared by every booking in a reschedule chain so
     # calendar clients update one event. Null on legacy rows: see ical_uid_for().
     ical_uid: Mapped[str | None] = mapped_column(String(255), nullable=True)
@@ -99,4 +103,33 @@ class Booking(Base):
     event_type = relationship("EventType", back_populates="bookings")
     host = relationship(
         "User", back_populates="bookings", foreign_keys=[host_user_id]
+    )
+    series = relationship("BookingSeries", lazy="selectin")
+
+
+class BookingSeries(Base):
+    """A weekly meeting: guests get one repeating invite (RRULE), and each week is
+    its own Booking so availability, reminders and the dashboard work as before.
+    A week that is cancelled or moved away becomes an EXDATE on the invite."""
+
+    __tablename__ = "booking_series"
+    __table_args__ = {"schema": "timeiq"}
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    host_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("timeiq.users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    ical_uid: Mapped[str] = mapped_column(String(255), nullable=False)
+    ical_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    # IANA zone the weeks repeat in, so 2 PM stays 2 PM across daylight saving.
+    timezone: Mapped[str] = mapped_column(String(100), nullable=False)
+    first_starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    duration_minutes: Mapped[int] = mapped_column(Integer, nullable=False)
+    interval_weeks: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+    # UTC ISO starts of weeks left off the invite (skipped for a clash, cancelled, or moved).
+    exdates: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
     )

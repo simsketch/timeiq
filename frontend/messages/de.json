@@ -389,6 +389,7 @@
     "loading": "Buchungen werden geladen",
     "newBooking": "Neue Buchung",
     "waitingForPayment": "Wartet auf Zahlung",
+    "weekly": "Wöchentlich",
     "timeRange": "{start} bis {end}",
     "phone": "Telefon: {value}",
     "company": "Firma: {value}",

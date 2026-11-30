@@ -55,6 +55,12 @@ class HostBookingCreate(BaseModel):
         return validate_iana_timezone(value)
 
 
+class HostSeriesCreate(HostBookingCreate):
+    """A weekly meeting booked by the host: `weeks` occurrences, every `interval_weeks`."""
+    weeks: int = Field(..., ge=2, le=52)
+    interval_weeks: int = Field(default=1, ge=1, le=4)
+
+
 class HostReschedule(BaseModel):
     """The host moving a booking, e.g. by dragging it on the calendar."""
     starts_at: datetime
@@ -82,9 +88,22 @@ class BookingResponse(BaseModel):
     cancel_token: Optional[str] = None
     cancelled_at: Optional[datetime]
     rescheduled_from_id: Optional[uuid.UUID] = None
+    series_id: Optional[uuid.UUID] = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class SkippedWeek(BaseModel):
+    starts_at: datetime
+    conflicts: list[str]
+
+
+class SeriesResponse(BaseModel):
+    series_id: uuid.UUID
+    bookings: list[BookingResponse]
+    # Weeks left off because they clash with the host's calendar.
+    skipped: list[SkippedWeek]
 
 
 class BookingPublicResponse(BaseModel):

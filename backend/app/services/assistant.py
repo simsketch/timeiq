@@ -86,8 +86,8 @@ Pricing.
 - Someone new may have no calendars connected yet. If their calendar comes back empty, answer what \
 you can, then say that connecting Google, Outlook or iCloud on Calendars lets you see their real \
 free time.
-- TimeIQ can't book a repeating meeting yet (every Monday, weekly, etc.). When asked for one, \
-don't call a tool: say so in one line and offer to book just the first one, naming its date.
+- For a repeating meeting (every Monday, weekly, every other week), use book_meeting with \
+repeat_weeks. If they don't say how long, use 12 weeks and say so.
 - If a tool fails, say what went wrong in plain words and what they can do."""
 
 
@@ -256,11 +256,17 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             if guests := a.get("guest_emails"):
                 who = ", ".join([who, *guests[:-1]]) + f" and {guests[-1]}"
             length = f" for {a['duration_minutes']} minutes" if a.get("duration_minutes") else ""
-            lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. "
-                         f"{'Everyone gets' if a.get('guest_emails') else 'They get'} a calendar invite.")
+            invite = "Everyone gets" if a.get("guest_emails") else "They get"
+            if a.get("repeat_weeks"):
+                lines.append(await _describe_series(user, a, who, length, invite))
+            else:
+                lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. {invite} a calendar invite.")
         elif tool in ("reschedule_booking", "cancel_booking") and (b := await booking(a.get("booking_id"))):
-            if tool == "cancel_booking":
-                lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}. They're emailed.")
+            if tool == "cancel_booking" and a.get("whole_series") and b.series_id:
+                lines.append(f"Cancel every upcoming week of {b.visitor_name}'s weekly meeting. They're emailed.")
+            elif tool == "cancel_booking":
+                week = " (just this week of the weekly meeting)" if b.series_id else ""
+                lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}{week}. They're emailed.")
             else:
                 lines.append(f"Move {b.visitor_name}'s meeting from {when(b.starts_at)} to "
                              f"{when(a.get('starts_at'))}. Their calendar invite moves too.")
@@ -270,6 +276,40 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
         else:
             return ""
     return "\n".join(lines)
+
+
+async def _describe_series(user: User, a: dict[str, Any], who: str, length: str, invite: str) -> str:
+    """The card for a weekly meeting, with the weeks that will be skipped for a clash, found
+    with the same check the booking runs."""
+    from app.database import async_session
+    from app.services.availability import find_conflicts
+    from app.services.booking_series import week_starts
+
+    zone = ZoneInfo(user.timezone or "UTC")
+    try:
+        first = datetime.fromisoformat(str(a.get("starts_at")))
+        weeks, every = int(a["repeat_weeks"]), int(a.get("every_weeks") or 1)
+    except (TypeError, ValueError):
+        return ""
+    starts = week_starts(first, user.timezone or "UTC", weeks, every)
+    # shortcut: without duration_minutes the clash check assumes 30 minutes, not the event type's length
+    minutes = int(a.get("duration_minutes") or 30)
+    clashes = []
+    if not a.get("allow_conflict"):
+        async with async_session() as db:
+            for start in starts:
+                if found := await find_conflicts(db, user, start, start + timedelta(minutes=minutes)):
+                    clashes.append(f"{start.astimezone(zone).strftime('%b %-d')} ({found[0]})")
+    local = starts[0].astimezone(zone)
+    every_text = "every" if every == 1 else f"every {every} weeks on"
+    text = (f"Book {who} {every_text} {local.strftime('%A')} at {local.strftime('%-I:%M %p')}{length}, "
+            f"{weeks} weeks from {local.strftime('%b %-d')} to {starts[-1].astimezone(zone).strftime('%b %-d')}. "
+            f"{invite} one repeating calendar invite.")
+    if len(clashes) == len(starts):
+        return text + " Every week clashes with your calendar, so this will be refused."
+    if clashes:
+        text += f" Skipped for clashes with your calendar: {', '.join(clashes)}."
+    return text
 
 
 async def _run_tool(mcp_server, name: str, args: dict[str, Any]) -> tuple[bool, str]:

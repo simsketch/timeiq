@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from typing import Iterable
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from icalendar import Calendar, Event, vText
 
@@ -36,9 +37,12 @@ def generate_booking_ics(
     sequence: int = 0,
     method: str = "REQUEST",
     guest_emails: list[str] | None = None,
+    repeat: dict | None = None,
 ) -> str:
     """
     Generate an .ics file content string for a booking.
+    `repeat` ({"zone", "interval", "count", "exdates"}) makes it a weekly series: DTSTART
+    carries the zone's TZID (with a VTIMEZONE) so the weeks keep their wall-clock time.
     ORGANIZER must match the email sender for Gmail to render the inline event.
 
     method="REQUEST" creates or (same uid, higher sequence) updates the event;
@@ -55,6 +59,12 @@ def generate_booking_ics(
     event = Event()
     event.add("uid", uid or f"{booking_id}@timeiq.app")
     event.add("sequence", sequence)
+    if repeat:
+        zone = ZoneInfo(repeat["zone"])
+        starts_at, ends_at = starts_at.astimezone(zone), ends_at.astimezone(zone)
+        event.add("rrule", {"freq": "weekly", "interval": repeat.get("interval", 1), "count": repeat["count"]})
+        if repeat.get("exdates"):
+            event.add("exdate", [datetime.fromisoformat(d).astimezone(zone) for d in repeat["exdates"]])
     event.add("dtstart", starts_at)
     event.add("dtend", ends_at)
     event.add("dtstamp", datetime.now(timezone.utc))
@@ -103,6 +113,8 @@ def generate_booking_ics(
     )
 
     cal.add_component(event)
+    if repeat:
+        cal.add_missing_timezones()
     return cal.to_ical().decode("utf-8")
 
 

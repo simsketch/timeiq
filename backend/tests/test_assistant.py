@@ -327,3 +327,14 @@ async def test_confirm_card_names_every_guest():
         "starts_at": "2026-11-30T14:00:00-05:00", "duration_minutes": 45}}])
     assert card == ("Book aghil@hotmail.com, emad@gmail.com and sam@example.com on Mon Nov 30, 2:00 PM "
                     "for 45 minutes. Everyone gets a calendar invite.")
+
+
+async def test_confirm_card_describes_a_weekly_series(env):
+    from types import SimpleNamespace
+
+    user = SimpleNamespace(id=env["user"].id, timezone="America/New_York")
+    card = await assistant._describe(user, [{"tool": "book_meeting", "input": {
+        "email": "aghil@hotmail.com", "guest_emails": ["emad@gmail.com"], "starts_at": "2030-01-07T14:00:00-05:00",
+        "duration_minutes": 45, "repeat_weeks": 12}}])
+    assert card == ("Book aghil@hotmail.com and emad@gmail.com every Monday at 2:00 PM for 45 minutes, "
+                    "12 weeks from Jan 7 to Mar 25. Everyone gets one repeating calendar invite.")
