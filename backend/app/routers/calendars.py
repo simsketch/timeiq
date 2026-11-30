@@ -212,6 +212,7 @@ async def list_cached_events(
             ends_at=e.ends_at,
             is_all_day=e.is_all_day,
             source_name=e.calendar_source.name if e.calendar_source else None,
+            meeting_url=e.meeting_url,
         )
         for e in events
     ]

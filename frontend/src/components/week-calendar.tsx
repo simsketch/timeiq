@@ -29,6 +29,8 @@ export interface CalEvent {
   details?: string[];
   /** Where the detail popup's edit button goes, if the event can be edited. */
   href?: string;
+  /** Video call link (Meet, Zoom, Teams) for the popup's Join button. */
+  joinUrl?: string;
 }
 
 /** A calendar the viewer can show or hide. */
@@ -506,6 +508,11 @@ export function WeekCalendar({
               )}
               {detail.details?.map((line) => <p key={line}>{line}</p>)}
             </div>
+            {detail.joinUrl && (
+              <Button asChild className="self-start">
+                <a href={detail.joinUrl} target="_blank" rel="noopener noreferrer">{t("joinMeeting")}</a>
+              </Button>
+            )}
             {detail.href ? (
               <Button asChild className="self-start">
                 <Link href={detail.href}>{t("editBooking")}</Link>

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import logging
+import re
 import socket
 import typing
 import uuid
@@ -11,6 +12,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpcore
 import httpx
+
 import recurring_ical_events
 from icalendar import Calendar
 from sqlalchemy import delete
@@ -276,6 +278,26 @@ def _ics_is_free(component) -> bool:
     return transp == "TRANSPARENT" or status == "CANCELLED"
 
 
+# Hosts of video calls whose links are worth offering as "Join meeting".
+_CALL_URL = re.compile(
+    r"https://(?:[\w-]+\.)*(?:zoom\.us|zoomgov\.com|meet\.google\.com|teams\.microsoft\.com|teams\.live\.com|"
+    r"webex\.com|whereby\.com|meet\.jit\.si|gotomeeting\.com|chime\.aws|around\.co|riverside\.fm|"
+    r"zcal\.co|cal\.com/video|app\.livestorm\.co)[^\s<>\"')\]]*",
+    re.IGNORECASE,
+)
+
+
+def meeting_url(*texts: str | None, link: str | None = None) -> str | None:
+    """The event's video call link: one the provider gave (`link`), else the first call
+    link in the location or notes."""
+    if link and link.startswith("https://"):
+        return link[:1000]
+    for text in texts:
+        if text and (match := _CALL_URL.search(str(text))):
+            return match.group(0).rstrip(".,;")[:1000]
+    return None
+
+
 def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end: datetime) -> list[dict]:
     """Busy intervals in the window, with at most MAX_OCCURRENCES expanded."""
     query = recurring_ical_events.of(cal)
@@ -323,6 +345,10 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
                     ends_at=ends_at,
                     is_all_day=is_all_day,
                     external_id=uid[:500] if uid else None,
+                    meeting_url=meeting_url(
+                        component.get("location"), component.get("description"), component.get("url"),
+                        link=str(component.get("x-google-conference") or "") or None,
+                    ),
                 )
             )
     return rows
@@ -387,6 +413,12 @@ def _google_rows(items: list[dict], tz: ZoneInfo) -> list[dict]:
                 ends_at=ends_at,
                 is_all_day=is_all_day,
                 external_id=(item.get("id", "") or "")[:500] or None,
+                meeting_url=meeting_url(
+                    item.get("location"), item.get("description"),
+                    link=item.get("hangoutLink") or next(
+                        (e.get("uri") for e in (item.get("conferenceData") or {}).get("entryPoints") or []
+                         if e.get("entryPointType") == "video"), None),
+                ),
             )
         )
     return rows

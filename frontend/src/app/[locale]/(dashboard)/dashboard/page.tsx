@@ -38,6 +38,7 @@ interface CalendarEvent {
   is_all_day: boolean;
   calendar_source_id: string;
   source_name: string | null;
+  meeting_url?: string | null;
 }
 
 interface CalendarSourceItem {
@@ -409,6 +410,7 @@ export default function DashboardPage() {
                   allDay: e.is_all_day,
                   color: colorFor(e.calendar_source_id),
                   label: e.source_name ?? undefined,
+                joinUrl: e.meeting_url ?? undefined,
                   calendarId: e.calendar_source_id,
                 })),
                 ...bookings.map((b) => ({

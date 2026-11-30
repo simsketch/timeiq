@@ -52,6 +52,8 @@ class CachedEvent(Base):
     )
     is_all_day: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     external_id: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Video call link (Meet, Zoom, Teams...) so the calendar can offer "Join meeting".
+    meeting_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

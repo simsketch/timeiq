@@ -37,6 +37,7 @@ interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  meeting_url?: string | null;
 }
 
 export default function CalendarsPage() {
@@ -395,6 +396,7 @@ export default function CalendarsPage() {
                 allDay: e.is_all_day,
                 color: colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
+                joinUrl: e.meeting_url ?? undefined,
                 calendarId: e.calendar_source_id,
               }))}
               onSelect={setSelected}

@@ -44,5 +44,6 @@ class CachedEventResponse(BaseModel):
     ends_at: datetime
     is_all_day: bool
     source_name: Optional[str] = None
+    meeting_url: Optional[str] = None
 
     model_config = {"from_attributes": True}

@@ -42,6 +42,7 @@ interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  meeting_url?: string | null;
 }
 
 const SYNCED = "synced-";
@@ -334,6 +335,7 @@ export default function BookingsPage() {
                 allDay: e.is_all_day,
                 color: colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
+                joinUrl: e.meeting_url ?? undefined,
                 faded: true,
                 calendarId: e.calendar_source_id,
               })),
@@ -377,6 +379,11 @@ export default function BookingsPage() {
                   <p className="mt-1 text-sm text-muted-foreground">
                     {selectedSynced.source_name ? t("fromCalendarNamed", { name: selectedSynced.source_name }) : t("fromCalendar")}
                   </p>
+                  {selectedSynced.meeting_url && (
+                    <Button asChild size="sm" className="mt-3">
+                      <a href={selectedSynced.meeting_url} target="_blank" rel="noopener noreferrer">{t("joinMeeting")}</a>
+                    </Button>
+                  )}
                 </div>
                 <Button size="sm" variant="ghost" onClick={() => setSelectedId(null)}>{tc("close")}</Button>
               </CardContent>

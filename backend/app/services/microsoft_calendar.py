@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.calendar_source import CalendarSource
 from app.services.calendar_health import CalendarSyncError, error_for_status
-from app.services.calendar_sync import SYNC_DAYS_AHEAD, SYNC_DAYS_BEHIND, _replace_cached_events
+from app.services.calendar_sync import SYNC_DAYS_AHEAD, SYNC_DAYS_BEHIND, _replace_cached_events, meeting_url
 
 GRAPH_URL = "https://graph.microsoft.com/v1.0"
 SCOPES = "offline_access Calendars.Read User.Read"
@@ -115,6 +115,10 @@ def _microsoft_rows(items: list[dict]) -> list[dict]:
                 ends_at=ends_at,
                 is_all_day=bool(item.get("isAllDay")),
                 external_id=(item.get("id") or "")[:500] or None,
+                meeting_url=meeting_url(
+                    (item.get("location") or {}).get("displayName"), item.get("bodyPreview"),
+                    link=(item.get("onlineMeeting") or {}).get("joinUrl"),
+                ),
             )
         )
     return rows
@@ -153,7 +157,7 @@ async def sync_microsoft_source(db: AsyncSession, source: CalendarSource) -> int
         "startDateTime": (now - timedelta(days=SYNC_DAYS_BEHIND)).isoformat(),
         "endDateTime": (now + timedelta(days=SYNC_DAYS_AHEAD)).isoformat(),
         "$top": "1000",
-        "$select": "id,subject,start,end,isAllDay,isCancelled,showAs",
+        "$select": "id,subject,start,end,isAllDay,isCancelled,showAs,location,onlineMeeting,bodyPreview",
     }
     url = f"{GRAPH_URL}/me/calendarView"
     seen = {url}

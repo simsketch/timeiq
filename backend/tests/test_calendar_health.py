@@ -541,3 +541,25 @@ async def test_cron_sync_runs_in_parallel_and_defers_past_its_budget(monkeypatch
     # Eight at a time: two rounds start inside the budget, the rest wait for the next run.
     assert results["synced"] == len(started) == 16
     assert results["deferred"] == 24
+
+
+def test_synced_events_keep_their_video_call_link():
+    from app.services.microsoft_calendar import _microsoft_rows
+
+    assert calendar_sync.meeting_url("Room 4", "Join: https://acme.zoom.us/j/123?pwd=x.") == "https://acme.zoom.us/j/123?pwd=x"
+    assert calendar_sync.meeting_url("https://example.com/agenda", None) is None  # not a call link
+    google = calendar_sync._google_rows([{
+        "id": "g1", "summary": "Teamadoo", "start": {"dateTime": "2026-11-30T14:00:00-05:00"},
+        "end": {"dateTime": "2026-11-30T14:45:00-05:00"}, "hangoutLink": "https://meet.google.com/abc-defg-hij",
+    }], calendar_sync.host_zone("UTC"))
+    assert google[0]["meeting_url"] == "https://meet.google.com/abc-defg-hij"
+    outlook = _microsoft_rows([{
+        "id": "m1", "subject": "Sync", "start": {"dateTime": "2026-11-30T19:00:00", "timeZone": "UTC"},
+        "end": {"dateTime": "2026-11-30T19:30:00", "timeZone": "UTC"},
+        "onlineMeeting": {"joinUrl": "https://teams.microsoft.com/l/meetup-join/x"},
+    }])
+    assert outlook[0]["meeting_url"] == "https://teams.microsoft.com/l/meetup-join/x"
+    cal = _cal("UID:i1\r\nSUMMARY:Call\r\nDTSTART:20261102T150000Z\r\n"
+               "DTEND:20261102T153000Z\r\nLOCATION:https://us02web.zoom.us/j/999")
+    [row] = calendar_sync._expand_ics(cal, calendar_sync.host_zone("UTC"), W0, W1)
+    assert row["meeting_url"] == "https://us02web.zoom.us/j/999"
