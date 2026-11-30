@@ -561,3 +561,30 @@ async def test_ending_a_series_after_some_weeks_keeps_the_ones_that_happened(env
     guest = [m for m in env["mail"] if m["to"] == ["aghil@example.com"]]
     assert len(guest) == 1 and "method=REQUEST" in guest[0]["attachments"][0]["content_type"]
     assert _weeks(_invite(guest[0])) == [datetime.fromisoformat(b["starts_at"]) for b in body["bookings"][:2]]
+
+
+async def test_synced_copies_of_own_invites_never_clash_and_the_card_names_real_clashes(env):
+    from types import SimpleNamespace
+
+    from app.services import assistant
+    from app.services.availability import find_conflicts
+
+    event = await make_event(env)
+    booked = (await env["client"].post("/api/bookings", json=host_payload(event))).json()
+    start = datetime.fromisoformat(booked["starts_at"])
+    async with async_session() as db:
+        own = (await db.get(Booking, uuid.UUID(booked["id"]))).ical_uid
+        source = CalendarSource(user_id=env["host"].id, type="ics_url", name="google", ics_url="https://example.test/g.ics", last_synced_at=NOW)
+        db.add(source)
+        await db.flush()
+        # Google's copy of the invite TimeIQ sent, which lingers after a cancel.
+        db.add(CachedEvent(user_id=env["host"].id, calendar_source_id=source.id, title="Aghil 1:1", ical_uid=own,
+                           starts_at=start, ends_at=start + timedelta(minutes=30), is_all_day=False))
+        await db.commit()
+    assert (await env["client"].patch(f"/api/bookings/{booked['id']}")).status_code == 200
+    async with async_session() as db:
+        assert await find_conflicts(db, env["host"], start, start + timedelta(minutes=30)) == []
+    await add_busy(env, start, start + timedelta(hours=1))
+    card = await assistant._describe(SimpleNamespace(id=env["host"].id, timezone="America/New_York"), [
+        {"tool": "book_meeting", "input": {"email": "n@example.com", "starts_at": MONDAY_9AM, "duration_minutes": 30}}])
+    assert card.endswith('It overlaps "Busy" on your calendar. Confirm books it anyway.')

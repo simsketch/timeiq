@@ -45,6 +45,23 @@ def _held(message: dict[str, Any] | None) -> bool:
         isinstance(b, dict) and b.get("type") == "tool_use" for b in message["content"])
 
 
+def fit(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep a long chat going: first empty what earlier turns' tools returned (calendar dumps,
+    never shown in the chat), then drop the oldest turns, until it fits MAX_BYTES."""
+    size = lambda m: len(json.dumps(m, default=str))
+    if size(messages) <= MAX_BYTES:
+        return messages
+    starts = [i for i, m in enumerate(messages) if m.get("role") == "user" and isinstance(m.get("content"), str)]
+    last = starts[-1] if starts else len(messages)
+    messages = [{**m, "content": [
+        {**b, "content": "(earlier result omitted)"} if isinstance(b, dict) and b.get("type") == "tool_result" else b
+        for b in m["content"]]} if i < last and isinstance(m.get("content"), list) else m for i, m in enumerate(messages)]
+    while size(messages) > MAX_BYTES and len(starts := [i for i, m in enumerate(messages) if i and m.get("role") == "user"
+                                                         and isinstance(m.get("content"), str)]):
+        messages = messages[starts[0]:]
+    return messages
+
+
 def without_tool_results(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The conversation for the admin log, minus what tools returned: those hold users' calendar
     data, which Google's Limited Use rules keep away from human review."""
@@ -80,6 +97,7 @@ async def chat(
         if len(messages) >= 2 and _held(messages[-2]):
             # They typed instead of pressing Confirm or Cancel: the held tools count as cancelled.
             messages = [*assistant.cancelled(messages[:-1])[:-1], last]
+    messages = fit(messages)
     if len(json.dumps(messages, default=str)) > MAX_BYTES:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "This conversation is too long. Start a new one.")
     turn = await assistant.start_turn(db, user)

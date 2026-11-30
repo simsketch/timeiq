@@ -221,6 +221,7 @@ async def held(chat, monkeypatch):
 
     async def run_tool(_server, name, args):
         ran.append(name)
+        chat.setdefault("args", []).append(args)
         return True, "{}"
 
     monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
@@ -245,6 +246,7 @@ async def test_outward_tools_wait_for_confirm(held):
     assert r.status_code == 200, r.text
     assert r.json()["reply"] == "Booked." and r.json()["pending"] is None
     assert held["ran"] == ["book_meeting"]
+    assert held["args"][-1]["allow_conflict"] is True  # the card named any overlap, so Confirm books over it
     rows = sorted(await _rows(held["user"]), key=lambda t: t.created_at)
     assert [t.prompt for t in rows] == ["book sam tomorrow at 2", "[Confirmed]"]
     # The admin log keeps which tool ran but never what it returned (users' calendar data).
@@ -321,7 +323,9 @@ async def test_the_card_says_what_confirm_will_do(held, monkeypatch):
 async def test_confirm_card_names_every_guest():
     from types import SimpleNamespace
 
-    user = SimpleNamespace(timezone="America/New_York")
+    import uuid as _uuid
+
+    user = SimpleNamespace(id=_uuid.uuid4(), timezone="America/New_York")
     card = await assistant._describe(user, [{"tool": "book_meeting", "input": {
         "email": "aghil@hotmail.com", "guest_emails": ["emad@gmail.com", "sam@example.com"],
         "starts_at": "2026-11-30T14:00:00-05:00", "duration_minutes": 45}}])
@@ -355,3 +359,19 @@ async def test_book_meeting_with_repeat_weeks_books_a_series(monkeypatch):
                                   repeat_weeks=12, every_weeks=2)
     method, path, body = calls[-1]
     assert (method, path, body["weeks"], body["interval_weeks"], body["event_type_id"]) == ("POST", "/api/bookings/series", 12, 2, "et1")
+
+
+def test_long_chats_shrink_old_tool_results_then_drop_old_turns():
+    from app.routers.assistant import MAX_BYTES, fit
+
+    big = "x" * (MAX_BYTES // 2)
+    turn = lambda q: [{"role": "user", "content": q},
+                      {"role": "assistant", "content": [{"type": "tool_use", "id": q, "name": "get_free_times", "input": {}}]},
+                      {"role": "user", "content": [{"type": "tool_result", "tool_use_id": q, "content": big}]},
+                      {"role": "assistant", "content": [{"type": "text", "text": "ok"}]}]
+    history = [*turn("a"), *turn("b"), {"role": "user", "content": "c"}]
+    kept = fit(history)
+    assert [m["content"] for m in kept if isinstance(m["content"], str)] == ["a", "b", "c"]  # nothing dropped
+    assert "(earlier result omitted)" in str(kept[2]) and len(str(kept)) < MAX_BYTES
+    huge = [{"role": "user", "content": "old " + "y" * MAX_BYTES}, {"role": "assistant", "content": "ok"}, {"role": "user", "content": "new"}]
+    assert fit(huge) == [{"role": "user", "content": "new"}]

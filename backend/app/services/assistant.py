@@ -183,6 +183,11 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
         reset = mcp_server._token.set(token)
         try:
             if confirmed:
+                for block in messages[-1]["content"]:
+                    # The card already named any overlap (see _describe), so Confirm means book over it.
+                    if block.get("type") == "tool_use" and (block["name"] == "reschedule_booking" or (
+                            block["name"] == "book_meeting" and not (block.get("input") or {}).get("repeat_weeks"))):
+                        block["input"] = {**(block.get("input") or {}), "allow_conflict": True}
                 await run_all(messages[-1]["content"])
             for _ in range(MAX_ROUNDS):
                 response = await client.messages.create(
@@ -260,7 +265,8 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             if a.get("repeat_weeks"):
                 lines.append(await _describe_series(user, a, who, length, invite))
             else:
-                lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. {invite} a calendar invite.")
+                lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. {invite} a calendar invite."
+                             + await _overlap(user, a.get("starts_at"), a.get("duration_minutes")))
         elif tool in ("reschedule_booking", "cancel_booking") and (b := await booking(a.get("booking_id"))):
             if tool == "cancel_booking" and a.get("whole_series") and b.series_id:
                 lines.append(f"Cancel every upcoming week of {b.visitor_name}'s weekly meeting. They're emailed.")
@@ -269,13 +275,34 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
                 lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}{week}. They're emailed.")
             else:
                 lines.append(f"Move {b.visitor_name}'s meeting from {when(b.starts_at)} to "
-                             f"{when(a.get('starts_at'))}. Their calendar invite moves too.")
+                             f"{when(a.get('starts_at'))}. Their calendar invite moves too."
+                             + await _overlap(user, a.get("starts_at"), (b.ends_at - b.starts_at).seconds // 60, b.id))
         elif tool == "find_time_with":
             lines.append(f"Email {', '.join(a.get('emails') or [])} a link to pick a time for "
                          f"\"{a.get('title')}\" ({a.get('duration_minutes') or 30} minutes).")
         else:
             return ""
     return "\n".join(lines)
+
+
+async def _overlap(user: User, starts_at: Any, minutes: Any, exclude: uuid.UUID | None = None) -> str:
+    """" It overlaps X. Confirm books it anyway." when the time clashes, using the same check the
+    booking runs; Confirm then books with allow_conflict."""
+    from app.database import async_session
+    from app.services.availability import find_conflicts
+
+    try:
+        start = datetime.fromisoformat(str(starts_at))
+        # shortcut: without duration_minutes the clash check assumes 30 minutes, not the event type's length
+        end = start + timedelta(minutes=int(minutes or 30))
+    except (TypeError, ValueError):
+        return ""
+    async with async_session() as db:
+        found = await find_conflicts(db, user, start, end, exclude_booking_id=exclude)
+    if not found:
+        return ""
+    names = ", ".join(f'"{f}"' for f in found[:2]) + (f" and {len(found) - 2} more" if len(found) > 2 else "")
+    return f" It overlaps {names} on your calendar. Confirm books it anyway."
 
 
 async def _describe_series(user: User, a: dict[str, Any], who: str, length: str, invite: str) -> str:

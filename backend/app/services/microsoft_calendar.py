@@ -115,6 +115,7 @@ def _microsoft_rows(items: list[dict]) -> list[dict]:
                 ends_at=ends_at,
                 is_all_day=bool(item.get("isAllDay")),
                 external_id=(item.get("id") or "")[:500] or None,
+                ical_uid=(item.get("iCalUId") or "")[:500] or None,
                 meeting_url=meeting_url(
                     (item.get("location") or {}).get("displayName"), item.get("bodyPreview"),
                     link=(item.get("onlineMeeting") or {}).get("joinUrl"),
@@ -157,7 +158,7 @@ async def sync_microsoft_source(db: AsyncSession, source: CalendarSource) -> int
         "startDateTime": (now - timedelta(days=SYNC_DAYS_BEHIND)).isoformat(),
         "endDateTime": (now + timedelta(days=SYNC_DAYS_AHEAD)).isoformat(),
         "$top": "1000",
-        "$select": "id,subject,start,end,isAllDay,isCancelled,showAs,location,onlineMeeting,bodyPreview",
+        "$select": "id,subject,start,end,isAllDay,isCancelled,showAs,location,onlineMeeting,bodyPreview,iCalUId",
     }
     url = f"{GRAPH_URL}/me/calendarView"
     seen = {url}

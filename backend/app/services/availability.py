@@ -3,11 +3,11 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
 
-from sqlalchemy import and_, select, func
+from sqlalchemy import and_, or_, select, func, union
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.availability_rule import AvailabilityRule
-from app.models.booking import Booking
+from app.models.booking import Booking, BookingSeries
 from app.models.cached_event import CachedEvent
 from app.models.event_type import EventType
 from app.models.user import User
@@ -23,6 +23,16 @@ BOOKING_HORIZON_DAYS = 90
 # buffer reaches across the edges of the day's rule.
 MAX_BUFFER_MINUTES = 120
 
+
+
+def not_own_invite(host_id: uuid.UUID):
+    """Leave out synced copies of this host's own TimeIQ invites. Live bookings are counted from
+    the bookings table, and a cancelled one can linger in Google for a while after its CANCEL."""
+    own = union(
+        select(Booking.ical_uid).where(Booking.host_user_id == host_id, Booking.ical_uid.is_not(None)),
+        select(BookingSeries.ical_uid).where(BookingSeries.host_user_id == host_id),
+    )
+    return or_(CachedEvent.ical_uid.is_(None), CachedEvent.ical_uid.not_in(own))
 
 def booking_horizon(now: datetime | None = None) -> datetime:
     """The latest instant a booking may start."""
@@ -136,6 +146,7 @@ async def get_available_slots(
                 CachedEvent.user_id == host.id,
                 CachedEvent.starts_at < window_end_utc,
                 CachedEvent.ends_at > window_start_utc,
+                not_own_invite(host.id),
             )
         )
     )
@@ -321,6 +332,7 @@ async def find_conflicts(
             CachedEvent.user_id == host.id,
             CachedEvent.starts_at < ends_at,
             CachedEvent.ends_at > starts_at,
+            not_own_invite(host.id),
         ).order_by(CachedEvent.starts_at)
     )).scalars().all()
     bookings = (await db.execute(

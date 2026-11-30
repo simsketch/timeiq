@@ -345,6 +345,7 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
                     ends_at=ends_at,
                     is_all_day=is_all_day,
                     external_id=uid[:500] if uid else None,
+                    ical_uid=uid[:500] if uid else None,
                     meeting_url=meeting_url(
                         component.get("location"), component.get("description"), component.get("url"),
                         link=str(component.get("x-google-conference") or "") or None,
@@ -413,6 +414,7 @@ def _google_rows(items: list[dict], tz: ZoneInfo) -> list[dict]:
                 ends_at=ends_at,
                 is_all_day=is_all_day,
                 external_id=(item.get("id", "") or "")[:500] or None,
+                ical_uid=(item.get("iCalUID") or "")[:500] or None,
                 meeting_url=meeting_url(
                     item.get("location"), item.get("description"),
                     link=item.get("hangoutLink") or next(

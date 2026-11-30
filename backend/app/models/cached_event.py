@@ -54,6 +54,8 @@ class CachedEvent(Base):
     external_id: Mapped[str | None] = mapped_column(String(500), nullable=True)
     # Video call link (Meet, Zoom, Teams...) so the calendar can offer "Join meeting".
     meeting_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    # The invite's iCalendar UID, so synced copies of TimeIQ's own invites can be recognised.
+    ical_uid: Mapped[str | None] = mapped_column(String(500), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
