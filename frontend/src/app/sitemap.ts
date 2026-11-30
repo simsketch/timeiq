@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { POSTS } from "@/components/blog/posts";
 import { TOOLS } from "@/components/tools/registry";
+import { COMPETITORS } from "@/components/compare/competitors";
 
 const SITE = "https://timeiq.app";
 
@@ -11,6 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/mcp`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE}/tools`, changeFrequency: "monthly", priority: 0.8 },
     ...TOOLS.map((t) => ({ url: `${SITE}/tools/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    { url: `${SITE}/compare`, changeFrequency: "monthly", priority: 0.7 },
+    ...COMPETITORS.map((c) => ({ url: `${SITE}/compare/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE}/blog`, changeFrequency: "weekly", priority: 0.7 },
     ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: p.date, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${SITE}/privacy`, changeFrequency: "yearly", priority: 0.2 },

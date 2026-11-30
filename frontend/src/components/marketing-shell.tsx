@@ -34,6 +34,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href="/tools" className="hover:text-foreground">{t("freeTools")}</Link>
             <Link href="/blog" className="hover:text-foreground">{t("blog")}</Link>
+            <Link href="/compare" className="hover:text-foreground">{t("compare")}</Link>
             <Link href="/mcp" className="hover:text-foreground">{t("assistants")}</Link>
             <Link href="/privacy" className="hover:text-foreground">{t("privacy")}</Link>
             <Link href="/terms" className="hover:text-foreground">{t("terms")}</Link>

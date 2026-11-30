@@ -19,6 +19,7 @@ const isPublicRoute = createRouteMatcher([
   "/meet/(.*)",
   "/tools(.*)",
   "/blog(.*)",
+  "/compare(.*)",
   "/sitemap.xml",
   "/robots.txt",
   "/privacy",
