@@ -208,6 +208,7 @@ export function ClockHero({ headline }: { headline: Headline }) {
   const BEATS = beats(t, locale);
   const ref = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [live, setLive] = useState(false);
   const [minutes, setMinutes] = useState(TIMES[0]);
@@ -240,7 +241,17 @@ export function ClockHero({ headline }: { headline: Headline }) {
       frame = 0;
       if (!visible) return;
       const p = progress();
-      setActive(Math.round(p * FRAMES));
+      // Phones: the intro (headline + sign-up card) can be taller than the screen, so it scrolls
+      // up with the page until its bottom is in view, and the slides wait until then.
+      const intro = introRef.current;
+      let hold = false;
+      if (intro && window.matchMedia(PHONE).matches) {
+        const over = Math.max(0, intro.offsetTop + intro.offsetHeight + 24 - window.innerHeight);
+        const scrolled = Math.max(0, -el.getBoundingClientRect().top);
+        el.style.setProperty("--ch-lift", `${Math.min(scrolled, over)}px`);
+        hold = scrolled < over;
+      }
+      setActive(hold ? 0 : Math.round(p * FRAMES));
       // The clock runs between the beats' times as you scroll, in 5-minute steps like a station board.
       const f = p * FRAMES;
       const i = Math.min(FRAMES - 1, Math.floor(f));
@@ -357,7 +368,7 @@ export function ClockHero({ headline }: { headline: Headline }) {
 
         <div className="ch-clock"><FlipClock minutes={minutes} locale={locale} /></div>
 
-        <div className="ch-beat ch-intro" data-on={active === 0 ? "" : undefined}>
+        <div ref={introRef} className="ch-beat ch-intro" data-on={active === 0 ? "" : undefined}>
           <p className="sr-only">{at(locale, 6, 0)}</p>
           <h1 className="ch-h1 text-[2.6rem] sm:text-5xl xl:text-[4rem] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
             <span className="block">{headline.lead}</span>
