@@ -31,7 +31,7 @@ export function LandingPage({ headline: source, hero = "clock" }: { headline: He
               TimeIQ
             </span>
           </Link>
-          <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 whitespace-nowrap text-[15px]">
+          <nav className="hidden lg:flex absolute left-1/2 -translate-x-1/2 items-center gap-6 whitespace-nowrap text-[15px] font-medium">
             <Link href="/compare" className="hover:opacity-70 transition-opacity">
               {shell("compare")}
             </Link>

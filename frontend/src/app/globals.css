@@ -563,7 +563,8 @@
     animation-range: 0 64px;
   }
   @keyframes landing-nav-ink { from { color: #141414; } to { color: #ededed; } }
-  @keyframes landing-nav-in { from { opacity: 0; } to { opacity: 1; } }
+  /* At the top the bar is light frosted glass, so the dark links read over the moving clock; dark once scrolled. */
+  @keyframes landing-nav-in { from { background-color: rgb(244 242 236 / 0.72); border-color: rgb(0 0 0 / 0.06); } to { background-color: rgb(5 5 5 / 0.7); } }
 }
 
 /* Hero scroll scene. Default is a static stack (phones, portrait, reduced
@@ -738,7 +739,6 @@
   .ch-intro, .ch-copy, .ch-intro.ch-beat { left: max(32px, 6vw); right: auto; bottom: 11vh; max-width: 36rem; }
   .ch-card { top: auto; left: auto; right: max(32px, 6vw); bottom: 13vh; width: 300px; padding: 18px 20px; font-size: 14px; }
   .ch-clock { top: 104px; left: max(32px, 6vw); --fc-h: 64px; }
-  .ch-card { transform-origin: 100% 100%; }
   .ch-progress { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; }
   .ch-progress span { width: 4px; height: 18px; border-radius: 4px; background: currentColor; opacity: 0.18; transition: opacity 300ms; }
   .ch-progress span[data-on] { opacity: 0.6; }
@@ -769,6 +769,16 @@
 /* Wide screens have room for the cards to read like real screens. */
 @media (min-width: 1024px) { .ch-card { transform: scale(1.2); } }
 @media (min-width: 1280px) { .ch-card { transform: scale(1.38); } }
+/* Desktop: each slide's card sits at the left, right above its copy, so the eye reads straight down
+   instead of jumping across the screen. Scaled cards grow up and right from the copy. */
+@media (min-width: 768px) {
+  .ch-beat:not(.ch-intro) { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 28px; padding: 0 max(32px, 6vw) 11vh; }
+  .ch-beat:not(.ch-intro) > .ch-card, .ch-beat:not(.ch-intro) > .ch-copy { position: static; }
+  .ch-card { transform-origin: 0 100%; }
+}
+@media (min-width: 1024px) { .ch-beat:not(.ch-intro) { gap: calc(28px + 300px * 0.1); } }
+/* Short laptops: smaller cards so the tallest ones stay clear of the flip clock. */
+@media (min-width: 768px) and (max-height: 800px) { .ch-card { transform: scale(1.08); } .ch-beat:not(.ch-intro) { gap: 22px; padding-bottom: 8vh; } }
 @media (prefers-reduced-motion: reduce) {
   .ch-beat { transition: none; transform: none; }
 }
