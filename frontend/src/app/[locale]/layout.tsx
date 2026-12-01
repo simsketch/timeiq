@@ -11,7 +11,7 @@ import "../globals.css";
 
 const SITE = "https://timeiq.app";
 const DESCRIPTION =
-  "Forward TimeIQ a soccer PDF, band email or team-app screenshot and every event lands on your calendar. One booking link for all your calendars, and your open times in any time zone. Your first 7 meetings are free, then $19/year founder price for the first 100 subscribers.";
+  "TimeIQ is the AI for scheduling. Say “lunch with Sam Friday” and it’s booked, invites sent. One booking link checks Google, Outlook and iCloud, so you’re never double-booked. Your first 7 meetings are free, then $19 a year.";
 
 // Geist Mono only sets small labels below the fold, so it isn't preloaded: the hero image gets the bandwidth first.
 const GeistMono = localFont({
@@ -25,7 +25,7 @@ const GeistMono = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "TimeIQ - Forward any schedule. It's on your calendar.",
+  title: "TimeIQ - Meetings that book themselves. Just say the word.",
   description: DESCRIPTION,
   icons: {
     icon: [
@@ -38,20 +38,20 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE,
     siteName: "TimeIQ",
-    title: "TimeIQ - Forward any schedule. It's on your calendar.",
+    title: "TimeIQ - Meetings that book themselves. Just say the word.",
     description: DESCRIPTION,
     images: [
       {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "TimeIQ: all your calendars, one booking link",
+        alt: "TimeIQ: meetings that book themselves. Just say the word.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "TimeIQ - Forward any schedule. It's on your calendar.",
+    title: "TimeIQ - Meetings that book themselves. Just say the word.",
     description: DESCRIPTION,
     images: ["/og.png"],
   },

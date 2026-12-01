@@ -15,7 +15,7 @@ Commands (run from backend/ with .venv/bin/python):
     scripts/meta_ads.py report [--days 7]           per-ad spend, clicks, CTR, CPC, purchases, cost per purchase
     scripts/meta_ads.py pause <ad_id> | resume <ad_id>
     scripts/meta_ads.py add-ad --image path --name N --headline H --body B [--live]
-    scripts/meta_ads.py retarget-signup --snapshot path [--apply]  preview or update the four active signup ads
+    scripts/meta_ads.py retarget-signup --snapshot path [--refresh] [--apply]  preview or update the four active signup ads
 
 Creative copy lives in CREATIVES below and mirrors docs/marketing/2026-09-facebook-founder-campaign.md.
 """
@@ -485,8 +485,8 @@ def cmd_add_ad(args: argparse.Namespace) -> None:
     print("ad", create_ad(adset["id"], spec, args.live), args.name)
 
 
-def signup_creative(creative: dict) -> dict:
-    """Copy the current link creative, changing only its two destination paths."""
+def signup_creative(creative: dict, path: str = "/sign-up", image_hash: str | None = None) -> dict:
+    """Copy the current link creative, changing only its two destination paths (and, if given, its image)."""
     if creative.get("asset_feed_spec"):
         die("dynamic creatives need a separate review; nothing changed")
     payload = {key: deepcopy(creative[key]) for key in (
@@ -501,7 +501,10 @@ def signup_creative(creative: dict) -> dict:
         parts = urlsplit(container.get(key, ""))
         if parts.scheme != "https" or parts.netloc != "timeiq.app" or parts.path not in ("", "/", "/sign-up"):
             die("unexpected ad destination; nothing changed")
-        container[key] = urlunsplit(parts._replace(path="/sign-up"))
+        container[key] = urlunsplit(parts._replace(path=path))
+    if image_hash:
+        link.pop("picture", None)
+        link["image_hash"] = image_hash
     payload["name"] = f"{creative.get('name', 'TimeIQ')[:90]} signup"
     return payload
 
@@ -521,7 +524,9 @@ def cmd_retarget_signup(args: argparse.Namespace) -> None:
         if (ad.get("name") != name or ad.get("campaign_id") != CAMPAIGN_ID
                 or ad.get("adset_id") != SIGNUP_ADSET_ID or ad.get("status") != "ACTIVE"):
             die(f"{ad_id} changed; nothing changed")
-        payload = signup_creative(ad["creative"])
+        # --refresh: the re-rendered image and the homepage, where sign-up now lives in the hero.
+        payload = (signup_creative(ad["creative"], "/", upload_image(next(c["image"] for c in CREATIVES if c["name"] == name)))
+                   if args.refresh else signup_creative(ad["creative"]))
         ads.append(ad)
         if payload["object_story_spec"] != ad["creative"]["object_story_spec"]:
             plans.append((ad, payload))
@@ -572,6 +577,7 @@ def main() -> None:
     p = sub.add_parser("retarget-signup")
     p.add_argument("--snapshot", required=True)
     p.add_argument("--apply", action="store_true")
+    p.add_argument("--refresh", action="store_true", help="also swap in the re-rendered image and land on the homepage")
     p.set_defaults(fn=cmd_retarget_signup)
     args = ap.parse_args()
     args.fn(args)

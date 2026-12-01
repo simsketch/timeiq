@@ -20,6 +20,14 @@ if "--free" in sys.argv:  # only the live free-to-start set; leaves the paused A
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")
+    if "--og" in sys.argv:  # the site's share image only
+        page = browser.new_page(viewport={"width": 1200, "height": 630})
+        page.goto((HERE / "og.html").as_uri())
+        page.wait_for_load_state("networkidle")
+        page.evaluate("document.fonts.ready")
+        page.locator("#og").screenshot(path=str(HERE.parents[3] / "frontend/public/og.png"))
+        print("frontend/public/og.png")
+        raise SystemExit
     page = browser.new_page(viewport={"width": 1080, "height": 1920})
     jobs = [(k, s, "") for k, s in ADS.items()] + [(k, s, "Free to start") for k, s in FREE.items()]
     for key, slug, pill in jobs:
