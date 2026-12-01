@@ -3,7 +3,7 @@ export type Headline = { id: string; lead: string; accent: string };
 // Each ad's landing headline repeats the promise that ad made. Meta fills
 // utm_content with the ad's name, e.g. "G-all-calendars".
 export const HEADLINES = {
-  default: { id: "calendars-say-it", lead: "Every calendar. One link.", accent: "Zero back-and-forth." },
+  default: { id: "calendars-say-it", lead: "Meetings that book themselves.", accent: "Just say the word." },
   "all-calendars": { id: "all-calendars", lead: "All your calendars.", accent: "One booking link." },
   "no-upsells": { id: "no-upsells", lead: "Scheduling for $19 a year.", accent: "No upsells, ever." },
   "free-meetings": { id: "free-meetings", lead: "Your first 7 meetings", accent: "are on us." },

@@ -1814,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "Alle Kalender. Ein Link.",
-      "accent": "Null Hin und Her."
+      "lead": "Termine, die sich selbst buchen.",
+      "accent": "Sag einfach Bescheid."
     },
     "vibe-scheduling": {
       "lead": "Termine einfach ansagen.",

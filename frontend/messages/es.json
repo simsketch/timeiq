@@ -1814,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "Todos tus calendarios. Un enlace.",
-      "accent": "Cero idas y vueltas."
+      "lead": "Reuniones que se agendan solas.",
+      "accent": "Solo dilo."
     },
     "vibe-scheduling": {
       "lead": "Agenda con solo pedirlo.",
