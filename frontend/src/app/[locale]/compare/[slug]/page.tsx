@@ -31,8 +31,8 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
       <div className="container mx-auto px-6 pb-20 pt-8 lg:px-10">
         <Link href="/compare" className="text-sm text-muted-foreground hover:text-foreground">← All comparisons</Link>
         <header className="mt-6 max-w-3xl">
-          <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground">TimeIQ vs {c.name}</div>
-          <h1 className="mt-3 font-display text-4xl leading-[1.08] tracking-[-0.025em] sm:text-5xl text-balance">{c.headline}</h1>
+          <div className="text-sm font-medium text-[#b34409]">TimeIQ vs {c.name}</div>
+          <h1 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-[-0.035em] first-letter:uppercase sm:text-5xl text-balance">{c.headline}</h1>
           <p className="mt-5 text-lg text-muted-foreground text-pretty">{c.summary}</p>
         </header>
 
