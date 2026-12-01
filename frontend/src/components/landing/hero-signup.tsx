@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, CalendarCheck, Link2, Mic } from "lucide-react";
+import { ArrowRight, Mic, ShieldCheck, Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 // Sign up right in the hero: why it's worth it, then the form. The plain form paints with the
@@ -26,7 +26,7 @@ export function HeroSignUp() {
       <h2 className="text-[20px] sm:text-[22px] font-semibold leading-tight tracking-[-0.025em] text-balance">{t("signup.title")}</h2>
       <p className="mt-1.5 text-[13px] font-semibold text-[#b84705]">{t("signup.offer")}</p>
       <ul className="ch-why mt-4 space-y-3">
-        {([["why3", Mic], ["why1", CalendarCheck], ["why2", Link2]] as const).map(([k, Icon]) => (
+        {([["why3", Mic], ["why1", ShieldCheck], ["why2", Timer]] as const).map(([k, Icon]) => (
           <li key={k} className="flex gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff1e6] text-[#c2410c]"><Icon className="h-[18px] w-[18px]" aria-hidden /></span>
             <span className="min-w-0">

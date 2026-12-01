@@ -1583,14 +1583,14 @@
       "signup": {
         "emailLabel": "Geschäftliche E-Mail",
         "emailPlaceholder": "du@firma.de",
-        "title": "Eine KI, die deine Termine bucht",
+        "title": "Jeden Termin mit einem Satz buchen",
         "offer": "7 Termine gratis · Keine Karte · In 2 Minuten startklar",
-        "why1": "Nie wieder doppelt gebucht",
-        "why2": "Schluss mit „Wann passt es dir?“-Mails",
-        "why3": "Sag es, und es ist gebucht",
-        "why1Sub": "Google, Outlook und iCloud, jedes Mal geprüft",
-        "why2Sub": "Ein Link, der nur deine echte freie Zeit zeigt",
-        "why3Sub": "„Lunch mit Sam am Freitag“ → gebucht"
+        "why1": "Jeder Kalender, geschützt",
+        "why2": "Jede Woche Stunden zurück",
+        "why3": "Sag es. Es steht im Kalender.",
+        "why1Sub": "Google, Outlook und iCloud vor jeder Buchung geprüft",
+        "why2Sub": "Echte freie Zeit in einem Link. Schluss mit Mail-Pingpong.",
+        "why3Sub": "„Lunch mit Sam am Freitag“ → gebucht, Einladungen raus"
       }
     },
     "ask": {

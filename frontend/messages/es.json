@@ -1583,14 +1583,14 @@
       "signup": {
         "emailLabel": "Correo de trabajo",
         "emailPlaceholder": "tu@empresa.com",
-        "title": "Una IA que agenda tus reuniones",
+        "title": "Agenda cualquier reunión con una frase",
         "offer": "7 reuniones gratis · Sin tarjeta · Listo en 2 minutos",
-        "why1": "Nunca más reservas duplicadas",
-        "why2": "Adiós a los correos de “¿cuándo te viene bien?”",
-        "why3": "Dilo y queda agendado",
-        "why1Sub": "Google, Outlook e iCloud, revisados siempre",
-        "why2Sub": "Un enlace que solo muestra cuándo estás libre",
-        "why3Sub": "“Almuerzo con Sam el viernes” → agendado"
+        "why1": "Todos tus calendarios, protegidos",
+        "why2": "Horas libres cada semana",
+        "why3": "Dilo. Ya está en tu calendario.",
+        "why1Sub": "Google, Outlook e iCloud revisados antes de cada reserva",
+        "why2Sub": "Tu tiempo libre real en un enlace. Adiós a los correos.",
+        "why3Sub": "“Almuerzo con Sam el viernes” → agendado, invitaciones enviadas"
       }
     },
     "ask": {

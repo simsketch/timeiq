@@ -1583,14 +1583,14 @@
       "signup": {
         "emailLabel": "Work email",
         "emailPlaceholder": "you@company.com",
-        "title": "An AI that books your meetings",
+        "title": "Book any meeting in one sentence",
         "offer": "7 meetings free · No credit card · 2-minute setup",
-        "why1": "Never double-booked again",
-        "why2": "No more “what time works?” emails",
-        "why3": "Say it, and it’s booked",
-        "why1Sub": "Google, Outlook and iCloud, checked every time",
-        "why2Sub": "One link that only shows when you’re truly free",
-        "why3Sub": "“Lunch with Sam Friday” → booked and invited"
+        "why1": "Every calendar, guarded",
+        "why2": "Hours back every week",
+        "why3": "Say it. It’s on the calendar.",
+        "why1Sub": "Google, Outlook and iCloud checked before anything is booked",
+        "why2Sub": "Real free time on one link. Email ping-pong ends.",
+        "why3Sub": "“Lunch with Sam Friday” → booked, invites sent"
       }
     },
     "ask": {
