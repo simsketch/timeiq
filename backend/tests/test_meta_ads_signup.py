@@ -34,6 +34,15 @@ def test_signup_copy_preserves_assets_tracking_and_opt_outs(creative):
     assert payload["url_tags"] == "existing=tracking"
 
 
+def test_refresh_swaps_image_and_lands_on_homepage_keeping_copy(creative):
+    payload = meta_ads.signup_creative(creative, "/", "new-image")
+    link = payload["object_story_spec"]["link_data"]
+    assert link["image_hash"] == "new-image"
+    assert link["link"] == link["call_to_action"]["value"]["link"] == "https://timeiq.app/?utm_source=facebook&utm_content={{ad.name}}"
+    assert (link["message"], link["name"]) == ("Original copy", "Original headline")
+    assert payload["url_tags"] == "existing=tracking"
+
+
 @pytest.mark.parametrize("url", ["https://other.app/", "https://timeiq.app@other.app/", "http://timeiq.app/", "https://timeiq.app/book/private"])
 def test_unexpected_destinations_fail_closed(creative, url):
     creative["object_story_spec"]["link_data"]["link"] = url

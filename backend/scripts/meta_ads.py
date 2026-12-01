@@ -526,7 +526,7 @@ def cmd_retarget_signup(args: argparse.Namespace) -> None:
             die(f"{ad_id} changed; nothing changed")
         # --refresh: the re-rendered image and the homepage, where sign-up now lives in the hero.
         payload = (signup_creative(ad["creative"], "/", upload_image(next(c["image"] for c in CREATIVES if c["name"] == name)))
-                   if args.refresh else signup_creative(ad["creative"]))
+                   if getattr(args, "refresh", False) else signup_creative(ad["creative"]))
         ads.append(ad)
         if payload["object_story_spec"] != ad["creative"]["object_story_spec"]:
             plans.append((ad, payload))
