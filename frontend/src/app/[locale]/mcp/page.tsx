@@ -81,7 +81,7 @@ export default async function McpPage() {
               <a href="#setup" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
                 {t("connect")} <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
-              <Link href="/sign-up" className="inline-flex min-h-12 items-center justify-center rounded-full border border-foreground/15 bg-white/60 px-6 text-sm font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{t("signUp")}</Link>
+              <Link href="/#start" className="inline-flex min-h-12 items-center justify-center rounded-full border border-foreground/15 bg-white/60 px-6 text-sm font-medium hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{t("signUp")}</Link>
             </div>
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{t("worksWith")}</p>
           </div>

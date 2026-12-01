@@ -1582,8 +1582,7 @@
       },
       "signup": {
         "emailLabel": "Work email",
-        "emailPlaceholder": "you@company.com",
-        "google": "Continue with Google"
+        "emailPlaceholder": "you@company.com"
       }
     },
     "ask": {

@@ -34,7 +34,7 @@ export function HeaderAuthLinks({ onDark = false }: { onDark?: boolean }) {
       <a href="/sign-in">
         <Button variant="ghost" className={onDark ? "px-2 text-[#b6b5b5] hover:bg-transparent hover:text-white sm:px-4" : undefined}>{t("signIn")}</Button>
       </a>
-      <a href="/sign-up">
+      <a href="/#start">
         <Button variant="default" className={onDark ? PILL : undefined}>
           {t("startFree")}
           {/* Hidden on phones so longer translations still fit beside Sign in. */}

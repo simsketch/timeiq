@@ -86,7 +86,7 @@ function FreeCard({ signedIn, headline }: { signedIn: boolean; headline?: string
             <ArrowRight className="h-4 w-4" />
           </a>
         ) : (
-          <Link href="/sign-up" className="gap-2" onClick={() => track("Lead", { ...(headline && { content_name: headline }) })}>
+          <Link href="/#start" className="gap-2" onClick={() => track("Lead", { ...(headline && { content_name: headline }) })}>
             {t("startFree")}
             <ArrowRight className="h-4 w-4" />
           </Link>

@@ -51,7 +51,10 @@ export function HeroAsk() {
     if (!ask) { box.current?.focus(); return; }
     rec.current?.stop();
     savePendingAsk(ask);
-    window.location.href = hasSessionCookie() ? "/dashboard" : "/sign-up";
+    if (hasSessionCookie()) { window.location.href = "/dashboard"; return; }
+    // Not signed in: the request waits in storage while they sign up just below; the dashboard answers it.
+    document.getElementById("start")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    document.querySelector<HTMLInputElement>("#start input[type=email], #start input[name=emailAddress]")?.focus({ preventScroll: true });
   }
 
   function toggleMic() {
@@ -61,7 +64,7 @@ export function HeroAsk() {
   }
 
   return (
-    <div className="mt-5 w-full max-w-[29rem] sm:mt-7">
+    <div className="ch-ask mt-5 w-full max-w-[29rem] sm:mt-7">
       <form
         onSubmit={(e) => { e.preventDefault(); go(text); }}
         className={`flex items-center gap-1.5 rounded-2xl border bg-white/85 p-1.5 pl-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur transition ${listening ? "border-[#f2690d] ring-2 ring-[#f2690d]/25" : "border-black/10 focus-within:border-black/30"}`}

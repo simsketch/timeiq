@@ -82,7 +82,7 @@ export function LandingPage({ headline: source, hero = "clock" }: { headline: He
               </p>
               <div className="reveal reveal-3 mt-9 flex flex-wrap justify-center gap-3">
                 <Link
-                  href="/sign-up"
+                  href="/#start"
                   className="inline-flex h-12 items-center rounded-md bg-white px-6 text-[15px] font-medium text-[#0a0a0a] transition-colors hover:bg-white/85"
                 >
                   Start free

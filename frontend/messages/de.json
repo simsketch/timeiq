@@ -1582,8 +1582,7 @@
       },
       "signup": {
         "emailLabel": "Geschäftliche E-Mail",
-        "emailPlaceholder": "du@firma.de",
-        "google": "Weiter mit Google"
+        "emailPlaceholder": "du@firma.de"
       }
     },
     "ask": {

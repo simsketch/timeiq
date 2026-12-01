@@ -22,7 +22,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <Link href="/blog" className="px-2 py-1 text-muted-foreground hover:text-foreground">{t("blog")}</Link>
           <Link href="/mcp" className="hidden px-2 py-1 text-muted-foreground hover:text-foreground lg:inline">{t("assistants")}</Link>
           <Link href="/pricing" className="hidden px-2 py-1 text-muted-foreground hover:text-foreground sm:inline">{t("pricing")}</Link>
-          <Link href="/sign-up" className="hidden sm:inline">
+          <Link href="/#start" className="hidden sm:inline">
             <Button size="sm">{t("startFree")}</Button>
           </Link>
         </nav>
@@ -58,7 +58,7 @@ export function TimeIQCta({ heading, body }: { heading?: string; body?: string }
         <p className="mt-4 text-white/75 text-pretty">
           {body ?? t("body")}
         </p>
-        <Link href="/sign-up" className="mt-7 inline-block">
+        <Link href="/#start" className="mt-7 inline-block">
           <Button variant="aurora" size="lg">
             {t("button")}
             <ArrowRight className="h-4 w-4" />
