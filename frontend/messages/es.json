@@ -1206,7 +1206,14 @@
       "perMeeting": "Costo por reunión",
       "perYear": "Costo al año",
       "peopleHours": "Horas-persona al año",
-      "savings": "Reducirla a 30 min ahorra"
+      "savings": "Reducirla a 30 min ahorra",
+      "reportTitle": "Recibe el informe completo por correo",
+      "reportBody": "Tus números y cinco formas de reducir el costo. Gratis.",
+      "reportEmail": "Tu correo",
+      "reportButton": "Enviar mi informe",
+      "reportSent": "Enviado. Revisa tu bandeja.",
+      "reportError": "No se pudo enviar. Inténtalo en un minuto.",
+      "reportFine": "También te enviaremos algún consejo de agenda. Puedes darte de baja cuando quieras."
     },
     "overlap": {
       "remove": "Quitar {zone}",

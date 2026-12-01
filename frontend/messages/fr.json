@@ -1206,7 +1206,14 @@
       "perMeeting": "Coût par réunion",
       "perYear": "Coût par an",
       "peopleHours": "Heures-personnes par an",
-      "savings": "La réduire à 30 min économise"
+      "savings": "La réduire à 30 min économise",
+      "reportTitle": "Recevez le rapport complet par e-mail",
+      "reportBody": "Vos chiffres, et cinq façons de réduire la facture. Gratuit.",
+      "reportEmail": "Votre e-mail",
+      "reportButton": "Envoyer mon rapport",
+      "reportSent": "Envoyé. Vérifiez votre boîte.",
+      "reportError": "Envoi impossible. Réessayez dans une minute.",
+      "reportFine": "Nous enverrons aussi quelques conseils de planification. Désabonnement à tout moment."
     },
     "overlap": {
       "remove": "Retirer {zone}",

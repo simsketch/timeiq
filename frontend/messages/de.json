@@ -1206,7 +1206,14 @@
       "perMeeting": "Kosten pro Meeting",
       "perYear": "Kosten pro Jahr",
       "peopleHours": "Personenstunden pro Jahr",
-      "savings": "Verkürzt auf 30 Min. spart"
+      "savings": "Verkürzt auf 30 Min. spart",
+      "reportTitle": "Den ganzen Bericht per E-Mail",
+      "reportBody": "Ihre Zahlen und fünf Wege, die Kosten zu senken. Kostenlos.",
+      "reportEmail": "Ihre E-Mail",
+      "reportButton": "Bericht senden",
+      "reportSent": "Gesendet. Schauen Sie ins Postfach.",
+      "reportError": "Senden fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
+      "reportFine": "Wir senden auch gelegentlich Planungstipps. Abmelden jederzeit möglich."
     },
     "overlap": {
       "remove": "{zone} entfernen",

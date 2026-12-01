@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
-import { POSTS } from "@/components/blog/posts";
+import { publishedPosts } from "@/components/blog/posts";
 import { TOOLS } from "@/components/tools/registry";
 import { COMPETITORS } from "@/components/compare/competitors";
 
 const SITE = "https://timeiq.app";
+
+// Hourly, so each day's scheduled blog post is listed on its day.
+export const revalidate = 3600;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -15,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/compare`, changeFrequency: "monthly", priority: 0.7 },
     ...COMPETITORS.map((c) => ({ url: `${SITE}/compare/${c.slug}`, changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: `${SITE}/blog`, changeFrequency: "weekly", priority: 0.7 },
-    ...POSTS.map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: p.date, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...publishedPosts().map((p) => ({ url: `${SITE}/blog/${p.slug}`, lastModified: p.date, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${SITE}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];

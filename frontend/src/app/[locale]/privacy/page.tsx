@@ -7,7 +7,7 @@ export const metadata = {
   description: "What TimeIQ collects, why, and how to remove it.",
 };
 
-const UPDATED = "November 26, 2026";
+const UPDATED = "December 1, 2026";
 const CONTACT = "simsketch@gmail.com";
 
 export default function PrivacyPage() {
@@ -45,6 +45,7 @@ export default function PrivacyPage() {
               <li><strong>Calendar data.</strong> If you connect a calendar, we store event start and end times, and titles where available, so we can show accurate availability and suggest time entries. We never write to your calendar without an action you take.</li>
               <li><strong>Bookings.</strong> When someone books time with you, we store their name, email, and any details they enter in the booking form, and we email both of you a confirmation.</li>
               <li><strong>Time and invoicing data.</strong> Clients, hourly rates, time entries, and invoices you create. Invoices you send are emailed to your client and available at a private link you control.</li>
+              <li><strong>Free reports.</strong> If you ask us to email you a free report, such as the meeting cost report, we store your email address, the numbers you entered, and a one-way hash of your IP address to limit abuse. We email you the report and the occasional scheduling tip. Every email has a one-click unsubscribe link.</li>
               <li><strong>Payment.</strong> Subscriptions are processed by Stripe. We store your Stripe customer and subscription identifiers and status. We never see or store your card number.</li>
               <li><strong>Usage.</strong> Standard server logs, and analytics from Google Analytics and, where enabled, the Meta Pixel, used to understand traffic and measure advertising. These may set cookies. We also retain campaign labels from your first tagged ad visit in browser storage for up to 30 days, and associate them with a new account to measure which ads bring sign-ups. We do not store the full referring URL for this attribution.</li>
             </ul>

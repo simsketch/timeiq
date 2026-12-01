@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { NumberField, Panel, Result, useNumbers } from "./ui";
 
@@ -19,6 +19,24 @@ export function MeetingCostCalculator() {
   const perMeeting = hourly * people * (minutes / 60);
   const yearly = perMeeting * perWeek * 50;
   const hoursYear = people * (minutes / 60) * perWeek * 50;
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  // The lead magnet: the same numbers, emailed with tips (backend/app/routers/leads.py).
+  async function sendReport(e: FormEvent) {
+    e.preventDefault();
+    setState("sending");
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ""}/api/leads`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, source: "meeting-cost", meeting: { people, salary, minutes, per_week: perWeek, overhead } }),
+      });
+      setState(res.ok ? "sent" : "error");
+    } catch {
+      setState("error");
+    }
+  }
 
   return (
     <Panel>
@@ -35,6 +53,36 @@ export function MeetingCostCalculator() {
         <Result label={t("peopleHours")} value={num(hoursYear)} />
         <Result label={t("savings")} value={minutes > 30 ? u("perYearSuffix", { amount: money(yearly * (1 - 30 / minutes)) }) : "—"} />
       </div>
+      <form id="report" onSubmit={sendReport} className="mt-6 scroll-mt-28 rounded-2xl border bg-background p-5">
+        <div className="font-semibold tracking-tight">{t("reportTitle")}</div>
+        <p className="mt-1 text-sm text-muted-foreground">{t("reportBody")}</p>
+        {state === "sent" ? (
+          <p className="mt-4 text-sm font-medium text-[#b34409]" role="status">{t("reportSent")}</p>
+        ) : (
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <label className="sr-only" htmlFor="report-email">{t("reportEmail")}</label>
+            <input
+              id="report-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t("reportEmail")}
+              className="h-11 flex-1 rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-[#f26a1b]/40"
+            />
+            <button
+              type="submit"
+              disabled={state === "sending"}
+              className="h-11 rounded-full bg-[#f26a1b] px-5 text-sm font-semibold text-white transition hover:bg-[#d95c12] disabled:opacity-60"
+            >
+              {t("reportButton")}
+            </button>
+          </div>
+        )}
+        {state === "error" && <p className="mt-2 text-sm text-red-600" role="alert">{t("reportError")}</p>}
+        <p className="mt-3 text-xs text-muted-foreground">{t("reportFine")}</p>
+      </form>
     </Panel>
   );
 }

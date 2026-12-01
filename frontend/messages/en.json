@@ -1206,7 +1206,14 @@
       "perMeeting": "Cost per meeting",
       "perYear": "Cost per year",
       "peopleHours": "People-hours per year",
-      "savings": "Cutting it to 30 min saves"
+      "savings": "Cutting it to 30 min saves",
+      "reportTitle": "Get the full report by email",
+      "reportBody": "Your numbers, plus five ways to cut the bill. Free.",
+      "reportEmail": "Your email",
+      "reportButton": "Email my report",
+      "reportSent": "Sent. Check your inbox.",
+      "reportError": "Couldn't send it. Try again in a minute.",
+      "reportFine": "We'll also send the occasional scheduling tip. Unsubscribe any time."
     },
     "overlap": {
       "remove": "Remove {zone}",

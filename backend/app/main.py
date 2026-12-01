@@ -45,6 +45,7 @@ from app.routers import (
     google_auth,
     microsoft_auth,
     invoices,
+    leads,
     oauth,
     public,
     time_entries,
@@ -111,6 +112,7 @@ app.include_router(invoices.public_router)  # before public.router: see invoices
 app.include_router(google_auth.router)
 app.include_router(microsoft_auth.router)
 app.include_router(calendar_handoff.router)
+app.include_router(leads.router)
 app.include_router(public.router)
 app.include_router(cron.router)
 app.include_router(weekly_summary.router)

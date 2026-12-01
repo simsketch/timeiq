@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ENTRIES } from "./entries";
 
 export interface Post {
   slug: string;
@@ -7,12 +8,20 @@ export interface Post {
   description: string;
   date: string; // YYYY-MM-DD
   minutes: number;
+  /** The search this post is written to rank for. */
+  keyword: string;
+  /** Cover image (1200x630, also the share image): /blog/<slug>.webp */
+  image: string;
+  imageAlt: string;
   body: ReactNode;
 }
 
-export const POSTS: Post[] = [
+const ORIGINAL: Post[] = [
   {
     slug: "one-booking-link-for-all-your-calendars",
+    keyword: "booking link",
+    image: "/blog/one-booking-link-for-all-your-calendars.webp",
+    imageAlt: "A single booking link connected to work, family and personal calendars",
     title: "One booking link for all your calendars: how to stop double bookings",
     description:
       "Most double bookings happen because your booking page only sees one calendar. Here's how to connect Google, Outlook and iCloud so people only book when you're really free.",
@@ -72,6 +81,9 @@ export const POSTS: Post[] = [
   },
   {
     slug: "get-kids-sports-schedule-into-your-calendar",
+    keyword: "add sports schedule to calendar",
+    image: "/blog/get-kids-sports-schedule-into-your-calendar.webp",
+    imageAlt: "A family calendar filling with soccer, band and swim practice times",
     title: "Get the kids' sports and band schedules into your calendar without typing them",
     description:
       "Season schedules arrive as PDFs, screenshots and long emails. Here's the fastest way to get every practice and game onto your calendar, and keep clients from booking over them.",
@@ -118,6 +130,9 @@ export const POSTS: Post[] = [
   },
   {
     slug: "share-availability-across-time-zones",
+    keyword: "share availability across time zones",
+    image: "/blog/share-availability-across-time-zones.webp",
+    imageAlt: "Clocks for several cities lined up over a shared calendar week",
     title: "How to share your availability across time zones (without the back-and-forth)",
     description:
       "\"What times work for you?\" turns into five emails when people are in different time zones. Two ways to answer it in one message.",
@@ -165,6 +180,9 @@ export const POSTS: Post[] = [
   },
   {
     slug: "how-much-is-15-an-hour-a-year",
+    keyword: "15 an hour is how much a year",
+    image: "/blog/how-much-is-15-an-hour-a-year.webp",
+    imageAlt: "An hourly wage turning into a yearly salary on a calculator",
     title: "How much is $15 an hour a year? (And $20, $25, $30, part-time and full-time)",
     description:
       "$15 an hour is $31,200 a year full-time and $15,600 at 20 hours a week. A quick table for common rates, and how to work out any rate.",
@@ -207,4 +225,13 @@ export const POSTS: Post[] = [
   },
 ];
 
-export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);
+export const POSTS: Post[] = [...ORIGINAL, ...ENTRIES];
+
+/** Today in New York, YYYY-MM-DD. Posts dated later stay hidden until their day (one a day, see entries/). */
+export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+
+/** Published posts, newest first. Pages using this revalidate hourly, so each day's post appears on its own. */
+export const publishedPosts = (on = today()) =>
+  POSTS.filter((p) => p.date <= on).sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+
+export const postBySlug = (slug: string) => publishedPosts().find((p) => p.slug === slug);
