@@ -4,6 +4,7 @@ Usage (from anywhere): python3 docs/marketing/creatives/src/render.py
 Writes ad-{A,B,C,G,H,I,J}-*-1080.png plus the free-to-start set (FREE) (square) and -1080x1920.png (Reels/Stories) next to this folder.
 Needs the frontend node_modules (Geist font) and system Chrome; Playwright's bundled browser is not required.
 """
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -14,6 +15,8 @@ ADS = {"A": "price-shock", "B": "timesheet", "C": "founder-spots", "G": "all-cal
 # Free-to-start set (2026-11-04): same layouts with a "Free to start" pill, plus the K offer card.
 FREE = {"K": "free-meetings", "G": "all-calendars-free", "I": "cc-timeiq-free", "J": "forward-schedule-free"}
 SIZES = {1080: "1080", 1920: "1080x1920"}
+if "--free" in sys.argv:  # only the live free-to-start set; leaves the paused A-J images as they ran
+    ADS = {}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")

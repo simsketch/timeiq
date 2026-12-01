@@ -11,24 +11,23 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1080px; }
   .ad {
-    position: relative; width: 1080px; overflow: hidden; font-family: "Geist", sans-serif; color: #111827;
+    position: relative; width: 1080px; overflow: hidden; font-family: "Geist", sans-serif; color: #141414;
+    /* Site palette (2026-11-07 brand): soft greys, one warm tangerine glow. */
     background:
-      radial-gradient(900px 700px at 0% 0%, #d8a5f3 0%, transparent 60%),
-      radial-gradient(900px 700px at 100% 10%, #a59cf3 0%, transparent 60%),
-      radial-gradient(1000px 800px at 80% 100%, #8fdcf5 0%, transparent 60%),
-      linear-gradient(160deg, #e9d5ff 0%, #c7d2fe 50%, #bae6fd 100%);
+      radial-gradient(800px 640px at 100% 100%, rgba(242,105,13,.20) 0%, transparent 62%),
+      radial-gradient(900px 700px at 0% 0%, #ffffff 0%, transparent 60%),
+      linear-gradient(160deg, #f4f4f5 0%, #e7e7ea 55%, #dadade 100%);
     padding: 68px 72px;
     display: flex; flex-direction: column;
   }
   .brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 36px; letter-spacing: -0.02em; }
   .brand img { width: 46px; height: 46px; }
   h1 { font-family: "Geist"; font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; }
-  .it { font-family: "Jakarta"; font-style: italic; font-weight: 400; letter-spacing: -0.03em;
-        background: linear-gradient(90deg, #b45ae8 0%, #8b8cf0 45%, #3cc3f2 100%); -webkit-background-clip: text; color: transparent; }
-  .sub { color: #5b6275; font-size: 40px; line-height: 1.4; letter-spacing: -0.01em; }
-  .chip { display: inline-block; background: #0f1220; color: #fff; font-weight: 700; font-size: 31px; padding: 22px 34px; border-radius: 999px; }
-  .pill { background: #6157f0; color: #fff; font-weight: 800; font-size: 44px; padding: 16px 32px; border-radius: 999px; letter-spacing: -0.02em; white-space: nowrap; }
-  .card { border-radius: 40px; box-shadow: 0 40px 80px -30px rgba(40,30,110,.45); }
+  .it { font-family: "Geist"; font-weight: 400; letter-spacing: -0.04em; color: #141414; opacity: .5; }
+  .sub { color: #52525b; font-size: 40px; line-height: 1.4; letter-spacing: -0.01em; }
+  .chip { display: inline-block; background: #141414; color: #fff; font-weight: 700; font-size: 31px; padding: 22px 34px; border-radius: 999px; }
+  .pill { background: #F2690D; color: #fff; font-weight: 800; font-size: 44px; padding: 16px 32px; border-radius: 999px; letter-spacing: -0.02em; white-space: nowrap; }
+  .card { border-radius: 40px; box-shadow: 0 40px 80px -30px rgba(20,20,20,.28); }
   .spacer { flex: 1; }
   /* G: calendar merge */
   .feeds { display: flex; flex-direction: column; gap: 18px; }
@@ -41,26 +40,26 @@
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .day { font-family: "GeistMono"; font-size: 22px; color: #6b7280; text-align: center; padding-bottom: 4px; }
   .slot { height: 56px; border-radius: 12px; font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-  .free { background: #ece9ff; color: #4338ca; }
+  .free { background: #fde7d6; color: #a34410; }
   .busy { color: #fff; }
   /* H: checklist */
   .checks { list-style: none; display: grid; gap: 22px; }
   .checks li { display: flex; gap: 22px; align-items: flex-start; font-size: 40px; line-height: 1.25; font-weight: 600; letter-spacing: -0.015em; }
   .checks li::before { content: ""; flex: none; width: 44px; height: 44px; margin-top: 2px; border-radius: 50%;
-    background: #6157f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/26px no-repeat; }
+    background: #F2690D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/26px no-repeat; }
   .checks small { display: block; font-size: 29px; font-weight: 400; color: #5b6275; margin-top: 6px; letter-spacing: -0.005em; }
   /* I, J: email thread */
   .mail { background: rgba(255,255,255,.9); border-radius: 30px; padding: 30px 34px; font-size: 32px; line-height: 1.4; }
-  .mail.agent { background: #fff; border: 3px solid #c9c4ff; }
+  .mail.agent { background: #fff; border: 3px solid #f6c9a6; }
   .mail .meta { font-family: "GeistMono"; font-size: 22px; color: #6b7280; margin-bottom: 12px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
   .mail .who { font-family: "Geist"; font-weight: 700; color: #111827; font-size: 25px; }
-  .mail.agent .who { color: #5146e5; }
-  .cc { background: #ece9ff; color: #4338ca; border-radius: 999px; padding: 4px 16px; font-family: "Geist"; font-weight: 700; font-size: 22px; }
+  .mail.agent .who { color: #b84705; }
+  .cc { background: #fde7d6; color: #a34410; border-radius: 999px; padding: 4px 16px; font-family: "Geist"; font-weight: 700; font-size: 22px; }
   .opt { display: block; border: 2px solid #e5e7eb; border-radius: 18px; padding: 16px 22px; margin-top: 12px; font-weight: 700; font-size: 30px; }
-  .opt.on { background: #0f1220; border-color: #0f1220; color: #fff; }
+  .opt.on { background: #141414; border-color: #141414; color: #fff; }
   .done { display: inline-flex; align-items: center; gap: 14px; background: #ecfdf5; color: #047857; border-radius: 999px; padding: 16px 30px; font-weight: 700; font-size: 30px; }
   .ev { display: flex; gap: 18px; align-items: center; background: #fff; border-radius: 20px; padding: 18px 24px; font-size: 29px; font-weight: 600; margin-top: 12px; }
-  .ev b { width: 14px; align-self: stretch; border-radius: 8px; background: #ec4899; flex: none; }
+  .ev b { width: 14px; align-self: stretch; border-radius: 8px; background: #16a34a; flex: none; }
   .ev small { margin-left: auto; font-family: "GeistMono"; font-size: 23px; color: #6b7280; font-weight: 500; }
 </style>
 </head>
@@ -163,12 +162,16 @@ T.J = `${brand}
   <div class="spacer"></div>${tall ? '<p class="sub" style="text-align:center">PDFs, screenshots, or the coach&rsquo;s email. All work.</p><div class="spacer"></div>' : ""}`;
 // K: the free-to-start offer that replaced founder pricing on 2026-11-02.
 T.K = `${brand}<div class="spacer"></div>
-  <h1 style="font-size:${tall ? 200 : 176}px">7 meetings</h1>
-  <h1 class="it" style="font-size:${tall ? 170 : 150}px;margin-top:10px">on us.</h1>
+  <h1 style="font-size:${tall ? 158 : 176}px;white-space:nowrap">7 meetings</h1>
+  <h1 class="it" style="font-size:${tall ? 140 : 150}px;margin-top:10px">on us.</h1>
   <p class="sub" style="margin-top:56px">One booking link across every calendar.<br>No card to start. Then $19 a year.</p>
   <div style="margin-top:${tall ? 90 : 64}px"><span class="chip">Start free at timeiq.app</span></div>
   <div class="spacer"></div>${tall ? '<div class="spacer"></div>' : ""}`;
 el.innerHTML = T[q.get("ad") || "A"];
+if ((q.get("ad") || "A") === "K") {
+  const poster = tall ? "../../../../frontend/public/clock/poster-portrait-1320.webp" : "../../../../frontend/public/clock/poster-2880.webp";
+  el.style.background = `linear-gradient(90deg, rgba(236,236,239,.96) 0%, rgba(236,236,239,.86) ${tall ? 62 : 42}%, rgba(236,236,239,0) ${tall ? 100 : 70}%), url(${poster}) ${tall ? "center top" : "68% center"}/cover`;
+}
 </script>
 </body>
 </html>
