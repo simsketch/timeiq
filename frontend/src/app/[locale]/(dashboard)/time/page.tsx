@@ -467,8 +467,30 @@ export default function TimePage() {
         added.push(created);
       }
       setSavedRows((p) => [...p, ...added.filter((a) => !p.some((r) => r.id === a.id))]);
+      // Last week's hours land on the same weekday, only in cells this week left empty.
+      const filled = new Set(entries.map((e) => `${rowKey(e.client_id, e.description)}|${e.entry_date}`));
+      const copies = new Map<string, { client_id: string; description: string; entry_date: string; hours: number }>();
+      for (const e of prev) {
+        const date = iso(addWeeks(new Date(`${e.entry_date}T12:00:00`), 1));
+        const cell = `${rowKey(e.client_id, e.description)}|${date}`;
+        if (filled.has(cell)) continue;
+        const c = copies.get(cell) ?? { client_id: e.client_id, description: e.description, entry_date: date, hours: 0 };
+        c.hours = Math.min(24, c.hours + Number(e.hours));
+        copies.set(cell, c);
+      }
+      const toCopy = [...copies.values()].filter((c) => c.hours > 0);
+      if (toCopy.length) {
+        await apiFetch("/api/time-entries/bulk", {
+          method: "POST",
+          headers: authHeaders(token),
+          body: JSON.stringify({ entries: toCopy.map((c) => ({ ...c, hours: c.hours.toFixed(2) })) }),
+        });
+        await load(true);
+      }
+      const hours = toCopy.reduce((n, c) => n + c.hours, 0);
       toast({
-        title: added.length ? t("copiedRows", { count: added.length }) : t("nothingToCopy"),
+        title: hours ? t("copiedHours", { hours: fmtHm(hours) })
+          : added.length ? t("copiedRows", { count: added.length }) : t("nothingToCopy"),
       });
     } catch (e: any) {
       toast({ title: t("copyFailed"), description: e.message, variant: "destructive" });

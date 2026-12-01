@@ -2094,6 +2094,7 @@
     "deleteFailed": "Delete failed",
     "copiedRows": "{count, plural, one {Copied # row from last week} other {Copied # rows from last week}}",
     "nothingToCopy": "Nothing new to copy from last week",
+    "copiedHours": "Copied {hours} from last week",
     "copyFailed": "Copy failed",
     "loading": "Loading timesheet",
     "title": "Timesheet",

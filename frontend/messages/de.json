@@ -2094,6 +2094,7 @@
     "deleteFailed": "Löschen fehlgeschlagen",
     "copiedRows": "{count, plural, one {# Zeile aus letzter Woche kopiert} other {# Zeilen aus letzter Woche kopiert}}",
     "nothingToCopy": "Nichts Neues aus letzter Woche zu kopieren",
+    "copiedHours": "{hours} aus der letzten Woche kopiert",
     "copyFailed": "Kopieren fehlgeschlagen",
     "loading": "Zeiterfassung wird geladen",
     "title": "Zeiterfassung",

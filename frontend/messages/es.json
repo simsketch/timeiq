@@ -2094,6 +2094,7 @@
     "deleteFailed": "No se pudo eliminar",
     "copiedRows": "{count, plural, one {Se copió # fila de la semana pasada} other {Se copiaron # filas de la semana pasada}}",
     "nothingToCopy": "No hay nada nuevo que copiar de la semana pasada",
+    "copiedHours": "Se copiaron {hours} de la semana pasada",
     "copyFailed": "No se pudo copiar",
     "loading": "Cargando hoja de horas",
     "title": "Hoja de horas",
