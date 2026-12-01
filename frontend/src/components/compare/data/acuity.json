@@ -1,0 +1,188 @@
+{
+ "name": "Acuity Scheduling",
+ "pricing": "Starter $16/mo billed annually ($20 monthly), Standard $27/mo annually ($34 monthly), Premium $55/mo annually ($69 monthly); Enterprise by quote; 7-day free trial, no free plan.",
+ "pricingUrl": "https://acuityscheduling.com/signup.php",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Branded booking page shared as a link or QR code",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "eventTypes": {
+   "mark": "no",
+   "note": "No free plan; custom appointment types on all paid plans",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Buffer time between sessions",
+   "source": "https://acuityscheduling.com/features/online-booking"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Minimum hours' notice, max days ahead, and daily booking caps",
+   "source": "https://help.acuityscheduling.com/hc/en-us/articles/27141282369037-Limit-when-clients-can-book-edit-or-cancel-their-appointments"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Intake forms with custom questions",
+   "source": "https://acuityscheduling.com/features/online-booking"
+  },
+  "reminders": {
+   "mark": "yes",
+   "note": "Email on all plans; SMS reminders from Standard up",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "payments": {
+   "mark": "yes",
+   "note": "Stripe, Square, PayPal, Venmo on all paid plans; deposits, packages on Standard+",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Embed on your own site or a Squarespace site",
+   "source": "https://acuityscheduling.com/features/online-booking"
+  },
+  "whiteLabel": {
+   "mark": "yes",
+   "note": "Removing \"Powered by\" branding needs Premium ($55/mo annual)",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "videoLinks": {
+   "mark": "partial",
+   "note": "Unique links for Zoom, Google Meet, GoToMeeting; no Microsoft Teams mentioned",
+   "source": "https://acuityscheduling.com/learn/connect-video-conferencing"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "Two-way sync blocks busy times",
+   "source": "https://acuityscheduling.com/features/calendar-management"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Outlook, Office 365, Exchange, Outlook.com",
+   "source": "https://acuityscheduling.com/learn/sync-with-third-party-calendars"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Two-way; share all iCloud calendars into one synced calendar",
+   "source": "https://acuityscheduling.com/features/calendar-management"
+  },
+  "icsFeeds": {
+   "mark": "no",
+   "note": "No mention found of reading busy times from an iCal URL",
+   "source": "https://acuityscheduling.com/learn/sync-with-third-party-calendars"
+  },
+  "calCount": {
+   "mark": "partial",
+   "note": "One sync per calendar service per user (e.g. one Google, one iCloud)",
+   "source": "https://help.acuityscheduling.com/hc/articles/16676868807181"
+  },
+  "combinedFeed": {
+   "mark": "partial",
+   "note": "One-way iCal feed of Acuity appointments only, not your other calendars",
+   "source": "https://help.acuityscheduling.com/hc/articles/31542496676365"
+  },
+  "aiChat": {
+   "mark": "partial",
+   "note": "AI Booking Assistant is a client-facing chatbot, Premium only",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "emailAgent": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "mcp": {
+   "mark": "no",
+   "note": "No official MCP server found; third-party connectors only",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "groupScheduling": {
+   "mark": "partial",
+   "note": "Group classes and workshops; no cross-invitee free-time finder",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "recurring": {
+   "mark": "yes",
+   "note": "Recurring appointments and sessions",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "polls": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "roundRobin": {
+   "mark": "partial",
+   "note": "\"Any Available\" pooling: fewest bookings that day or alphabetical",
+   "source": "https://help.acuityscheduling.com/hc/articles/16676903042829"
+  },
+  "routing": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://acuityscheduling.com/features"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Staff calendars: up to 6 on Standard, 36 on Premium",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "freePlan": {
+   "mark": "no",
+   "note": "No free plan; 7-day trial, no card needed",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "Admin app plus a separate client booking app",
+   "source": "https://apps.apple.com/us/app/-/id1179146771"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "Admin app on Google Play, included with every plan",
+   "source": "https://acuityscheduling.com/features/mobile-app"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "Scheduling page in 12 languages (help FAQ; older article lists 6)",
+   "source": "https://help.acuityscheduling.com/hc/articles/16676930385933"
+  }
+ },
+ "glance": {
+  "pricing": "$16-$55/mo billed annually ($20-$69 monthly); no free plan",
+  "bestFor": "Service businesses taking paid client appointments, classes and packages",
+  "calendars": "Two-way Google, Outlook/Office 365/Exchange, iCloud; one sync per service per user",
+  "ai": "Client-facing AI Booking Assistant chatbot on Premium only",
+  "basedIn": "New York, USA (Squarespace)"
+ },
+ "fit": "Pick Acuity if you run a client-facing service business that needs payments, intake forms, packages, memberships, gift certificates, group classes, HIPAA (Premium) or several staff calendars. TimeIQ suits an individual who wants every calendar, including plain ICS feeds, checked for conflicts and an AI that books by chat, voice or email for $29/yr rather than $16+/mo.",
+ "switching": "Export your appointments from Acuity (one-time .ics download or the 1-way iCal feed), recreate your appointment types in TimeIQ, and replace your Acuity scheduling link and any website embeds with your TimeIQ booking link.",
+ "sources": [
+  "https://acuityscheduling.com/signup.php",
+  "https://acuityscheduling.com/features",
+  "https://acuityscheduling.com/features/online-booking",
+  "https://acuityscheduling.com/features/calendar-management",
+  "https://acuityscheduling.com/features/mobile-app",
+  "https://acuityscheduling.com/learn/sync-with-third-party-calendars",
+  "https://acuityscheduling.com/learn/connect-video-conferencing",
+  "https://help.acuityscheduling.com/hc/articles/16676868807181",
+  "https://help.acuityscheduling.com/hc/articles/31542496676365",
+  "https://help.acuityscheduling.com/hc/articles/16676903042829",
+  "https://help.acuityscheduling.com/hc/en-us/articles/27141282369037-Limit-when-clients-can-book-edit-or-cancel-their-appointments",
+  "https://help.acuityscheduling.com/hc/articles/16676930385933",
+  "https://help.acuityscheduling.com/hc/articles/16676948508685",
+  "https://apps.apple.com/us/app/-/id1179146771",
+  "https://play.google.com/store/apps/details?id=com.acuityscheduling.app.android"
+ ]
+}

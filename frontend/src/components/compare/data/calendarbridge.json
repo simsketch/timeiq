@@ -1,0 +1,188 @@
+{
+ "name": "CalendarBridge",
+ "pricing": "Basic $4/mo billed yearly ($5 monthly), Premium $8/mo yearly ($10 monthly), Pro $32/mo yearly ($40 monthly); group sync-only connections $3.20/mo yearly ($4 monthly) each.",
+ "pricingUrl": "https://calendarbridge.com/pricing-individual/",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Scheduling pages with public URL on all plans",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "No free plan (trial only); up to 10 scheduling pages on every paid plan",
+   "source": "https://calendarbridge.com/pricing-individual/"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Separate buffer before and after",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "limits": {
+   "mark": "partial",
+   "note": "Minimum notice 0 min to 2 weeks; no daily booking limit mentioned",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Unlimited custom questions, optionally required",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "reminders": {
+   "mark": "partial",
+   "note": "Up to 2 email reminders + 1 follow-up; no SMS mentioned",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "payments": {
+   "mark": "yes",
+   "note": "Stripe; no CalendarBridge cut; plan tier not stated",
+   "source": "https://calendarbridge.com/booking-with-payments/"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Iframe embed snippet per scheduler",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "whiteLabel": {
+   "mark": "no",
+   "note": "No mention of removing branding; custom domain and logo offered",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Zoom, Google Meet or Microsoft Teams per booking",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "M365, outlook.com, GCC High; not M365 Personal/Family",
+   "source": "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Syncs every 5-10 minutes",
+   "source": "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/"
+  },
+  "icsFeeds": {
+   "mark": "yes",
+   "note": "ICS link as a read-only source",
+   "source": "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "Yearly: Basic 2, Premium 5, Pro 8 calendars; monthly plans list unlimited",
+   "source": "https://calendarbridge.com/pricing-individual/"
+  },
+  "combinedFeed": {
+   "mark": "partial",
+   "note": "Syncs events into your existing calendars; no published ICS feed mentioned",
+   "source": "https://calendarbridge.com/"
+  },
+  "aiChat": {
+   "mark": "partial",
+   "note": "Ask-to-reschedule assistant in mobile app, Premium and Pro only",
+   "source": "https://calendarbridge.com/app/"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.calendarbridge.com/help/ai-assistant.html"
+  },
+  "emailAgent": {
+   "mark": "yes",
+   "note": "CC or forward to the AI assistant; plan gating not fully stated",
+   "source": "https://help.calendarbridge.com/help/ai-assistant.html"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Official MCP server (OAuth); ChatGPT app listed",
+   "source": "https://calendarbridge.com/mcp-server-calendar/"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Combined links, up to 5 people; AI assistant does group coordination",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "recurring": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "polls": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "roundRobin": {
+   "mark": "yes",
+   "note": "Round robin combined links, up to 5 hosts",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "routing": {
+   "mark": "partial",
+   "note": "First-available host by priority order; no routing forms mentioned",
+   "source": "https://calendarbridge.com/scheduling-pages-for-people-with-multiple-calendars/"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Group plans with admin portal and managed users/syncs",
+   "source": "https://calendarbridge.com/pricing-group/"
+  },
+  "freePlan": {
+   "mark": "no",
+   "note": "Free trial only, no card needed; no free plan mentioned",
+   "source": "https://calendarbridge.com/pricing-individual/"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://calendarbridge.com/pricing-individual/"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "Unified calendar app, included with all plans",
+   "source": "https://apps.apple.com/us/app/calendarbridge/id6749902669"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://play.google.com/store/apps/details?id=com.calendarbridge.m&hl=en_US"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "App: 19 languages; website in 13",
+   "source": "https://help.calendarbridge.com/announcements/mobile-app-biggest-update/"
+  }
+ },
+ "glance": {
+  "pricing": "From $4/mo yearly ($5 monthly); Premium $8, Pro $32; free trial, no free plan",
+  "bestFor": "People and orgs juggling several work/client calendars who need real-time cross-calendar sync",
+  "calendars": "Google, Microsoft 365/Outlook.com, iCloud, read-only ICS links",
+  "ai": "Email CC assistant, in-app assistant on Premium/Pro, official MCP server",
+  "basedIn": "Miami, FL, USA"
+ },
+ "fit": "Pick CalendarBridge if your main problem is keeping several work and client calendars in sync with each other, or if you need team admin, round robin, HIPAA BAA or Microsoft GCC High. TimeIQ is the cheaper fit for an individual who mainly wants bookings handled by voice, chat or email, with a free start and no monthly fee.",
+ "switching": "CalendarBridge works on top of your own Google, Microsoft and iCloud calendars, so nothing needs exporting: connect the same calendars to TimeIQ, then replace your CalendarBridge scheduling page links and embeds with your TimeIQ booking link, and remove synced busy-block copies if you stop syncing.",
+ "sources": [
+  "https://calendarbridge.com/",
+  "https://calendarbridge.com/pricing-individual/",
+  "https://calendarbridge.com/pricing-group/",
+  "https://calendarbridge.com/scheduling-pages-for-people-with-multiple-calendars/",
+  "https://calendarbridge.com/ai-scheduling/",
+  "https://calendarbridge.com/mcp-server-calendar/",
+  "https://calendarbridge.com/booking-with-payments/",
+  "https://calendarbridge.com/app/",
+  "https://help.calendarbridge.com/",
+  "https://help.calendarbridge.com/help/schedulers.html",
+  "https://help.calendarbridge.com/help/ai-assistant.html",
+  "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/",
+  "https://help.calendarbridge.com/announcements/mobile-app-biggest-update/",
+  "https://apps.apple.com/us/app/calendarbridge/id6749902669",
+  "https://play.google.com/store/apps/details?id=com.calendarbridge.m&hl=en_US"
+ ]
+}

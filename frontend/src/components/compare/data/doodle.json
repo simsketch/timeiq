@@ -1,0 +1,185 @@
+{
+ "name": "Doodle",
+ "pricing": "Pro is $17/month billed monthly or $132/year billed annually (one license); Team is $21/user/month monthly or $16/user/month billed annually (minimum 2 users); Enterprise is custom, starting at $15,000/year.",
+ "pricingUrl": "https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Booking Page; Free includes 1",
+   "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "Free: 1 booking page; unlimited on Pro",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Buffer between bookings; the App Store listing places buffers under Pro",
+   "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Min notice and max bookings/day; daily limits listed under Pro in app",
+   "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Custom invite fields, can be required",
+   "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
+  },
+  "reminders": {
+   "mark": "partial",
+   "note": "Email reminder 24h before; reminders under Pro settings; no SMS mentioned",
+   "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
+  },
+  "payments": {
+   "mark": "yes",
+   "note": "Stripe only, on Free and Pro",
+   "source": "https://help.doodle.com/en/articles/10456860-getting-started-with-doodle-integrations"
+  },
+  "embed": {
+   "mark": "no",
+   "note": "No mention found; help covers sharing the link only",
+   "source": "https://help.doodle.com/en/articles/9457355-is-it-possible-to-embed-doodle-in-my-website"
+  },
+  "whiteLabel": {
+   "mark": "partial",
+   "note": "Pro removes ads; custom branding on Team; branded URLs on Enterprise",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Zoom and Meet on Free; Teams and Webex on Pro",
+   "source": "https://help.doodle.com/en/articles/10456860-getting-started-with-doodle-integrations"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Microsoft 365",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Needs an app-specific password",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "icsFeeds": {
+   "mark": "no",
+   "note": "No mention found; only Google, Microsoft 365 and iCloud are listed",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "Up to 10 calendars, mixed providers; no per-plan difference stated",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "combinedFeed": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.doodle.com/en/articles/9457232-calendar-connection-faq"
+  },
+  "aiChat": {
+   "mark": "no",
+   "note": "No mention found; Enterprise lists 'AI time intelligence'",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://doodle.com/en/scheduling-app/"
+  },
+  "emailAgent": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://doodle.com/en/integrations/"
+  },
+  "mcp": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://doodle.com/en/integrations/"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Group Poll: invitees vote on times (Free: 1 poll)",
+   "source": "https://doodle.com/en/product-overview/"
+  },
+  "recurring": {
+   "mark": "no",
+   "note": "Help says set the repeat in your calendar app instead",
+   "source": "https://help.doodle.com/en/articles/10300817-booking-page-troubleshooting-and-faq"
+  },
+  "polls": {
+   "mark": "yes",
+   "note": "Free: 1 Group Poll; unlimited on Pro",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "roundRobin": {
+   "mark": "no",
+   "note": "Product page lists Round Robin as 'Coming soon'",
+   "source": "https://doodle.com/en/product-overview/"
+  },
+  "routing": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://doodle.com/en/product-overview/"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Team plan: admin console, roles, co-hosting",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "freePlan": {
+   "mark": "yes",
+   "note": "1 poll, 1 booking page, 1 sign-up sheet; shows ads",
+   "source": "https://doodle.com/en/premium/"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "Enterprise is custom (from $15,000/yr)",
+   "source": "https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "Doodle: Scheduling & Polls",
+   "source": "https://apps.apple.com/us/app/doodle-scheduling-polls/id6759348057"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "On Google Play",
+   "source": "https://doodle.com/en/scheduling-app/"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "5: English, German, French, Spanish, Italian",
+   "source": "https://doodle.com/en/website-imprint/"
+  }
+ },
+ "glance": {
+  "pricing": "Free; Pro $132/yr or $17/mo; Team $16/user/mo annual",
+  "bestFor": "Group polls to pick a time with many people, plus simple booking pages",
+  "calendars": "Google, Microsoft 365, iCloud; up to 10 calendars",
+  "ai": "No assistant; Enterprise lists 'AI time intelligence' and other AI features are 'Coming soon'",
+  "basedIn": "Zurich, Switzerland"
+ },
+ "fit": "Pick Doodle if you mostly coordinate group meetings by poll, or you run a team that needs an admin console, co-hosts and shared branding. It also gives you more than one booking page for $132/yr on Pro. TimeIQ is the better fit for one person who wants an AI to book by chat, voice or email, ICS feeds and recurring series, at $19-29/yr.",
+ "switching": "Doodle documents no export for booking pages, so rebuild your hours, buffers and questions in TimeIQ, then swap your Doodle booking link wherever it's posted (email signature, website, social bios). Existing bookings already sit in your connected calendar.",
+ "sources": [
+  "https://doodle.com/en/premium/",
+  "https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost",
+  "https://help.doodle.com/en/articles/9457232-calendar-connection-faq",
+  "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page",
+  "https://help.doodle.com/en/articles/10456860-getting-started-with-doodle-integrations",
+  "https://help.doodle.com/en/articles/9457355-is-it-possible-to-embed-doodle-in-my-website",
+  "https://help.doodle.com/en/articles/10300817-booking-page-troubleshooting-and-faq",
+  "https://doodle.com/en/integrations/",
+  "https://doodle.com/en/product-overview/",
+  "https://doodle.com/en/scheduling-app/",
+  "https://doodle.com/en/website-imprint/",
+  "https://apps.apple.com/us/app/doodle-scheduling-polls/id6759348057"
+ ]
+}

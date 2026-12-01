@@ -1,0 +1,190 @@
+{
+ "name": "Reclaim.ai",
+ "pricing": "Lite is free; Starter $10/seat/mo billed yearly ($12 monthly), Business $15/seat/mo yearly ($18 monthly), Enterprise $22/seat/mo billed yearly only.",
+ "pricingUrl": "https://reclaim.ai/pricing",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Scheduling Links; free Lite plan includes 1",
+   "source": "https://help.reclaim.ai/en/articles/17507693-scheduling-links-overview-share-flexible-availability-for-meetings"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "Lite: 1 Scheduling Link; Starter 3; Business+ unlimited",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Protected time before/after meetings booked through the link",
+   "source": "https://help.reclaim.ai/en/articles/17507693-scheduling-links-overview-share-flexible-availability-for-meetings"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Soonest scheduling time plus per-day/week booking caps",
+   "source": "https://help.reclaim.ai/en/articles/6666663-creating-and-customizing-scheduling-links"
+  },
+  "questions": {
+   "mark": "partial",
+   "note": "Custom fields/screening questions on paid plans only",
+   "source": "https://help.reclaim.ai/en/articles/6666663-creating-and-customizing-scheduling-links"
+  },
+  "reminders": {
+   "mark": "partial",
+   "note": "Email reminder X hours before; no SMS mentioned",
+   "source": "https://help.reclaim.ai/en/articles/6666663-creating-and-customizing-scheduling-links"
+  },
+  "payments": {
+   "mark": "no",
+   "note": "Their own Jan 2026 post: no native payment links in Scheduling Links",
+   "source": "https://reclaim.ai/blog/calendly-vs-reclaim"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Embed a Scheduling Link on your website",
+   "source": "https://help.reclaim.ai/en/articles/8370720-sharing-and-embedding-scheduling-links"
+  },
+  "whiteLabel": {
+   "mark": "partial",
+   "note": "Remove/custom branding on Business ($15/seat/mo) and Enterprise only",
+   "source": "https://help.reclaim.ai/en/articles/11886874-changing-and-customizing-branding-settings-on-scheduling-links"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Zoom, Google Meet, or Microsoft Teams as link location",
+   "source": "https://help.reclaim.ai/en/articles/9590707-using-reclaim-with-microsoft-outlook-calendar"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://help.reclaim.ai/en/articles/14846468-reclaim-ai-2-0-overview"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Full support for Outlook Calendar",
+   "source": "https://help.reclaim.ai/en/articles/9590707-using-reclaim-with-microsoft-outlook-calendar"
+  },
+  "icloud": {
+   "mark": "partial",
+   "note": "Only by importing iCloud into Google/Outlook first; sync can lag hours/days",
+   "source": "https://help.reclaim.ai/en/articles/3640324-connect-a-shared-calendar-to-reclaim"
+  },
+  "icsFeeds": {
+   "mark": "no",
+   "note": "No mention found of reading an ICS URL directly",
+   "source": "https://help.reclaim.ai/en/articles/3640324-connect-a-shared-calendar-to-reclaim"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "Lite: 2 connected calendars; Business/Enterprise unlimited; Starter unclear",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "combinedFeed": {
+   "mark": "partial",
+   "note": "Calendar Sync copies events between Google/Outlook calendars; no ICS feed",
+   "source": "https://help.reclaim.ai/en/articles/3640324-connect-a-shared-calendar-to-reclaim"
+  },
+  "aiChat": {
+   "mark": "yes",
+   "note": "Reclaim Chat moves/schedules meetings; changes previewed before applying",
+   "source": "https://help.reclaim.ai/en/articles/17124965-reclaim-chat-overview-ai-assistant-for-your-calendar"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.reclaim.ai/en/articles/17124965-reclaim-chat-overview-ai-assistant-for-your-calendar"
+  },
+  "emailAgent": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://help.reclaim.ai/en/articles/14846468-reclaim-ai-2-0-overview"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Official MCP (mcp.reclaim.ai) for Claude, ChatGPT, Cursor",
+   "source": "https://help.reclaim.ai/en/articles/17507556-mcp-overview-use-reclaim-in-your-ai-tools"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Team Links combine availability of several teammates",
+   "source": "https://help.reclaim.ai/en/articles/17507693-scheduling-links-overview-share-flexible-availability-for-meetings"
+  },
+  "recurring": {
+   "mark": "yes",
+   "note": "Smart Meetings auto-schedule recurring meetings with attendees",
+   "source": "https://help.reclaim.ai/en/articles/12304545-how-to-use-smart-meetings"
+  },
+  "polls": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://reclaim.ai/features/scheduling-links"
+  },
+  "roundRobin": {
+   "mark": "yes",
+   "note": "Round Robin Links across a pool of team members",
+   "source": "https://help.reclaim.ai/en/articles/17507693-scheduling-links-overview-share-flexible-availability-for-meetings"
+  },
+  "routing": {
+   "mark": "no",
+   "note": "Their Jan 2026 post says routing is \"coming soon\"",
+   "source": "https://reclaim.ai/blog/calendly-vs-reclaim"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Paid seats: Starter up to 10, Business up to 100, Enterprise SSO/SCIM",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "freePlan": {
+   "mark": "yes",
+   "note": "Lite: 1 user, 1 link, 2 calendars, 1-week scheduling range",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "iosApp": {
+   "mark": "no",
+   "note": "Help center: no native iOS app; mobile web/home-screen only",
+   "source": "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device"
+  },
+  "androidApp": {
+   "mark": "no",
+   "note": "Help center: no native Android app",
+   "source": "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device"
+  },
+  "languages": {
+   "mark": "no",
+   "note": "No mention found of interface languages beyond English",
+   "source": "https://reclaim.ai/pricing"
+  }
+ },
+ "glance": {
+  "pricing": "Free Lite; $10, $15 or $22 per seat/mo billed yearly",
+  "bestFor": "Teams on Google or Outlook who want AI to defend focus time, habits and tasks",
+  "calendars": "Google and Outlook; iCloud only via import into one of those",
+  "ai": "Reclaim Chat assistant, scheduling agents, official MCP for Claude/ChatGPT",
+  "basedIn": "Portland, Oregon, USA (part of Dropbox)"
+ },
+ "fit": "Pick Reclaim if your work lives in Google or Outlook and you want AI that plans your whole week, blocking focus time, habits and tasks and auto-scheduling recurring team meetings. It also has team features TimeIQ skips: round robin and team links, shared admin and SSO. It has no native phone apps, it reaches iCloud only through Google/Outlook, and it has no voice or email agent.",
+ "switching": "Recreate each Reclaim Scheduling Link as a TimeIQ meeting type and swap the URLs wherever you shared or embedded them; your Google/Outlook events stay in those calendars, so there's nothing to export. Then delete your Reclaim account from its settings.",
+ "sources": [
+  "https://reclaim.ai/pricing",
+  "https://reclaim.ai/features/scheduling-links",
+  "https://reclaim.ai/about",
+  "https://reclaim.ai/blog/calendly-vs-reclaim",
+  "https://help.reclaim.ai/llms.txt",
+  "https://help.reclaim.ai/en/articles/14846468-reclaim-ai-2-0-overview",
+  "https://help.reclaim.ai/en/articles/17507693-scheduling-links-overview-share-flexible-availability-for-meetings",
+  "https://help.reclaim.ai/en/articles/6666663-creating-and-customizing-scheduling-links",
+  "https://help.reclaim.ai/en/articles/8370720-sharing-and-embedding-scheduling-links",
+  "https://help.reclaim.ai/en/articles/11886874-changing-and-customizing-branding-settings-on-scheduling-links",
+  "https://help.reclaim.ai/en/articles/17124965-reclaim-chat-overview-ai-assistant-for-your-calendar",
+  "https://help.reclaim.ai/en/articles/17507556-mcp-overview-use-reclaim-in-your-ai-tools",
+  "https://help.reclaim.ai/en/articles/9590707-using-reclaim-with-microsoft-outlook-calendar",
+  "https://help.reclaim.ai/en/articles/3640324-connect-a-shared-calendar-to-reclaim",
+  "https://help.reclaim.ai/en/articles/6516165-connected-calendar-overview",
+  "https://help.reclaim.ai/en/articles/12304545-how-to-use-smart-meetings",
+  "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device"
+ ]
+}

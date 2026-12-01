@@ -1,0 +1,188 @@
+{
+ "name": "Calendly",
+ "pricing": "Free; Standard $10/seat/mo billed yearly ($12 monthly); Standard Plus (with Notetaker and Callie AI) $18/seat/mo yearly ($24 monthly); Teams $16/seat/mo yearly ($20 monthly); Teams Plus $24/seat/mo yearly ($32 monthly); Enterprise from $15k/yr (50-seat minimum).",
+ "pricingUrl": "https://calendly.com/pricing",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Customizable booking page on Free",
+   "source": "https://calendly.com/pricing"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "Free allows 1 event type; unlimited on Standard and up",
+   "source": "https://calendly.com/pricing"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Buffer before and/or after, per event type",
+   "source": "https://calendly.com/help/how-to-use-buffers"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Minimum notice plus daily/weekly/monthly meeting limits",
+   "source": "https://calendly.com/help/how-to-fine-tune-your-availability-settings"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Up to 10 custom questions per event type",
+   "source": "https://calendly.com/help/how-to-add-or-remove-invitee-questions"
+  },
+  "reminders": {
+   "mark": "partial",
+   "note": "Email and SMS reminders via Workflows on paid plans only (Standard+)",
+   "source": "https://calendly.com/help/how-to-send-text-messages-with-automations"
+  },
+  "payments": {
+   "mark": "partial",
+   "note": "Stripe and PayPal on Standard and up; not on Free",
+   "source": "https://calendly.com/pricing"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Inline, pop-up widget and pop-up text embeds",
+   "source": "https://calendly.com/help/embed-options-overview"
+  },
+  "whiteLabel": {
+   "mark": "partial",
+   "note": "Remove Calendly branding on Standard and up",
+   "source": "https://calendly.com/pricing"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Zoom, Google Meet, Microsoft Teams on all plans; unique Zoom link per booking",
+   "source": "https://calendly.com/help/calendly-zoom"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://calendly.com/help/connect-your-calendar-to-calendly"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Office 365, Outlook.com and Exchange",
+   "source": "https://calendly.com/help/connect-your-calendar-to-calendly"
+  },
+  "icloud": {
+   "mark": "no",
+   "note": "Help center: no longer supports new iCloud Calendar connections",
+   "source": "https://calendly.com/help/icloud-overview"
+  },
+  "icsFeeds": {
+   "mark": "no",
+   "note": "No mention found; only Google, Outlook/O365 and Exchange listed",
+   "source": "https://calendly.com/help/connect-your-calendar-to-calendly"
+  },
+  "calCount": {
+   "mark": "partial",
+   "note": "Free: 1 calendar; paid plans: up to 6",
+   "source": "https://calendly.com/help/connect-your-calendar-to-calendly"
+  },
+  "combinedFeed": {
+   "mark": "no",
+   "note": "No mention found; bookings go to one chosen calendar",
+   "source": "https://calendly.com/help/connect-your-calendar-to-calendly"
+  },
+  "aiChat": {
+   "mark": "partial",
+   "note": "Ask Callie in-app chat (beta), Standard Plus/Teams Plus, English only",
+   "source": "https://calendly.com/help/ai-scheduling-assistant-callie-overview"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://calendly.com/callie"
+  },
+  "emailAgent": {
+   "mark": "partial",
+   "note": "CC callie@calendly.com (beta); Standard Plus/Teams Plus only",
+   "source": "https://calendly.com/help/ai-scheduling-assistant-callie-overview"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Official MCP at mcp.calendly.com; Claude, ChatGPT; works on Free",
+   "source": "https://calendly.com/help/connect-calendly-to-your-ai-tools"
+  },
+  "groupScheduling": {
+   "mark": "partial",
+   "note": "Multi-person meeting types on Standard and up; not on Free",
+   "source": "https://calendly.com/pricing"
+  },
+  "recurring": {
+   "mark": "no",
+   "note": "No mention found on official pages",
+   "source": "https://calendly.com/pricing"
+  },
+  "polls": {
+   "mark": "yes",
+   "note": "Meeting polls on all plans incl. Free",
+   "source": "https://calendly.com/pricing"
+  },
+  "roundRobin": {
+   "mark": "partial",
+   "note": "Teams plan and up ($16/seat/mo yearly)",
+   "source": "https://calendly.com/pricing"
+  },
+  "routing": {
+   "mark": "partial",
+   "note": "Routing forms on Teams plan and up",
+   "source": "https://calendly.com/pricing"
+  },
+  "teams": {
+   "mark": "partial",
+   "note": "Teams plan and up: shared event types, admin controls",
+   "source": "https://calendly.com/pricing"
+  },
+  "freePlan": {
+   "mark": "yes",
+   "note": "1 event type, 1 calendar, Calendly branding, no reminders",
+   "source": "https://calendly.com/pricing"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "All plans priced; Enterprise from $15k/yr",
+   "source": "https://calendly.com/pricing"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "Calendly Mobile, free",
+   "source": "https://apps.apple.com/us/app/calendly-scheduling-companion/id1451094657"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "On Google Play",
+   "source": "https://calendly.com/help/calendly-mobile-app-overview"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "Booking pages in 8 languages (English + 7); AI features English only",
+   "source": "https://calendly.com/help/how-to-change-your-event-type-language"
+  }
+ },
+ "glance": {
+  "pricing": "Free; paid from $10/seat/mo yearly ($12 monthly); AI in Plus tiers from $18",
+  "bestFor": "Sales and recruiting teams needing round robin, routing forms and CRM sync",
+  "calendars": "Google, Outlook/Office 365, Exchange; 1 on Free, up to 6 paid; no new iCloud",
+  "ai": "Callie email/chat assistant (beta, Plus tiers); official MCP server; Notetaker",
+  "basedIn": "Atlanta, USA"
+ },
+ "fit": "Pick Calendly if you schedule as a team: round robin, routing forms, Salesforce/HubSpot sync and admin controls are its core, and its booking page is the one many invitees already know. It also has an official MCP server even on its Free plan. Individuals who live in iCloud or ICS feeds, want voice booking, or would rather pay $29/yr than $18+/seat/mo for an email AI assistant fit TimeIQ better.",
+ "switching": "Calendly has no one-click export of event types, so recreate them in TimeIQ (duration, buffers, questions), then replace your calendly.com link in email signatures, website embeds and bios. Existing bookings already sit in your connected calendar, so TimeIQ sees them once you connect it.",
+ "sources": [
+  "https://calendly.com/pricing",
+  "https://calendly.com/help/connect-your-calendar-to-calendly",
+  "https://calendly.com/help/icloud-overview",
+  "https://calendly.com/help/connect-calendly-to-your-ai-tools",
+  "https://calendly.com/help/ai-scheduling-assistant-callie-overview",
+  "https://calendly.com/callie",
+  "https://calendly.com/help/how-to-use-buffers",
+  "https://calendly.com/help/how-to-fine-tune-your-availability-settings",
+  "https://calendly.com/help/how-to-add-or-remove-invitee-questions",
+  "https://calendly.com/help/how-to-send-text-messages-with-automations",
+  "https://calendly.com/help/embed-options-overview",
+  "https://calendly.com/help/calendly-zoom",
+  "https://calendly.com/help/how-to-change-your-event-type-language",
+  "https://calendly.com/help/calendly-mobile-app-overview",
+  "https://apps.apple.com/us/app/calendly-scheduling-companion/id1451094657"
+ ]
+}

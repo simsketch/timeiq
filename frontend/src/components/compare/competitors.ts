@@ -1,175 +1,262 @@
-// Competitor facts come from each company's own pricing and help pages, checked on CHECKED_ON.
-// shortcut: hand-maintained, re-check prices every few months (or when a competitor reprices).
-export const CHECKED_ON = "2026-11-30";
+// Competitor facts come from each company's own pricing, help and app-store pages, checked on CHECKED_ON.
+// Each mark cites the page it came from (data/*.json, `source`). "no" means we found no mention there.
+// shortcut: hand-maintained, re-check every few months (or when a competitor reprices).
+import calendly from "./data/calendly.json";
+import calCom from "./data/cal-com.json";
+import acuity from "./data/acuity.json";
+import savvycal from "./data/savvycal.json";
+import doodle from "./data/doodle.json";
+import onecal from "./data/onecal.json";
+import calendarbridge from "./data/calendarbridge.json";
+import reclaim from "./data/reclaim.json";
 
-export interface Competitor {
-  slug: string;
-  name: string;
-  headline: string;
-  summary: string;
-  pricingUrl: string;
-  /** [feature, TimeIQ, competitor] */
-  rows: [string, string, string][];
-  weWin: string[];
-  theyWin: string[];
+export const CHECKED_ON = "2026-12-01";
+
+export type Mark = "yes" | "partial" | "no";
+export interface Cell {
+  mark: Mark;
+  note: string;
+  source?: string;
 }
 
-const T = {
-  price: "$19 a year for the first 100 founding members, then $29 a year",
-  free: "First 7 meetings free, no card",
-  calendars: "Google, Outlook, and any calendar with an iCal link (iCloud included), all checked for conflicts",
-  ai: "Ask TimeIQ: type or speak a request and it finds the time, books it and sends the invites. You can also cc TimeIQ on an email thread",
-  mcp: "Yes, works with Claude, ChatGPT and other AI assistants",
-  recurring: "Yes, weekly or every few weeks, as one repeating invite",
-  group: "Yes, find a time with several people",
-  payments: "Yes, paid bookings through Stripe",
-  mobile: "iOS and Android",
+/** The feature grid, by section: [id, label]. */
+export const GROUPS = [
+  {
+    label: "Booking links",
+    features: [
+      ["bookingLink", "Personal booking page"],
+      ["eventTypes", "Several meeting types on the free plan"],
+      ["buffers", "Buffers before and after"],
+      ["limits", "Minimum notice and daily limits"],
+      ["questions", "Questions on the booking form"],
+      ["reminders", "Automatic reminders"],
+      ["payments", "Paid bookings"],
+      ["embed", "Embed on your website"],
+      ["whiteLabel", "Remove the vendor's branding"],
+      ["videoLinks", "Video link created for each booking"],
+    ],
+  },
+  {
+    label: "Calendars",
+    features: [
+      ["google", "Google Calendar"],
+      ["outlook", "Outlook and Microsoft 365"],
+      ["icloud", "iCloud"],
+      ["icsFeeds", "Any calendar's iCal (.ics) link"],
+      ["calCount", "How many calendars are checked"],
+      ["combinedFeed", "One feed of every calendar and booking"],
+    ],
+  },
+  {
+    label: "AI scheduling",
+    features: [
+      ["aiChat", "Assistant that books meetings for you"],
+      ["voice", "Speak a request"],
+      ["emailAgent", "CC an assistant on an email thread"],
+      ["mcp", "Works with Claude and ChatGPT (MCP)"],
+    ],
+  },
+  {
+    label: "Groups and teams",
+    features: [
+      ["groupScheduling", "Find a time with several people"],
+      ["recurring", "Repeating weekly meetings"],
+      ["polls", "Meeting polls"],
+      ["roundRobin", "Round robin"],
+      ["routing", "Routing forms"],
+      ["teams", "Team accounts"],
+    ],
+  },
+  {
+    label: "Plans and apps",
+    features: [
+      ["freePlan", "Free to start"],
+      ["publicPrices", "Prices published online"],
+      ["iosApp", "iPhone app"],
+      ["androidApp", "Android app"],
+      ["languages", "Languages"],
+    ],
+  },
+] as const;
+
+export type FeatureId = (typeof GROUPS)[number]["features"][number][0];
+export const FEATURES: FeatureId[] = GROUPS.flatMap((g) => g.features.map((f) => f[0]));
+
+export const TIMEIQ_PRICE = "First 7 meetings free, then $19 a year for the first 100 founding members, then $29 a year";
+
+/** TimeIQ's own column: what a new account gets today. */
+export const US: Record<FeatureId, Cell> = {
+  bookingLink: { mark: "yes", note: "" },
+  eventTypes: { mark: "yes", note: "As many as you like" },
+  buffers: { mark: "yes", note: "" },
+  limits: { mark: "yes", note: "Minimum notice, daily caps and how far ahead people can book" },
+  questions: { mark: "partial", note: "Phone, company and website fields" },
+  reminders: { mark: "yes", note: "Email reminders; no SMS" },
+  payments: { mark: "yes", note: "Stripe, on every plan" },
+  embed: { mark: "yes", note: "" },
+  whiteLabel: { mark: "yes", note: "Show your own name and logo" },
+  videoLinks: { mark: "partial", note: "Add your own Zoom or Meet link; not created per booking" },
+  google: { mark: "yes", note: "" },
+  outlook: { mark: "yes", note: "" },
+  icloud: { mark: "yes", note: "Through its private calendar link" },
+  icsFeeds: { mark: "yes", note: "Shared, subscribed and school calendars too" },
+  calCount: { mark: "yes", note: "Unlimited" },
+  combinedFeed: { mark: "yes", note: "One private feed you can subscribe to anywhere" },
+  aiChat: { mark: "yes", note: "Ask TimeIQ finds the time, books it and sends invites" },
+  voice: { mark: "yes", note: "In the web app (Chrome, Edge, Safari)" },
+  emailAgent: { mark: "yes", note: "CC agent@timeiq.app" },
+  mcp: { mark: "yes", note: "" },
+  groupScheduling: { mark: "yes", note: "Ask for a meeting with several people" },
+  recurring: { mark: "partial", note: "Weekly series, booked through Ask TimeIQ" },
+  polls: { mark: "no", note: "" },
+  roundRobin: { mark: "no", note: "" },
+  routing: { mark: "no", note: "" },
+  teams: { mark: "no", note: "Built for one person's schedule" },
+  freePlan: { mark: "partial", note: "First 7 meetings free, no card" },
+  publicPrices: { mark: "yes", note: "" },
+  iosApp: { mark: "yes", note: "" },
+  androidApp: { mark: "yes", note: "" },
+  languages: { mark: "yes", note: "English, Spanish, French, German" },
 };
 
+export const US_GLANCE = {
+  pricing: "First 7 meetings free; $19 a year for founding members, then $29 a year",
+  bestFor: "One busy person with several calendars who wants an assistant to do the booking",
+  calendars: "Google, Outlook, iCloud and any iCal link; unlimited",
+  ai: "Ask TimeIQ by typing or speaking, CC it on email, or use it from Claude and ChatGPT",
+};
+
+export const GLANCE_ROWS = [
+  ["pricing", "Pricing"],
+  ["bestFor", "Best for"],
+  ["calendars", "Calendars"],
+  ["ai", "AI"],
+] as const;
+
+interface Research {
+  name: string;
+  pricing: string;
+  pricingUrl: string;
+  marks: Record<FeatureId, Cell>;
+  glance: typeof US_GLANCE & { basedIn?: string };
+  fit: string;
+  switching: string;
+  sources: string[];
+}
+
+export interface Competitor extends Research {
+  slug: string;
+  headline: string;
+  summary: string;
+  /** What TimeIQ adds over this competitor. */
+  adds: string[];
+}
+
+const c = (r: unknown, extra: Omit<Competitor, keyof Research>): Competitor => ({ ...(r as Research), ...extra });
+
 export const COMPETITORS: Competitor[] = [
-  {
+  c(calendly, {
     slug: "calendly",
-    name: "Calendly",
     headline: "the same booking link, for a fraction of the price",
     summary:
-      "Calendly is the best-known booking link, built for teams and sales routing. TimeIQ is for individuals who want every calendar checked and an assistant they can just tell what to book.",
-    pricingUrl: "https://calendly.com/pricing",
-    rows: [
-      ["Price", T.price, "Standard $10 and Teams $16 per seat per month, billed yearly"],
-      ["Free plan", T.free, "Free forever, with 1 event type and 1 calendar"],
-      ["Calendars checked for conflicts", T.calendars, "1 on Free, 6 on paid plans. Google and Outlook; new iCloud connections stopped in 2024, and calendars subscribed by link can't be read"],
-      ["AI scheduling", T.ai, "Callie, an email scheduling assistant in beta, on paid plans"],
-      ["AI assistant connector (MCP)", T.mcp, "Yes, on all plans"],
-      ["Recurring meetings", T.recurring, "Not offered"],
-      ["Group scheduling", T.group, "Meeting polls"],
-      ["Payments for bookings", T.payments, "Stripe and PayPal, on paid plans"],
-      ["Mobile app", T.mobile, "iOS and Android"],
-    ],
-    weWin: [
+      "Calendly is the best-known booking link, built for teams and sales routing. TimeIQ is for one person who wants every calendar checked and an assistant they can just tell what to book.",
+    adds: [
       "At the founder price, a year of TimeIQ costs less than two months of Calendly Standard.",
-      "Every calendar counts, including iCloud and any calendar you can share as a link, with no cap of 6.",
+      "Every calendar counts, including iCloud and any iCal link, with no cap of 6.",
       "Tell Ask TimeIQ what you need, by typing or speaking, and it books the meeting.",
-      "Repeating weekly meetings go out as one invite that stays on time across daylight saving changes.",
+      "Weekly repeating meetings go out as one invite.",
     ],
-    theyWin: [
-      "Teams that need round-robin, lead routing and Salesforce integration.",
-      "Invitees already know the Calendly flow, which helps in sales.",
-    ],
-  },
-  {
+  }),
+  c(calCom, {
     slug: "cal-com",
-    name: "Cal.com",
     headline: "an assistant that books for you, with less setup",
     summary:
-      "Cal.com is open source with a generous free plan and team features. TimeIQ is a simpler, hosted assistant for one busy person, with every calendar link checked.",
-    pricingUrl: "https://cal.com/pricing",
-    rows: [
-      ["Price", T.price, "Free for one person; Teams $12 per user per month billed yearly ($16 monthly)"],
-      ["Free plan", T.free, "Free forever for one user, with no usage limits"],
-      ["Calendars checked for conflicts", T.calendars, "Unlimited. Google, Outlook, Apple Calendar, Zoho and more"],
-      ["AI scheduling", T.ai, "Cal.ai, a chat agent that books and moves meetings, plus paid AI phone calls"],
-      ["AI assistant connector (MCP)", T.mcp, "Yes, free"],
-      ["Recurring meetings", T.recurring, "On Teams and above"],
-      ["Group scheduling", T.group, "Not listed on its pricing page"],
-      ["Payments for bookings", T.payments, "Stripe and PayPal, including on Free"],
-      ["Mobile app", T.mobile, "iOS and Android"],
+      "Cal.com is open source, with a generous free plan and team features. TimeIQ is a simpler, hosted assistant for one busy person that you can talk to or CC on email.",
+    adds: [
+      "Speak a request, or CC TimeIQ on an email thread, and it books the meeting.",
+      "Repeating meetings without a team plan.",
+      "One private feed of every calendar and booking you can subscribe to anywhere.",
+      "Nothing to host or configure.",
     ],
-    weWin: [
-      "Repeating meetings are included, not a team-plan feature.",
-      "Any calendar's iCal link works, so shared and subscribed calendars block time too.",
-      "Find a time with several people from one request.",
-      "Speak your request instead of typing it.",
-    ],
-    theyWin: [
-      "You want open source, or to host it yourself.",
-      "You need a free plan with no meeting limit, or team routing forms.",
-    ],
-  },
-  {
+  }),
+  c(acuity, {
     slug: "acuity-scheduling",
-    name: "Acuity Scheduling",
     headline: "scheduling for people, not storefronts",
     summary:
       "Acuity is built for service businesses: classes, packages, intake forms and many payment options. TimeIQ is for people who book meetings and want an assistant to do it.",
-    pricingUrl: "https://acuityscheduling.com/signup.php",
-    rows: [
-      ["Price", T.price, "Starter $16, Standard $27, Premium $55 a month, billed yearly ($20, $34, $69 monthly)"],
-      ["Free plan", T.free, "None, a 7-day trial"],
-      ["Calendars checked for conflicts", T.calendars, "Two-way sync with Google, Outlook, iCloud and Office 365, one per provider"],
-      ["AI scheduling", T.ai, "An AI booking assistant for clients on your booking page, Premium only"],
-      ["AI assistant connector (MCP)", T.mcp, "None found"],
-      ["Recurring meetings", T.recurring, "Yes, recurring appointments"],
-      ["Group scheduling", T.group, "Group classes; no polls found"],
-      ["Payments for bookings", T.payments, "Stripe, Square, PayPal and Venmo"],
-      ["Mobile app", T.mobile, "Mobile admin app"],
-    ],
-    weWin: [
-      "A free start, and at the founder price a year costs less than one month of Acuity Starter.",
-      "An assistant that works for you, not only a chat widget for your clients.",
-      "Find a time with several people at once.",
+    adds: [
+      "A free start, and a year at the founder price costs about one month of Acuity Starter.",
+      "An assistant that books for you, not only a chat widget for your clients.",
+      "Any iCal link counts toward your free time.",
       "Connects to Claude, ChatGPT and other AI assistants.",
     ],
-    theyWin: [
-      "Salons, studios and clinics that sell classes, packages, memberships or gift certificates.",
-      "Intake forms and several payment processors, inside a Squarespace site.",
-    ],
-  },
-  {
+  }),
+  c(savvycal, {
     slug: "savvycal",
-    name: "SavvyCal",
     headline: "a booking link that also books for you",
     summary:
-      "SavvyCal has a polished link that overlays your invitee's calendar on yours. TimeIQ adds an assistant you can talk to, at a much lower price.",
-    pricingUrl: "https://savvycal.com/pricing",
-    rows: [
-      ["Price", T.price, "Basic $10 and Premium $17 per user per month, billed yearly ($12 and $20 monthly)"],
-      ["Free plan", T.free, "Free to try, but people can only book from your links on a paid plan"],
-      ["Calendars checked for conflicts", T.calendars, "Unlimited. Google, Outlook, iCloud and Fastmail"],
-      ["AI scheduling", T.ai, "No built-in assistant"],
-      ["AI assistant connector (MCP)", T.mcp, "Yes, on all plans"],
-      ["Recurring meetings", T.recurring, "Not listed"],
-      ["Group scheduling", T.group, "Unlimited polls"],
-      ["Payments for bookings", T.payments, "Stripe, Premium only"],
-      ["Mobile app", T.mobile, "Not listed"],
+      "SavvyCal has a polished link that overlays your invitee's calendar on yours. TimeIQ adds an assistant you can talk to, mobile apps and a free start, at a much lower price.",
+    adds: [
+      "People can book you on the free start; SavvyCal's free plan takes no bookings.",
+      "$19 a year at the founder price instead of $120.",
+      "Ask TimeIQ books meetings from a typed or spoken request.",
+      "iPhone and Android apps, and repeating weekly meetings.",
     ],
-    weWin: [
-      "Free for your first 7 meetings, then $19 a year at the founder price instead of $120.",
-      "Ask TimeIQ books meetings for you from a typed or spoken request.",
-      "Weekly repeating meetings and a mobile app.",
-    ],
-    theyWin: [
-      "Invitees see their own calendar laid over yours, with ranked times.",
-      "A very polished booking page design.",
-    ],
-  },
-  {
+  }),
+  c(doodle, {
     slug: "doodle",
-    name: "Doodle",
     headline: "group polls, plus everything after the poll",
     summary:
-      "Doodle made group polls the default way to find a time. TimeIQ finds the time across everyone's answers and your real calendars, then books it.",
-    pricingUrl: "https://doodle.com/en/premium",
-    rows: [
-      ["Price", T.price, "Pro $132 a year (or $17 monthly); Team $16 per user per month, billed yearly"],
-      ["Free plan", T.free, "1 group poll, 1 booking page and 1 sign-up sheet"],
-      ["Calendars checked for conflicts", T.calendars, "Up to 10. Google, Microsoft 365 and iCloud; shared calendars can't be connected"],
-      ["AI scheduling", T.ai, "None; a support chat only"],
-      ["AI assistant connector (MCP)", T.mcp, "None found"],
-      ["Recurring meetings", T.recurring, "Not listed"],
-      ["Group scheduling", T.group, "Its core feature"],
-      ["Payments for bookings", T.payments, "Not listed on its pricing page"],
-      ["Mobile app", T.mobile, "iOS and Android"],
+      "Doodle made group polls the default way to find a time. TimeIQ finds the time across everyone's calendars and books it, from one request.",
+    adds: [
+      "Ask for the meeting and TimeIQ emails everyone, finds a time that works and books it.",
+      "Any iCal link counts, so shared calendars block time too.",
+      "Repeating meetings, and an embeddable booking page.",
+      "An assistant you can type to, talk to or CC on email.",
     ],
-    weWin: [
-      "Ask for the meeting and TimeIQ emails everyone, collects the times that work and books one.",
-      "Every calendar's iCal link counts, so shared calendars block time too.",
-      "Repeating meetings, and paid bookings through Stripe.",
+  }),
+  c(onecal, {
+    slug: "onecal",
+    headline: "every calendar checked, and an assistant that books",
+    summary:
+      "OneCal keeps several calendars in sync with each other and adds booking links. TimeIQ reads every calendar where it lives and books meetings for you, with a free start.",
+    adds: [
+      "A free start; OneCal has a 14-day trial and no free plan.",
+      "Reads any iCal link directly, without importing it into Google or Outlook first.",
+      "Speak a request or CC TimeIQ on email.",
+      "Unlimited calendars for $29 a year, instead of 5 calendars for $120.",
     ],
-    theyWin: [
-      "Large groups voting on a date, where everyone already knows Doodle.",
-      "Sign-up sheets for volunteers and events.",
+  }),
+  c(calendarbridge, {
+    slug: "calendarbridge",
+    headline: "no copied busy blocks, just one link that sees everything",
+    summary:
+      "CalendarBridge copies busy time between your calendars so each one looks full. TimeIQ checks every calendar directly when someone books, so nothing needs copying.",
+    adds: [
+      "No duplicate busy events cluttering your calendars.",
+      "A free start instead of a trial.",
+      "Speak a request in the web app, or type it.",
+      "Unlimited calendars at one yearly price.",
     ],
-  },
+  }),
+  c(reclaim, {
+    slug: "reclaim",
+    headline: "AI that books meetings, on every calendar you use",
+    summary:
+      "Reclaim plans your week in Google or Outlook: focus time, habits and tasks. TimeIQ is the assistant that books meetings with other people, across iCloud and any calendar link too.",
+    adds: [
+      "iCloud and any iCal link work directly.",
+      "CC TimeIQ on an email thread, or speak your request.",
+      "iPhone and Android apps; Reclaim has none.",
+      "Paid bookings through Stripe.",
+    ],
+  }),
 ];
 
-export const competitorBySlug = (slug: string) => COMPETITORS.find((c) => c.slug === slug);
+export const competitorBySlug = (slug: string) => COMPETITORS.find((x) => x.slug === slug);
+
+/** Full and partial marks, for the scoreboard. */
+export function score(marks: Record<FeatureId, Cell>) {
+  const all = FEATURES.map((f) => marks[f].mark);
+  return { yes: all.filter((m) => m === "yes").length, partial: all.filter((m) => m === "partial").length, total: all.length };
+}

@@ -1,0 +1,200 @@
+{
+ "name": "Cal.com",
+ "pricing": "Individuals free; Teams $12/user/month billed yearly ($16 monthly); Organizations $28/user/month billed yearly ($37 monthly); Enterprise custom annual pricing; Cal.ai calls $0.29/min plus $5/month per US number.",
+ "pricingUrl": "https://cal.com/pricing",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Unlimited booking links on Free",
+   "source": "https://cal.com/pricing"
+  },
+  "eventTypes": {
+   "mark": "yes",
+   "note": "Unlimited booking links on the free Individuals plan",
+   "source": "https://cal.com/pricing"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Before and/or after buffers per link",
+   "source": "https://cal.com/help/event-types/event-buffer.md"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Min notice per link; per-day/week user caps for organization members",
+   "source": "https://cal.com/help/event-types/min-notice.md"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Required or optional booking questions",
+   "source": "https://cal.com/help/event-types/booking-questions.md"
+  },
+  "reminders": {
+   "mark": "yes",
+   "note": "Email + SMS workflows on Free; custom email text needs Teams; SMS uses credits",
+   "source": "https://cal.com/help/workflows/workflowsoverview.md"
+  },
+  "payments": {
+   "mark": "yes",
+   "note": "Stripe and PayPal on all plans, incl. Free",
+   "source": "https://cal.com/pricing"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Inline, pop-up or floating-button embeds",
+   "source": "https://cal.com/help/embedding/adding-embed.md"
+  },
+  "whiteLabel": {
+   "mark": "yes",
+   "note": "Branding removal on Teams ($12/user/mo) and up",
+   "source": "https://cal.com/pricing"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Cal Video by default; Zoom, Meet, Teams links generated on booking",
+   "source": "https://cal.com/help/event-types/setup-location"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://cal.com/help/quick-start/calendar.md"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Outlook / Microsoft 365 app, free",
+   "source": "https://cal.com/apps/office365-calendar"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Via Apple Calendar connection",
+   "source": "https://cal.com/help/quick-start/calendar.md"
+  },
+  "icsFeeds": {
+   "mark": "yes",
+   "note": "Free ICS Feed app imports events from a feed URL",
+   "source": "https://cal.com/help/my-account/calendars-and-conferencing.md"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "Unlimited calendar connections on Free",
+   "source": "https://cal.com/pricing"
+  },
+  "combinedFeed": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://cal.com/help/my-account/calendars-and-conferencing.md"
+  },
+  "aiChat": {
+   "mark": "yes",
+   "note": "Cal.ai books/moves/cancels via web app, Slack, Telegram or text",
+   "source": "https://cal.com/ai"
+  },
+  "voice": {
+   "mark": "partial",
+   "note": "Cal.ai voice agent places outbound calls from workflows, $0.29/min",
+   "source": "https://cal.com/help/cal-ai/cal-ai-help.md"
+  },
+  "emailAgent": {
+   "mark": "partial",
+   "note": "You email your own you@my.cal.ai address; CC on threads not described",
+   "source": "https://cal.com/ai"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Hosted MCP at mcp.cal.com (OAuth); Claude, Cursor, VS Code",
+   "source": "https://cal.com/help/cal-ai/mcp-server"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Dynamic group links (user1+user2); collective events on Teams",
+   "source": "https://cal.com/help/event-types/dynamic.md"
+  },
+  "recurring": {
+   "mark": "yes",
+   "note": "Weekly series; pricing page lists recurring events under Teams",
+   "source": "https://cal.com/help/event-types/create-recurring.md"
+  },
+  "polls": {
+   "mark": "no",
+   "note": "Booking proposals let a booker suggest times; no voting polls",
+   "source": "https://cal.com/help/event-types/propose-multiple-times.md"
+  },
+  "roundRobin": {
+   "mark": "yes",
+   "note": "Teams plan ($12/user/mo) and up",
+   "source": "https://cal.com/pricing"
+  },
+  "routing": {
+   "mark": "yes",
+   "note": "Teams plan and up; attribute routing on Organizations",
+   "source": "https://cal.com/pricing"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Teams plan; sub-teams, SSO, SCIM on Organizations",
+   "source": "https://cal.com/pricing"
+  },
+  "freePlan": {
+   "mark": "yes",
+   "note": "1 user, unlimited links and calendars, free forever",
+   "source": "https://cal.com/pricing"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://cal.com/pricing"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "Cal.com Companion, iPhone, free",
+   "source": "https://apps.apple.com/us/app/cal-com/id6757157271"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "Google Play via go.cal.com/android",
+   "source": "https://cal.com/help/quick-start/companion-apps.md"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "45+ languages per Cal.com's deck",
+   "source": "https://deck.cal.com/"
+  }
+ },
+ "glance": {
+  "pricing": "Free for individuals; Teams $12/user/mo yearly, Organizations $28/user/mo yearly",
+  "bestFor": "Teams that want open-source, self-hostable scheduling with round robin, routing and workflows",
+  "calendars": "Google, Outlook/Microsoft 365, Apple, CalDAV and ICS feeds; unlimited on Free",
+  "ai": "Cal.ai chat (web, Slack, Telegram, text, email), outbound AI phone calls, hosted MCP server",
+  "basedIn": "San Francisco, USA"
+ },
+ "fit": "Pick Cal.com if you need team scheduling (round robin, routing forms, collective events, SSO) or want open-source software you can self-host, and its free plan already covers unlimited links, calendars and Stripe/PayPal payments. Its AI tops out at a chat agent and outbound phone calls billed per minute. TimeIQ suits an individual who wants to book by voice or by CC'ing an agent on email, with iCloud and ICS calendars included for a flat $19-29 a year.",
+ "switching": "Cal.com has no documented bulk export, so recreate your event types in TimeIQ, then swap your cal.com/username links and any website embeds for your TimeIQ booking link. Existing bookings stay on your connected calendar, which TimeIQ reads for conflicts.",
+ "sources": [
+  "https://cal.com/pricing",
+  "https://cal.com/ai",
+  "https://cal.com/help/cal-ai/cal-ai-help.md",
+  "https://cal.com/help/cal-ai/mcp-server",
+  "https://cal.com/help/llms.txt",
+  "https://cal.com/help/quick-start/calendar.md",
+  "https://cal.com/help/my-account/calendars-and-conferencing.md",
+  "https://cal.com/apps/ics-feed",
+  "https://cal.com/apps/office365-calendar",
+  "https://cal.com/apps/apple-calendar",
+  "https://cal.com/help/workflows/workflowsoverview.md",
+  "https://cal.com/help/event-types/event-buffer.md",
+  "https://cal.com/help/event-types/min-notice.md",
+  "https://cal.com/help/event-types/user-booking-limits.md",
+  "https://cal.com/help/event-types/booking-questions.md",
+  "https://cal.com/help/event-types/how-to-receive-payments.md",
+  "https://cal.com/help/embedding/adding-embed.md",
+  "https://cal.com/help/event-types/setup-location",
+  "https://cal.com/help/event-types/create-recurring.md",
+  "https://cal.com/help/event-types/collective-events.md",
+  "https://cal.com/help/event-types/dynamic.md",
+  "https://cal.com/help/event-types/propose-multiple-times.md",
+  "https://cal.com/help/quick-start/companion-apps.md",
+  "https://cal.com/help/quick-start/customization",
+  "https://cal.com/help/my-account/general-settings.md",
+  "https://apps.apple.com/us/app/cal-com/id6757157271",
+  "https://deck.cal.com/"
+ ]
+}

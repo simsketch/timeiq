@@ -1,0 +1,200 @@
+{
+ "name": "SavvyCal",
+ "pricing": "Basic $12/user/month ($10/user/month billed annually, $120/yr) and Premium $20/user/month ($17/user/month billed annually, $200/yr); 25% off for students, educators and nonprofits.",
+ "pricingUrl": "https://savvycal.com/pricing",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Unlimited scheduling links; people can book only on Basic or Premium",
+   "source": "https://savvycal.com/pricing"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "Free accounts can set up unlimited links, but nobody can book them until you pay",
+   "source": "https://savvycal.com/pricing"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Buffer before and after, 0 min to 4 hours, per link",
+   "source": "https://docs.savvycal.com/configuring-link-availability"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Minimum notice up to 4 weeks; per day/week/month frequency limits",
+   "source": "https://docs.savvycal.com/configuring-link-availability"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Text, checkbox, radio, select, URL and hidden fields",
+   "source": "https://docs.savvycal.com/adding-custom-questions-to-scheduling-links"
+  },
+  "reminders": {
+   "mark": "partial",
+   "note": "Email reminders via workflows on paid plans; no SMS mentioned",
+   "source": "https://docs.savvycal.com/introduction-to-workflows"
+  },
+  "payments": {
+   "mark": "partial",
+   "note": "Stripe only, Premium plan only",
+   "source": "https://savvycal.com/pricing"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Inline, popup or button embeds (paid plans)",
+   "source": "https://docs.savvycal.com/embedding-links-on-your-website"
+  },
+  "whiteLabel": {
+   "mark": "partial",
+   "note": "Removing SavvyCal branding requires Premium",
+   "source": "https://savvycal.com/pricing"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Unique Zoom, Google Meet or Microsoft Teams link per booking",
+   "source": "https://docs.savvycal.com/integrations"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://docs.savvycal.com/connecting-your-calendars"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "Microsoft 365 and personal Outlook.com",
+   "source": "https://docs.savvycal.com/connecting-your-calendars"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Connects with an Apple app-specific password",
+   "source": "https://docs.savvycal.com/connecting-your-icloud-calendar"
+  },
+  "icsFeeds": {
+   "mark": "no",
+   "note": "Only Google, Microsoft, iCloud and Fastmail; no other calendar services",
+   "source": "https://docs.savvycal.com/connecting-your-calendars"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "Unlimited calendar connections on every plan",
+   "source": "https://savvycal.com/pricing"
+  },
+  "combinedFeed": {
+   "mark": "no",
+   "note": "No mention found; only per-event ICS downloads and CSV export",
+   "source": "https://docs.savvycal.com/managing-booked-events"
+  },
+  "aiChat": {
+   "mark": "partial",
+   "note": "No built-in chat; book or cancel through Claude/ChatGPT via its MCP server",
+   "source": "https://savvycal.com/ai"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://savvycal.com/ai"
+  },
+  "emailAgent": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://savvycal.com/ai"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Official MCP server at savvycal.com/mcp, OAuth, every plan",
+   "source": "https://docs.savvycal.com/integrating-with-ai-assistants"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Collective links and group mode (many people book one slot)",
+   "source": "https://docs.savvycal.com/teams"
+  },
+  "recurring": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://docs.savvycal.com/scheduling-links"
+  },
+  "polls": {
+   "mark": "yes",
+   "note": "Unlimited meeting polls, free plan included",
+   "source": "https://docs.savvycal.com/scheduling-group-meetings-with-polls"
+  },
+  "roundRobin": {
+   "mark": "yes",
+   "note": "Round robin with priorities or even rotation (paid plans)",
+   "source": "https://docs.savvycal.com/round-robin-scheduling-links"
+  },
+  "routing": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://docs.savvycal.com/teams"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Unlimited teams; organizations with roles; per-user pricing",
+   "source": "https://savvycal.com/pricing"
+  },
+  "freePlan": {
+   "mark": "partial",
+   "note": "Free: connect calendars, polls, set up links; no bookings until you pay",
+   "source": "https://savvycal.com/pricing"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://savvycal.com/pricing"
+  },
+  "iosApp": {
+   "mark": "no",
+   "note": "No mention found; no App Store listing found",
+   "source": "https://apps.apple.com/us/search?term=savvycal"
+  },
+  "androidApp": {
+   "mark": "no",
+   "note": "No mention found; no Google Play listing found",
+   "source": "https://play.google.com/store/search?q=savvycal&c=apps"
+  },
+  "languages": {
+   "mark": "partial",
+   "note": "Booking pages in English, French, Dutch; app and emails in English only",
+   "source": "https://docs.savvycal.com/what-schedulers-see-on-your-booking-page"
+  }
+ },
+ "glance": {
+  "pricing": "From $10/user/month (annual); Premium $17/user/month annual",
+  "bestFor": "Professionals and small teams who want a polished booking page, overlay and round robin",
+  "calendars": "Google, Microsoft 365/Outlook, iCloud, Fastmail; unlimited connections; no ICS feeds",
+  "ai": "MCP server for Claude, ChatGPT and others; no built-in assistant, voice or email agent",
+  "basedIn": "Minnesota, USA (SavvyCal, Inc.)"
+ },
+ "fit": "Pick SavvyCal if you schedule as a team and need round robin, collective links, meeting polls, Stripe payments on Premium, or a custom domain. It also suits people who want invitees to overlay their own calendar on the booking page. If you book for yourself, need a calendar from a plain ICS feed, or want an assistant you can talk to or CC on email, TimeIQ does that for $29 a year instead of $120 or more.",
+ "switching": "SavvyCal exports your events to CSV from the Events page, including custom question answers. Then swap your SavvyCal links in your website, email signature, email templates and embeds for your TimeIQ link.",
+ "sources": [
+  "https://savvycal.com/pricing",
+  "https://savvycal.com/features",
+  "https://savvycal.com/ai",
+  "https://savvycal.com/terms",
+  "https://docs.savvycal.com/llms.txt",
+  "https://docs.savvycal.com/llms-full.txt",
+  "https://docs.savvycal.com/connecting-your-calendars",
+  "https://docs.savvycal.com/connecting-your-icloud-calendar",
+  "https://docs.savvycal.com/configuring-link-availability",
+  "https://docs.savvycal.com/frequency-limits",
+  "https://docs.savvycal.com/adding-custom-questions-to-scheduling-links",
+  "https://docs.savvycal.com/introduction-to-workflows",
+  "https://docs.savvycal.com/emails-savvycal-sends",
+  "https://docs.savvycal.com/integrations",
+  "https://docs.savvycal.com/embedding-links-on-your-website",
+  "https://docs.savvycal.com/integrating-with-ai-assistants",
+  "https://docs.savvycal.com/teams",
+  "https://docs.savvycal.com/round-robin-scheduling-links",
+  "https://docs.savvycal.com/scheduling-group-meetings-with-polls",
+  "https://docs.savvycal.com/scheduling-links",
+  "https://docs.savvycal.com/managing-booked-events",
+  "https://docs.savvycal.com/exporting-event-data",
+  "https://docs.savvycal.com/migration-checklist",
+  "https://docs.savvycal.com/managing-your-subscription",
+  "https://docs.savvycal.com/what-schedulers-see-on-your-booking-page",
+  "https://apps.apple.com/us/search?term=savvycal",
+  "https://play.google.com/store/search?q=savvycal&c=apps"
+ ]
+}

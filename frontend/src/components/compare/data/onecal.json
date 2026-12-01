@@ -1,0 +1,188 @@
+{
+ "name": "OneCal",
+ "pricing": "Per user: Starter $6/mo monthly or $5/mo billed yearly ($60/yr), Essential $12/mo or $10/mo yearly ($120/yr), Premium $30/mo or $25/mo yearly ($300/yr); On-Premise by quote; 14-day trial, no free plan.",
+ "pricingUrl": "https://www.onecal.io/pricing",
+ "marks": {
+  "bookingLink": {
+   "mark": "yes",
+   "note": "Unlimited individual scheduling links on every plan",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "eventTypes": {
+   "mark": "partial",
+   "note": "Unlimited links on paid plans; no free plan, only a 14-day trial",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "buffers": {
+   "mark": "yes",
+   "note": "Buffers before and after bookings",
+   "source": "https://docs.onecal.io/docs/booking-links/intro"
+  },
+  "limits": {
+   "mark": "yes",
+   "note": "Minimum notice and future-booking window; no daily cap mentioned",
+   "source": "https://docs.onecal.io/docs/booking-links/intro"
+  },
+  "questions": {
+   "mark": "yes",
+   "note": "Text, phone, multi-choice, hidden and prefilled questions",
+   "source": "https://www.onecal.io/scheduling-links"
+  },
+  "reminders": {
+   "mark": "yes",
+   "note": "Custom email reminders via booking workflows; SMS not mentioned",
+   "source": "https://www.onecal.io/scheduling-links"
+  },
+  "payments": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "embed": {
+   "mark": "yes",
+   "note": "Embed on your site, light or dark theme",
+   "source": "https://www.onecal.io/scheduling-links"
+  },
+  "whiteLabel": {
+   "mark": "partial",
+   "note": "Remove OneCal branding on Premium per comparison table ($25+/user/mo)",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "videoLinks": {
+   "mark": "yes",
+   "note": "Zoom meeting per booking; Meet/Teams follow the calendar provider",
+   "source": "https://docs.onecal.io/docs/booking-links/event-location"
+  },
+  "google": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "outlook": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "icloud": {
+   "mark": "yes",
+   "note": "Also CalDAV (Fastmail, Nextcloud, Zoho)",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "icsFeeds": {
+   "mark": "partial",
+   "note": "No direct ICS URLs; subscribe in Google/Outlook first, then import",
+   "source": "https://docs.onecal.io/docs/help/ics-calendars"
+  },
+  "calCount": {
+   "mark": "yes",
+   "note": "2 calendars Starter, 5 Essential, 50 Premium",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "combinedFeed": {
+   "mark": "yes",
+   "note": "Public Calendar Feeds: read-only ICS/web link of chosen calendars",
+   "source": "https://docs.onecal.io/docs/calendar-view/public-calendar-feeds"
+  },
+  "aiChat": {
+   "mark": "yes",
+   "note": "AI Assistant creates/moves events and bookings; usage cap per plan",
+   "source": "https://www.onecal.io/ai-assistant"
+  },
+  "voice": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/ai-assistant"
+  },
+  "emailAgent": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/ai-assistant"
+  },
+  "mcp": {
+   "mark": "yes",
+   "note": "Calendar MCP Server for Claude, ChatGPT and any MCP client",
+   "source": "https://www.onecal.io/integrations/calendar-mcp-server"
+  },
+  "groupScheduling": {
+   "mark": "yes",
+   "note": "Collective links check several team members' availability",
+   "source": "https://www.onecal.io/group-scheduling"
+  },
+  "recurring": {
+   "mark": "partial",
+   "note": "Recurring events in calendar view; recurring bookings not mentioned",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "polls": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/group-scheduling"
+  },
+  "roundRobin": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/group-scheduling"
+  },
+  "routing": {
+   "mark": "no",
+   "note": "No mention found",
+   "source": "https://www.onecal.io/group-scheduling"
+  },
+  "teams": {
+   "mark": "yes",
+   "note": "Admin dashboard, managed syncs, SSO, SCIM, central billing",
+   "source": "https://www.onecal.io/"
+  },
+  "freePlan": {
+   "mark": "no",
+   "note": "No free plan; 14-day trial, no card needed",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "publicPrices": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://www.onecal.io/pricing"
+  },
+  "iosApp": {
+   "mark": "yes",
+   "note": "OneCal: Unified Calendar",
+   "source": "https://apps.apple.com/us/app/onecal-unified-calendar/id6759604806"
+  },
+  "androidApp": {
+   "mark": "yes",
+   "note": "",
+   "source": "https://www.onecal.io/mobile-apps"
+  },
+  "languages": {
+   "mark": "yes",
+   "note": "6 interface languages; booking links in 8",
+   "source": "https://docs.onecal.io/docs/booking-links/language-preference"
+  }
+ },
+ "glance": {
+  "pricing": "From $5/user/mo yearly ($6 monthly); no free plan",
+  "bestFor": "People and teams who mainly need to mirror busy time across Google, Outlook and iCloud",
+  "calendars": "Google, Outlook, iCloud, CalDAV; 2 to 50 calendars by plan; ICS only via Google/Outlook",
+  "ai": "Chat assistant and MCP server; no voice or email agent mentioned",
+  "basedIn": "Tirana, Albania"
+ },
+ "fit": "Pick OneCal if your main job is keeping several Google, Outlook and iCloud calendars in sync with each other, or if you need team admin features like SSO, SCIM and collective links. TimeIQ suits an individual who wants an AI to book for them by voice, chat or email, reads ICS feeds directly, and costs $29 a year instead of $60 or more.",
+ "switching": "OneCal exports bookings as CSV; recreate your scheduling links in TimeIQ and replace the onec.al links on your site and email signature. Turn off OneCal syncs before connecting the same calendars to TimeIQ so cloned busy events don't double up.",
+ "sources": [
+  "https://www.onecal.io/pricing",
+  "https://www.onecal.io/",
+  "https://www.onecal.io/scheduling-links",
+  "https://www.onecal.io/ai-assistant",
+  "https://www.onecal.io/integrations/calendar-mcp-server",
+  "https://www.onecal.io/group-scheduling",
+  "https://www.onecal.io/mobile-apps",
+  "https://www.onecal.io/tos",
+  "https://docs.onecal.io",
+  "https://docs.onecal.io/docs/booking-links/intro",
+  "https://docs.onecal.io/docs/booking-links/event-location",
+  "https://docs.onecal.io/docs/booking-links/language-preference",
+  "https://docs.onecal.io/docs/help/ics-calendars",
+  "https://docs.onecal.io/docs/calendar-view/public-calendar-feeds",
+  "https://apps.apple.com/us/app/onecal-unified-calendar/id6759604806"
+ ]
+}
