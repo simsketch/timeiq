@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { LogoIcon } from "@/components/logo";
-import { LanguagePicker } from "@/components/language-picker";
+import { SiteFooter } from "@/components/site-footer";
 import { HeaderAuthLinks } from "@/components/landing/header-auth-links";
 
 /** Header, footer and background shared by the public pages (tools, blog, compare, assistants). */
@@ -31,20 +31,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="relative z-10">{children}</main>
-      <footer className="relative z-10 border-t border-foreground/5">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-4 px-4 py-10 text-sm text-muted-foreground sm:px-6 lg:px-10">
-          <span>{t("copyright")}</span>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Link href="/tools" className="hover:text-foreground">{t("freeTools")}</Link>
-            <Link href="/blog" className="hover:text-foreground">{t("blog")}</Link>
-            <Link href="/compare" className="hover:text-foreground">{t("compare")}</Link>
-            <Link href="/mcp" className="hover:text-foreground">{t("assistants")}</Link>
-            <Link href="/privacy" className="hover:text-foreground">{t("privacy")}</Link>
-            <Link href="/terms" className="hover:text-foreground">{t("terms")}</Link>
-            <LanguagePicker />
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

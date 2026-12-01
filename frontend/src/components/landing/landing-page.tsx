@@ -1,10 +1,9 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Phone } from "lucide-react";
 import { LogoIcon } from "@/components/logo";
-import { LanguagePicker } from "@/components/language-picker";
-import { AppStoreBadge, GooglePlayBadge, StoreBadges } from "@/components/app-store-badge";
+import { SiteFooter } from "@/components/site-footer";
+import { StoreBadges } from "@/components/app-store-badge";
 import { PublicPricingCards } from "@/components/billing/pricing-card";
 import { HeaderAuthLinks } from "@/components/landing/header-auth-links";
 import type { Headline } from "@/components/landing/headlines";
@@ -230,72 +229,7 @@ export function LandingPage({ headline: source, hero = "clock" }: { headline: He
         </section>
       </main>
 
-      <footer className="relative border-t border-foreground/5">
-        <div className="container mx-auto px-6 lg:px-10 py-12">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center sm:justify-start sm:text-left">
-              <LogoIcon className="w-6 h-6" />
-              {/* One text run, so the flex gap doesn't put a space before the comma. */}
-              <span>
-              <span className="font-semibold tracking-tight">TimeIQ</span>
-              <span className="text-sm text-muted-foreground">
-                {t.rich("footer.creation", {
-                  link: (chunks) => (
-                    <a
-                      href="https://yoyocode.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-foreground/80 hover:text-foreground underline-offset-4 hover:underline transition-colors"
-                    >
-                      {chunks}
-                    </a>
-                  ),
-                })}
-              </span>
-              </span>
-              <span className="text-muted-foreground text-sm font-mono tabular-nums">
-                · &copy; 2026
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-muted-foreground">
-              <AppStoreBadge placement="footer" className="h-10 w-auto" />
-              <GooglePlayBadge placement="footer" className="h-10 w-auto" />
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 hover:text-foreground transition-colors"
-              >
-                <GitHubIcon className="h-3.5 w-3.5" />
-                AGPL-3.0
-              </a>
-              <Link href="/tools" className="hover:text-foreground transition-colors">
-                {shell("freeTools")}
-              </Link>
-              <Link href="/blog" className="hover:text-foreground transition-colors">
-                {shell("blog")}
-              </Link>
-              <Link href="/mcp" className="hover:text-foreground transition-colors">
-                {shell("assistants")}
-              </Link>
-              <Link href="/privacy" className="hover:text-foreground transition-colors">
-                {shell("privacy")}
-              </Link>
-              <Link href="/terms" className="hover:text-foreground transition-colors">
-                {shell("terms")}
-              </Link>
-              <a
-                href="tel:+15615039444"
-                className="flex items-center gap-1.5 hover:text-foreground transition-colors font-mono tabular-nums"
-              >
-                <Phone className="h-3.5 w-3.5" />
-                561.503.9444
-              </a>
-              <LanguagePicker />
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
