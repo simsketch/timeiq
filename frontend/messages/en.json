@@ -1579,6 +1579,11 @@
         "body": "Start with 7 free meetings, no card. After that it's $19 a year.",
         "start": "Start free",
         "plans": "See plans"
+      },
+      "signup": {
+        "emailLabel": "Work email",
+        "emailPlaceholder": "you@company.com",
+        "google": "Continue with Google"
       }
     },
     "ask": {

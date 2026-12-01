@@ -1579,6 +1579,11 @@
         "body": "Commencez avec 7 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
         "start": "Commencer gratuitement",
         "plans": "Voir les offres"
+      },
+      "signup": {
+        "emailLabel": "E-mail professionnel",
+        "emailPlaceholder": "vous@entreprise.com",
+        "google": "Continuer avec Google"
       }
     },
     "ask": {

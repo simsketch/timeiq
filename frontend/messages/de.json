@@ -1579,6 +1579,11 @@
         "body": "Starte mit 7 kostenlosen Terminen, ohne Karte. Danach 19 $ pro Jahr.",
         "start": "Kostenlos starten",
         "plans": "Tarife ansehen"
+      },
+      "signup": {
+        "emailLabel": "Geschäftliche E-Mail",
+        "emailPlaceholder": "du@firma.de",
+        "google": "Weiter mit Google"
       }
     },
     "ask": {

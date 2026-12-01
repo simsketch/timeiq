@@ -25,6 +25,8 @@ export default async function SignUpPage({
   const signInHref = typeof query.redirect_url === "string" ? `/sign-in?redirect_url=${encodeURIComponent(query.redirect_url)}` : "/sign-in";
   const content = typeof query.utm_content === "string" ? query.utm_content : null;
   const variant = variantForAd(content);
+  // The homepage form passes the visitor's email; Clerk validates it on submit.
+  const email = typeof query.email === "string" ? query.email.slice(0, 254) : undefined;
   // Each ad angle keeps its own accent line; untrusted utm text is never shown.
   const accent = t(`accent.${variant ?? "default"}`);
 
@@ -63,7 +65,7 @@ export default async function SignUpPage({
           <section id="create-account" aria-labelledby="create-account-heading" className="min-w-0 scroll-mt-5 rounded-[1.6rem] border border-[#e4dfd4] bg-white p-5 shadow-[0_20px_60px_-35px_rgba(49,37,18,0.35)] sm:p-6">
             <h2 id="create-account-heading" className="sr-only">{t("signUp.createAccount")}</h2>
             <p className="mb-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a34410]">{t("signUp.tryEverything")}</p>
-            <SignUp appearance={{ elements: {
+            <SignUp initialValues={email ? { emailAddress: email } : undefined} appearance={{ elements: {
               rootBox: { width: "100%" },
               cardBox: { width: "100%", maxWidth: "none", boxShadow: "none" },
               card: { width: "100%", border: "none", background: "transparent", padding: 0, boxShadow: "none" },

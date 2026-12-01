@@ -1579,6 +1579,11 @@
         "body": "Empieza con 7 reuniones gratis, sin tarjeta. Después, 19 US$ al año.",
         "start": "Empieza gratis",
         "plans": "Ver planes"
+      },
+      "signup": {
+        "emailLabel": "Correo de trabajo",
+        "emailPlaceholder": "tu@empresa.com",
+        "google": "Continuar con Google"
       }
     },
     "ask": {

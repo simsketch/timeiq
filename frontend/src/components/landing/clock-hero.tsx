@@ -367,7 +367,15 @@ export function ClockHero({ headline }: { headline: Headline }) {
             {t("intro")}
           </p>
           <HeroAsk />
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+          {/* Plain form, no Clerk script on the homepage: the sign-up page picks up the email. */}
+          <form action="/sign-up" method="get" className="mt-4 flex max-w-[29rem] flex-wrap gap-2">
+            <label htmlFor="hero-email" className="sr-only">{t("signup.emailLabel")}</label>
+            <input id="hero-email" name="email" type="email" required autoComplete="email" placeholder={t("signup.emailPlaceholder")}
+              className="h-14 min-w-0 flex-1 basis-52 rounded-xl border border-black/10 bg-white/90 px-5 text-[15px] text-[#141414] shadow-[0_6px_20px_-8px_rgb(0_0_0/0.3)] outline-none placeholder:text-black/40 focus-visible:ring-2 focus-visible:ring-[#e8590c]" />
+            <button type="submit" className="ch-cta shrink-0">{t("startFree")} <ArrowRight className="h-4 w-4" aria-hidden /></button>
+            <Link href="/sign-up" className="basis-full pl-1 text-sm font-medium underline underline-offset-4 opacity-80 hover:opacity-100">{t("signup.google")}</Link>
+          </form>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="ch-offer"><Check className="h-4 w-4 shrink-0" style={{ color: GREEN }} />{t("offer")}</p>
           </div>
           <div className="ch-badges mt-4 flex flex-wrap items-center gap-3">
