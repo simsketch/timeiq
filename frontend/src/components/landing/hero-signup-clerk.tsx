@@ -17,6 +17,7 @@ export default function HeroSignUpClerk({ email }: { email?: string }) {
         signInUrl="/sign-in"
         initialValues={email ? { emailAddress: email } : undefined}
         appearance={{
+          layout: { socialButtonsVariant: "blockButton" },
           variables: { colorPrimary: "#141414", borderRadius: "0.75rem", fontSize: "15px" },
           elements: {
             rootBox: { width: "100%" },
@@ -26,6 +27,9 @@ export default function HeroSignUpClerk({ email }: { email?: string }) {
             // Placeholders name each field; labels stay for screen readers only, to keep the hero short.
             formFieldLabelRow: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" },
             form: { gap: "12px" },
+            // Clerk stacks these on narrow cards; side by side keeps the card short enough for small phones.
+            socialButtons: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" },
+            formFieldRow__name: { display: "flex", flexDirection: "row", gap: "8px" },
             footer: { display: "none" },
           },
         }}

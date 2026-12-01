@@ -20,9 +20,9 @@ export function HeroSignUp() {
     return () => { off = true; };
   }, []);
 
-  // min-h holds the Clerk card's height (269px measured) so the swap shifts nothing.
+  // min-h holds the production Clerk card's height (Apple, Google, name row: 325px measured) so the swap shifts nothing.
   return (
-    <div id="start" className="mt-4 min-h-[270px] w-full max-w-[29rem] scroll-mt-24">
+    <div id="start" className="mt-4 min-h-[326px] w-full max-w-[29rem] scroll-mt-24">
       {Clerk ? <Clerk email={typed} /> : (
         <form action="/sign-up" method="get" className="flex flex-wrap gap-2">
           <label htmlFor="hero-email" className="sr-only">{t("signup.emailLabel")}</label>
