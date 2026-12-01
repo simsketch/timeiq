@@ -21,13 +21,6 @@ export function SiteFooter() {
         {/* The notch and the dot sweep round the ring like a second hand, one tick a second. */}
         <g className="footer-mark-tick">
         <path d={MARK_RING} fill="white" fillOpacity="0.045" />
-        <defs>
-          <radialGradient id="footer-dot-glow">
-            <stop offset="0" stopColor="#F2690D" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#F2690D" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle {...MARK_DOT} r={MARK_DOT.r * 3} fill="url(#footer-dot-glow)" />
         <circle {...MARK_DOT} fill="#F2690D" />
         </g>
       </svg>
@@ -39,9 +32,12 @@ export function SiteFooter() {
           </p>
           <Link
             href="/#start"
-            className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#e8590c] px-6 text-base font-semibold text-white shadow-[0_14px_34px_-10px_rgb(232_89_12/0.7)] transition hover:bg-[#d14f0a]"
+            className="group mt-8 inline-flex h-14 items-center gap-4 rounded-full bg-[#f2690d] pl-7 pr-2 text-[17px] font-semibold text-[#141414] transition-colors hover:bg-[#ff7a1f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            {shell("cta.button")} <ArrowRight className="h-4 w-4" aria-hidden />
+            {shell("cta.button")}
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#141414] text-white transition-transform group-hover:translate-x-0.5">
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </span>
           </Link>
         </div>
 
