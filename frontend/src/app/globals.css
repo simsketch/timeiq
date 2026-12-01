@@ -843,3 +843,8 @@
 .sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: rgb(255 255 255 / 0.32);
 }
+
+/* Footer mark: rotates about the ring's centre (47.55, 47.55 in its 100-unit box) in 60 one-second ticks. */
+.footer-mark-tick { transform-box: view-box; transform-origin: 47.55px 47.55px; animation: footer-mark-tick 60s steps(60) infinite; }
+@keyframes footer-mark-tick { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .footer-mark-tick { animation: none; } }

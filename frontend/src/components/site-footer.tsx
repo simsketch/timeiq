@@ -12,12 +12,14 @@ const linkCls = "text-white/70 transition-colors hover:text-white";
 /** The footer every public page shares: off-black, with the mark's ring and tangerine dot as the art. */
 export function SiteFooter() {
   const shell = useTranslations("shell");
-  const head = useTranslations("headlines.calendars-say-it");
+  const head = useTranslations("headlines.vibe-scheduling");
   const t = useTranslations("landing");
   return (
     <footer className="site-footer relative isolate z-10 overflow-hidden bg-[#0d0d0e] text-white">
       {/* The logo's ring, oversized and cropped off the right edge, with its full stop glowing. */}
       <svg aria-hidden viewBox="0 0 100 100" className="pointer-events-none absolute -right-[7rem] -bottom-[5rem] -z-10 h-[40rem] w-[40rem] lg:-right-[8rem] lg:-bottom-[8rem] lg:h-[56rem] lg:w-[56rem]">
+        {/* The notch and the dot sweep round the ring like a second hand, one tick a second. */}
+        <g className="footer-mark-tick">
         <path d={MARK_RING} fill="white" fillOpacity="0.045" />
         <defs>
           <radialGradient id="footer-dot-glow">
@@ -27,12 +29,13 @@ export function SiteFooter() {
         </defs>
         <circle {...MARK_DOT} r={MARK_DOT.r * 3} fill="url(#footer-dot-glow)" />
         <circle {...MARK_DOT} fill="#F2690D" />
+        </g>
       </svg>
 
       <div className="container mx-auto px-6 pb-10 pt-20 lg:px-10 lg:pt-28">
         <div className="max-w-3xl">
           <p className="text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[1] tracking-[-0.04em] text-balance">
-            {head("lead")} <span className="text-[#f2690d]">{head("accent")}</span>
+            {head("lead")} <span className="block text-[#f2690d]">{head("accent")}</span>
           </p>
           <Link
             href="/#start"

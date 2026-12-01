@@ -389,8 +389,8 @@ export function ClockHero({ headline }: { headline: Headline }) {
             <div className="ch-card">{b.card}</div>
             <div className="ch-copy">
               <p className="sr-only">{b.time}</p>
-              <h2 className="text-[2rem] sm:text-5xl font-normal leading-[1.05] tracking-[-0.02em] text-balance">{b.title}</h2>
-              <p className="mt-3 max-w-[24rem] text-[15px] sm:text-[17px] leading-[1.45] opacity-70 text-pretty">{b.body}</p>
+              <h2 className="text-[2.1rem] sm:text-[clamp(2.25rem,min(6.4vw,9svh),5rem)] font-normal leading-[1.02] tracking-[-0.03em] text-balance">{b.title}</h2>
+              <p className="mt-3 sm:mt-4 max-w-[32rem] text-[16px] sm:text-[clamp(1.125rem,min(1.6vw,2.6svh),1.5rem)] leading-[1.4] opacity-80 text-pretty">{b.body}</p>
               {i === BEATS.length - 1 && (
                 <div className="mt-7 flex flex-col items-start gap-4">
                   <Link href="/#start" tabIndex={active === i + 1 ? 0 : -1} className="ch-cta">
