@@ -23,7 +23,7 @@ export function HeroSignUp() {
 
   return (
     <div id="start" className="ch-signup mt-5 w-full max-w-[29rem] scroll-mt-24">
-      <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{t("signup.title")}</h2>
+      <h2 className="text-[20px] sm:text-[22px] font-semibold leading-tight tracking-[-0.025em] text-balance">{t("signup.title")}</h2>
       <p className="mt-1.5 text-[13px] font-semibold text-[#b84705]">{t("signup.offer")}</p>
       <ul className="ch-why mt-4 space-y-3">
         {([["why3", Mic], ["why1", CalendarCheck], ["why2", Link2]] as const).map(([k, Icon]) => (
