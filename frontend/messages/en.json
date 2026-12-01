@@ -1518,7 +1518,7 @@
       "creation": ", another <link>Yoyo Code</link> creation"
     },
     "clock": {
-      "intro": "TimeIQ is the AI for scheduling. Tell it what you need, and it finds the time across all your calendars, books it and lets everyone know.",
+      "intro": "Connect Google, Outlook and iCloud once. Share one link that only shows when you’re truly free, or just tell TimeIQ who you need to meet. It finds the time, books it and sends the invites.",
       "offer": "First 7 meetings free, no card. Then $19 a year.",
       "tryDemo": "Try the demo",
       "startFree": "Start free",
@@ -1583,11 +1583,14 @@
       "signup": {
         "emailLabel": "Work email",
         "emailPlaceholder": "you@company.com",
-        "title": "Start free in under a minute",
-        "offer": "First 7 meetings free. No card needed.",
-        "why1": "Google, Outlook and iCloud in one view",
-        "why2": "A booking link with only your real free time",
-        "why3": "Say it. TimeIQ books it and sends invites"
+        "title": "Take back your calendar",
+        "offer": "7 meetings free · No credit card · 2-minute setup",
+        "why1": "Never double-booked again",
+        "why2": "No more “what time works?” emails",
+        "why3": "Say it, and it’s booked",
+        "why1Sub": "Google, Outlook and iCloud, checked every time",
+        "why2Sub": "One link that only shows when you’re truly free",
+        "why3Sub": "“Lunch with Sam Friday” → booked and invited"
       }
     },
     "ask": {
@@ -1811,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "All your calendars. One booking link.",
-      "accent": "Say it. It’s scheduled."
+      "lead": "Every calendar. One link.",
+      "accent": "Zero back-and-forth."
     },
     "vibe-scheduling": {
       "lead": "Vibe scheduling.",

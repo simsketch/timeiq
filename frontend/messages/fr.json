@@ -1518,7 +1518,7 @@
       "creation": ", une création <link>Yoyo Code</link>"
     },
     "clock": {
-      "intro": "TimeIQ est l’IA de la planification. Dites-lui ce qu’il vous faut : il trouve le créneau dans tous vos calendriers, le réserve et prévient tout le monde.",
+      "intro": "Connectez Google, Outlook et iCloud une fois. Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir. Il trouve le créneau, le réserve et envoie les invitations.",
       "offer": "7 premiers rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
       "tryDemo": "Essayer la démo",
       "startFree": "Commencer gratuitement",
@@ -1583,11 +1583,14 @@
       "signup": {
         "emailLabel": "E-mail professionnel",
         "emailPlaceholder": "vous@entreprise.com",
-        "title": "Commencez gratuitement en moins d'une minute",
-        "offer": "7 premiers rendez-vous gratuits. Sans carte.",
-        "why1": "Google, Outlook et iCloud en une vue",
-        "why2": "Un lien avec vos vrais créneaux libres",
-        "why3": "Dites-le. TimeIQ planifie et invite"
+        "title": "Reprenez votre agenda",
+        "offer": "7 rendez-vous gratuits · Sans carte · Prêt en 2 minutes",
+        "why1": "Fini les doubles réservations",
+        "why2": "Fini les e-mails « quand êtes-vous dispo ? »",
+        "why3": "Dites-le, c’est réservé",
+        "why1Sub": "Google, Outlook et iCloud, vérifiés à chaque fois",
+        "why2Sub": "Un lien qui ne montre que vos vrais créneaux libres",
+        "why3Sub": "« Déjeuner avec Sam vendredi » → réservé"
       }
     },
     "ask": {
@@ -1811,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "Tous vos calendriers. Un seul lien de réservation.",
-      "accent": "Dites-le, c’est planifié."
+      "lead": "Tous vos agendas. Un seul lien.",
+      "accent": "Zéro aller-retour."
     },
     "vibe-scheduling": {
       "lead": "Planifiez à la voix.",

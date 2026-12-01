@@ -1518,7 +1518,7 @@
       "creation": ", otra creación de <link>Yoyo Code</link>"
     },
     "clock": {
-      "intro": "TimeIQ es la IA para agendar. Dile lo que necesitas y encuentra el horario en todos tus calendarios, lo reserva y avisa a todos.",
+      "intro": "Conecta Google, Outlook e iCloud una sola vez. Comparte un enlace que solo muestra cuándo estás realmente libre, o dile a TimeIQ con quién reunirte. Encuentra el horario, lo agenda y envía las invitaciones.",
       "offer": "Las primeras 7 reuniones son gratis, sin tarjeta. Después, 19 US$ al año.",
       "tryDemo": "Prueba la demo",
       "startFree": "Empieza gratis",
@@ -1583,11 +1583,14 @@
       "signup": {
         "emailLabel": "Correo de trabajo",
         "emailPlaceholder": "tu@empresa.com",
-        "title": "Empieza gratis en menos de un minuto",
-        "offer": "Las primeras 7 reuniones son gratis. Sin tarjeta.",
-        "why1": "Google, Outlook e iCloud en una vista",
-        "why2": "Un enlace con solo tu tiempo libre real",
-        "why3": "Dilo. TimeIQ lo agenda y avisa a todos"
+        "title": "Recupera tu calendario",
+        "offer": "7 reuniones gratis · Sin tarjeta · Listo en 2 minutos",
+        "why1": "Nunca más reservas duplicadas",
+        "why2": "Adiós a los correos de “¿cuándo te viene bien?”",
+        "why3": "Dilo y queda agendado",
+        "why1Sub": "Google, Outlook e iCloud, revisados siempre",
+        "why2Sub": "Un enlace que solo muestra cuándo estás libre",
+        "why3Sub": "“Almuerzo con Sam el viernes” → agendado"
       }
     },
     "ask": {
@@ -1811,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "Todos tus calendarios. Un solo enlace de reserva.",
-      "accent": "Dilo y queda agendado."
+      "lead": "Todos tus calendarios. Un enlace.",
+      "accent": "Cero idas y vueltas."
     },
     "vibe-scheduling": {
       "lead": "Agenda con solo pedirlo.",

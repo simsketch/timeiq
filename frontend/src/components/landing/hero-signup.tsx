@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, CalendarCheck, Link2, Mic } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 // Sign up right in the hero: why it's worth it, then the form. The plain form paints with the
@@ -23,11 +23,17 @@ export function HeroSignUp() {
 
   return (
     <div id="start" className="ch-signup mt-5 w-full max-w-[29rem] scroll-mt-24">
-      <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.02em]">{t("signup.title")}</h2>
-      <p className="mt-1 text-sm font-semibold text-[#b84705]">{t("signup.offer")}</p>
-      <ul className="ch-why mt-3 space-y-1.5 text-[14px] leading-snug text-[#3f3f46]">
-        {(["why1", "why2", "why3"] as const).map((k) => (
-          <li key={k} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F2690D]" aria-hidden />{t(`signup.${k}`)}</li>
+      <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{t("signup.title")}</h2>
+      <p className="mt-1.5 text-[13px] font-semibold text-[#b84705]">{t("signup.offer")}</p>
+      <ul className="ch-why mt-4 space-y-3">
+        {([["why1", CalendarCheck], ["why2", Link2], ["why3", Mic]] as const).map(([k, Icon]) => (
+          <li key={k} className="flex gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff1e6] text-[#c2410c]"><Icon className="h-[18px] w-[18px]" aria-hidden /></span>
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold leading-snug text-[#141414]">{t(`signup.${k}`)}</span>
+              <span className="block text-[13px] leading-snug text-[#52525b]">{t(`signup.${k}Sub`)}</span>
+            </span>
+          </li>
         ))}
       </ul>
       {/* min-h holds the production Clerk form's height (Apple, Google, name row) so the swap shifts nothing. */}

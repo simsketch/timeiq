@@ -649,7 +649,7 @@
   position: absolute; inset: 0; pointer-events: none;
   background:
     linear-gradient(to bottom, rgb(0 0 0 / 0.28), transparent 120px),
-    radial-gradient(120% 70% at 0% 100%, rgb(214 217 221 / 0.85), rgb(214 217 221 / 0) 60%);
+    radial-gradient(120% 85% at 0% 100%, rgb(232 233 236 / 0.94), rgb(232 233 236 / 0.6) 38%, rgb(232 233 236 / 0) 64%);
   transition: opacity 500ms ease;
 }
 .ch[data-dark] .ch-scrim {

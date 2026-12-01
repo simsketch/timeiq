@@ -1518,7 +1518,7 @@
       "creation": ", eine weitere Kreation von <link>Yoyo Code</link>"
     },
     "clock": {
-      "intro": "TimeIQ ist die KI fürs Terminieren. Sag, was du brauchst: Es findet die Zeit in all deinen Kalendern, bucht sie und gibt allen Bescheid.",
+      "intro": "Verbinde Google, Outlook und iCloud einmal. Teile einen Link, der nur deine wirklich freie Zeit zeigt, oder sag TimeIQ einfach, wen du treffen willst. Es findet die Zeit, bucht sie und verschickt die Einladungen.",
       "offer": "Die ersten 7 Termine kostenlos, ohne Karte. Danach 19 $ pro Jahr.",
       "tryDemo": "Demo ausprobieren",
       "startFree": "Kostenlos starten",
@@ -1583,11 +1583,14 @@
       "signup": {
         "emailLabel": "Geschäftliche E-Mail",
         "emailPlaceholder": "du@firma.de",
-        "title": "In unter einer Minute kostenlos starten",
-        "offer": "Die ersten 7 Termine kostenlos. Keine Karte nötig.",
-        "why1": "Google, Outlook und iCloud in einer Ansicht",
-        "why2": "Ein Buchungslink nur mit echter freier Zeit",
-        "why3": "Sag es. TimeIQ bucht und lädt ein"
+        "title": "Hol dir deinen Kalender zurück",
+        "offer": "7 Termine gratis · Keine Karte · In 2 Minuten startklar",
+        "why1": "Nie wieder doppelt gebucht",
+        "why2": "Schluss mit „Wann passt es dir?“-Mails",
+        "why3": "Sag es, und es ist gebucht",
+        "why1Sub": "Google, Outlook und iCloud, jedes Mal geprüft",
+        "why2Sub": "Ein Link, der nur deine echte freie Zeit zeigt",
+        "why3Sub": "„Lunch mit Sam am Freitag“ → gebucht"
       }
     },
     "ask": {
@@ -1811,8 +1814,8 @@
   },
   "headlines": {
     "calendars-say-it": {
-      "lead": "Alle deine Kalender. Ein Buchungslink.",
-      "accent": "Sag es. Es ist geplant."
+      "lead": "Alle Kalender. Ein Link.",
+      "accent": "Null Hin und Her."
     },
     "vibe-scheduling": {
       "lead": "Termine einfach ansagen.",

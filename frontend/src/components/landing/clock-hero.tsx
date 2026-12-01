@@ -359,11 +359,11 @@ export function ClockHero({ headline }: { headline: Headline }) {
 
         <div className="ch-beat ch-intro" data-on={active === 0 ? "" : undefined}>
           <p className="sr-only">{at(locale, 6, 0)}</p>
-          <h1 className="text-[2.5rem] sm:text-5xl xl:text-[3.75rem] font-normal leading-[1.04] tracking-[-0.02em] text-balance">
+          <h1 className="ch-h1 text-[2.6rem] sm:text-5xl xl:text-[4rem] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
             <span className="block">{headline.lead}</span>
-            <span className="block opacity-55 sm:max-w-[8em]">{headline.accent}</span>
+            <span className="block text-[#b84705]">{headline.accent}</span>
           </h1>
-          <p className="mt-5 max-w-[26rem] text-[16px] sm:text-[17px] leading-[1.45] opacity-70 text-pretty">
+          <p className="mt-5 max-w-[27rem] text-[16px] sm:text-[17px] font-medium leading-[1.45] text-[#27272a] text-pretty">
             {t("intro")}
           </p>
           <HeroSignUp />
