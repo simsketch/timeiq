@@ -586,7 +586,7 @@
       "regenerateLabel": "Neuen Abo-Link erzeugen",
       "oneClick": "Mit einem Klick abonnieren: <link>in Kalender-App öffnen</link>",
       "hideNames": "Terminnamen ausblenden",
-      "hideNamesHint": "Wenn aktiviert, erscheinen alle Termine als „Belegt“, ohne Titel, Beschreibung, Ort oder Teilnehmende.",
+      "hideNamesHint": "Wenn aktiviert, erscheinen alle Termine als „Busy“, ohne Titel, Beschreibung, Ort oder Teilnehmende.",
       "loading": "Feed wird geladen",
       "loadFailed": "Der Abo-Link wurde nicht geladen. Versuch es noch einmal.",
       "namesHidden": "Terminnamen ausgeblendet",

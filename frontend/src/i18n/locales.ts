@@ -7,6 +7,12 @@ export const LOCALES = {
   es: "Español",
   fr: "Français",
   de: "Deutsch",
+  pt: "Português",
+  it: "Italiano",
+  nl: "Nederlands",
+  ja: "日本語",
+  ko: "한국어",
+  zh: "简体中文",
 } as const;
 
 export type Locale = keyof typeof LOCALES;

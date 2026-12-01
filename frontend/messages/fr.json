@@ -586,7 +586,7 @@
       "regenerateLabel": "Générer un nouveau lien d’abonnement",
       "oneClick": "Abonnement en un clic : <link>ouvrir dans l’application de calendrier</link>",
       "hideNames": "Masquer le nom des événements",
-      "hideNamesHint": "Une fois activé, tous les événements apparaissent comme « Occupé », sans titre, description, lieu ni participants.",
+      "hideNamesHint": "Une fois activé, tous les événements apparaissent comme «Busy», sans titre, description, lieu ni participants.",
       "loading": "Chargement du flux",
       "loadFailed": "Le lien d’abonnement n’a pas pu être chargé. Réessayez.",
       "namesHidden": "Noms des événements masqués",

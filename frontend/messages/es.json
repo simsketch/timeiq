@@ -586,7 +586,7 @@
       "regenerateLabel": "Generar un nuevo enlace de suscripción",
       "oneClick": "Suscripción en un clic: <link>abrir en la app de calendario</link>",
       "hideNames": "Ocultar nombres de eventos",
-      "hideNamesHint": "Si está activado, todos los eventos aparecen como “Ocupado”, sin título, descripción, lugar ni asistentes.",
+      "hideNamesHint": "Si está activado, todos los eventos aparecen como “Busy”, sin título, descripción, lugar ni asistentes.",
       "loading": "Cargando feed",
       "loadFailed": "El enlace de suscripción no se cargó. Inténtalo de nuevo.",
       "namesHidden": "Nombres de eventos ocultos",

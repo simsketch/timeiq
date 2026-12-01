@@ -1,10 +1,10 @@
 "use client";
 
 import { ClerkProvider, SignUp } from "@clerk/nextjs";
-import { deDE, esES, frFR } from "@clerk/localizations";
+import { deDE, esES, frFR, itIT, jaJP, koKR, nlNL, ptBR, zhCN } from "@clerk/localizations";
 import { useLocale } from "next-intl";
 
-const LOCALIZATIONS: Record<string, typeof esES> = { es: esES, fr: frFR, de: deDE };
+const LOCALIZATIONS: Record<string, typeof esES> = { es: esES, fr: frFR, de: deDE, pt: ptBR, it: itIT, nl: nlNL, ja: jaJP, ko: koKR, zh: zhCN };
 
 /** Clerk's sign-up, in place in the hero. Hash routing keeps every step (code, Google return) on the homepage. */
 export default function HeroSignUpClerk({ email }: { email?: string }) {
