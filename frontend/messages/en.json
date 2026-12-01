@@ -1801,6 +1801,10 @@
     }
   },
   "headlines": {
+    "calendars-say-it": {
+      "lead": "All your calendars. One booking link.",
+      "accent": "Say it. It’s scheduled."
+    },
     "vibe-scheduling": {
       "lead": "Vibe scheduling.",
       "accent": "Say it. It’s scheduled."

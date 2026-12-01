@@ -1801,6 +1801,10 @@
     }
   },
   "headlines": {
+    "calendars-say-it": {
+      "lead": "Todos tus calendarios. Un solo enlace de reserva.",
+      "accent": "Dilo y queda agendado."
+    },
     "vibe-scheduling": {
       "lead": "Agenda con solo pedirlo.",
       "accent": "Dilo y queda agendado."

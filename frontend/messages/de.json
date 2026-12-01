@@ -1801,6 +1801,10 @@
     }
   },
   "headlines": {
+    "calendars-say-it": {
+      "lead": "Alle deine Kalender. Ein Buchungslink.",
+      "accent": "Sag es. Es ist geplant."
+    },
     "vibe-scheduling": {
       "lead": "Termine einfach ansagen.",
       "accent": "Sag es. Es ist geplant."

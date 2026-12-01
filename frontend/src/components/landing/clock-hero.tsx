@@ -359,9 +359,9 @@ export function ClockHero({ headline }: { headline: Headline }) {
 
         <div className="ch-beat ch-intro" data-on={active === 0 ? "" : undefined}>
           <p className="sr-only">{at(locale, 6, 0)}</p>
-          <h1 className="text-[2.5rem] sm:text-6xl xl:text-[4.25rem] font-normal leading-[1.04] tracking-[-0.02em] text-balance">
+          <h1 className="text-[2.5rem] sm:text-5xl xl:text-[3.75rem] font-normal leading-[1.04] tracking-[-0.02em] text-balance">
             <span className="block">{headline.lead}</span>
-            <span className="block opacity-55">{headline.accent}</span>
+            <span className="block opacity-55 sm:max-w-[8em]">{headline.accent}</span>
           </h1>
           <p className="mt-5 max-w-[26rem] text-[16px] sm:text-[17px] leading-[1.45] opacity-70 text-pretty">
             {t("intro")}
@@ -369,9 +369,8 @@ export function ClockHero({ headline }: { headline: Headline }) {
           <HeroAsk />
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p className="ch-offer"><Check className="h-4 w-4 shrink-0" style={{ color: GREEN }} />{t("offer")}</p>
-            <a href="#try" className="text-[14px] font-medium underline underline-offset-4 opacity-80 hover:opacity-100">{t("tryDemo")}</a>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="ch-badges mt-4 flex flex-wrap items-center gap-3">
             <AppStoreBadge placement="hero" className="h-10 w-auto" />
             <GooglePlayBadge placement="hero" className="h-10 w-auto" />
           </div>

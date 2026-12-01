@@ -1801,6 +1801,10 @@
     }
   },
   "headlines": {
+    "calendars-say-it": {
+      "lead": "Tous vos calendriers. Un seul lien de réservation.",
+      "accent": "Dites-le, c’est planifié."
+    },
     "vibe-scheduling": {
       "lead": "Planifiez à la voix.",
       "accent": "Dites-le, c’est planifié."
