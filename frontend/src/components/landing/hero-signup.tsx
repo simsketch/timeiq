@@ -26,7 +26,7 @@ export function HeroSignUp() {
       <h2 className="text-[24px] font-semibold leading-tight tracking-[-0.025em]">{t("signup.title")}</h2>
       <p className="mt-1.5 text-[13px] font-semibold text-[#b84705]">{t("signup.offer")}</p>
       <ul className="ch-why mt-4 space-y-3">
-        {([["why1", CalendarCheck], ["why2", Link2], ["why3", Mic]] as const).map(([k, Icon]) => (
+        {([["why3", Mic], ["why1", CalendarCheck], ["why2", Link2]] as const).map(([k, Icon]) => (
           <li key={k} className="flex gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#fff1e6] text-[#c2410c]"><Icon className="h-[18px] w-[18px]" aria-hidden /></span>
             <span className="min-w-0">
