@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { HeroAsk } from "@/components/landing/hero-ask";
 import { HeroSignUp } from "@/components/landing/hero-signup";
 import { ArrowRight, Check, FileText, Moon } from "lucide-react";
 import { AppStoreBadge, GooglePlayBadge } from "@/components/app-store-badge";
@@ -367,11 +366,7 @@ export function ClockHero({ headline }: { headline: Headline }) {
           <p className="mt-5 max-w-[26rem] text-[16px] sm:text-[17px] leading-[1.45] opacity-70 text-pretty">
             {t("intro")}
           </p>
-          <HeroAsk />
           <HeroSignUp />
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="ch-offer"><Check className="h-4 w-4 shrink-0" style={{ color: GREEN }} />{t("offer")}</p>
-          </div>
           <div className="ch-badges mt-4 flex flex-wrap items-center gap-3">
             <AppStoreBadge placement="hero" className="h-10 w-auto" />
             <GooglePlayBadge placement="hero" className="h-10 w-auto" />

@@ -1582,7 +1582,12 @@
       },
       "signup": {
         "emailLabel": "Geschäftliche E-Mail",
-        "emailPlaceholder": "du@firma.de"
+        "emailPlaceholder": "du@firma.de",
+        "title": "In unter einer Minute kostenlos starten",
+        "offer": "Die ersten 7 Termine kostenlos. Keine Karte nötig.",
+        "why1": "Google, Outlook und iCloud in einer Ansicht",
+        "why2": "Ein Buchungslink nur mit echter freier Zeit",
+        "why3": "Sag es. TimeIQ bucht und lädt ein"
       }
     },
     "ask": {

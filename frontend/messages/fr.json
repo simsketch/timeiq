@@ -1582,7 +1582,12 @@
       },
       "signup": {
         "emailLabel": "E-mail professionnel",
-        "emailPlaceholder": "vous@entreprise.com"
+        "emailPlaceholder": "vous@entreprise.com",
+        "title": "Commencez gratuitement en moins d'une minute",
+        "offer": "7 premiers rendez-vous gratuits. Sans carte.",
+        "why1": "Google, Outlook et iCloud en une vue",
+        "why2": "Un lien avec vos vrais créneaux libres",
+        "why3": "Dites-le. TimeIQ planifie et invite"
       }
     },
     "ask": {

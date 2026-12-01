@@ -1582,7 +1582,12 @@
       },
       "signup": {
         "emailLabel": "Work email",
-        "emailPlaceholder": "you@company.com"
+        "emailPlaceholder": "you@company.com",
+        "title": "Start free in under a minute",
+        "offer": "First 7 meetings free. No card needed.",
+        "why1": "Google, Outlook and iCloud in one view",
+        "why2": "A booking link with only your real free time",
+        "why3": "Say it. TimeIQ books it and sends invites"
       }
     },
     "ask": {

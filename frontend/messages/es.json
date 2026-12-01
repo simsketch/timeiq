@@ -1582,7 +1582,12 @@
       },
       "signup": {
         "emailLabel": "Correo de trabajo",
-        "emailPlaceholder": "tu@empresa.com"
+        "emailPlaceholder": "tu@empresa.com",
+        "title": "Empieza gratis en menos de un minuto",
+        "offer": "Las primeras 7 reuniones son gratis. Sin tarjeta.",
+        "why1": "Google, Outlook e iCloud en una vista",
+        "why2": "Un enlace con solo tu tiempo libre real",
+        "why3": "Dilo. TimeIQ lo agenda y avisa a todos"
       }
     },
     "ask": {

@@ -743,14 +743,17 @@
   .ch-progress span[data-on] { opacity: 0.6; }
 }
 /* Short laptop screens: the intro is anchored to the bottom, so a full-size headline would rise under the nav. */
-/* Stacked layouts without the height for both: sign-up stays, the ask box goes. */
-@media (max-width: 1279px) and (max-height: 899px) { .ch-intro .ch-ask { display: none; } }
+/* The hero sign-up card: the reasons to sign up, then the form, on one surface over the video. */
+.ch-signup { padding: 20px 22px 22px; border-radius: 20px; background: rgb(255 255 255 / 0.93); color: #141414;
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.4); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+@media (max-width: 767px) { .ch-signup { padding: 16px 16px 18px; } }
 /* Clerk stacks social buttons and first/last name on narrow cards; side by side keeps the hero card short on phones. */
-#start .cl-socialButtons { grid-template-columns: 1fr 1fr !important; }
+#start .cl-socialButtons { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; }
 #start .cl-formFieldRow__name { flex-direction: row !important; flex-wrap: nowrap !important; }
 #start .cl-formFieldRow__name > * { flex: 1 1 0 !important; min-width: 0; }
-/* Short stacked screens: the headline and the sign-up card come first, the intro paragraph goes. */
-@media (max-width: 767px) and (max-height: 720px), (min-width: 768px) and (max-width: 1279px) and (max-height: 820px) { .ch-intro > h1 + p { display: none; } }
+/* Phones and short tablets: the sign-up card explains TimeIQ, so the intro paragraph goes; the shortest screens drop the card's reasons too. */
+@media (max-width: 767px), (max-width: 1279px) and (max-height: 820px) { .ch-intro > h1 + p { display: none; } }
+@media (max-width: 767px) and (max-height: 720px), (min-width: 768px) and (max-width: 1279px) and (max-height: 820px) { .ch-why { display: none; } }
 /* Wide screens: sign-up sits in its own column right of the clock, so the copy keeps its height. */
 @media (min-width: 1280px) {
   .ch-intro.ch-beat { right: max(32px, 6vw); max-width: none; display: grid; grid-template-columns: minmax(0, 36rem) 1fr; column-gap: 2rem; align-items: end; }
