@@ -21,6 +21,29 @@ export function HeroSignUp() {
     return () => { off = true; };
   }, []);
 
+  // The form lives in the pinned hero, so a plain #start jump finds it "already on screen" and does
+  // nothing. Go back to the top, bring the card into view and put the cursor in it.
+  useEffect(() => {
+    const go = () => {
+      const card = document.getElementById("start");
+      if (!card) return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+      requestAnimationFrame(() => card.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+      if (matchMedia("(pointer: fine)").matches) setTimeout(() => card.querySelector<HTMLInputElement>("input[type=email], input:not([type=hidden])")?.focus({ preventScroll: true }), 450);
+    };
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element).closest?.("a");
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const url = new URL(a.href, location.href);
+      if (url.hash !== "#start") return;
+      e.preventDefault();
+      go();
+    };
+    document.addEventListener("click", onClick, true);
+    if (location.hash === "#start") go();
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
   return (
     <div id="start" className="ch-signup mt-5 w-full max-w-[29rem] scroll-mt-24">
       <h2 className="text-[20px] font-semibold leading-tight tracking-[-0.025em] text-balance">{t("signup.title")}</h2>
