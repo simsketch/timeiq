@@ -380,6 +380,7 @@
         "imageTitle": "가능한 시간",
         "imageZones": "각 시간은 {zones} 기준으로 표시돼요.",
         "imageNoOpenings": "가능한 시간 없음",
+        "imageLegend": "비어 있음: 예약 가능",
         "imageBook": "시간 예약: {url}"
       }
     }

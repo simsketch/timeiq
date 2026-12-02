@@ -56,6 +56,7 @@ export function ShareAvailability() {
     imageTitle: t("text.imageTitle"),
     imageZones: (zones) => t("text.imageZones", { zones }),
     imageNoOpenings: t("text.imageNoOpenings"),
+    imageLegend: t("text.imageLegend"),
     imageBook: (url) => t("text.imageBook", { url }),
   }), [t]);
   const themeLabel = (key: AvailabilityImageTheme) => (t.has(`themes.${key}` as Parameters<typeof t>[0]) ? t(`themes.${key}` as Parameters<typeof t>[0]) : IMAGE_THEMES[key].label);

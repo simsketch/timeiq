@@ -380,6 +380,7 @@
         "imageTitle": "空いている時間",
         "imageZones": "各時間は {zones} で表示しています。",
         "imageNoOpenings": "空きなし",
+        "imageLegend": "空き：予約可能",
         "imageBook": "予約はこちら: {url}"
       }
     }

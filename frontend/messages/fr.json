@@ -380,6 +380,7 @@
         "imageTitle": "Mes disponibilités",
         "imageZones": "Chaque créneau indique {zones}.",
         "imageNoOpenings": "Aucun créneau",
+        "imageLegend": "Libre : réservable",
         "imageBook": "Réservez un créneau : {url}"
       }
     }

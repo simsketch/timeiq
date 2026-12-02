@@ -380,6 +380,7 @@
         "imageTitle": "Cuándo estoy libre",
         "imageZones": "Cada hueco muestra {zones}.",
         "imageNoOpenings": "Sin huecos",
+        "imageLegend": "Libre: disponible para reservar",
         "imageBook": "Reserva un horario: {url}"
       }
     }

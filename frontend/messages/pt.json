@@ -380,6 +380,7 @@
         "imageTitle": "Quando estou livre",
         "imageZones": "Cada horário livre mostra {zones}.",
         "imageNoOpenings": "Sem horários livres",
+        "imageLegend": "Livre: disponível para agendar",
         "imageBook": "Agende um horário: {url}"
       }
     }

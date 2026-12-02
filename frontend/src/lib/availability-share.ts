@@ -18,6 +18,7 @@ export interface ShareCopy {
   imageTitle: string;
   imageZones: (zones: string) => string;
   imageNoOpenings: string;
+  imageLegend: string;
   imageBook: (url: string) => string;
 }
 
@@ -29,6 +30,7 @@ export const ENGLISH_SHARE_COPY: ShareCopy = {
   imageTitle: "When I'm free",
   imageZones: (zones) => `Each opening shows ${zones}.`,
   imageNoOpenings: "No openings",
+  imageLegend: "Open: free to book",
   imageBook: (url) => `Book a time: ${url}`,
 };
 
@@ -287,7 +289,19 @@ export function drawImage(
 
   ctx.fillStyle = palette.text;
   ctx.font = font(700, 26);
-  ctx.fillText(copy.imageTitle, left, 48);
+  ctx.fillText(copy.imageTitle, left, 48, W - left - 300);
+  // Legend, top right: the same swatch as an opening, so nobody has to guess what the coloured blocks mean.
+  ctx.font = font(600, 14);
+  const legendW = ctx.measureText(copy.imageLegend).width;
+  const legendX = W - 24 - legendW - 30;
+  ctx.fillStyle = palette.opening;
+  ctx.strokeStyle = palette.openingBorder;
+  ctx.beginPath();
+  ctx.roundRect(legendX, 31, 20, 20, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = palette.text;
+  ctx.fillText(copy.imageLegend, legendX + 30, 46);
   ctx.fillStyle = palette.muted;
   ctx.font = font(400, 15);
   ctx.fillText(copy.imageZones(zones.map((z) => z.replace(/_/g, " ")).join(" / ")), left, 74, W - left - 24);

@@ -380,6 +380,7 @@
         "imageTitle": "我的空闲时间",
         "imageZones": "每个时段按 {zones} 显示。",
         "imageNoOpenings": "无空闲",
+        "imageLegend": "空闲：可预约",
         "imageBook": "预约时间：{url}"
       }
     }

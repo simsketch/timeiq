@@ -380,6 +380,7 @@
         "imageTitle": "Wanneer ik vrij ben",
         "imageZones": "Elk open tijdstip toont {zones}.",
         "imageNoOpenings": "Geen open tijden",
+        "imageLegend": "Vrij: te boeken",
         "imageBook": "Boek een tijdstip: {url}"
       }
     }

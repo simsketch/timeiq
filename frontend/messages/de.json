@@ -380,6 +380,7 @@
         "imageTitle": "Wann ich Zeit habe",
         "imageZones": "Jede freie Zeit zeigt {zones}.",
         "imageNoOpenings": "Keine freien Zeiten",
+        "imageLegend": "Frei: buchbar",
         "imageBook": "Termin buchen: {url}"
       }
     }

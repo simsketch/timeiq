@@ -380,6 +380,7 @@
         "imageTitle": "When I'm free",
         "imageZones": "Each opening shows {zones}.",
         "imageNoOpenings": "No openings",
+        "imageLegend": "Open: free to book",
         "imageBook": "Book a time: {url}"
       }
     }

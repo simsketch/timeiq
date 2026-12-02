@@ -17,11 +17,13 @@ function render(days, zones = ["America/New_York", "America/Los_Angeles"], timez
   const ctx = {
     setTransform() {}, fillRect() { fills.push(this.fillStyle); }, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fill() { fills.push(this.fillStyle); },
     fillText(text, x, y) { labels.push({ text, x, y }); },
+    measureText(text) { return { width: text.length * 7 }; },
     roundRect(x, y, width, height) { blocks.push({ x, y, width, height }); },
   };
   const canvas = { getContext: () => ctx };
   drawImage(canvas, { timezone, username: "host", days }, zones, "https://timeiq.app/book/host", theme);
-  return { canvas, labels, blocks, fills };
+  // The legend's swatch sits in the header, above the grid; openings are below it.
+  return { canvas, labels, blocks: blocks.filter((b) => b.y > 100), fills };
 }
 
 test("every image theme changes the exported palette and keeps actual timezone times", () => {
@@ -30,6 +32,8 @@ test("every image theme changes the exported palette and keeps actual timezone t
     assert.equal(fills[0], palette.background);
     assert.ok(fills.includes(palette.opening));
     assert.ok(labels.some(({ text }) => text === "PST 6–7 AM"));
+    // The legend says what the coloured blocks are.
+    assert.ok(labels.some(({ text }) => text === "Open: free to book"));
   }
 });
 

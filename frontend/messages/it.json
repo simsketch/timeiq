@@ -380,6 +380,7 @@
         "imageTitle": "Quando sono libero",
         "imageZones": "Ogni orario è indicato in {zones}.",
         "imageNoOpenings": "Nessuna disponibilità",
+        "imageLegend": "Libero: prenotabile",
         "imageBook": "Prenota un orario: {url}"
       }
     }
