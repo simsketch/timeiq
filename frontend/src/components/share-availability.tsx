@@ -192,7 +192,7 @@ export function ShareAvailability() {
           {t("button")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-5xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
@@ -323,7 +323,18 @@ export function ShareAvailability() {
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium">{t("asImage")}</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-medium">{t("asImage")}</p>
+                  <div className="flex gap-2">
+                    <Button size="sm" onClick={copyImage}>
+                      {copied === "image" ? <Check className="mr-2 h-4 w-4" /> : <ImageIcon className="mr-2 h-4 w-4" />}
+                      {copied === "image" ? tc("copied") : t("copyImage")}
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={downloadImage}>
+                      <Download className="mr-2 h-4 w-4" /> {t("download")}
+                    </Button>
+                  </div>
+                </div>
                 <fieldset className="flex flex-wrap gap-2">
                   <legend className="mb-2 text-sm text-muted-foreground">{t("imageTheme")}</legend>
                   {(Object.keys(IMAGE_THEMES) as AvailabilityImageTheme[]).map((key) => (
@@ -334,15 +345,6 @@ export function ShareAvailability() {
                   ))}
                 </fieldset>
                 <canvas ref={canvasRef} aria-label={t("imageLabel", { theme: themeLabel(imageTheme) })} className="w-full rounded-md border" />
-                <div className="flex gap-2">
-                  <Button size="sm" onClick={copyImage}>
-                    {copied === "image" ? <Check className="mr-2 h-4 w-4" /> : <ImageIcon className="mr-2 h-4 w-4" />}
-                    {copied === "image" ? tc("copied") : t("copyImage")}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={downloadImage}>
-                    <Download className="mr-2 h-4 w-4" /> {t("download")}
-                  </Button>
-                </div>
               </div>
             </>
           )}
