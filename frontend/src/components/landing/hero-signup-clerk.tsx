@@ -21,8 +21,8 @@ export default function HeroSignUpClerk({ email }: { email?: string }) {
           elements: {
             rootBox: { width: "100%" },
             // The surrounding hero card supplies the surface; Clerk's own card goes flat inside it.
-            cardBox: { width: "100%", maxWidth: "none", boxShadow: "none", border: "none", borderRadius: 0, background: "transparent" },
-            card: { width: "100%", padding: 0, background: "transparent", boxShadow: "none", border: "none" },
+            cardBox: { width: "100%", maxWidth: "none", boxShadow: "none", border: "none", borderRadius: 0, background: "transparent", overflow: "visible" },
+            card: { width: "100%", padding: "2px", background: "transparent", boxShadow: "none", border: "none", overflow: "visible" },
             header: { display: "none" },
             // Placeholders name each field; labels stay for screen readers only, to keep the hero short.
             formFieldLabelRow: { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" },

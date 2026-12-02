@@ -38,8 +38,9 @@ export default function SignInPage() {
             <section aria-label={t("signIn.label")} className="ch-signup mt-5 w-full max-w-[29rem] pointer-events-auto">
               <SignIn signUpUrl="/#start" appearance={{ elements: {
                 rootBox: { width: "100%" },
-                cardBox: { width: "100%", maxWidth: "none", boxShadow: "none" },
-                card: { width: "100%", border: "none", background: "transparent", padding: 0, boxShadow: "none" },
+                cardBox: { width: "100%", maxWidth: "none", boxShadow: "none", overflow: "visible" },
+                // Clerk clips at the card edge; a little room keeps button borders and the "Last used" badge whole.
+                card: { width: "100%", border: "none", background: "transparent", padding: "10px 4px 0", boxShadow: "none", overflow: "visible" },
                 footer: { background: "transparent" },
               } }} />
               <p className="mt-4 border-t border-black/[0.06] pt-4 text-center text-xs leading-relaxed text-[#52525b]">{t("signIn.newHere")} <Link href="/#start" className="font-semibold text-[#b84705] underline-offset-2 hover:underline">{t("signUp.tryEverything")}</Link></p>
