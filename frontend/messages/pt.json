@@ -337,6 +337,7 @@
       "invalidRange": "Escolha uma data inicial e final que cubra de 1 a 31 dias, contando as duas datas.",
       "checking": "Verificando seus calendários",
       "asText": "Como texto",
+      "excludeWeekends": "Excluir fins de semana",
       "showEmpty": "Mostrar dias sem horários livres",
       "copyText": "Copiar texto",
       "asImage": "Como imagem",

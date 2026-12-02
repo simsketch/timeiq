@@ -337,6 +337,7 @@
       "invalidRange": "Wähle ein Start- und Enddatum, die 1 bis 31 Tage umfassen, beide eingeschlossen.",
       "checking": "Deine Kalender werden geprüft",
       "asText": "Als Text",
+      "excludeWeekends": "Wochenenden ausblenden",
       "showEmpty": "Tage ohne freie Zeiten zeigen",
       "copyText": "Text kopieren",
       "asImage": "Als Bild",

@@ -337,6 +337,7 @@
       "invalidRange": "Kies een start- en einddatum die samen 1 tot 31 dagen beslaan, inclusief beide datums.",
       "checking": "Je agenda’s controleren",
       "asText": "Als tekst",
+      "excludeWeekends": "Weekenden uitsluiten",
       "showEmpty": "Dagen zonder open tijden tonen",
       "copyText": "Tekst kopiëren",
       "asImage": "Als afbeelding",

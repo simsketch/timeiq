@@ -73,7 +73,13 @@ export function ShareAvailability() {
   const validRange = range !== "custom" || (Boolean(startDate && endDate) && Number.isInteger(customDays) && customDays >= 1 && customDays <= 31);
   const query = range === "custom" ? `start_date=${startDate}&end_date=${endDate}` : `days=${range}`;
   const [loadedSummary, setSummary] = useState<{ query: string; data: AvailabilitySummary } | null>(null);
-  const summary = validRange && loadedSummary?.query === query ? loadedSummary.data : null;
+  const [skipWeekends, setSkipWeekends] = useState(false);
+  const loaded = validRange && loadedSummary?.query === query ? loadedSummary.data : null;
+  // Days are calendar dates in the user's own zone, so noon UTC lands on the right weekday.
+  const summary = useMemo(
+    () => (loaded && skipWeekends ? { ...loaded, days: loaded.days.filter((d) => ![0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay())) } : loaded),
+    [loaded, skipWeekends]
+  );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [zones, setZones] = useState<string[]>([]);
   const [includeEmpty, setIncludeEmpty] = useState(false);
@@ -284,12 +290,18 @@ export function ShareAvailability() {
           ) : (
             <>
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-medium">{t("asText")}</p>
-                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Switch checked={includeEmpty} onCheckedChange={setIncludeEmpty} />
-                    {t("showEmpty")}
-                  </label>
+                  <div className="flex flex-wrap items-center gap-4">
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Switch checked={skipWeekends} onCheckedChange={setSkipWeekends} />
+                      {t("excludeWeekends")}
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Switch checked={includeEmpty} onCheckedChange={setIncludeEmpty} />
+                      {t("showEmpty")}
+                    </label>
+                  </div>
                 </div>
                 <textarea
                   readOnly

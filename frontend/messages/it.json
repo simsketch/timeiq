@@ -337,6 +337,7 @@
       "invalidRange": "Scegli una data di inizio e di fine per un periodo da 1 a 31 giorni, estremi inclusi.",
       "checking": "Controllo dei calendari",
       "asText": "Come testo",
+      "excludeWeekends": "Escludi i weekend",
       "showEmpty": "Mostra i giorni senza disponibilità",
       "copyText": "Copia testo",
       "asImage": "Come immagine",

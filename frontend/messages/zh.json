@@ -337,6 +337,7 @@
       "invalidRange": "请选择跨度为 1 到 31 天（含首尾两天）的开始和结束日期。",
       "checking": "正在检查你的日历",
       "asText": "文字",
+      "excludeWeekends": "排除周末",
       "showEmpty": "显示没有空闲的日期",
       "copyText": "复制文字",
       "asImage": "图片",

@@ -337,6 +337,7 @@
       "invalidRange": "시작일과 종료일을 포함해 1~31일 범위로 선택해 주세요.",
       "checking": "캘린더 확인 중",
       "asText": "텍스트로",
+      "excludeWeekends": "주말 제외",
       "showEmpty": "빈 시간이 없는 날도 표시",
       "copyText": "텍스트 복사",
       "asImage": "이미지로",

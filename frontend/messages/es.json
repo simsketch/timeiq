@@ -337,6 +337,7 @@
       "invalidRange": "Elige una fecha de inicio y de fin que abarquen de 1 a 31 días, incluidas ambas.",
       "checking": "Revisando tus calendarios",
       "asText": "Como texto",
+      "excludeWeekends": "Excluir fines de semana",
       "showEmpty": "Mostrar días sin huecos",
       "copyText": "Copiar texto",
       "asImage": "Como imagen",

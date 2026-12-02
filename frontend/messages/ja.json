@@ -337,6 +337,7 @@
       "invalidRange": "開始日と終了日を含めて1〜31日間になるよう選んでください。",
       "checking": "カレンダーを確認中",
       "asText": "テキスト",
+      "excludeWeekends": "週末を除く",
       "showEmpty": "空きのない日も表示",
       "copyText": "テキストをコピー",
       "asImage": "画像",

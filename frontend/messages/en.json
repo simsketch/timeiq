@@ -337,6 +337,7 @@
       "invalidRange": "Choose a start and end date spanning 1 to 31 days, including both dates.",
       "checking": "Checking your calendars",
       "asText": "As text",
+      "excludeWeekends": "Exclude weekends",
       "showEmpty": "Show days with no openings",
       "copyText": "Copy text",
       "asImage": "As an image",
