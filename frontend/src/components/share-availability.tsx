@@ -72,14 +72,20 @@ export function ShareAvailability() {
   const [endDate, setEndDate] = useState("");
   const customDays = (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 + 1;
   const validRange = range !== "custom" || (Boolean(startDate && endDate) && Number.isInteger(customDays) && customDays >= 1 && customDays <= 31);
-  const query = range === "custom" ? `start_date=${startDate}&end_date=${endDate}` : `days=${range}`;
-  const [loadedSummary, setSummary] = useState<{ query: string; data: AvailabilitySummary } | null>(null);
   const [skipWeekends, setSkipWeekends] = useState(false);
+  // "Next 7 days" without weekends means 7 weekdays: fetch enough calendar days to hold them (server max 31).
+  const fetchDays = range !== "custom" && skipWeekends ? Math.min(31, range + 2 * Math.ceil(range / 5) + 2) : range;
+  const query = range === "custom" ? `start_date=${startDate}&end_date=${endDate}` : `days=${fetchDays}`;
+  const [loadedSummary, setSummary] = useState<{ query: string; data: AvailabilitySummary } | null>(null);
   const loaded = validRange && loadedSummary?.query === query ? loadedSummary.data : null;
   // Days are calendar dates in the user's own zone, so noon UTC lands on the right weekday.
   const summary = useMemo(
-    () => (loaded && skipWeekends ? { ...loaded, days: loaded.days.filter((d) => ![0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay())) } : loaded),
-    [loaded, skipWeekends]
+    () => {
+      if (!loaded || !skipWeekends) return loaded;
+      const weekdays = loaded.days.filter((d) => ![0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay()));
+      return { ...loaded, days: range === "custom" ? weekdays : weekdays.slice(0, range) };
+    },
+    [loaded, skipWeekends, range]
   );
   const [loadError, setLoadError] = useState<string | null>(null);
   const [zones, setZones] = useState<string[]>([]);
