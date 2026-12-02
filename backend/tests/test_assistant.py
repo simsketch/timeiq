@@ -333,6 +333,17 @@ async def test_confirm_card_names_every_guest():
                     "for 45 minutes. Everyone gets a calendar invite.")
 
 
+async def test_confirm_card_names_the_meeting():
+    from types import SimpleNamespace
+
+    import uuid as _uuid
+
+    user = SimpleNamespace(id=_uuid.uuid4(), timezone="America/New_York")
+    card = await assistant._describe(user, [{"tool": "book_meeting", "input": {
+        "email": "aghil@hotmail.com", "title": "Teamadoo", "starts_at": "2026-11-30T14:00:00-05:00"}}])
+    assert card.startswith("Book \u201cTeamadoo\u201d with aghil@hotmail.com on Mon Nov 30, 2:00 PM.")
+
+
 async def test_confirm_card_describes_a_weekly_series(env):
     from types import SimpleNamespace
 

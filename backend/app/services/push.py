@@ -57,5 +57,5 @@ def _when(booking, host) -> str:
 async def booking_event(kind: str, booking, event_type, host) -> None:
     """kind is "booked", "rescheduled" or "cancelled"."""
     titles = {"booked": "New booking", "rescheduled": "Booking moved", "cancelled": "Booking cancelled"}
-    body = f"{booking.visitor_name} · {event_type.name} · {_when(booking, host)}"
+    body = f"{booking.visitor_name} · {getattr(booking, 'title', None) or event_type.name} · {_when(booking, host)}"
     await notify(host.id, titles[kind], body, {"booking_id": str(booking.id), "kind": kind})

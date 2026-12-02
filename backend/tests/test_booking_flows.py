@@ -352,6 +352,19 @@ async def test_host_booking_invites_extra_guests(env):
     assert "mailto:bea@example.com" in ics
 
 
+async def test_booking_title_names_the_invite_emails_and_moves_with_it(env):
+    event = await make_event(env)
+    r = await env["client"].post("/api/bookings", json=host_payload(event, title="Teamadoo"))
+    assert r.status_code == 201, r.text
+    assert r.json()["title"] == "Teamadoo"
+    guest = next(m for m in env["mail"] if m["to"] == ["aghil@example.com"])
+    assert "Teamadoo" in guest["subject"]
+    assert "SUMMARY:Teamadoo" in guest["attachments"][0]["content"]
+    moved = await env["client"].post(f"/api/bookings/{r.json()['id']}/reschedule", json={"starts_at": "2026-11-02T10:00:00-05:00"})
+    assert moved.status_code == 201, moved.text
+    assert moved.json()["title"] == "Teamadoo"
+
+
 async def test_host_drags_booking_to_new_time(env):
     event = await make_event(env)
     first = (await env["client"].post("/api/bookings", json=host_payload(event, guest_emails=["bea@example.com"]))).json()

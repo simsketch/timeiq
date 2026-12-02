@@ -118,9 +118,11 @@ async def book_meeting(
     allow_conflict: bool = False,
     repeat_weeks: Optional[int] = None,
     every_weeks: int = 1,
+    title: Optional[str] = None,
 ) -> str:
     """Book a meeting at a fixed time and send the person a calendar invite, like booking by hand
-    from the dashboard. For a repeating meeting ("every Monday"), set `repeat_weeks` to the number of
+    from the dashboard. `title` is the meeting's name on the invite and emails ("Teamadoo"): pass
+    whatever the user calls the meeting; leave it out only when they gave no name. For a repeating meeting ("every Monday"), set `repeat_weeks` to the number of
     meetings (2-52; use 12 when the user doesn't say) and `every_weeks` (1 weekly, 2 every other
     week, so 12 meetings every other week span 24 weeks): everyone gets one
     repeating invite, and weeks that clash with the user's calendar are skipped unless
@@ -140,6 +142,7 @@ async def book_meeting(
     me = await _api("GET", "/api/me")
     body = {
         "event_type_id": str(chosen["id"]),
+        "title": title,
         "visitor_name": name or email.split("@")[0],
         "visitor_email": email,
         "visitor_notes": note,

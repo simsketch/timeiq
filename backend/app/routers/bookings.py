@@ -221,6 +221,7 @@ async def create_booking_as_host(
         id=booking_id,
         event_type_id=event_type.id,
         host_user_id=user.id,
+        title=(payload.title or "").strip() or None,
         visitor_name=payload.visitor_name,
         visitor_email=payload.visitor_email,
         visitor_notes=payload.visitor_notes,
@@ -284,7 +285,7 @@ async def create_series_as_host(
     db.add(series)
     guests = list(dict.fromkeys(str(e) for e in payload.guest_emails if str(e).lower() != str(payload.visitor_email).lower()))
     bookings = [Booking(
-        event_type_id=event_type.id, host_user_id=user.id, series=series,
+        event_type_id=event_type.id, host_user_id=user.id, series=series, title=(payload.title or "").strip() or None,
         visitor_name=payload.visitor_name, visitor_email=payload.visitor_email, visitor_notes=payload.visitor_notes,
         guest_emails=guests, starts_at=start, ends_at=start + length, timezone=payload.timezone,
         status="confirmed", cancel_token=secrets.token_urlsafe(32), ical_uid=series.ical_uid, ical_sequence=0,
@@ -394,6 +395,7 @@ async def reschedule_booking_as_host(
         id=new_id,
         event_type_id=old.event_type_id,
         host_user_id=user.id,
+        title=old.title,
         visitor_name=old.visitor_name,
         visitor_email=old.visitor_email,
         visitor_notes=old.visitor_notes,
@@ -738,6 +740,7 @@ async def reschedule_booking(
     new_booking = _booking_from_payload(
         payload, event_type, host, starts_at, ends_at,
         rescheduled_from_id=old_booking.id,
+        title=old_booking.title,
         source_ip_hash=ip_hash,
         ical_uid=f"{new_id}@timeiq.app" if old_booking.series_id else ical_uid_for(old_booking),
         ical_sequence=0 if old_booking.series_id else (old_booking.ical_sequence or 0) + 1,

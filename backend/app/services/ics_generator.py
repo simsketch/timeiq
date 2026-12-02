@@ -210,7 +210,7 @@ def generate_feed_ics(
             event.add("summary", "Busy")
         else:
             et = booking.event_type
-            title = et.name if et else "Booking"
+            title = getattr(booking, "title", None) or (et.name if et else "Booking")
             event.add("summary", f"{title} with {booking.visitor_name}")
             if booking.visitor_notes:
                 event.add("description", booking.visitor_notes)

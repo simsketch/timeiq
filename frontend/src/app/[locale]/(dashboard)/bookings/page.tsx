@@ -19,6 +19,7 @@ interface Booking {
   price_cents: number | null;
   currency: string;
   id: number;
+  title?: string | null;
   visitor_name: string;
   visitor_email: string;
   starts_at: string;
@@ -67,7 +68,7 @@ function BookingCard({
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <h3 className="font-semibold">{booking.visitor_name}</h3>
+              <h3 className="font-semibold">{booking.title ? `${booking.title} · ${booking.visitor_name}` : booking.visitor_name}</h3>
               {booking.series_id && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
             </div>
             <p className="text-sm text-muted-foreground mb-1">
@@ -344,7 +345,7 @@ export default function BookingsPage() {
                 .filter((b) => !replaced.has(String(b.id)))
                 .map((b) => ({
                   id: String(b.id),
-                  title: b.visitor_name,
+                  title: b.title ? `${b.title} · ${b.visitor_name}` : b.visitor_name,
                   start: new Date(b.starts_at),
                   end: new Date(b.ends_at),
                   color: colorFor(String(b.event_type_id)),

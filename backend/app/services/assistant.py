@@ -260,6 +260,8 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             who = f"{a['name']} ({a.get('email')})" if a.get("name") else a.get("email")
             if guests := a.get("guest_emails"):
                 who = ", ".join([who, *guests[:-1]]) + f" and {guests[-1]}"
+            if a.get("title"):
+                who = f"\u201c{a['title']}\u201d with {who}"
             length = f" for {a['duration_minutes']} minutes" if a.get("duration_minutes") else ""
             invite = "Everyone gets" if a.get("guest_emails") else "They get"
             if a.get("repeat_weeks"):

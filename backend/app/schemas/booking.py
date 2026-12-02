@@ -37,6 +37,8 @@ class BookingCreate(BaseModel):
 class HostBookingCreate(BaseModel):
     """A booking the host makes by hand from the dashboard."""
     event_type_id: uuid.UUID
+    # The meeting's own name; the event type's name when left out.
+    title: Optional[str] = Field(default=None, max_length=200)
     visitor_name: str = Field(..., min_length=1, max_length=255)
     visitor_email: EmailStr
     visitor_notes: Optional[str] = None
@@ -74,6 +76,7 @@ class BookingResponse(BaseModel):
     id: uuid.UUID
     event_type_id: uuid.UUID
     host_user_id: uuid.UUID
+    title: Optional[str] = None
     visitor_name: str
     visitor_email: str
     visitor_notes: Optional[str]

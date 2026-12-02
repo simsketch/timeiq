@@ -275,6 +275,11 @@ def _invite_method(booking: Booking, method: str) -> str:
     return method
 
 
+def _name(booking, event_type) -> str:
+    """The meeting's name: what the host called it, else its event type's."""
+    return getattr(booking, "title", None) or event_type.name
+
+
 def _ics(booking: Booking, event_type: EventType, host: User, summary: str, method: str = "REQUEST") -> str:
     """The booking's invite. Its UID is shared across the reschedule chain and
     its SEQUENCE grows with each change, so calendars update or (CANCEL) remove
@@ -285,7 +290,7 @@ def _ics(booking: Booking, event_type: EventType, host: User, summary: str, meth
         return generate_booking_ics(
             booking_id=booking.id,
             summary=summary,
-            description=f"Weekly meeting with {host.name or host.email}\nEvent: {event_type.name}",
+            description=f"Weekly meeting with {host.name or host.email}\nEvent: {_name(booking, event_type)}",
             starts_at=series.first_starts_at,
             ends_at=series.first_starts_at + timedelta(minutes=series.duration_minutes),
             host_name=host.name,
@@ -304,7 +309,7 @@ def _ics(booking: Booking, event_type: EventType, host: User, summary: str, meth
         summary=summary,
         description=(
             f"Booking with {host.name or host.email}\n"
-            f"Event: {event_type.name}\n"
+            f"Event: {_name(booking, event_type)}\n"
             f"Duration: {event_type.duration_minutes} minutes"
         ),
         starts_at=booking.starts_at,
@@ -364,7 +369,7 @@ def render_booking_confirmation_visitor(booking: Booking, event_type: EventType,
         + t.p("A calendar invite is attached. Open it to add this to your calendar.", muted=True)
         + t.details(
             [
-                ("Event", html_escape(event_type.name)),
+                ("Event", html_escape(_name(booking, event_type))),
                 ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz))),
                 ("Repeats", html_escape(_repeats(booking, tz))),
                 ("Duration", f"{event_type.duration_minutes} minutes"),
@@ -399,13 +404,13 @@ def render_booking_reminder(booking: Booking, event_type: EventType, host: User,
     body = (
         t.h1(f"Your meeting with {other} is coming up.")
         + t.details([
-            ("Event", html_escape(event_type.name)),
+            ("Event", html_escape(_name(booking, event_type))),
             ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz or "UTC"))),
             _location_row(event_type),
         ], rows_html=True)
         + t.buttons(t.button("Reschedule", reschedule_url, secondary=True), t.button("Cancel booking", cancel_url, secondary=True))
     )
-    return t.layout("reminder", f"Reminder: {event_type.name} with {other}", body, brand=None if is_host else guest_brand(host))
+    return t.layout("reminder", f"Reminder: {_name(booking, event_type)} with {other}", body, brand=None if is_host else guest_brand(host))
 
 
 async def send_booking_reminder(booking: Booking, event_type: EventType, host: User, minutes: int, recipient: str) -> None:
@@ -417,7 +422,7 @@ async def send_booking_reminder(booking: Booking, event_type: EventType, host: U
         "from": FROM_EMAIL if is_host else guest_from(host),
         "to": [host.email if is_host else booking.visitor_email],
         "reply_to": booking.visitor_email if is_host else host.email,
-        "subject": f"Reminder: {event_type.name} with {booking.visitor_name if is_host else (host.name or host.email)}",
+        "subject": f"Reminder: {_name(booking, event_type)} with {booking.visitor_name if is_host else (host.name or host.email)}",
         "html": render_booking_reminder(booking, event_type, host, recipient),
     }
     await asyncio.to_thread(resend.Emails.send, with_text(payload), options={
@@ -431,21 +436,21 @@ def render_booking_confirmation_host(booking: Booking, event_type: EventType, ho
         ("Guest", f"{html_escape(booking.visitor_name)}<br><span style=\"color:{t.MUTED};\">{html_escape(booking.visitor_email)}</span>"),
         ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz))),
         ("Repeats", html_escape(_repeats(booking, tz))),
-        ("Event", html_escape(event_type.name)),
+        ("Event", html_escape(_name(booking, event_type))),
         ("Phone", html_escape(booking.visitor_phone or "")),
         ("Company", html_escape(booking.visitor_company or "")),
         ("Link", f'<a href="{html_escape(booking.visitor_url, quote=True)}" style="color:{t.ACCENT};">{html_escape(booking.visitor_url)}</a>' if booking.visitor_url else ""),
         ("Notes", html_escape(booking.visitor_notes or "")),
     ]
     body = (
-        t.h1(f"{booking.visitor_name} booked {event_type.name}.")
+        t.h1(f"{booking.visitor_name} booked {_name(booking, event_type)}.")
         + t.p("It's on your calendar; the invite is attached.", muted=True)
         + t.details(rows, rows_html=True)
         + _payment_copy(booking)
         + t.buttons(t.button("View bookings", f"{_site()}/bookings"))
         + t.p("Reply to ask TimeIQ to reschedule or cancel this booking.", muted=True)
     )
-    return t.layout("new-booking", f"{booking.visitor_name} booked {event_type.name}", body)
+    return t.layout("new-booking", f"{booking.visitor_name} booked {_name(booking, event_type)}", body)
 
 
 async def send_booking_confirmation(booking: Booking, event_type: EventType, host: User) -> None:
@@ -461,9 +466,9 @@ async def send_booking_confirmation(booking: Booking, event_type: EventType, hos
             **_cc_guests(booking),
             "reply_to": reply_address(booking),
             "headers": {"Message-ID": confirmation_id(booking, "guest")},
-            "subject": f"Confirmed: {event_type.name} with {host_name}",
+            "subject": f"Confirmed: {_name(booking, event_type)} with {host_name}",
             "html": render_booking_confirmation_visitor(booking, event_type, host),
-            "attachments": [_invite(booking, event_type, host, f"{host_name} 1:1")],
+            "attachments": [_invite(booking, event_type, host, getattr(booking, "title", None) or f"{host_name} 1:1")],
         },
         "visitor confirmation",
         f"booking-confirm/{version}/guest",
@@ -474,9 +479,9 @@ async def send_booking_confirmation(booking: Booking, event_type: EventType, hos
             "to": [host.email],
             "reply_to": reply_address(booking),
             "headers": {"Message-ID": confirmation_id(booking, "host")},
-            "subject": f"New booking: {booking.visitor_name}, {event_type.name}",
+            "subject": f"New booking: {booking.visitor_name}, {_name(booking, event_type)}",
             "html": render_booking_confirmation_host(booking, event_type, host),
-            "attachments": [_invite(booking, event_type, host, f"{booking.visitor_name} 1:1")],
+            "attachments": [_invite(booking, event_type, host, getattr(booking, "title", None) or f"{booking.visitor_name} 1:1")],
         },
         "host confirmation",
         f"booking-confirm/{version}/host",
@@ -491,7 +496,7 @@ def render_cancellation_visitor(booking: Booking, event_type: EventType, host: U
         t.h1(_series_cancel_heading(booking, tz) or "This booking was cancelled.")
         + t.details(
             [
-                ("Event", event_type.name),
+                ("Event", _name(booking, event_type)),
                 ("With", host_name),
                 ("Was", _format_datetime(booking.starts_at, tz)),
             ]
@@ -500,7 +505,7 @@ def render_cancellation_visitor(booking: Booking, event_type: EventType, host: U
         + t.p(f"If you still want to meet, {host_name}'s calendar is open.", muted=True)
         + t.buttons(t.button("Book another time", rebook_url))
     )
-    return t.layout("cancelled", f"Cancelled: {event_type.name} with {host_name}", body, brand=guest_brand(host))
+    return t.layout("cancelled", f"Cancelled: {_name(booking, event_type)} with {host_name}", body, brand=guest_brand(host))
 
 
 def render_cancellation_host(booking: Booking, event_type: EventType, host: User) -> str:
@@ -510,7 +515,7 @@ def render_cancellation_host(booking: Booking, event_type: EventType, host: User
         + t.details(
             [
                 ("Guest", f"{booking.visitor_name} ({booking.visitor_email})"),
-                ("Event", event_type.name),
+                ("Event", _name(booking, event_type)),
                 ("Was", _format_datetime(booking.starts_at, tz)),
             ]
         )
@@ -518,7 +523,7 @@ def render_cancellation_host(booking: Booking, event_type: EventType, host: User
         + t.p("The slot is open again on your booking page.", muted=True)
         + t.buttons(t.button("View bookings", f"{_site()}/bookings", secondary=True))
     )
-    return t.layout("cancelled", f"{booking.visitor_name} cancelled {event_type.name}", body)
+    return t.layout("cancelled", f"{booking.visitor_name} cancelled {_name(booking, event_type)}", body)
 
 
 async def send_cancellation_notice(booking: Booking, event_type: EventType, host: User) -> None:
@@ -533,9 +538,9 @@ async def send_cancellation_notice(booking: Booking, event_type: EventType, host
             "to": [booking.visitor_email],
             **_cc_guests(booking),
             "reply_to": host.email,
-            "subject": f"Cancelled: {event_type.name} with {host_name}",
+            "subject": f"Cancelled: {_name(booking, event_type)} with {host_name}",
             "html": render_cancellation_visitor(booking, event_type, host),
-            "attachments": [_invite(booking, event_type, host, f"{host_name} 1:1", "CANCEL")],
+            "attachments": [_invite(booking, event_type, host, getattr(booking, "title", None) or f"{host_name} 1:1", "CANCEL")],
         },
         "visitor cancellation",
         f"booking-cancel/{version}/guest",
@@ -545,9 +550,9 @@ async def send_cancellation_notice(booking: Booking, event_type: EventType, host
             "from": FROM_EMAIL,
             "to": [host.email],
             "reply_to": booking.visitor_email,
-            "subject": f"Cancelled: {booking.visitor_name}, {event_type.name}",
+            "subject": f"Cancelled: {booking.visitor_name}, {_name(booking, event_type)}",
             "html": render_cancellation_host(booking, event_type, host),
-            "attachments": [_invite(booking, event_type, host, f"{booking.visitor_name} 1:1", "CANCEL")],
+            "attachments": [_invite(booking, event_type, host, getattr(booking, "title", None) or f"{booking.visitor_name} 1:1", "CANCEL")],
         },
         "host cancellation",
         f"booking-cancel/{version}/host",

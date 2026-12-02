@@ -36,6 +36,8 @@ class Booking(Base):
         nullable=False,
         index=True,
     )
+    # What the host called the meeting ("Teamadoo"); invites and emails fall back to the event type's name.
+    title: Mapped[str | None] = mapped_column(String(200), nullable=True)
     visitor_name: Mapped[str] = mapped_column(String(255), nullable=False)
     visitor_email: Mapped[str] = mapped_column(String(320), nullable=False)
     visitor_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
