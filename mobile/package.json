@@ -51,5 +51,15 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "install": {
+      "exclude": [
+        "expo",
+        "expo-file-system",
+        "expo-notifications",
+        "expo-router"
+      ]
+    }
+  }
 }
