@@ -83,8 +83,14 @@ export function isValidZone(zone: string): boolean {
   }
 }
 
+const INDIA = /^Asia\/(Kolkata|Calcutta)$/;
+
+/** A zone's readable place. India's only zone is filed under Kolkata; people look for Mumbai. */
+export const zonePlace = (zone: string) => zone.replace(INDIA, "Asia/Mumbai").replace(/_/g, " ");
+
 /** Short name for a zone at a given moment, e.g. "EST", "PDT", "GMT+1". */
 export function zoneAbbr(zone: string, at: Date = new Date()): string {
+  if (INDIA.test(zone)) return "IST"; // Intl's en-US names only say GMT+5:30
   const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
     .formatToParts(at)
     .find((p) => p.type === "timeZoneName");
@@ -304,7 +310,7 @@ export function drawImage(
   ctx.fillText(copy.imageLegend, legendX + 30, 46);
   ctx.fillStyle = palette.muted;
   ctx.font = font(400, 15);
-  ctx.fillText(copy.imageZones(zones.map((z) => z.replace(/_/g, " ")).join(" / ")), left, 74, W - left - 24);
+  ctx.fillText(copy.imageZones(zones.map(zonePlace).join(" / ")), left, 74, W - left - 24);
 
   weeks.forEach((week, weekIndex) => {
     const gridTop = top + weekIndex * (weekH + weekGap);

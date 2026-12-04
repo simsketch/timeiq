@@ -20,6 +20,7 @@ import {
   drawImage,
   isValidZone,
   zoneAbbr,
+  zonePlace,
 } from "@/lib/availability-share";
 
 const RANGES = [1, 3, 5, 7, 14];
@@ -238,7 +239,7 @@ export function ShareAvailability() {
               {zones.map((z, i) => (
                 <span key={z} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm">
                   <span className="font-medium">{zoneAbbr(z)}</span>
-                  <span className="text-muted-foreground">{z.replace(/_/g, " ")}</span>
+                  <span className="text-muted-foreground">{zonePlace(z)}</span>
                   {i === 0 ? (
                     <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{t("main")}</span>
                   ) : (

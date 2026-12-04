@@ -56,7 +56,7 @@ test("image handles daylight-saving abbreviations and fractional-hour zones", ()
   const { labels } = render([
     day("2026-10-31", "2026-10-31T13:00:00Z", "2026-10-31T14:00:00Z"), day("2026-11-02"),
   ], ["America/New_York", "America/Los_Angeles", "Asia/Kolkata"]);
-  for (const value of ["EDT 9–10 AM", "PDT 6–7 AM", "EST 9–10 AM", "PST 6–7 AM", "GMT+5:30 7:30–8:30 PM"]) {
+  for (const value of ["EDT 9–10 AM", "PDT 6–7 AM", "EST 9–10 AM", "PST 6–7 AM", "IST 7:30–8:30 PM"]) {
     assert.ok(labels.some(({ text }) => text === value), value);
   }
 });

@@ -201,7 +201,7 @@ test("availability sharing sends inclusive custom dates, validates ranges and ne
           calls.push(path);
           return { timezone: "UTC", username: "test", days: Array.from({ length: c.preset ?? c.days }, (_, i) => ({ date: `2026-11-${9 + i}` })) };
         } },
-        "@/lib/availability-share": { COMMON_ZONES: [], IMAGE_THEMES: load("lib/availability-share.ts").IMAGE_THEMES, zoneAbbr: (zone) => zone, buildText: (s) => `Range: ${s.days.length}`, drawImage() {} },
+        "@/lib/availability-share": { COMMON_ZONES: [], IMAGE_THEMES: load("lib/availability-share.ts").IMAGE_THEMES, zoneAbbr: (zone) => zone, zonePlace: (zone) => zone, buildText: (s) => `Range: ${s.days.length}`, drawImage() {} },
       },
       globals: { window: { location: { origin: "https://timeiq.test" } } },
     });
