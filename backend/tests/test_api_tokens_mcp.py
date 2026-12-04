@@ -128,7 +128,7 @@ async def test_mcp_lists_tools_and_calls_them_as_the_token_owner(env):
     assert init.status_code == 200, init.text
     tools = (await _rpc(env, token, "tools/list")).json()["result"]["tools"]
     names = {t["name"] for t in tools}
-    assert {"get_profile", "get_free_times", "find_time_with", "import_schedule_text", "log_time", "send_invoice"} <= names
+    assert {"get_profile", "get_free_times", "find_time_with", "import_schedule_text", "log_time", "send_invoice", "set_travel_time"} <= names
     outward = {t["name"] for t in tools if (t.get("annotations") or {}).get("destructiveHint")}
     assert {"send_invoice", "book_group_meeting", "cancel_booking", "find_time_with", "book_meeting", "reschedule_booking"} <= outward
 
@@ -185,3 +185,28 @@ async def test_book_meeting_books_a_fixed_time(env, monkeypatch):
     ends = datetime.fromisoformat(booking["ends_at"]) - datetime.fromisoformat(booking["starts_at"])
     assert ends == timedelta(minutes=30)
     assert sent == ["guest@example.com"]
+
+
+async def test_set_travel_time_tool_blocks_the_drive(env):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models.cached_event import CachedEvent
+    from app.models.calendar_source import CalendarSource
+
+    start = (datetime.now(timezone.utc) + timedelta(days=1)).replace(microsecond=0)
+    async with async_session() as db:
+        source = CalendarSource(user_id=env["user"].id, type="ics_url", name="school", ics_url="https://example.test/s.ics")
+        db.add(source)
+        await db.flush()
+        games = [CachedEvent(user_id=env["user"].id, calendar_source_id=source.id, title=f"Away game {i}",
+                             starts_at=start + timedelta(days=i), ends_at=start + timedelta(days=i, hours=1), is_all_day=False)
+                 for i in range(2)]
+        db.add_all(games)
+        await db.commit()
+        ids = [str(g.id) for g in games]
+    token = (await _create_token(env))["token"]
+    result = (await _rpc(env, token, "tools/call", {"name": "set_travel_time", "arguments": {
+        "event_ids": ids, "travel_minutes": 60}})).json()["result"]
+    assert not result.get("isError"), result
+    async with async_session() as db:
+        assert [(await db.get(CachedEvent, g.id)).travel_minutes for g in games] == [60, 60]

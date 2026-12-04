@@ -273,6 +273,17 @@ async def list_calendar_events(start: Optional[date] = None, end: Optional[date]
 
 
 @mcp.tool(annotations=WRITE)
+async def set_travel_time(event_ids: list[str], travel_minutes: int) -> str:
+    """Block time to get to and from events on the user's connected calendars ("add an hour of
+    travel to Rafi's away games"): `travel_minutes` (0-120, 0 removes it) is blocked before and
+    after each event, so nobody can book them on the road. Find the events and their ids with
+    list_calendar_events. Setting it on one event of a repeating series sets it on every repeat."""
+    for event_id in dict.fromkeys(event_ids):
+        await _api("PATCH", f"/api/calendars/cached-events/{event_id}", body={"travel_minutes": travel_minutes})
+    return _out({"updated": len(set(event_ids)), "travel_minutes": travel_minutes})
+
+
+@mcp.tool(annotations=WRITE)
 async def import_schedule_text(text: str, name: Optional[str] = None) -> str:
     """Add a schedule to the user's calendar from pasted text (a soccer season, band rehearsals,
     a class timetable). Every date and time found becomes an event that blocks their booking page;
