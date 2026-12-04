@@ -255,6 +255,7 @@
     "history": "聊天记录",
     "noHistory": "还没有过往对话。",
     "clearHistory": "清除记录",
+    "meetingTitle": "标题（可修改）",
     "confirm": "确认",
     "cancel": "取消",
     "working": "正在处理…",

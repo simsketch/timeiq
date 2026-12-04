@@ -49,6 +49,26 @@ const STEP_LABEL: Record<string, string> = {
 // Kept for the app session, so leaving the screen doesn't lose the conversation (the web keeps it per tab).
 const kept: { history: Message[]; steps: Step[][] } = SCREENSHOT_MODE ? screenshotAssistant : { history: [], steps: [] };
 
+/** Held calls that name a new meeting; its title can be changed on the confirm card. */
+const TITLED = ["book_meeting", "find_time_with"];
+const titleOf = (b: Block) => String((b.input as { title?: string } | undefined)?.title ?? "");
+
+/** The history with the titles typed on the card, in the held calls and in the card's text. */
+function retitled(history: Message[], titles: Record<string, string>): Message[] {
+  const last = history[history.length - 1];
+  if (last?.role !== "assistant" || !Array.isArray(last.content)) return history;
+  let content = last.content;
+  for (const call of last.content) {
+    const title = titles[String(call.id)]?.trim();
+    if (call.type !== "tool_use" || !title) continue;
+    content = content.map((b) =>
+      b === call ? { ...b, input: { ...(b.input as object), title } }
+        : b.type === "text" && titleOf(call) ? { ...b, text: b.text?.replace(`\u201c${titleOf(call)}\u201d`, () => `\u201c${title}\u201d`) }
+          : b);
+  }
+  return [...history.slice(0, -1), { ...last, content }];
+}
+
 /** The visible conversation: user text, and each assistant reply with the tools it used. */
 function turnsFrom(history: Message[], stepsByReply: Step[][]): Turn[] {
   const turns: Turn[] = [];
@@ -104,6 +124,7 @@ export default function Assistant() {
   const [history, setHistory] = useState<Message[]>(kept.history);
   const [steps, setSteps] = useState<Step[][]>(kept.steps);
   const [draft, setDraft] = useState("");
+  const [titles, setTitles] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<TextInputInstance>(null);
@@ -137,7 +158,7 @@ export default function Assistant() {
     if (!message || busy) return;
     if (listening) ExpoSpeechRecognitionModule.stop();
     if (!(await confirmAiConsent())) return;
-    const next: Message[] = [...history, { role: "user", content: message }];
+    const next: Message[] = [...retitled(history, titles), { role: "user", content: message }];
     setHistory(next);
     setDraft("");
     setError(null);
@@ -169,7 +190,7 @@ export default function Assistant() {
     try {
       const res = await api<{ messages: Message[]; steps: Step[] }>("/api/me/assistant", {
         method: "POST",
-        body: JSON.stringify({ messages: history, decision, confirm_cards: true }),
+        body: JSON.stringify({ messages: retitled(history, titles), decision, confirm_cards: true }),
       });
       setHistory(res.messages);
       // Same reply as the card, so its steps join the card's.
@@ -188,7 +209,8 @@ export default function Assistant() {
     setError(null);
   }
 
-  const turns = turnsFrom(history, steps);
+  const turns = turnsFrom(retitled(history, titles), steps);
+  const naming = held && Array.isArray(last.content) ? last.content.filter((b) => b.type === "tool_use" && TITLED.includes(String(b.name))) : [];
   const empty = turns.length === 0;
   const firstName = me?.name?.split(" ")[0];
 
@@ -259,6 +281,19 @@ export default function Assistant() {
                 {held && i === turns.length - 1 ? (
                   <View style={[styles.card, { borderColor: t.border, backgroundColor: t.card }]}>
                     <Reply text={turn.text} t={t} />
+                    {naming.map((b) => (
+                      <View key={String(b.id)} style={{ gap: 4 }}>
+                        <Text style={{ color: t.muted, fontSize: 14 }}>Title (change it if you like)</Text>
+                        <TextInput
+                          value={titles[String(b.id)] ?? titleOf(b)}
+                          onChangeText={(title) => setTitles({ ...titles, [String(b.id)]: title })}
+                          maxLength={200}
+                          editable={!busy}
+                          accessibilityLabel="Meeting title"
+                          style={{ borderWidth: 1, borderColor: t.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: t.text }}
+                        />
+                      </View>
+                    ))}
                     <View style={styles.actions}>
                       <Pressable
                         onPress={() => decide("confirm")}

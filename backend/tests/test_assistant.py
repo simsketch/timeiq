@@ -241,6 +241,8 @@ async def test_outward_tools_wait_for_confirm(held):
     body = r.json()
     assert body["pending"] == [{"tool": "book_meeting", "input": {"email": "sam@example.com", "starts_at": "2030-01-07T14:00:00-05:00"}}]
     assert body["reply"].startswith("Book sam@example.com on ") and held["ran"] == []
+    # What the apps show is the card's own text, even though the model wrote something too.
+    assert [b["text"] for b in body["messages"][-1]["content"] if b["type"] == "text"] == [body["reply"]]
 
     r = await held["send"](body["messages"], "confirm")
     assert r.status_code == 200, r.text

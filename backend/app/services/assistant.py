@@ -118,11 +118,13 @@ async def start_turn(db: AsyncSession, user: User) -> AssistantTurn:
 # How to get a yes before anything that emails other people or changes calendars.
 ASK_FIRST = """Before anything that emails other people or changes calendars (finding time with people, booking, \
 cancelling, reminders{invoices}), say exactly what you're about to do in one or two lines and ask \
-"Shall I go ahead?". Do it only after a clear yes."""
+"Shall I go ahead?". For a new meeting, include its title and offer to change it. Do it only after a clear yes."""
 CARD = """For anything that emails other people or changes calendars (finding time with people, booking, \
 cancelling, reminders{invoices}), first look up what you need, then write one or two lines saying \
 exactly what will happen (who, when, how long) and call the tool in the same reply. The app holds \
-the tool and shows the user Confirm and Cancel buttons, so don't ask "Shall I go ahead?" yourself."""
+the tool and shows the user Confirm and Cancel buttons, so don't ask "Shall I go ahead?" yourself. \
+A new meeting's title is shown there for them to change. If they reply with a change instead (a new \
+title or time), call the tool again with it."""
 
 
 def cancelled(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -219,10 +221,12 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
     if pending:
         # The card shows what Confirm will actually do; the model's own words can drift from its tool call.
         described = await _describe(user, pending)
-        if not reply:
+        # Apps show the message's text, so it has to be this one (it carries the overlap warning).
+        if described or not reply:
             reply = described or "Here's what I'd do: " + "; ".join(p["tool"].replace("_", " ") for p in pending) + "."
-            messages[-1]["content"].insert(0, {"type": "text", "text": reply})
-        reply = described or reply
+            content = [b for b in messages[-1]["content"] if b.get("type") != "text"]
+            first = next(i for i, b in enumerate(content) if b.get("type") == "tool_use")
+            messages[-1]["content"] = [*content[:first], {"type": "text", "text": reply}, *content[first:]]
         return {"messages": messages, "reply": reply, "steps": steps, "usage": usage, "pending": pending}
     if not reply:
         reply = "Sorry, I lost my train of thought there. Could you ask that again?"
@@ -281,7 +285,7 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
                              + await _overlap(user, a.get("starts_at"), (b.ends_at - b.starts_at).seconds // 60, b.id))
         elif tool == "find_time_with":
             lines.append(f"Email {', '.join(a.get('emails') or [])} a link to pick a time for "
-                         f"\"{a.get('title')}\" ({a.get('duration_minutes') or 30} minutes).")
+                         f"\u201c{a.get('title')}\u201d ({a.get('duration_minutes') or 30} minutes).")
         else:
             return ""
     return "\n".join(lines)

@@ -272,6 +272,40 @@ test("chat keeps reset disabled until the reply completes and preserves tool his
   assert.equal(reset(), undefined);
 });
 
+test("the confirm card's title can be changed, and Confirm books with the new one", async () => {
+  const calls = [];
+  const replies = [
+    { messages: [
+      { role: "user", content: "book Sam" },
+      { role: "assistant", content: [
+        { type: "text", text: "Book \u201cIntro call\u201d with sam@example.com." },
+        { type: "tool_use", id: "t1", name: "book_meeting", input: { email: "sam@example.com", title: "Intro call" } },
+      ] },
+    ], steps: [] },
+    { messages: [], steps: [] },
+  ];
+  const chat = harness("components/dashboard/assistant-chat.tsx", "AssistantChat", {}, {
+    modules: {
+      "@clerk/nextjs": auth,
+      "@/lib/speech": { speechRecognizer: () => null },
+      "@/lib/api": { apiFetch: async (_path, options) => { calls.push(JSON.parse(options.body)); return replies.shift(); } },
+    },
+  });
+  find(chat.render(), (n) => n.type === "textarea").props.onChange({ target: { value: "book Sam" } });
+  find(chat.render(), (n) => n.type === "form").props.onSubmit({ preventDefault() {} });
+  await new Promise(setImmediate);
+  const title = () => find(chat.render(), (n) => n.type === "input");
+  assert.equal(title().props.value, "Intro call");
+  title().props.onChange({ target: { value: "Teamadoo" } });
+  assert.equal(title().props.value, "Teamadoo");
+  find(chat.render(), (n) => n.type === "button" && n.props.children?.includes?.("Confirm")).props.onClick();
+  await new Promise(setImmediate);
+  const [text, call] = calls[1].messages.at(-1).content;
+  assert.equal(calls[1].decision, "confirm");
+  assert.equal(call.input.title, "Teamadoo");
+  assert.equal(text.text, "Book \u201cTeamadoo\u201d with sam@example.com.");
+});
+
 test("chat restores the draft and shows API errors so a failed request can be retried", async () => {
   const chat = harness("components/dashboard/assistant-chat.tsx", "AssistantChat", {}, {
     modules: {

@@ -255,6 +255,7 @@
     "history": "チャット履歴",
     "noHistory": "過去のチャットはまだありません。",
     "clearHistory": "履歴を消去",
+    "meetingTitle": "タイトル（変更できます）",
     "confirm": "確認",
     "cancel": "キャンセル",
     "working": "処理しています…",

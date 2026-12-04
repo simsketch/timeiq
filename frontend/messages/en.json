@@ -255,6 +255,7 @@
     "history": "Chat history",
     "noHistory": "No past chats yet.",
     "clearHistory": "Clear history",
+    "meetingTitle": "Title (change it if you like)",
     "confirm": "Confirm",
     "cancel": "Cancel",
     "working": "Working on it…",

@@ -255,6 +255,7 @@
     "history": "Historique des discussions",
     "noHistory": "Aucune discussion pour l’instant.",
     "clearHistory": "Effacer l’historique",
+    "meetingTitle": "Titre (modifiable si vous le souhaitez)",
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "working": "Je m’en occupe…",

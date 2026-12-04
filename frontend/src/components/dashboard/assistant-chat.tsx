@@ -24,6 +24,26 @@ const noop = () => () => {};
 // Keys in the "assistant" messages; "paste" fills the box instead of sending.
 const SUGGESTIONS = ["freeThisWeek", "tomorrow", "findTime", "paste"] as const;
 
+/** Held calls that name a new meeting; its title can be changed on the confirm card. */
+const TITLED = ["book_meeting", "find_time_with"];
+const titleOf = (b: Block) => String((b.input as { title?: string } | undefined)?.title ?? "");
+
+/** The history with the titles typed on the card, in the held calls and in the card's text. */
+function retitled(history: Message[], titles: Record<string, string>): Message[] {
+  const last = history[history.length - 1];
+  if (last?.role !== "assistant" || !Array.isArray(last.content)) return history;
+  let content = last.content;
+  for (const call of last.content) {
+    const title = titles[String(call.id)]?.trim();
+    if (call.type !== "tool_use" || !title) continue;
+    content = content.map((b) =>
+      b === call ? { ...b, input: { ...(b.input as object), title } }
+        : b.type === "text" && titleOf(call) ? { ...b, text: b.text?.replace(`\u201c${titleOf(call)}\u201d`, () => `\u201c${title}\u201d`) }
+          : b);
+  }
+  return [...history.slice(0, -1), { ...last, content }];
+}
+
 /** The visible conversation: user text, and each assistant reply with the tools it used. */
 function turnsFrom(history: Message[], stepsByReply: Step[][]): Turn[] {
   const turns: Turn[] = [];
@@ -99,6 +119,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
   const [chats, setChats] = useState<Chat[]>([]);
   const historyPanel = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
+  const [titles, setTitles] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
@@ -142,7 +163,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
     const message = text.trim();
     if (!message || busy) return;
     recognizer.current?.stop();
-    const next: Message[] = [...history, { role: "user", content: message }];
+    const next: Message[] = [...retitled(history, titles), { role: "user", content: message }];
     setHistory(next);
     setDraft("");
     setError(null);
@@ -163,7 +184,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
     } finally {
       setBusy(false);
     }
-  }, [busy, getToken, history, t]);
+  }, [busy, getToken, history, t, titles]);
 
   // The last reply's emails or calendar changes wait for this answer (the server holds them).
   const held = (() => {
@@ -180,7 +201,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
       const res = await apiFetch<{ messages: Message[]; steps: Step[] }>("/api/me/assistant", {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ messages: history, decision, confirm_cards: true }),
+        body: JSON.stringify({ messages: retitled(history, titles), decision, confirm_cards: true }),
       });
       setHistory(res.messages);
       // Same reply as the card, so its steps join the card's.
@@ -274,7 +295,9 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
     </div>
   );
 
-  const turns = turnsFrom(history, steps);
+  const turns = turnsFrom(retitled(history, titles), steps);
+  const last = history[history.length - 1];
+  const naming = held && Array.isArray(last.content) ? last.content.filter((b) => b.type === "tool_use" && TITLED.includes(String(b.name))) : [];
   const empty = turns.length === 0;
 
   return (
@@ -326,6 +349,18 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
                   {held && i === turns.length - 1 ? (
                     <div className="rounded-xl border bg-background p-4">
                       <Reply text={turn.text} />
+                      {naming.map((b) => (
+                        <label key={String(b.id)} className="mt-4 block text-sm text-muted-foreground">
+                          {t("meetingTitle")}
+                          <input
+                            value={titles[String(b.id)] ?? titleOf(b)}
+                            onChange={(e) => setTitles({ ...titles, [String(b.id)]: e.target.value })}
+                            maxLength={200}
+                            disabled={busy}
+                            className="mt-1 block w-full rounded-lg border bg-card px-3 py-2 text-[15px] text-foreground outline-none focus:border-foreground/40"
+                          />
+                        </label>
+                      ))}
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button type="button" onClick={() => decide("confirm")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition disabled:opacity-50">
                           <Check className="h-4 w-4" /> {t("confirm")}

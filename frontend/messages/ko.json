@@ -255,6 +255,7 @@
     "history": "채팅 기록",
     "noHistory": "아직 지난 채팅이 없어요.",
     "clearHistory": "기록 지우기",
+    "meetingTitle": "제목 (원하면 바꿀 수 있어요)",
     "confirm": "확인",
     "cancel": "취소",
     "working": "처리 중이에요…",
