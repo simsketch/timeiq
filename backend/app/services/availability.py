@@ -173,7 +173,8 @@ async def get_available_slots(
     # around everything busy; an existing booking also keeps its own buffer.
     busy_intervals: list[tuple[datetime, datetime]] = []
     for ev in cached_events:
-        busy_intervals.append((ev.starts_at - buffer, ev.ends_at + buffer))
+        gap = max(buffer, timedelta(minutes=ev.travel_minutes))
+        busy_intervals.append((ev.starts_at - gap, ev.ends_at + gap))
     for bk, bk_buffer_minutes in booking_rows:
         gap = max(buffer, timedelta(minutes=bk_buffer_minutes or 0))
         busy_intervals.append((bk.starts_at - gap, bk.ends_at + gap))
@@ -326,12 +327,13 @@ async def find_conflicts(
 ) -> list[str]:
     """Synced events and live bookings overlapping [starts_at, ends_at), as
     short labels. Buffers are ignored: a host booking by hand only needs to
-    hear about real overlaps."""
+    hear about real overlaps, which include travel to and from an event."""
+    reach = timedelta(minutes=MAX_BUFFER_MINUTES)
     events = (await db.execute(
         select(CachedEvent).where(
             CachedEvent.user_id == host.id,
-            CachedEvent.starts_at < ends_at,
-            CachedEvent.ends_at > starts_at,
+            CachedEvent.starts_at < ends_at + reach,
+            CachedEvent.ends_at > starts_at - reach,
             not_own_invite(host.id),
         ).order_by(CachedEvent.starts_at)
     )).scalars().all()
@@ -344,6 +346,13 @@ async def find_conflicts(
             *([Booking.id != exclude_booking_id] if exclude_booking_id else []),
         ).order_by(Booking.starts_at)
     )).scalars().all()
-    return [ev.title or "Busy" for ev in events] + [
+    labels = []
+    for ev in events:
+        travel = timedelta(minutes=ev.travel_minutes)
+        if ev.starts_at < ends_at and ev.ends_at > starts_at:
+            labels.append(ev.title or "Busy")
+        elif ev.starts_at - travel < ends_at and ev.ends_at + travel > starts_at:
+            labels.append(f"Travel time for {ev.title or 'an event'}")
+    return labels + [
         f"Booking with {bk.visitor_name}" for bk in bookings
     ]

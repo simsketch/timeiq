@@ -15,6 +15,7 @@ import { apiFetch } from "@/lib/api";
 import { FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
 import { startOfWeek } from "date-fns";
+import { TravelTime } from "@/components/travel-time";
 import { CalEvent, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
 
@@ -38,6 +39,7 @@ interface CachedEvent {
   is_all_day: boolean;
   source_name: string | null;
   meeting_url?: string | null;
+  travel_minutes: number;
 }
 
 export default function CalendarsPage() {
@@ -56,6 +58,8 @@ export default function CalendarsPage() {
   // What the calendar shows: its week, or six weeks in the month view.
   const [range, setRange] = useState<{ start: Date; end: Date } | null>(null);
   const onRangeChange = useCallback((start: Date, end: Date) => setRange({ start, end }), []);
+  // A new range object refetches the events shown.
+  const reloadEvents = () => setRange((r) => r && { ...r });
 
   useEffect(() => {
     if (!range) return;
@@ -397,6 +401,7 @@ export default function CalendarsPage() {
                 color: colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
+                travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },
                 calendarId: e.calendar_source_id,
               }))}
               onSelect={setSelected}
@@ -423,6 +428,7 @@ export default function CalendarsPage() {
                         {selected.label}
                       </p>
                     )}
+                    {selected.travel && <div className="mt-3"><TravelTime key={selected.travel.id} {...selected.travel} /></div>}
                   </div>
                   <Button size="sm" variant="ghost" onClick={() => setSelected(null)}>{tc("close")}</Button>
                 </CardContent>

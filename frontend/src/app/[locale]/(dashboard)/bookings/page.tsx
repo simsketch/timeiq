@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { format, startOfWeek } from "date-fns";
+import { TravelTime } from "@/components/travel-time";
 import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { bookingPrice } from "@/lib/booking-payments";
@@ -44,6 +45,7 @@ interface CachedEvent {
   is_all_day: boolean;
   source_name: string | null;
   meeting_url?: string | null;
+  travel_minutes: number;
 }
 
 const SYNCED = "synced-";
@@ -175,6 +177,8 @@ export default function BookingsPage() {
   }
 
   const onRangeChange = useCallback((start: Date, end: Date) => setRange({ start, end }), []);
+  // A new range object refetches the events shown.
+  const reloadEvents = () => setRange((r) => r && { ...r });
 
   // Your calendars, faded behind the bookings, so clashes show before you click.
   useEffect(() => {
@@ -337,6 +341,7 @@ export default function BookingsPage() {
                 color: colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
+                travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },
                 faded: true,
                 calendarId: e.calendar_source_id,
               })),
@@ -386,6 +391,11 @@ export default function BookingsPage() {
                         url={selectedSynced.meeting_url}
                         invite={[selectedSynced.title || "", `${new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })} · ${new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })} – ${new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`].filter(Boolean)}
                       />
+                    </div>
+                  )}
+                  {!selectedSynced.is_all_day && (
+                    <div className="mt-3">
+                      <TravelTime key={selectedSynced.id} id={selectedSynced.id} minutes={selectedSynced.travel_minutes} onSaved={reloadEvents} />
                     </div>
                   )}
                 </div>

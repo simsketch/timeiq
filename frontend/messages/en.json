@@ -513,7 +513,9 @@
         "week": "W week",
         "month": "M month",
         "new": "N new booking"
-      }
+      },
+      "travelTime": "Travel time",
+      "travelHint": "Blocked before and after the event, so nobody can book you while you’re on the way."
     },
     "loading": "Loading calendars",
     "title": "Calendar connections",

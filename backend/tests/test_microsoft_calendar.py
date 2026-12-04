@@ -39,6 +39,7 @@ class FakeDB:
             return None
         row = self.user if stmt.column_descriptions[0]["entity"] is User else self.source
         return SimpleNamespace(
+            all=lambda: [],
             scalar_one_or_none=lambda: row,
             scalars=lambda: SimpleNamespace(first=lambda: row, all=lambda: [row] if row else []),
         )

@@ -79,7 +79,7 @@ async def free_windows(
         rules = {d: SimpleNamespace(start_time=time(9), end_time=time(17)) for d in range(5)}
     events = (
         await db.execute(
-            select(CachedEvent.starts_at, CachedEvent.ends_at).where(
+            select(CachedEvent.starts_at, CachedEvent.ends_at, CachedEvent.travel_minutes).where(
                 and_(CachedEvent.user_id == host.id, CachedEvent.starts_at < span_end, CachedEvent.ends_at > span_start)
             )
         )
@@ -100,10 +100,9 @@ async def free_windows(
     ).all()
 
     pad = timedelta(minutes=buffer_minutes)
-    busy: list[Interval] = [(s - pad, e + pad) for s, e in events]
-    busy += [
+    busy: list[Interval] = [
         (s - max(pad, timedelta(minutes=b or 0)), e + max(pad, timedelta(minutes=b or 0)))
-        for s, e, b in bookings
+        for s, e, b in [*events, *bookings]
     ]
 
     out: list[dict] = []

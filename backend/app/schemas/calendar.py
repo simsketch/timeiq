@@ -6,6 +6,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
+from app.services.availability import MAX_BUFFER_MINUTES
+
 
 class CalendarSourceCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
@@ -36,6 +38,10 @@ class CalendarSourceResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class TravelTimeUpdate(BaseModel):
+    travel_minutes: int = Field(..., ge=0, le=MAX_BUFFER_MINUTES)
+
+
 class CachedEventResponse(BaseModel):
     id: uuid.UUID
     calendar_source_id: uuid.UUID
@@ -45,5 +51,6 @@ class CachedEventResponse(BaseModel):
     is_all_day: bool
     source_name: Optional[str] = None
     meeting_url: Optional[str] = None
+    travel_minutes: int = 0
 
     model_config = {"from_attributes": True}

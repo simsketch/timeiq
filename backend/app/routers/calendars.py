@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from icalendar import Calendar
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -20,7 +20,9 @@ from app.schemas.calendar import (
     CalendarSourceCreate,
     CalendarSourceResponse,
     CalendarSourceUpdate,
+    TravelTimeUpdate,
 )
+from app.services.availability import not_own_invite
 from app.services.calendar_health import CalendarSyncError, classify, record_failure, record_success
 from app.services.calendar_sync import fetch_ics, sync_calendar_source
 from app.tasks import sync_source
@@ -213,9 +215,41 @@ async def list_cached_events(
             is_all_day=e.is_all_day,
             source_name=e.calendar_source.name if e.calendar_source else None,
             meeting_url=e.meeting_url,
+            travel_minutes=e.travel_minutes,
         )
         for e in events
     ]
+
+
+@router.patch("/cached-events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def set_travel_time(
+    event_id: uuid.UUID,
+    payload: TravelTimeUpdate,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Block travel time before and after an event and its repeats (they share an invite UID)."""
+    event = (
+        await db.execute(
+            select(CachedEvent).where(
+                CachedEvent.id == event_id, CachedEvent.user_id == user.id, CachedEvent.is_all_day.is_(False)
+            )
+        )
+    ).scalar_one_or_none()
+    if event is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This event has changed. Reload the page and try again.")
+    same = CachedEvent.ical_uid == event.ical_uid if event.ical_uid else CachedEvent.id == event.id
+    result = await db.execute(
+        update(CachedEvent)
+        .where(CachedEvent.user_id == user.id, same, not_own_invite(user.id))
+        .values(travel_minutes=payload.travel_minutes)
+        .execution_options(synchronize_session=False)
+    )
+    if not result.rowcount:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This is a TimeIQ booking. Set the buffer time on its event type instead.",
+        )
 
 
 @router.post("/sync-all")

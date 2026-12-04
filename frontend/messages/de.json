@@ -513,7 +513,9 @@
         "week": "W Woche",
         "month": "M Monat",
         "new": "N neue Buchung"
-      }
+      },
+      "travelTime": "Fahrzeit",
+      "travelHint": "Wird vor und nach dem Termin blockiert, damit niemand bucht, während du unterwegs bist."
     },
     "loading": "Kalender werden geladen",
     "title": "Kalenderverbindungen",

@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -56,6 +56,8 @@ class CachedEvent(Base):
     meeting_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     # The invite's iCalendar UID, so synced copies of TimeIQ's own invites can be recognised.
     ical_uid: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Set by the user; also blocked before and after the event. Syncs carry it over.
+    travel_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

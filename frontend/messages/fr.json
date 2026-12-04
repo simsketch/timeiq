@@ -513,7 +513,9 @@
         "week": "W semaine",
         "month": "M mois",
         "new": "N nouvelle réservation"
-      }
+      },
+      "travelTime": "Temps de trajet",
+      "travelHint": "Bloqué avant et après l’événement, pour que personne ne réserve pendant votre trajet."
     },
     "loading": "Chargement des calendriers",
     "title": "Connexions de calendrier",

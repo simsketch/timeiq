@@ -601,3 +601,52 @@ async def test_synced_copies_of_own_invites_never_clash_and_the_card_names_real_
     card = await assistant._describe(SimpleNamespace(id=env["host"].id, timezone="America/New_York"), [
         {"tool": "book_meeting", "input": {"email": "n@example.com", "starts_at": MONDAY_9AM, "duration_minutes": 30}}])
     assert card.endswith('It overlaps "Busy" on your calendar. Confirm books it anyway.')
+
+
+async def test_travel_time_blocks_around_an_event_and_survives_sync(env):
+    from app.services.availability import find_conflicts
+    from app.services.calendar_sync import _replace_cached_events
+    from app.services.free_time import free_windows
+
+    event = await make_event(env)
+    await set_hours(env)
+    # A game 12:00-13:00 New York on Monday, repeated on Tuesday.
+    game = datetime(2026, 11, 2, 17, tzinfo=timezone.utc)
+    rows = [dict(title="Game", starts_at=d, ends_at=d + timedelta(hours=1), is_all_day=False,
+                 external_id="g", ical_uid="g@school", meeting_url=None) for d in (game, game + timedelta(days=1))]
+    async with async_session() as db:
+        source = CalendarSource(user_id=env["host"].id, type="ics_url", name="school", ics_url="https://example.test/s.ics", last_synced_at=NOW)
+        db.add(source)
+        await db.flush()
+        await _replace_cached_events(db, source, rows)
+        await db.commit()
+
+    async def listed():
+        r = await env["client"].get("/api/calendars/cached-events?start=2026-11-02T00:00:00Z&end=2026-11-05T00:00:00Z")
+        return r.json()
+
+    before = await listed()
+    url = f"/api/calendars/cached-events/{before[0]['id']}"
+    assert (await env["client"].patch(url, json={"travel_minutes": 121})).status_code == 422
+    assert (await env["client"].patch(url, json={"travel_minutes": 60})).status_code == 204
+
+    async with async_session() as db:  # the next sync, with Monday's game moved by half an hour
+        rows[0] = {**rows[0], "starts_at": game + timedelta(minutes=30), "ends_at": game + timedelta(minutes=90)}
+        await _replace_cached_events(db, await db.get(CalendarSource, source.id), rows)
+        await db.commit()
+    after = await listed()
+    assert [e["travel_minutes"] for e in after] == [60, 60]
+    assert after[1]["id"] == before[1]["id"]
+
+    offered = await slots(env, event, "2026-11-03")
+    assert "2026-11-03T10:30:00-05:00" in offered and "2026-11-03T14:00:00-05:00" in offered
+    assert not {f"2026-11-03T{t}:00-05:00" for t in ("11:00", "11:30", "13:00", "13:30")} & set(offered)
+    tuesday = game + timedelta(days=1)
+    async with async_session() as db:
+        host = await db.get(User, env["host"].id)
+        days = await free_windows(db, host, days=3, now=NOW, start_date=tuesday.date())
+        assert [w["end"] for w in days[0]["windows"]][0] == (tuesday - timedelta(hours=1)).isoformat()
+        half = timedelta(minutes=30)
+        assert await find_conflicts(db, host, tuesday - half, tuesday) == ["Travel time for Game"]
+        assert await find_conflicts(db, host, tuesday, tuesday + half) == ["Game"]
+        assert await find_conflicts(db, host, tuesday - 3 * half, tuesday - 2 * half) == []

@@ -513,7 +513,9 @@
         "week": "W week",
         "month": "M maand",
         "new": "N nieuwe boeking"
-      }
+      },
+      "travelTime": "Reistijd",
+      "travelHint": "Wordt voor en na de afspraak geblokkeerd, zodat niemand boekt terwijl je onderweg bent."
     },
     "loading": "Agenda’s laden",
     "title": "Agendakoppelingen",

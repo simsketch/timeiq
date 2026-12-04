@@ -513,7 +513,9 @@
         "week": "W settimana",
         "month": "M mese",
         "new": "N nuova prenotazione"
-      }
+      },
+      "travelTime": "Tempo di viaggio",
+      "travelHint": "Bloccato prima e dopo l’evento, così nessuno prenota mentre sei in viaggio."
     },
     "loading": "Caricamento dei calendari",
     "title": "Collegamenti dei calendari",

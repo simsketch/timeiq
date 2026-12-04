@@ -513,7 +513,9 @@
         "week": "W semana",
         "month": "M mês",
         "new": "N novo agendamento"
-      }
+      },
+      "travelTime": "Tempo de deslocamento",
+      "travelHint": "Bloqueado antes e depois do evento, para ninguém agendar enquanto você está a caminho."
     },
     "loading": "Carregando calendários",
     "title": "Conexões de calendário",

@@ -31,7 +31,7 @@ interface Booking {
 }
 
 interface CalendarEvent {
-  id: number;
+  id: string;
   title: string | null;
   starts_at: string;
   ends_at: string;
@@ -39,6 +39,7 @@ interface CalendarEvent {
   calendar_source_id: string;
   source_name: string | null;
   meeting_url?: string | null;
+  travel_minutes: number;
 }
 
 interface CalendarSourceItem {
@@ -109,6 +110,8 @@ export default function DashboardPage() {
   const [synced, setSynced] = useState<CalendarEvent[]>([]);
   const [sources, setSources] = useState<CalendarSourceItem[]>([]);
   const onRangeChange = useCallback((start: Date, end: Date) => setRange({ start, end }), []);
+  // A new range object refetches the events shown.
+  const reloadEvents = () => setRange((r) => r && { ...r });
 
   // Synced events for whichever week or month the calendar shows.
   useEffect(() => {
@@ -411,6 +414,7 @@ export default function DashboardPage() {
                   color: colorFor(e.calendar_source_id),
                   label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
+                travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },
                   calendarId: e.calendar_source_id,
                 })),
                 ...bookings.map((b) => ({

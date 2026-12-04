@@ -15,7 +15,7 @@ import httpx
 
 import recurring_ical_events
 from icalendar import Calendar
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.cached_event import CachedEvent
@@ -357,10 +357,21 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
 
 async def _replace_cached_events(db: AsyncSession, source: CalendarSource, rows: list[dict]) -> int:
     """Swap the source's cache for rows. Callers build every row first, so a
-    failed fetch or parse leaves the previous cache in place."""
+    failed fetch or parse leaves the previous cache in place. Travel times carry over,
+    and an unchanged event keeps its id so an open page can still refer to it."""
+    old = (await db.execute(
+        select(CachedEvent.id, CachedEvent.external_id, CachedEvent.ical_uid, CachedEvent.starts_at, CachedEvent.travel_minutes)
+        .where(CachedEvent.calendar_source_id == source.id)
+    )).all()
+    ids = {(e.external_id, e.starts_at): e.id for e in old if e.external_id}
+    travel = {e.ical_uid: e.travel_minutes for e in old if e.ical_uid and e.travel_minutes}
     await db.execute(delete(CachedEvent).where(CachedEvent.calendar_source_id == source.id))
     for row in rows:
-        db.add(CachedEvent(id=uuid.uuid4(), calendar_source_id=source.id, user_id=source.user_id, **row))
+        db.add(CachedEvent(
+            id=ids.pop((row["external_id"], row["starts_at"]), None) or uuid.uuid4(),
+            calendar_source_id=source.id, user_id=source.user_id,
+            travel_minutes=travel.get(row["ical_uid"], 0), **row,
+        ))
     source.last_synced_at = datetime.now(timezone.utc)
     await db.flush()
     return len(rows)

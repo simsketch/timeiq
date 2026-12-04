@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -401,7 +402,9 @@ class _FakeDB:
         return self.user
 
     async def execute(self, stmt):
-        self.deleted += 1
+        if stmt.is_delete:
+            self.deleted += 1
+        return SimpleNamespace(all=lambda: [])
 
     def add(self, obj):
         self.added.append(obj)

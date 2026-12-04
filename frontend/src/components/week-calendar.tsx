@@ -7,6 +7,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Keyboard, List } from "lucide-
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Link from "next/link";
+import { TravelTime, type Travel } from "@/components/travel-time";
 import { calendarDate, calendarInstant } from "@/lib/calendar-time";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ export interface CalEvent {
   href?: string;
   /** Video call link (Meet, Zoom, Teams) for the popup's Join button. */
   joinUrl?: string;
+  /** Travel time setting, for synced events with a start time. */
+  travel?: Travel;
 }
 
 /** A calendar the viewer can show or hide. */
@@ -542,6 +545,7 @@ export function WeekCalendar({
                   : `${fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" })} · ${fmtTimeRange(detail.start, detail.end, locale)}`]}
               />
             )}
+            {detail.travel && <TravelTime key={detail.travel.id} {...detail.travel} />}
             {detail.href ? (
               <Button asChild className="self-start">
                 <Link href={detail.href}>{t("editBooking")}</Link>
