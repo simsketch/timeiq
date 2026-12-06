@@ -15,7 +15,7 @@ export function HeroSignUp() {
   const t = useTranslations("landing.clock");
   const tShell = useTranslations("shell");
   // Signed-out on the server and first paint; the session cookie decides after hydration.
-  const signedIn = useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
+  const signedIn = useSyncExternalStore(noSubscribe, () => hasSessionCookie() && !location.hash.startsWith("#/"), () => false);
   const [Clerk, setClerk] = useState<ComponentType<{ email?: string }> | null>(null);
   const [typed, setTyped] = useState<string>();
   const email = useRef<HTMLInputElement>(null);
@@ -23,7 +23,8 @@ export function HeroSignUp() {
   useEffect(() => {
     let off = false;
     // Clerk's sign-up sends signed-in visitors straight to the dashboard, so they'd never see this page.
-    if (hasSessionCookie()) return;
+    // A "#/..." hash is Clerk mid-flow (e.g. the Google return), which it must finish.
+    if (hasSessionCookie() && !location.hash.startsWith("#/")) return;
     const load = () => import("@/components/landing/hero-signup-clerk").then((m) => { if (off) return; setTyped(email.current?.value || undefined); setClerk(() => m.default); });
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
     idle(() => { load().catch(() => {}); });
