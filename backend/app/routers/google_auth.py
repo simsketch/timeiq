@@ -27,7 +27,8 @@ router = APIRouter(prefix="/api/google", tags=["google-auth"])
 GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
 # Least privilege: read events only. "email" names the primary calendar, whose id is the account address.
-SCOPES = "openid email https://www.googleapis.com/auth/calendar.events.readonly"
+CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events.readonly"
+SCOPES = f"openid email {CALENDAR_SCOPE}"
 
 # OAuth CSRF protection. The state names the user and a nonce, signed so it
 # can't be forged, and the same nonce is set as a cookie in the browser that
@@ -148,12 +149,25 @@ async def google_callback(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User not found",
         )
-    await connect_google(db, user, code)
+    try:
+        await connect_google(db, user, code)
+        outcome = "connected"
+    except CalendarAccessNotGranted:
+        outcome = "no_calendar"
 
     # Redirect back to frontend
-    redirect = RedirectResponse(url=f"{settings.FRONTEND_URL}/calendars?google=connected")
+    redirect = RedirectResponse(url=f"{settings.FRONTEND_URL}/calendars?google={outcome}")
     redirect.delete_cookie(STATE_COOKIE, path="/api/google")
     return redirect
+
+
+class CalendarAccessNotGranted(HTTPException):
+    """Google's consent screen lets people untick calendar access; the connection is useless without it."""
+    def __init__(self):
+        super().__init__(
+            status.HTTP_400_BAD_REQUEST,
+            "Google didn't give TimeIQ access to your calendar. Connect again and tick the box to let TimeIQ see your calendar events.",
+        )
 
 
 async def connect_google(db: AsyncSession, user: User, code: str) -> CalendarSource:
@@ -177,6 +191,8 @@ async def connect_google(db: AsyncSession, user: User, code: str) -> CalendarSou
             )
         token_data = resp.json()
 
+    if CALENDAR_SCOPE not in (token_data.get("scope") or "").split():
+        raise CalendarAccessNotGranted()
     access_token = token_data.get("access_token")
     refresh_token = token_data.get("refresh_token")
     expires_in = token_data.get("expires_in", 3600)

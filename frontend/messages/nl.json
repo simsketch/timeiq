@@ -560,6 +560,8 @@
     "checking": "Controleren…",
     "confirmRemove": "Deze agenda verwijderen?",
     "toast": {
+      "googleNoCalendar": "Google heeft je agenda niet gedeeld",
+      "googleNoCalendarBody": "Vink op het Google-scherm het vakje aan waarmee TimeIQ je afspraken mag zien en verbind opnieuw.",
       "googleConnected": "Google Calendar gekoppeld",
       "googleConnectedBody": "De afspraken daarin blokkeren nu tijden op je boekingspagina.",
       "outlookConnected": "Outlook gekoppeld",

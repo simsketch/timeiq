@@ -560,6 +560,8 @@
     "checking": "확인 중…",
     "confirmRemove": "이 캘린더를 제거할까요?",
     "toast": {
+      "googleNoCalendar": "Google이 캘린더를 공유하지 않았어요",
+      "googleNoCalendarBody": "Google 화면에서 TimeIQ가 캘린더 일정을 볼 수 있도록 체크한 뒤 다시 연결하세요.",
       "googleConnected": "Google Calendar를 연결했어요",
       "googleConnectedBody": "이제 이 캘린더의 일정이 예약 페이지에서 시간을 막아요.",
       "outlookConnected": "Outlook을 연결했어요",

@@ -560,6 +560,8 @@
     "checking": "Wird geprüft…",
     "confirmRemove": "Diesen Kalender entfernen?",
     "toast": {
+      "googleNoCalendar": "Google hat Ihren Kalender nicht freigegeben",
+      "googleNoCalendarBody": "Setzen Sie auf der Google-Seite das Häkchen, damit TimeIQ Ihre Kalendertermine sehen darf, und verbinden Sie erneut.",
       "googleConnected": "Google Kalender verbunden",
       "googleConnectedBody": "Seine Termine blockieren jetzt Zeiten auf deiner Buchungsseite.",
       "outlookConnected": "Outlook verbunden",

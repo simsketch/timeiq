@@ -560,6 +560,8 @@
     "checking": "正在检查…",
     "confirmRemove": "移除此日历？",
     "toast": {
+      "googleNoCalendar": "Google 没有共享你的日历",
+      "googleNoCalendarBody": "请在 Google 页面勾选允许 TimeIQ 查看日历活动的选项，然后重新连接。",
       "googleConnected": "Google Calendar 已连接",
       "googleConnectedBody": "其中的活动现在会占用你预约页面上的时间。",
       "outlookConnected": "Outlook 已连接",

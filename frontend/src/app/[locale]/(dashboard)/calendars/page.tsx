@@ -113,6 +113,11 @@ export default function CalendarsPage() {
         title: t("toast.googleConnected"),
         description: t("toast.googleConnectedBody"),
       });
+    }
+    if (params.get("google") === "no_calendar") {
+      toast({ title: t("toast.googleNoCalendar"), description: t("toast.googleNoCalendarBody"), variant: "destructive" });
+    }
+    if (params.has("google")) {
       params.delete("google");
       const query = params.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);

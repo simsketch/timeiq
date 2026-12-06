@@ -560,6 +560,8 @@
     "checking": "確認中…",
     "confirmRemove": "このカレンダーを削除しますか？",
     "toast": {
+      "googleNoCalendar": "Google カレンダーへのアクセスが許可されませんでした",
+      "googleNoCalendarBody": "Google の画面で TimeIQ にカレンダーの予定の閲覧を許可するチェックを入れて、もう一度接続してください。",
       "googleConnected": "Google Calendar を接続しました",
       "googleConnectedBody": "このカレンダーの予定は、予約ページでブロックされるようになりました。",
       "outlookConnected": "Outlook を接続しました",

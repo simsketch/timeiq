@@ -74,7 +74,7 @@ async def sync_source(source_id, *, force: bool = False, stale_before: datetime 
         except Exception as exc:
             err = classify(exc)
             await db.rollback()
-            logger.error(f"Failed to sync calendar source {source_id} ({name}): {exc}")
+            logger.error(f"Failed to sync calendar source {source_id} ({name}): {str(exc) or repr(exc)}")  # timeouts have no message
 
     try:
         async with async_session() as db:

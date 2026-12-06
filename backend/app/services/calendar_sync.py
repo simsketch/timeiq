@@ -477,6 +477,12 @@ async def sync_google_source(db: AsyncSession, source: CalendarSource) -> int:
                     refreshed = True
                     continue
                 break
+            if resp.status_code == 403:
+                # With OAuth, 403 means calendar access wasn't granted (an unticked consent box), not a private link.
+                raise CalendarSyncError(
+                    "TimeIQ wasn't given access to this Google calendar. Reconnect Google and tick the box to let TimeIQ see your calendar events.",
+                    permanent=True,
+                )
             err = error_for_status(resp.status_code, "Google calendar")
             if err:
                 raise err

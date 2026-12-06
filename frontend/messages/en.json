@@ -560,6 +560,8 @@
     "checking": "Checking…",
     "confirmRemove": "Remove this calendar?",
     "toast": {
+      "googleNoCalendar": "Google didn’t share your calendar",
+      "googleNoCalendarBody": "On Google’s screen, tick the box that lets TimeIQ see your calendar events, then connect again.",
       "googleConnected": "Google Calendar connected",
       "googleConnectedBody": "Its events now block times on your booking page.",
       "outlookConnected": "Outlook connected",

@@ -560,6 +560,8 @@
     "checking": "Vérification…",
     "confirmRemove": "Retirer ce calendrier ?",
     "toast": {
+      "googleNoCalendar": "Google n’a pas partagé votre agenda",
+      "googleNoCalendarBody": "Sur l’écran de Google, cochez la case qui autorise TimeIQ à voir vos événements, puis reconnectez-vous.",
       "googleConnected": "Google Agenda connecté",
       "googleConnectedBody": "Ses événements bloquent désormais des créneaux sur votre page de réservation.",
       "outlookConnected": "Outlook connecté",

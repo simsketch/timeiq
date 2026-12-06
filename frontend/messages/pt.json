@@ -560,6 +560,8 @@
     "checking": "Verificando…",
     "confirmRemove": "Remover este calendário?",
     "toast": {
+      "googleNoCalendar": "O Google não compartilhou sua agenda",
+      "googleNoCalendarBody": "Na tela do Google, marque a caixa que permite ao TimeIQ ver seus eventos e conecte de novo.",
       "googleConnected": "Google Calendar conectado",
       "googleConnectedBody": "Os eventos dele agora bloqueiam horários na sua página de agendamento.",
       "outlookConnected": "Outlook conectado",
