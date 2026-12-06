@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 from app.auth import get_current_user, require_invoicing
 from app.config import settings
 from app.database import get_db
+from app.models.client import Client
 from app.models.invoice import Invoice, InvoiceLine
 from app.models.time_entry import TimeEntry
 from app.models.user import User
@@ -31,7 +32,7 @@ from app.schemas.invoice import (
 )
 from app.services.email import send_invoice, send_invoice_copy
 from app.services.invoice_pdf import build_invoice_pdf
-from app.services.invoicing import line_amount, split_emails
+from app.services.invoicing import line_amount, sender_of, split_emails
 from app.services.invoicing_ops import (
     attach_entries,
     create_invoice_from_entries,
@@ -92,7 +93,7 @@ async def release_entries(db: AsyncSession, invoice: Invoice) -> None:
 
 
 def pdf_response(invoice: Invoice, user: User, disposition: str) -> Response:
-    pdf = build_invoice_pdf(invoice, user.name or user.email, user.email)
+    pdf = build_invoice_pdf(invoice, sender_of(invoice, user), user.email)
     return Response(
         content=pdf,
         media_type="application/pdf",
@@ -236,6 +237,17 @@ def pick_recipients(invoice: Invoice, data: SendInvoiceRequest | None) -> list[s
     return list(dict.fromkeys(chosen))
 
 
+async def apply_sender(db: AsyncSession, user: User, invoice: Invoice, data: SendInvoiceRequest | None) -> None:
+    """Use the name chosen in the send dialog, and remember it for the client if asked."""
+    if not data or not data.sender_name:
+        return
+    invoice.sender_name = data.sender_name
+    if data.remember_for_client:
+        await db.execute(
+            update(Client).where(Client.id == invoice.client_id, Client.user_id == user.id).values(bill_as=data.sender_name)
+        )
+
+
 @router.post("/api/invoices/{invoice_id}/send", response_model=InvoiceResponse)
 async def send_invoice_route(
     invoice_id: uuid.UUID,
@@ -266,7 +278,8 @@ async def send_invoice_route(
         # It went out moments ago; a deliberate resend comes later than this.
         return invoice
     recipients = pick_recipients(invoice, data)
-    pdf = build_invoice_pdf(invoice, user.name or user.email, user.email)
+    await apply_sender(db, user, invoice, data)
+    pdf = build_invoice_pdf(invoice, sender_of(invoice, user), user.email)
     hosted_url = f"{settings.FRONTEND_URL}/invoice/{invoice.public_token}"
     try:
         send_invoice(
@@ -292,8 +305,9 @@ async def remind_invoice(
     invoice = await get_owned_invoice(db, user, invoice_id, lock=True)
     require_status(invoice, "sent")
     recipients = pick_recipients(invoice, data)
+    await apply_sender(db, user, invoice, data)
     days = max((datetime.now(timezone.utc).date() - invoice.due_date).days, 0)
-    pdf = build_invoice_pdf(invoice, user.name or user.email, user.email)
+    pdf = build_invoice_pdf(invoice, sender_of(invoice, user), user.email)
     hosted_url = f"{settings.FRONTEND_URL}/invoice/{invoice.public_token}"
     try:
         send_invoice(
@@ -314,7 +328,7 @@ async def email_me_a_copy(
     """Email the signed-in user their own copy of an invoice that has gone out."""
     invoice = await get_owned_invoice(db, user, invoice_id)
     require_status(invoice, "sent", "paid")
-    pdf = build_invoice_pdf(invoice, user.name or user.email, user.email)
+    pdf = build_invoice_pdf(invoice, sender_of(invoice, user), user.email)
     hosted_url = f"{settings.FRONTEND_URL}/invoice/{invoice.public_token}"
     try:
         send_invoice_copy(invoice, pdf, user, hosted_url)
@@ -416,7 +430,7 @@ async def public_invoice(token: str, db: AsyncSession = Depends(get_db)):
         client_address=invoice.client_address,
         notes=invoice.notes,
         show_weekly_breakdown=invoice.show_weekly_breakdown,
-        sender_name=sender.name or sender.email,
+        sender_name=sender_of(invoice, sender),
         sender_email=sender.email,
         lines=[InvoiceLineResponse.model_validate(l) for l in invoice.lines],
     )

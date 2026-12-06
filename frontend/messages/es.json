@@ -938,9 +938,10 @@
     "subtitle": "Gestiona las preferencias de tu cuenta.",
     "elsewhere": "Tu enlace de reserva, el aspecto de la página, los pagos y el widget para tu web están en la <booking>página de reservas</booking>. Encontrarás tu suscripción de calendario en <calendars>Calendarios</calendars>.",
     "profile": "Perfil",
-    "displayName": "Nombre visible",
+    "displayName": "Tu nombre",
     "displayNamePlaceholder": "Tu nombre completo",
-    "displayNameHelp": "Es el nombre que ven tus invitados en los emails y en las invitaciones de calendario",
+    "displayNameHelp": "Aparece en tu página de reservas, en correos e invitaciones de calendario y en las facturas. Al enviar una factura puedes usar el nombre de una empresa. Tu cuenta de acceso tiene su propio nombre, que TimeIQ no muestra a nadie.",
+    "loadFailed": "No se pudieron cargar tus ajustes, así que guardar está desactivado. Recarga la página.",
     "timezone": "Zona horaria",
     "language": "Idioma",
     "languageHelp": "El idioma que usa TimeIQ en este dispositivo. Las páginas de reservas siguen el idioma de cada invitado.",
@@ -2238,6 +2239,9 @@
       "void": "Anulada"
     },
     "send": {
+      "sendingAs": "Enviar como",
+      "sendingAsHint": "Tu cliente verá este nombre en el correo, el PDF y la factura en línea.",
+      "rememberForClient": "Usar este nombre en todas las facturas para {client}",
       "sendTo": "Enviar a",
       "copyMe": "Enviarme una copia",
       "bcc": "CCO a {email}",

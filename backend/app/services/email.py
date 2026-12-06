@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 
 import resend
 
-from app.services.invoicing import split_emails
+from app.services.invoicing import sender_of, split_emails
 
 from app.config import settings
 from app.models.booking import Booking
@@ -232,16 +232,16 @@ def _white_label(host) -> bool:
     return bool(getattr(host, "booking_white_label", False))
 
 
-def _host_display(host) -> str:
-    """The host's name made safe for an RFC 5322 display name."""
+def _host_display(host, name: str | None = None) -> str:
+    """The host's name (or the given name) made safe for an RFC 5322 display name."""
     def clean(raw: str | None) -> str:
         return " ".join(re.sub(r'[\r\n<>"\\]', " ", raw or "").split())[:60].strip()
-    return clean(host.name) or clean((host.email or "").split("@")[0]) or "TimeIQ"
+    return clean(name) or clean(host.name) or clean((host.email or "").split("@")[0]) or "TimeIQ"
 
 
-def guest_from(host) -> str:
-    """From header for mail a host's guests or clients receive."""
-    name = _host_display(host)
+def guest_from(host, name: str | None = None) -> str:
+    """From header for mail a host's guests or clients receive; name overrides the host's (invoices)."""
+    name = _host_display(host, name)
     if re.search(r'[()<>\[\]:;@,.]', name):
         name = f'"{name}"'
     return f"{name} <{SENDER_ADDRESS}>" if _white_label(host) else f"{name} via TimeIQ <{SENDER_ADDRESS}>"
@@ -625,7 +625,7 @@ def render_invoice(
 ) -> str:
     from app.services.invoice_pdf import fmt_money
 
-    sender_name = sender.name or sender.email
+    sender_name = sender_of(invoice, sender)
     greeting = invoice.client_contact_name or invoice.client_name
     amount = fmt_money(invoice.subtotal, invoice.currency)
     if copy_sent_to is not None:
@@ -681,7 +681,7 @@ def send_invoice(
     Raises RuntimeError on failure so the API can report it, unlike booking mail
     which is best-effort."""
     _init_resend()
-    sender_name = sender.name or sender.email
+    sender_name = sender_of(invoice, sender)
     subject = (
         f"Invoice {invoice.number} from {sender_name}"
         if reminder_days is None
@@ -690,7 +690,7 @@ def send_invoice(
     try:
         resend.Emails.send(with_text(
             {
-                "from": guest_from(sender),
+                "from": guest_from(sender, sender_name),
                 "to": recipients or split_emails(invoice.client_billing_email),
                 **({"bcc": [sender.email]} if copy_sender else {}),
                 "reply_to": sender.email,

@@ -37,3 +37,16 @@ def test_mark_paid_today_backdated_and_corrected(monkeypatch):
 
     with pytest.raises(HTTPException):
         run(SimpleNamespace(status="draft", paid_at=None), None, monkeypatch)
+
+
+def test_invoice_sender_name_wins_and_is_header_safe():
+    from app.schemas.invoice import SendInvoiceRequest
+    from app.services.email import guest_from
+    from app.services.invoicing import sender_of
+
+    user = SimpleNamespace(name="500X Engineer", email="me@example.com", booking_white_label=False)
+    assert sender_of(SimpleNamespace(sender_name=None), user) == "500X Engineer"
+    assert sender_of(SimpleNamespace(sender_name="YoYo Code"), user) == "YoYo Code"
+    req = SendInvoiceRequest(sender_name="  YoYo\r\nBcc: x@evil.com  ")
+    assert req.sender_name == "YoYo Bcc: x@evil.com"
+    assert "\n" not in guest_from(user, req.sender_name) and guest_from(user, "YoYo Code").startswith("YoYo Code via TimeIQ")

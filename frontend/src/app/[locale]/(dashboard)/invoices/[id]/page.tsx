@@ -144,13 +144,13 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
   const [sending, setSending] = useState<"send" | "remind" | null>(null);
 
-  async function confirmSend(recipients: string[], copyMe: boolean) {
+  async function confirmSend(recipients: string[], copyMe: boolean, senderName: string, remember: boolean) {
     if (!invoice || !sending) return;
     const who = recipients.length === 1 ? recipients[0] : t("recipients", { count: recipients.length });
     const ok = await action(
       `/api/invoices/${invoice.id}/${sending}`,
       "POST",
-      { recipients, copy_me: copyMe },
+      { recipients, copy_me: copyMe, sender_name: senderName || undefined, remember_for_client: remember },
       t("sentToast", { kind: sending, who, copy: copyMe ? "yes" : "no" })
     );
     if (ok) setSending(null);
@@ -456,6 +456,8 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         confirmLabel={sending === "remind" ? t("sendReminder") : isDraft ? t("send") : t("resend")}
         billingEmails={invoice.client_billing_email}
         senderEmail={user?.primaryEmailAddress?.emailAddress}
+        senderName={invoice.sender_name || ""}
+        clientName={invoice.client_name}
         busy={busy}
         onConfirm={confirmSend}
       />
@@ -463,7 +465,8 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       <InvoiceView
         invoice={{
           ...invoice,
-          sender_name: user?.fullName || user?.primaryEmailAddress?.emailAddress || "",
+          // The name the invoice actually goes out under, the same one the PDF and email use.
+          sender_name: invoice.sender_name || user?.primaryEmailAddress?.emailAddress || "",
           sender_email: user?.primaryEmailAddress?.emailAddress || "",
         }}
       />

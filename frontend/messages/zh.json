@@ -938,9 +938,10 @@
     "subtitle": "管理你的账户偏好。",
     "elsewhere": "预约链接、页面外观、收款和网站小组件都在<booking>预约页面</booking>中。日历订阅请到<calendars>日历</calendars>中查找。",
     "profile": "个人资料",
-    "displayName": "显示名称",
+    "displayName": "你的名字",
     "displayNamePlaceholder": "你的全名",
-    "displayNameHelp": "访客在邮件和日历邀请中看到的名称",
+    "displayNameHelp": "显示在预约页面、邮件和日历邀请以及发票上。发送发票时可以改用公司名称。登录账户有自己的名字，TimeIQ 不会向任何人显示。",
+    "loadFailed": "无法加载你的设置，已暂停保存以免覆盖。请刷新页面。",
     "timezone": "时区",
     "language": "语言",
     "languageHelp": "TimeIQ 在此设备上使用的语言。预约页面会跟随每位访客自己的语言。",
@@ -2238,6 +2239,9 @@
       "void": "已作废"
     },
     "send": {
+      "sendingAs": "发件人名称",
+      "sendingAsHint": "客户会在邮件、PDF 和在线发票上看到这个名称。",
+      "rememberForClient": "向 {client} 开具的所有发票都使用此名称",
       "sendTo": "发送给",
       "copyMe": "给我发一份副本",
       "bcc": "密送给 {email}",

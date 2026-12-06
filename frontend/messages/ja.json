@@ -938,9 +938,10 @@
     "subtitle": "アカウントの設定を管理します。",
     "elsewhere": "予約リンク、ページの見た目、支払い、ウェブサイト用ウィジェットは<booking>予約ページ</booking>にあります。カレンダーの購読は<calendars>カレンダー</calendars>にあります。",
     "profile": "プロフィール",
-    "displayName": "表示名",
+    "displayName": "あなたの名前",
     "displayNamePlaceholder": "フルネーム",
-    "displayNameHelp": "メールやカレンダー招待でゲストに表示される名前です",
+    "displayNameHelp": "予約ページ、メールやカレンダー招待、請求書に表示されます。請求書を送るときは事業名を使うこともできます。サインイン用アカウントの名前は別で、誰にも表示されません。",
+    "loadFailed": "設定を読み込めなかったため、保存を無効にしています。ページを再読み込みしてください。",
     "timezone": "タイムゾーン",
     "language": "言語",
     "languageHelp": "このデバイスで TimeIQ に使う言語です。予約ページはゲストそれぞれの言語で表示されます。",
@@ -2238,6 +2239,9 @@
       "void": "無効"
     },
     "send": {
+      "sendingAs": "送信者名",
+      "sendingAsHint": "この名前がメール、PDF、オンライン請求書に表示されます。",
+      "rememberForClient": "{client} への請求書すべてにこの名前を使う",
       "sendTo": "送信先",
       "copyMe": "自分にもコピーを送る",
       "bcc": "{email} に BCC",

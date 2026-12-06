@@ -84,3 +84,8 @@ def normalize_email_list(raw: str | list[str] | None) -> str | None:
     if len(joined) > EMAIL_LIST_MAX:
         raise ValueError("Too many billing addresses; keep the list under 320 characters")
     return joined
+
+
+def sender_of(invoice, user) -> str:
+    """Who an invoice is from; invoices from before sender_name existed fall back to the user."""
+    return getattr(invoice, "sender_name", None) or user.name or user.email

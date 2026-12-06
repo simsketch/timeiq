@@ -22,6 +22,7 @@ class _BillingEmails(BaseModel):
 class ClientCreate(_BillingEmails):
     name: str = Field(..., min_length=1, max_length=255)
     contact_name: Optional[str] = Field(default=None, max_length=255)
+    bill_as: Optional[str] = Field(default=None, max_length=255)
     billing_email: Optional[str] = None
     address: Optional[str] = None
     hourly_rate: Decimal = Field(..., ge=0, decimal_places=2)
@@ -38,6 +39,7 @@ class ClientUpdate(_BillingEmails, PartialUpdate):
 
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     contact_name: Optional[str] = Field(default=None, max_length=255)
+    bill_as: Optional[str] = Field(default=None, max_length=255)
     billing_email: Optional[str] = None
     address: Optional[str] = None
     hourly_rate: Optional[Decimal] = Field(default=None, ge=0, decimal_places=2)
@@ -51,6 +53,7 @@ class ClientResponse(BaseModel):
     id: uuid.UUID
     name: str
     contact_name: Optional[str] = None
+    bill_as: Optional[str] = None
     billing_email: Optional[str] = None
     address: Optional[str] = None
     hourly_rate: Decimal

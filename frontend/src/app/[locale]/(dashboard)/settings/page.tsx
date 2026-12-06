@@ -105,6 +105,7 @@ export default function SettingsPage() {
     weekly_summary_enabled: true,
   });
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [portalBusy, setPortalBusy] = useState(false);
@@ -138,13 +139,8 @@ export default function SettingsPage() {
       setSettings(data);
     } catch (error) {
       console.error("Failed to fetch settings:", error);
-      // Set defaults
-      setSettings({
-        name: user?.fullName || "",
-        timezone: "America/New_York",
-        weekly_hours_target: 40,
-        weekly_summary_enabled: true,
-      });
+      // Saving placeholder values would overwrite the real ones, so saving waits for a reload.
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -276,9 +272,10 @@ export default function SettingsPage() {
           />
         </div>
 
-        <Button type="submit" disabled={saving}>
+        <Button type="submit" disabled={saving || loadFailed}>
           {saving ? tc("saving") : t("save")}
         </Button>
+        {loadFailed && <p className="text-sm text-destructive">{t("loadFailed")}</p>}
       </form>
 
       <Card>

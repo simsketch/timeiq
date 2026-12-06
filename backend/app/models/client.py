@@ -26,6 +26,8 @@ class Client(Base):
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     contact_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Business name to invoice this client as, when it isn't the user's own name.
+    bill_as: Mapped[str | None] = mapped_column(String(255), nullable=True)
     billing_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     address: Mapped[str | None] = mapped_column(Text, nullable=True)
     hourly_rate: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)

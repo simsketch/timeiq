@@ -938,9 +938,10 @@
     "subtitle": "Verwalte die Einstellungen deines Kontos.",
     "elsewhere": "Deinen Buchungslink, das Aussehen der Seite, Zahlungen und das Website-Widget findest du auf der <booking>Buchungsseite</booking>. Dein Kalender-Abo findest du unter <calendars>Kalender</calendars>.",
     "profile": "Profil",
-    "displayName": "Anzeigename",
+    "displayName": "Ihr Name",
     "displayNamePlaceholder": "Dein vollständiger Name",
-    "displayNameHelp": "Diesen Namen sehen Gäste in E-Mails und Kalendereinladungen",
+    "displayNameHelp": "Erscheint auf Ihrer Buchungsseite, in E-Mails und Kalendereinladungen sowie auf Rechnungen. Beim Senden einer Rechnung können Sie stattdessen einen Firmennamen verwenden. Ihr Anmeldekonto hat einen eigenen Namen, den TimeIQ niemandem zeigt.",
+    "loadFailed": "Ihre Einstellungen konnten nicht geladen werden, daher ist Speichern deaktiviert. Laden Sie die Seite neu.",
     "timezone": "Zeitzone",
     "language": "Sprache",
     "languageHelp": "Die Sprache von TimeIQ auf diesem Gerät. Buchungsseiten folgen der Sprache des jeweiligen Gastes.",
@@ -2238,6 +2239,9 @@
       "void": "Storniert"
     },
     "send": {
+      "sendingAs": "Senden als",
+      "sendingAsHint": "Ihr Kunde sieht diesen Namen in der E-Mail, im PDF und in der Online-Rechnung.",
+      "rememberForClient": "Diesen Namen für alle Rechnungen an {client} verwenden",
       "sendTo": "Senden an",
       "copyMe": "Kopie an mich",
       "bcc": "BCC an {email}",

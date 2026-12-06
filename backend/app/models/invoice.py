@@ -60,6 +60,8 @@ class Invoice(Base):
     client_contact_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     client_billing_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     client_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # The name the invoice is from: the client's bill_as, else the user's name, at creation.
+    sender_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Presentation only: an hours-per-week summary of the lines above.
     show_weekly_breakdown: Mapped[bool] = mapped_column(

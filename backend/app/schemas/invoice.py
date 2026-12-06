@@ -97,6 +97,7 @@ class InvoiceResponse(InvoiceSummary):
     client_contact_name: Optional[str] = None
     client_billing_email: Optional[str] = None
     client_address: Optional[str] = None
+    sender_name: Optional[str] = None
     notes: Optional[str] = None
     public_token: str
     lines: list[InvoiceLineResponse] = Field(default_factory=list)
@@ -128,3 +129,13 @@ class SendInvoiceRequest(BaseModel):
     recipients: Optional[list[str]] = None
     # BCC the sender on the same email, as their record of what went out.
     copy_me: bool = False
+    # Who the invoice is from; changes it on the invoice before it goes out.
+    sender_name: Optional[str] = Field(default=None, max_length=255)
+    # Also invoice this client under sender_name from now on.
+    remember_for_client: bool = False
+
+    @model_validator(mode="after")
+    def clean_sender(self):
+        if self.sender_name is not None:
+            self.sender_name = " ".join(self.sender_name.split()) or None
+        return self

@@ -76,6 +76,7 @@ async def create_invoice_from_entries(
         client_contact_name=client.contact_name,
         client_billing_email=client.billing_email,
         client_address=client.address,
+        sender_name=client.bill_as or user.name or user.email,
         notes=notes,
         public_token=secrets.token_urlsafe(32),
     )

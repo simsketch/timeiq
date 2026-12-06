@@ -938,9 +938,10 @@
     "subtitle": "Gérez les préférences de votre compte.",
     "elsewhere": "Votre lien de réservation, l’apparence de la page, les paiements et le widget pour votre site se trouvent sur la <booking>page de réservation</booking>. Votre abonnement au calendrier est dans <calendars>Calendriers</calendars>.",
     "profile": "Profil",
-    "displayName": "Nom affiché",
+    "displayName": "Votre nom",
     "displayNamePlaceholder": "Votre nom complet",
-    "displayNameHelp": "C’est le nom que vos invités voient dans les e-mails et les invitations",
+    "displayNameHelp": "Affiché sur votre page de réservation, dans les e-mails et invitations, et sur les factures. À l’envoi d’une facture, vous pouvez utiliser un nom d’entreprise. Votre compte de connexion a son propre nom, que TimeIQ ne montre à personne.",
+    "loadFailed": "Impossible de charger vos réglages : l’enregistrement est désactivé. Rechargez la page.",
     "timezone": "Fuseau horaire",
     "language": "Langue",
     "languageHelp": "La langue de TimeIQ sur cet appareil. Les pages de réservation suivent la langue de chaque invité.",
@@ -2238,6 +2239,9 @@
       "void": "Annulée"
     },
     "send": {
+      "sendingAs": "Envoyer en tant que",
+      "sendingAsHint": "Votre client voit ce nom dans l’e-mail, le PDF et la facture en ligne.",
+      "rememberForClient": "Utiliser ce nom pour toutes les factures à {client}",
       "sendTo": "Envoyer à",
       "copyMe": "M’envoyer une copie",
       "bcc": "Cci à {email}",

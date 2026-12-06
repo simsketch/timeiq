@@ -90,6 +90,7 @@ export interface Invoice extends InvoiceSummary {
   client_contact_name: string | null;
   client_billing_email: string | null;
   client_address: string | null;
+  sender_name: string | null;
   notes: string | null;
   public_token: string;
   lines: InvoiceLine[];

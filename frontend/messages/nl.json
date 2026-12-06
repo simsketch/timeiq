@@ -938,9 +938,10 @@
     "subtitle": "Beheer je accountvoorkeuren.",
     "elsewhere": "Je boekingslink, uiterlijk van je pagina, betalingen en websitewidget vind je op de <booking>Boekingspagina</booking>. Je agenda-abonnement staat bij <calendars>Agenda’s</calendars>.",
     "profile": "Profiel",
-    "displayName": "Weergavenaam",
+    "displayName": "Je naam",
     "displayNamePlaceholder": "Je volledige naam",
-    "displayNameHelp": "Deze naam zien gasten in e-mails en agenda-uitnodigingen",
+    "displayNameHelp": "Staat op je boekingspagina, in e-mails en agenda-uitnodigingen en op facturen. Bij het versturen van een factuur kun je een bedrijfsnaam gebruiken. Je inlogaccount heeft een eigen naam, die TimeIQ aan niemand toont.",
+    "loadFailed": "Je instellingen konden niet worden geladen, dus opslaan staat uit. Laad de pagina opnieuw.",
     "timezone": "Tijdzone",
     "language": "Taal",
     "languageHelp": "De taal die TimeIQ op dit apparaat gebruikt. Boekingspagina’s volgen de taal van elke gast.",
@@ -2238,6 +2239,9 @@
       "void": "Ongeldig"
     },
     "send": {
+      "sendingAs": "Versturen als",
+      "sendingAsHint": "Je klant ziet deze naam in de e-mail, de pdf en de online factuur.",
+      "rememberForClient": "Deze naam gebruiken voor alle facturen aan {client}",
       "sendTo": "Versturen naar",
       "copyMe": "Stuur mij een kopie",
       "bcc": "Bcc naar {email}",

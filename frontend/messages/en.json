@@ -938,9 +938,10 @@
     "subtitle": "Manage your account preferences.",
     "elsewhere": "Your booking link, page look, payments and website widget are on the <booking>Booking page</booking>. Find your calendar subscription on <calendars>Calendars</calendars>.",
     "profile": "Profile",
-    "displayName": "Display name",
+    "displayName": "Your name",
     "displayNamePlaceholder": "Your full name",
-    "displayNameHelp": "This is the name shown to guests in emails and calendar invites",
+    "displayNameHelp": "Shown on your booking page, in emails and calendar invites, and on invoices. When you send an invoice you can send it under a business name instead. Your sign-in account has its own name, which TimeIQ doesn't show to anyone.",
+    "loadFailed": "Couldn’t load your settings, so saving is off to protect them. Reload the page to try again.",
     "timezone": "Time zone",
     "language": "Language",
     "languageHelp": "The language TimeIQ uses on this device. Booking pages follow each guest’s own language.",
@@ -2238,6 +2239,9 @@
       "void": "Void"
     },
     "send": {
+      "sendingAs": "Sending as",
+      "sendingAsHint": "Your client sees this name on the email, the PDF and the online invoice.",
+      "rememberForClient": "Use this name for every invoice to {client}",
       "sendTo": "Send to",
       "copyMe": "Send me a copy",
       "bcc": "BCC to {email}",

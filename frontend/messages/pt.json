@@ -938,9 +938,10 @@
     "subtitle": "Gerencie as preferências da sua conta.",
     "elsewhere": "Seu link de agendamento, visual da página, pagamentos e widget para o site ficam na <booking>Página de agendamento</booking>. A assinatura do seu calendário fica em <calendars>Calendários</calendars>.",
     "profile": "Perfil",
-    "displayName": "Nome de exibição",
+    "displayName": "Seu nome",
     "displayNamePlaceholder": "Seu nome completo",
-    "displayNameHelp": "Este é o nome mostrado aos convidados nos e-mails e convites de calendário",
+    "displayNameHelp": "Aparece na sua página de agendamento, em e-mails e convites de calendário e nas faturas. Ao enviar uma fatura, você pode usar o nome de uma empresa. Sua conta de login tem um nome próprio, que o TimeIQ não mostra a ninguém.",
+    "loadFailed": "Não foi possível carregar suas configurações, então salvar está desativado. Recarregue a página.",
     "timezone": "Fuso horário",
     "language": "Idioma",
     "languageHelp": "O idioma que o TimeIQ usa neste dispositivo. As páginas de agendamento seguem o idioma de cada convidado.",
@@ -2238,6 +2239,9 @@
       "void": "Anulada"
     },
     "send": {
+      "sendingAs": "Enviar como",
+      "sendingAsHint": "Seu cliente verá este nome no e-mail, no PDF e na fatura online.",
+      "rememberForClient": "Usar este nome em todas as faturas para {client}",
       "sendTo": "Enviar para",
       "copyMe": "Enviar uma cópia para mim",
       "bcc": "Cco para {email}",
