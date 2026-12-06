@@ -1,20 +1,29 @@
 "use client";
+/* eslint-disable @next/next/no-html-link-for-pages -- full page load lets Clerk refresh the session, see HeaderAuthLinks */
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { ArrowRight, Mic, ShieldCheck, Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { hasSessionCookie } from "@/lib/session-cookie";
+
+const noSubscribe = () => () => {};
 
 // Sign up right in the hero: why it's worth it, then the form. The plain form paints with the
 // page (and works without JS, via /sign-up); Clerk's form loads once the page is idle and takes
 // over, keeping what was typed.
 export function HeroSignUp() {
   const t = useTranslations("landing.clock");
+  const tShell = useTranslations("shell");
+  // Signed-out on the server and first paint; the session cookie decides after hydration.
+  const signedIn = useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
   const [Clerk, setClerk] = useState<ComponentType<{ email?: string }> | null>(null);
   const [typed, setTyped] = useState<string>();
   const email = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let off = false;
+    // Clerk's sign-up sends signed-in visitors straight to the dashboard, so they'd never see this page.
+    if (hasSessionCookie()) return;
     const load = () => import("@/components/landing/hero-signup-clerk").then((m) => { if (off) return; setTyped(email.current?.value || undefined); setClerk(() => m.default); });
     const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
     idle(() => { load().catch(() => {}); });
@@ -60,8 +69,10 @@ export function HeroSignUp() {
         ))}
       </ul>
       {/* min-h holds the production Clerk form's height (Apple, Google, name row) so the swap shifts nothing. */}
-      <div className="mt-4 min-h-[290px]">
-        {Clerk ? <Clerk email={typed} /> : (
+      <div className={signedIn ? "mt-4" : "mt-4 min-h-[290px]"}>
+        {signedIn ? (
+          <a href="/dashboard" className="ch-cta inline-flex" style={{ height: 48 }}>{tShell("dashboard")} <ArrowRight className="h-4 w-4" aria-hidden /></a>
+        ) : Clerk ? <Clerk email={typed} /> : (
           <form action="/sign-up" method="get" className="flex flex-wrap gap-2">
             <label htmlFor="hero-email" className="sr-only">{t("signup.emailLabel")}</label>
             <input ref={email} id="hero-email" name="email" type="email" required autoComplete="email" placeholder={t("signup.emailPlaceholder")}

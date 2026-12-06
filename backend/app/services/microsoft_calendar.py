@@ -103,9 +103,9 @@ def _microsoft_rows(items: list[dict]) -> list[dict]:
         starts_at = _microsoft_instant(item.get("start") or {})
         ends_at = _microsoft_instant(item.get("end") or {})
         if ends_at <= starts_at:
-            raise CalendarSyncError(
-                "Outlook returned an event with an invalid end time. Try syncing again.", permanent=False
-            )
+            # Outlook allows zero-length events (reminders, deadlines). They block no time, and one
+            # of them used to fail the whole calendar's sync.
+            continue
         # Graph returns all-day boundaries as dateTimes too. Keep the actual
         # instants, including any UTC offset, rather than truncating to dates.
         rows.append(

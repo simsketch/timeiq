@@ -562,6 +562,8 @@ def test_synced_events_keep_their_video_call_link():
         "onlineMeeting": {"joinUrl": "https://teams.microsoft.com/l/meetup-join/x"},
     }])
     assert outlook[0]["meeting_url"] == "https://teams.microsoft.com/l/meetup-join/x"
+    zero = {"start": {"dateTime": "2026-11-30T19:00:00", "timeZone": "UTC"}, "end": {"dateTime": "2026-11-30T19:00:00", "timeZone": "UTC"}}
+    assert _microsoft_rows([zero]) == []  # a zero-length event is skipped, not a failed sync
     cal = _cal("UID:i1\r\nSUMMARY:Call\r\nDTSTART:20261102T150000Z\r\n"
                "DTEND:20261102T153000Z\r\nLOCATION:https://us02web.zoom.us/j/999")
     [row] = calendar_sync._expand_ics(cal, calendar_sync.host_zone("UTC"), W0, W1)
