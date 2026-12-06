@@ -51,7 +51,7 @@ async def env(monkeypatch):
         calls.append(request)
         host, path = request.url.host, request.url.path
         if host == "oauth2.googleapis.com":
-            return httpx.Response(200, json={"access_token": "g-access", "refresh_token": "g-refresh", "expires_in": 3600})
+            return httpx.Response(200, json={"access_token": "g-access", "refresh_token": "g-refresh", "expires_in": 3600, "scope": google_auth.SCOPES})
         if host == "openidconnect.googleapis.com":
             return httpx.Response(200, json={"email": "me@gmail.com"})
         if host == "www.googleapis.com":  # the first sync's events.list
