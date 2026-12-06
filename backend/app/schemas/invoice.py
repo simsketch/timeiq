@@ -33,6 +33,11 @@ class InvoiceUpdate(PartialUpdate):
     show_weekly_breakdown: Optional[bool] = None
 
 
+class MarkPaid(BaseModel):
+    """Omit paid_on to mark paid today; send it to backdate, or to fix the date on a paid invoice."""
+    paid_on: Optional[date] = None
+
+
 class InvoicePreview(BaseModel):
     entry_count: int
     total_hours: Decimal

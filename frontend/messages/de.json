@@ -2264,6 +2264,8 @@
       "sendReminder": "Erinnerung senden",
       "markPaid": "Als bezahlt markieren",
       "markedPaid": "Als bezahlt markiert",
+      "paidOn": "Bezahlt am",
+      "paidDateSaved": "Zahlungsdatum aktualisiert",
       "void": "Stornieren",
       "missingEntries": "{count, plural, one {# offener Eintrag ({hours} Std.) aus dem Zeitraum dieser Rechnung steht noch nicht darauf.} other {# offene Einträge ({hours} Std.) aus dem Zeitraum dieser Rechnung stehen noch nicht darauf.}}",
       "hoursAdded": "Stunden zur Rechnung hinzugefügt",

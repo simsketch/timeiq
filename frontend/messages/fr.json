@@ -2264,6 +2264,8 @@
       "sendReminder": "Envoyer une relance",
       "markPaid": "Marquer comme payée",
       "markedPaid": "Marquée comme payée",
+      "paidOn": "Payée le",
+      "paidDateSaved": "Date de paiement mise à jour",
       "void": "Annuler la facture",
       "missingEntries": "{count, plural, one {# saisie non facturée ({hours} h) de la période de cette facture n’y figure pas encore.} other {# saisies non facturées ({hours} h) de la période de cette facture n’y figurent pas encore.}}",
       "hoursAdded": "Heures ajoutées à la facture",

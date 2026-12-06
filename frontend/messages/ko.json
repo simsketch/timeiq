@@ -2264,6 +2264,8 @@
       "sendReminder": "알림 보내기",
       "markPaid": "결제 완료로 표시",
       "markedPaid": "결제 완료로 표시했어요",
+      "paidOn": "결제일",
+      "paidDateSaved": "결제일을 업데이트했어요",
       "void": "무효로 하기",
       "missingEntries": "{count, plural, other {이 인보이스 기간의 미청구 항목 #개({hours}시간)가 아직 포함되지 않았어요.}}",
       "hoursAdded": "인보이스에 시간을 추가했어요",

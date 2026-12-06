@@ -31,6 +31,9 @@ import { apiFetch } from "@/lib/api";
 import { API_BASE, Invoice, InvoicePreview, authHeaders, fmtMoney } from "@/lib/invoicing";
 import { splitLines } from "@/lib/invoice-grouping";
 
+// YYYY-MM-DD in the browser's time zone, for date inputs.
+const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { getToken } = useAuth();
@@ -45,6 +48,8 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState({ issue_date: "", due_date: "", notes: "" });
   const [expense, setExpense] = useState({ description: "", amount: "" });
+  const today = localDate(new Date());
+  const [paidOn, setPaidOn] = useState(today);
 
   async function addExpense(e: React.FormEvent) {
     e.preventDefault();
@@ -84,6 +89,8 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         setMissing(null);
       }
       setDraft({ issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" });
+      // Paid dates are stored at noon UTC, so the UTC date is the day that was picked.
+      setPaidOn(inv.paid_at ? inv.paid_at.slice(0, 10) : localDate(new Date()));
     } catch (e: any) {
       toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
     } finally {
@@ -176,6 +183,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   const { expenseLines } = splitLines(invoice.lines);
   const isSent = invoice.status === "sent";
   const isVoid = invoice.status === "void";
+  const isPaid = invoice.status === "paid";
   const isOverdue = isSent && new Date(invoice.due_date + "T23:59:59") < new Date();
   const publicUrl = `/invoice/${invoice.public_token}`;
 
@@ -243,15 +251,33 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
               {t("sendReminder")}
             </Button>
           )}
-          {isSent && (
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => action(`/api/invoices/${invoice.id}/mark-paid`, "POST", undefined, t("markedPaid"))}
-            >
-              <CheckCircle2 className="h-4 w-4 mr-2" />
-              {t("markPaid")}
-            </Button>
+          {(isSent || isPaid) && (
+            // Pick the day the money arrived; it decides which month the payment counts in.
+            <div className="flex items-center gap-2">
+              <Label htmlFor="paid-on" className="whitespace-nowrap text-sm text-muted-foreground">{t("paidOn")}</Label>
+              <Input
+                id="paid-on"
+                type="date"
+                className="w-[10.5rem]"
+                max={today}
+                value={paidOn}
+                disabled={busy}
+                onChange={(e) => {
+                  setPaidOn(e.target.value);
+                  if (isPaid && e.target.value) action(`/api/invoices/${invoice.id}/mark-paid`, "POST", { paid_on: e.target.value }, t("paidDateSaved"));
+                }}
+              />
+              {isSent && (
+                <Button
+                  variant="outline"
+                  disabled={busy || !paidOn}
+                  onClick={() => action(`/api/invoices/${invoice.id}/mark-paid`, "POST", { paid_on: paidOn }, t("markedPaid"))}
+                >
+                  <CheckCircle2 className="h-4 w-4 mr-2" />
+                  {t("markPaid")}
+                </Button>
+              )}
+            </div>
           )}
           {(isDraft || isSent) && (
             <Button variant="outline" disabled={busy} onClick={voidInvoice}>

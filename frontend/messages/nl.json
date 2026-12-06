@@ -2264,6 +2264,8 @@
       "sendReminder": "Herinnering versturen",
       "markPaid": "Markeren als betaald",
       "markedPaid": "Gemarkeerd als betaald",
+      "paidOn": "Betaald op",
+      "paidDateSaved": "Betaaldatum bijgewerkt",
       "void": "Ongeldig maken",
       "missingEntries": "{count, plural, one {# niet-gefactureerde registratie ({hours}u) in de periode van deze factuur staat er nog niet op.} other {# niet-gefactureerde registraties ({hours}u) in de periode van deze factuur staan er nog niet op.}}",
       "hoursAdded": "Uren toegevoegd aan factuur",

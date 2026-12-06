@@ -17,6 +17,7 @@ from app.models.time_entry import TimeEntry
 from app.models.user import User
 from app.routers.clients import get_owned_client
 from app.schemas.invoice import (
+    MarkPaid,
     ExpenseLineCreate,
     ExpenseLineUpdate,
     InvoiceCreate,
@@ -325,13 +326,22 @@ async def email_me_a_copy(
 @router.post("/api/invoices/{invoice_id}/mark-paid", response_model=InvoiceResponse)
 async def mark_paid(
     invoice_id: uuid.UUID,
+    body: MarkPaid | None = None,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     invoice = await get_owned_invoice(db, user, invoice_id, lock=True)
-    require_status(invoice, "sent")
+    require_status(invoice, "sent", "paid")
+    now = datetime.now(timezone.utc)
+    if body and body.paid_on:
+        # A day ahead of UTC is still "today" somewhere.
+        if body.paid_on > now.date() + timedelta(days=1):
+            raise HTTPException(status_code=422, detail="The paid date can't be in the future.")
+        # Noon UTC keeps the date on the same day (and month) however it's bucketed.
+        invoice.paid_at = datetime.combine(body.paid_on, datetime.min.time(), tzinfo=timezone.utc) + timedelta(hours=12)
+    elif invoice.status == "sent":
+        invoice.paid_at = now
     invoice.status = "paid"
-    invoice.paid_at = datetime.now(timezone.utc)
     await db.flush()
     return invoice
 

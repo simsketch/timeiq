@@ -2264,6 +2264,8 @@
       "sendReminder": "Invia promemoria",
       "markPaid": "Segna come pagata",
       "markedPaid": "Segnata come pagata",
+      "paidOn": "Pagata il",
+      "paidDateSaved": "Data di pagamento aggiornata",
       "void": "Annulla fattura",
       "missingEntries": "{count, plural, one {# voce non fatturata ({hours} h) nel periodo di questa fattura non è ancora inclusa.} other {# voci non fatturate ({hours} h) nel periodo di questa fattura non sono ancora incluse.}}",
       "hoursAdded": "Ore aggiunte alla fattura",

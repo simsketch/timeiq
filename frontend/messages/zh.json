@@ -2264,6 +2264,8 @@
       "sendReminder": "发送提醒",
       "markPaid": "标记为已付款",
       "markedPaid": "已标记为已付款",
+      "paidOn": "付款日期",
+      "paidDateSaved": "付款日期已更新",
       "void": "作废",
       "missingEntries": "{count, plural, other {此发票期间内有 # 条未开票记录（{hours} 小时）尚未加入。}}",
       "hoursAdded": "工时已加入发票",

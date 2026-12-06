@@ -2264,6 +2264,8 @@
       "sendReminder": "リマインダーを送る",
       "markPaid": "支払い済みにする",
       "markedPaid": "支払い済みにしました",
+      "paidOn": "支払日",
+      "paidDateSaved": "支払日を更新しました",
       "void": "無効にする",
       "missingEntries": "{count, plural, other {この請求書の期間に、まだ含まれていない未請求の記録が#件（{hours}時間）あります。}}",
       "hoursAdded": "請求書に時間を追加しました",

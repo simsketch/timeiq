@@ -2264,6 +2264,8 @@
       "sendReminder": "Send reminder",
       "markPaid": "Mark paid",
       "markedPaid": "Marked paid",
+      "paidOn": "Paid on",
+      "paidDateSaved": "Paid date updated",
       "void": "Void",
       "missingEntries": "{count, plural, one {# unbilled entry ({hours}h) in this invoice’s period isn’t on it yet.} other {# unbilled entries ({hours}h) in this invoice’s period aren’t on it yet.}}",
       "hoursAdded": "Hours added to invoice",

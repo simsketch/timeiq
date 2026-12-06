@@ -2264,6 +2264,8 @@
       "sendReminder": "Enviar recordatorio",
       "markPaid": "Marcar como pagada",
       "markedPaid": "Marcada como pagada",
+      "paidOn": "Pagada el",
+      "paidDateSaved": "Fecha de pago actualizada",
       "void": "Anular",
       "missingEntries": "{count, plural, one {# registro sin facturar ({hours} h) del periodo de esta factura aún no está incluido.} other {# registros sin facturar ({hours} h) del periodo de esta factura aún no están incluidos.}}",
       "hoursAdded": "Horas añadidas a la factura",
