@@ -240,7 +240,7 @@ async def create_booking_as_host(
     await db.flush()
     await db.refresh(booking)
     await db.commit()
-    await send_booking_confirmation(booking, event_type, user)
+    await send_booking_confirmation(booking, event_type, user, by_host=True)
     await billing.note_meeting_booked(db, user)
     return booking
 
@@ -293,7 +293,7 @@ async def create_series_as_host(
     db.add_all(bookings)
     await db.commit()
     # One email each way: the first week's confirmation carries the series invite.
-    await send_booking_confirmation(bookings[0], event_type, user)
+    await send_booking_confirmation(bookings[0], event_type, user, by_host=True)
     await billing.note_meeting_booked(db, user)
     return {"series_id": series_id, "bookings": bookings, "skipped": skipped}
 
@@ -424,7 +424,7 @@ async def reschedule_booking_as_host(
     await db.commit()
     if old.series_id:
         await send_cancellation_notice(old, event_type, user)  # the series invite, minus this week
-    await send_booking_confirmation(new, event_type, user)
+    await send_booking_confirmation(new, event_type, user, by_host=True)
     return new
 
 

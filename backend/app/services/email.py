@@ -430,7 +430,7 @@ async def send_booking_reminder(booking: Booking, event_type: EventType, host: U
     })
 
 
-def render_booking_confirmation_host(booking: Booking, event_type: EventType, host: User) -> str:
+def render_booking_confirmation_host(booking: Booking, event_type: EventType, host: User, by_host: bool = False) -> str:
     tz = host.timezone or "UTC"
     rows = [
         ("Guest", f"{html_escape(booking.visitor_name)}<br><span style=\"color:{t.MUTED};\">{html_escape(booking.visitor_email)}</span>"),
@@ -442,18 +442,23 @@ def render_booking_confirmation_host(booking: Booking, event_type: EventType, ho
         ("Link", f'<a href="{html_escape(booking.visitor_url, quote=True)}" style="color:{t.ACCENT};">{html_escape(booking.visitor_url)}</a>' if booking.visitor_url else ""),
         ("Notes", html_escape(booking.visitor_notes or "")),
     ]
+    # by_host: the host booked it themselves (dashboard or assistant), so the guest didn't "book" anything.
+    headline = (
+        f"You booked {_name(booking, event_type)} with {booking.visitor_name}" if by_host
+        else f"{booking.visitor_name} booked {_name(booking, event_type)}"
+    )
     body = (
-        t.h1(f"{booking.visitor_name} booked {_name(booking, event_type)}.")
+        t.h1(f"{headline}.")
         + t.p("It's on your calendar; the invite is attached.", muted=True)
         + t.details(rows, rows_html=True)
         + _payment_copy(booking)
         + t.buttons(t.button("View bookings", f"{_site()}/bookings"))
         + t.p("Reply to ask TimeIQ to reschedule or cancel this booking.", muted=True)
     )
-    return t.layout("new-booking", f"{booking.visitor_name} booked {_name(booking, event_type)}", body)
+    return t.layout("new-booking", headline, body)
 
 
-async def send_booking_confirmation(booking: Booking, event_type: EventType, host: User) -> None:
+async def send_booking_confirmation(booking: Booking, event_type: EventType, host: User, by_host: bool = False) -> None:
     """Confirmation to the visitor and a heads-up to the host, each in their own timezone."""
     _init_resend()
     host_name = host.name or host.email
@@ -479,8 +484,9 @@ async def send_booking_confirmation(booking: Booking, event_type: EventType, hos
             "to": [host.email],
             "reply_to": reply_address(booking),
             "headers": {"Message-ID": confirmation_id(booking, "host")},
-            "subject": f"New booking: {booking.visitor_name}, {_name(booking, event_type)}",
-            "html": render_booking_confirmation_host(booking, event_type, host),
+            "subject": f"Booked: {_name(booking, event_type)} with {booking.visitor_name}" if by_host
+            else f"New booking: {booking.visitor_name}, {_name(booking, event_type)}",
+            "html": render_booking_confirmation_host(booking, event_type, host, by_host),
             "attachments": [_invite(booking, event_type, host, getattr(booking, "title", None) or f"{booking.visitor_name} 1:1")],
         },
         "host confirmation",

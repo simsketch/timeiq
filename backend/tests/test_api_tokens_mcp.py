@@ -164,7 +164,7 @@ async def test_book_meeting_books_a_fixed_time(env, monkeypatch):
     from app.routers import bookings as bookings_router
 
     sent = []
-    async def fake_confirmation(booking, *_):
+    async def fake_confirmation(booking, *_, **__):
         sent.append(booking.visitor_email)
     async def no_sync(*_):
         return None

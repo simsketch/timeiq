@@ -23,3 +23,17 @@ def test_welcome_render_uses_first_name_and_checklist():
     assert "Welcome, Sam." in html
     assert "/book/sam" in html
     assert html.count('border-radius:14px;background:') == 3  # three numbered steps
+
+
+def test_host_notification_says_who_booked(monkeypatch):
+    from types import SimpleNamespace as NS
+    from app.services.email import render_booking_confirmation_host
+
+    b = NS(visitor_name="Aghil", visitor_email="a@x.com", starts_at=None, ends_at=None, visitor_phone=None, visitor_company=None,
+           visitor_url=None, visitor_notes=None, title="Teamadoo", price_cents=None, series_id=None)
+    import app.services.email as E
+    for fn, value in (("_when", "Mon"), ("_repeats", ""), ("_payment_copy", "")):
+        monkeypatch.setattr(E, fn, lambda *a, v=value: v)
+    host = NS(timezone="UTC")
+    assert "You booked Teamadoo with Aghil." in render_booking_confirmation_host(b, NS(name="45m"), host, by_host=True)
+    assert "Aghil booked Teamadoo." in render_booking_confirmation_host(b, NS(name="45m"), host)
