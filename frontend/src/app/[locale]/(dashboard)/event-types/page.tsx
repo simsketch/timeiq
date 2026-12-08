@@ -75,7 +75,7 @@ export default function EventTypesPage() {
   const tc = useTranslations("common");
   const locale = useLocale();
   // Booking links use the TimeIQ username from /api/me, which can differ from Clerk's.
-  const [profile, setProfile] = useState<{ username: string; booking_scene: string | null; booking_logo?: string | null; booking_white_label?: boolean } | null>(null);
+  const [profile, setProfile] = useState<{ username: string; username_aliases?: string[]; booking_scene: string | null; booking_logo?: string | null; booking_white_label?: boolean } | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const username = profile?.username ?? null;
   const [eventTypes, setEventTypes] = useState<EventType[]>([]);
@@ -291,7 +291,7 @@ export default function EventTypesPage() {
       </div>
 
       {profile ? (
-        <BookingLinkCard username={profile.username} onSaved={(username) => setProfile({ ...profile, username })} />
+        <BookingLinkCard username={profile.username} aliases={profile.username_aliases ?? []} onSaved={(username, username_aliases) => setProfile({ ...profile, username, username_aliases })} />
       ) : (
         <Card>
           <CardHeader><CardTitle>{t("link.title")}</CardTitle></CardHeader>

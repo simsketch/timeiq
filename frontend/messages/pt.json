@@ -737,7 +737,10 @@
       "saved": "Nome de usuário salvo",
       "saveFailed": "O nome de usuário não foi salvo. Tente novamente.",
       "open": "Abrir página de agendamento",
-      "shareHelp": "Compartilhe este link com qualquer pessoa para que ela agende um horário com você."
+      "shareHelp": "Compartilhe este link com qualquer pessoa para que ela agende um horário com você.",
+      "aliases": "Outros nomes de usuário",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "Também abrem sua página de agendamento, para que links já compartilhados continuem funcionando. Separe com vírgulas. Até 5."
     },
     "branding": {
       "title": "Sua marca",

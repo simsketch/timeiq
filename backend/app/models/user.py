@@ -3,8 +3,8 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy import Boolean, DateTime, Integer, String, Text, or_
+from sqlalchemy.dialects.postgresql import ARRAY, UUID, JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -24,6 +24,10 @@ class User(Base):
     name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     username: Mapped[str] = mapped_column(
         String(100), unique=True, nullable=False, index=True
+    )
+    # Extra names that also open /book/<name>; unique across everyone's usernames and aliases.
+    username_aliases: Mapped[list[str]] = mapped_column(
+        ARRAY(String(100)), nullable=False, default=list, server_default="{}"
     )
     timezone: Mapped[str] = mapped_column(
         String(100), nullable=False, default="America/New_York"
@@ -116,3 +120,9 @@ class User(Base):
     invoices = relationship(
         "Invoice", back_populates="user", cascade="all, delete-orphan"
     )
+
+
+def handle_is(name: str):
+    """Match the user whose booking page is /book/<name>: their username or one of their aliases."""
+    name = name.lower()
+    return or_(User.username == name, User.username_aliases.any(name))

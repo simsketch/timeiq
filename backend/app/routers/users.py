@@ -25,7 +25,7 @@ from app.auth import get_current_user_clerk_id, require_invoicing, require_sessi
 from app.auth import get_current_user_unrestricted as get_current_user
 from app.config import settings
 from app.database import get_db
-from app.models.user import User
+from app.models.user import User, handle_is
 from app.models.event_type import EventType, starter_event_types
 from app.models.booking import Booking
 from app.services.email import send_welcome
@@ -41,6 +41,7 @@ router = APIRouter(tags=["users"])
 class UserResponse(BaseModel):
     id: uuid.UUID
     username: str
+    username_aliases: list[str] = []
     email: str
     name: Optional[str]
     timezone: str
@@ -77,6 +78,7 @@ class UserUpdate(BaseModel):
     # Lengths match the users table so oversized values are a 422, not a 500.
     name: Optional[str] = Field(default=None, max_length=255)
     username: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    username_aliases: Optional[list[str]] = Field(default=None, max_length=5)
     timezone: Optional[str] = Field(default=None, max_length=100)
     weekly_hours_target: Optional[int] = None
     weekly_summary_enabled: Optional[bool] = None
@@ -223,7 +225,7 @@ async def sync_current_user(
     suffix = 0
     while True:
         candidate = f"{base}{suffix}" if suffix > 0 else base
-        existing = await db.execute(select(User).where(User.username == candidate))
+        existing = await db.execute(select(User).where(handle_is(candidate)))
         if existing.scalar_one_or_none() is None:
             username = candidate
             break
@@ -287,7 +289,7 @@ async def update_me(
         # Check uniqueness
         result = await db.execute(
             select(User).where(
-                User.username == payload.username.lower(),
+                handle_is(payload.username),
                 User.id != user.id,
             )
         )
@@ -297,6 +299,19 @@ async def update_me(
                 detail="Username is already taken",
             )
         user.username = payload.username.lower()
+
+    if payload.username_aliases is not None:
+        aliases = list(dict.fromkeys(a.strip().lower() for a in payload.username_aliases if a.strip()))
+        for alias in aliases:
+            if not re.match(r'^[a-z0-9_-]{1,100}$', alias):
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f"“{alias}” can only contain letters, numbers, hyphens, and underscores")
+            taken = await db.execute(select(User.id).where(handle_is(alias), User.id != user.id))
+            if taken.first() is not None:
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=f"“{alias}” is already taken")
+        user.username_aliases = [a for a in aliases if a != user.username]
+    elif payload.username is not None and user.username in (user.username_aliases or []):
+        # Promoting an alias to the username: drop it from the alias list.
+        user.username_aliases = [a for a in user.username_aliases if a != user.username]
 
     if payload.timezone is not None:
         user.timezone = payload.timezone

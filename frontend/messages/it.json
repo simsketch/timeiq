@@ -737,7 +737,10 @@
       "saved": "Nome utente salvato",
       "saveFailed": "Il nome utente non è stato salvato. Riprova.",
       "open": "Apri la pagina di prenotazione",
-      "shareHelp": "Condividi questo link con chiunque per permettergli di prenotare del tempo con te."
+      "shareHelp": "Condividi questo link con chiunque per permettergli di prenotare del tempo con te.",
+      "aliases": "Altri nomi utente",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "Aprono anche la tua pagina di prenotazione, così i link già condivisi continuano a funzionare. Separali con virgole. Fino a 5."
     },
     "branding": {
       "title": "Il tuo marchio",

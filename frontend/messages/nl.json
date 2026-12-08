@@ -737,7 +737,10 @@
       "saved": "Gebruikersnaam opgeslagen",
       "saveFailed": "De gebruikersnaam is niet opgeslagen. Probeer het opnieuw.",
       "open": "Boekingspagina openen",
-      "shareHelp": "Deel deze link met iedereen die tijd met je wil plannen."
+      "shareHelp": "Deel deze link met iedereen die tijd met je wil plannen.",
+      "aliases": "Andere gebruikersnamen",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "Deze openen ook je boekingspagina, zodat links die je al hebt gedeeld blijven werken. Scheid ze met komma’s. Maximaal 5."
     },
     "branding": {
       "title": "Je huisstijl",

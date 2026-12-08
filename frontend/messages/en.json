@@ -737,7 +737,10 @@
       "saved": "Username saved",
       "saveFailed": "The username did not save. Try again.",
       "open": "Open booking page",
-      "shareHelp": "Share this link with anyone to let them book time with you."
+      "shareHelp": "Share this link with anyone to let them book time with you.",
+      "aliases": "Other usernames",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "These also open your booking page, so links you've already shared keep working. Separate them with commas. Up to 5."
     },
     "branding": {
       "title": "Your branding",

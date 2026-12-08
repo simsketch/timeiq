@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from app.config import settings
 from app.database import async_session
-from app.models.user import User
+from app.models.user import User, handle_is
 from app.models.event_type import starter_event_types
 from app.services.email import send_welcome
 
@@ -36,7 +36,7 @@ async def _ensure_unique_username(username: str) -> str:
         while True:
             candidate = f"{base}{suffix}" if suffix > 0 else base
             result = await db.execute(
-                select(User).where(User.username == candidate)
+                select(User).where(handle_is(candidate))
             )
             if result.scalar_one_or_none() is None:
                 return candidate
@@ -180,7 +180,7 @@ async def _handle_user_updated(data: dict) -> None:
             new_username = clerk_username.lower()
             # Check uniqueness
             existing = await db.execute(
-                select(User).where(User.username == new_username)
+                select(User).where(handle_is(new_username), User.id != user.id)
             )
             if existing.scalar_one_or_none() is None:
                 user.username = new_username

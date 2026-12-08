@@ -737,7 +737,10 @@
       "saved": "Nom d’utilisateur enregistré",
       "saveFailed": "Le nom d’utilisateur n’a pas été enregistré. Réessayez.",
       "open": "Ouvrir la page de réservation",
-      "shareHelp": "Partagez ce lien pour que l’on puisse réserver un créneau avec vous."
+      "shareHelp": "Partagez ce lien pour que l’on puisse réserver un créneau avec vous.",
+      "aliases": "Autres noms d’utilisateur",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "Ils ouvrent aussi votre page de réservation, donc les liens déjà partagés continuent de fonctionner. Séparez-les par des virgules. 5 maximum."
     },
     "branding": {
       "title": "Votre image de marque",

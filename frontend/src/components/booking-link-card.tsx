@@ -11,12 +11,13 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 
-export function BookingLinkCard({ username, onSaved }: { username: string; onSaved: (username: string) => void }) {
+export function BookingLinkCard({ username, aliases, onSaved }: { username: string; aliases: string[]; onSaved: (username: string, aliases: string[]) => void }) {
   const { getToken } = useAuth();
   const { toast } = useToast();
   const t = useTranslations("eventTypes");
   const tc = useTranslations("common");
   const [draft, setDraft] = useState(username);
+  const [aliasDraft, setAliasDraft] = useState(aliases.join(", "));
   const [saving, setSaving] = useState(false);
   const link = `${typeof window !== "undefined" ? window.location.origin : ""}/book/${username}`;
 
@@ -25,13 +26,14 @@ export function BookingLinkCard({ username, onSaved }: { username: string; onSav
     setSaving(true);
     try {
       const token = await getToken();
-      const updated = await apiFetch<{ username: string }>("/api/me", {
+      const updated = await apiFetch<{ username: string; username_aliases: string[] }>("/api/me", {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ username: draft }),
+        body: JSON.stringify({ username: draft, username_aliases: aliasDraft.split(/[\s,]+/).filter(Boolean) }),
       });
-      onSaved(updated.username);
+      onSaved(updated.username, updated.username_aliases);
       setDraft(updated.username);
+      setAliasDraft(updated.username_aliases.join(", "));
       toast({ title: t("link.saved") });
     } catch (error) {
       toast({ title: tc("error"), description: error instanceof Error ? error.message : t("link.saveFailed"), variant: "destructive" });
@@ -63,6 +65,10 @@ export function BookingLinkCard({ username, onSaved }: { username: string; onSav
             <Button type="submit" disabled={saving}>{saving ? tc("saving") : t("link.saveUsername")}</Button>
           </div>
           <p className="text-xs text-muted-foreground">{t("link.usernameHelp")}</p>
+          <Label htmlFor="username-aliases" className="pt-2 block">{t("link.aliases")}</Label>
+          <Input id="username-aliases" value={aliasDraft} onChange={(e) => setAliasDraft(e.target.value)}
+            placeholder={t("link.aliasesPlaceholder")} disabled={saving} />
+          <p className="text-xs text-muted-foreground">{t("link.aliasesHelp")}</p>
         </form>
         <div className="flex gap-2">
           <Input aria-label={t("link.title")} value={link} readOnly className="flex-1 min-w-0" />

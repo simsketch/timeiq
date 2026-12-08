@@ -737,7 +737,10 @@
       "saved": "Benutzername gespeichert",
       "saveFailed": "Der Benutzername wurde nicht gespeichert. Versuch es noch einmal.",
       "open": "Buchungsseite öffnen",
-      "shareHelp": "Teile diesen Link, damit andere Zeit bei dir buchen können."
+      "shareHelp": "Teile diesen Link, damit andere Zeit bei dir buchen können.",
+      "aliases": "Weitere Benutzernamen",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "Diese öffnen ebenfalls deine Buchungsseite, damit bereits geteilte Links weiter funktionieren. Mit Kommas trennen. Bis zu 5."
     },
     "branding": {
       "title": "Dein Branding",

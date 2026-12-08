@@ -737,7 +737,10 @@
       "saved": "用户名已保存",
       "saveFailed": "用户名未能保存，请重试。",
       "open": "打开预约页面",
-      "shareHelp": "把此链接分享给任何人，让他们与你预约时间。"
+      "shareHelp": "把此链接分享给任何人，让他们与你预约时间。",
+      "aliases": "其他用户名",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "这些用户名也能打开你的预约页面，已分享的链接仍然有效。用逗号分隔，最多 5 个。"
     },
     "branding": {
       "title": "你的品牌",

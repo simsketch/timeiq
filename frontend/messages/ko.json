@@ -737,7 +737,10 @@
       "saved": "사용자 이름을 저장했어요",
       "saveFailed": "사용자 이름을 저장하지 못했어요. 다시 시도해 주세요.",
       "open": "예약 페이지 열기",
-      "shareHelp": "이 링크를 공유하면 누구나 나와 시간을 예약할 수 있어요."
+      "shareHelp": "이 링크를 공유하면 누구나 나와 시간을 예약할 수 있어요.",
+      "aliases": "다른 사용자 이름",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "이 이름으로도 예약 페이지가 열려 이미 공유한 링크가 계속 작동합니다. 쉼표로 구분하세요. 최대 5개."
     },
     "branding": {
       "title": "내 브랜딩",

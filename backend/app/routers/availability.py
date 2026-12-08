@@ -12,7 +12,7 @@ from app.database import get_db
 from app.models.availability_rule import AvailabilityRule
 from app.models.booking import Booking
 from app.models.event_type import EventType
-from app.models.user import User
+from app.models.user import User, handle_is
 from app.schemas.availability import (
     AvailabilityRuleBulkUpdate,
     AvailabilityRuleResponse,
@@ -171,7 +171,7 @@ async def get_public_slots(
     """
     # Look up the host user
     result = await db.execute(
-        select(User).where(User.username == username)
+        select(User).where(handle_is(username))
     )
     host = result.scalar_one_or_none()
     if host is None:
@@ -218,7 +218,7 @@ async def get_public_slots(
 async def refresh_public_calendars(username: str, db: AsyncSession = Depends(get_db)):
     """Re-sync the host's stale calendars. The booking page calls this on load
     and refetches slots when it reports a refresh."""
-    host = (await db.execute(select(User).where(User.username == username))).scalar_one_or_none()
+    host = (await db.execute(select(User).where(handle_is(username)))).scalar_one_or_none()
     if host is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     synced = await freshen_user_calendars(host.id, budget_seconds=20)

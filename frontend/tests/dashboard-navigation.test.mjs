@@ -366,11 +366,11 @@ test("navigation preserves routes, highlights nested pages and closes the mobile
   assert.equal(find(mobile.render(), (node) => node.type === "aside").props["aria-hidden"], true);
 });
 
-test("username saves only its own field and leaves shared links on the saved username after errors", async () => {
+test("username and aliases save together and leave shared links on the saved username after errors", async () => {
   const calls = [];
   const copied = [];
   let fail = false;
-  const props = { username: "old-name", onSaved: (username) => { props.username = username; } };
+  const props = { username: "old-name", aliases: ["first-name"], onSaved: (username, aliases) => { props.username = username; props.aliases = aliases; } };
   const card = harness("components/booking-link-card.tsx", "BookingLinkCard", props, {
     modules: {
       "@clerk/nextjs": auth,
@@ -378,7 +378,8 @@ test("username saves only its own field and leaves shared links on the saved use
       "@/lib/api": { apiFetch: async (path, options) => {
         calls.push({ path, ...options });
         if (fail) throw new Error("Username already taken. Choose another.");
-        return { username: JSON.parse(options.body).username };
+        const body = JSON.parse(options.body);
+        return { username: body.username, username_aliases: body.username_aliases };
       } },
     },
     globals: { window: { location: { origin: "https://timeiq.example" } }, navigator: { clipboard: { writeText: async (value) => copied.push(value) } } },
@@ -387,12 +388,14 @@ test("username saves only its own field and leaves shared links on the saved use
   assert.equal(input.props.pattern, "[a-zA-Z0-9_-]+");
   assert.equal(input.props.required, true);
   input.props.onChange({ target: { value: "new-name" } });
+  find(card.render(), (node) => node.props?.id === "username-aliases").props.onChange({ target: { value: "first-name, old-name second" } });
   await find(card.render(), (node) => node.type === "form").props.onSubmit({ preventDefault() {} });
-  assert.deepEqual(JSON.parse(calls[0].body), { username: "new-name" });
+  assert.deepEqual(JSON.parse(calls[0].body), { username: "new-name", username_aliases: ["first-name", "old-name", "second"] });
   assert.equal(calls[0].path, "/api/me");
   assert.equal(calls[0].method, "PATCH");
   assert.equal(calls[0].headers.Authorization, "Bearer test-token");
   assert.equal(props.username, "new-name");
+  assert.deepEqual(props.aliases, ["first-name", "old-name", "second"]);
   fail = true;
   find(card.render(), (node) => node.props?.id === "username").props.onChange({ target: { value: "taken" } });
   await find(card.render(), (node) => node.type === "form").props.onSubmit({ preventDefault() {} });

@@ -737,7 +737,10 @@
       "saved": "Nombre de usuario guardado",
       "saveFailed": "No se pudo guardar el nombre de usuario. Inténtalo de nuevo.",
       "open": "Abrir la página de reservas",
-      "shareHelp": "Comparte este enlace con quien quieras para que reserve tiempo contigo."
+      "shareHelp": "Comparte este enlace con quien quieras para que reserve tiempo contigo.",
+      "aliases": "Otros nombres de usuario",
+      "aliasesPlaceholder": "yoyocode, 500xengineer",
+      "aliasesHelp": "También abren tu página de reservas, así los enlaces que ya compartiste siguen funcionando. Sepáralos con comas. Hasta 5."
     },
     "branding": {
       "title": "Tu marca",

@@ -14,7 +14,7 @@ from app.database import get_db
 from app.models.booking import Booking
 from app.models.cached_event import CachedEvent
 from app.models.event_type import EventType
-from app.models.user import User
+from app.models.user import User, handle_is
 from app.services.calendar_sync import host_zone
 from app.services.ics_generator import generate_feed_ics
 from app.services.booking_payments import require_payments
@@ -150,7 +150,7 @@ async def get_public_profile(
 ):
     """Get a user's public profile with their active event types."""
     result = await db.execute(
-        select(User).where(User.username == username)
+        select(User).where(handle_is(username))
     )
     user = result.scalar_one_or_none()
     if user is None:
@@ -189,7 +189,7 @@ async def get_public_event_type(
 ):
     """Get a specific event type's public details."""
     result = await db.execute(
-        select(User).where(User.username == username)
+        select(User).where(handle_is(username))
     )
     user = result.scalar_one_or_none()
     if user is None:

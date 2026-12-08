@@ -16,7 +16,7 @@ from app.config import settings
 from app.database import get_db
 from app.models.booking import Booking, BookingSeries
 from app.models.event_type import EventType
-from app.models.user import User
+from app.models.user import User, handle_is
 from app.schemas.booking import (
     BookingCreate, BookingPublicResponse, BookingResponse, HostBookingCreate, HostReschedule, HostSeriesCreate, SeriesResponse,
 )
@@ -492,7 +492,7 @@ async def create_public_booking(
     """
     # Look up the host
     result = await db.execute(
-        select(User).where(User.username == username)
+        select(User).where(handle_is(username))
     )
     host = result.scalar_one_or_none()
     if host is None:
