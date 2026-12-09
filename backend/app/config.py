@@ -36,6 +36,8 @@ class Settings:
     AI_GATEWAY_API_KEY: str = os.getenv("AI_GATEWAY_API_KEY", "")
     # On the gateway only: email import and the meeting agent use cheaper
     # non-Claude models. Off until the app's consent text stops naming only Anthropic.
+    # Ask TimeIQ's model; a non-Claude id like "openai/gpt-5-mini" needs the gateway.
+    ASSISTANT_MODEL: str = os.getenv("ASSISTANT_MODEL", "claude-sonnet-5-5")
     CHEAP_EXTRACTION_MODELS: bool = os.getenv("CHEAP_EXTRACTION_MODELS", "").lower() in ("1", "true", "yes")
     GOOGLE_CLIENT_ID: str = os.getenv("GOOGLE_CLIENT_ID", "")
     GOOGLE_CLIENT_SECRET: str = os.getenv("GOOGLE_CLIENT_SECRET", "")

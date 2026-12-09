@@ -27,12 +27,13 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.assistant_turn import AssistantTurn
+from app.config import settings
 from app.models.user import User
 from app.services import billing, llm
 
 logger = logging.getLogger(__name__)
 
-MODEL = "claude-sonnet-5-5"
+MODEL = settings.ASSISTANT_MODEL
 MAX_ROUNDS = 8           # tool rounds per message
 TIME_BUDGET = 45.0       # seconds; the serverless function stops at 60
 # Turns per user: per rolling minute, and per rolling 24 hours without / with a plan.

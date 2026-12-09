@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="Who we share it with">
-            Only the providers needed to operate TimeIQ: Clerk (authentication), Stripe (payments), Resend (transactional email), Google (calendar sync and sign-in, when you choose them), Anthropic (the AI features described below), Vercel (hosting), Neon (database), Google Analytics and Meta (analytics and advertising measurement). Each processes data under its own terms. We share booking details with the person you booked with, and invoice details with the client you invoice, because that is the point of those features.
+            Only the providers needed to operate TimeIQ: Clerk (authentication), Stripe (payments), Resend (transactional email), Google (calendar sync and sign-in, when you choose them), Anthropic and OpenAI, through Vercel AI Gateway (the AI features described below), Vercel (hosting), Neon (database), Google Analytics and Meta (analytics and advertising measurement). Each processes data under its own terms. We share booking details with the person you booked with, and invoice details with the client you invoice, because that is the point of those features.
           </Section>
 
           <Section title="Google user data">
@@ -64,7 +64,7 @@ export default function PrivacyPage() {
           </Section>
 
           <Section title="AI features">
-            TimeIQ uses Anthropic&apos;s Claude models, through Anthropic&apos;s commercial API, for three features: the Ask TimeIQ assistant, reading schedules you forward or paste, and replies to meeting emails. When you use the assistant, it can read your calendar events, including events synced from Google Calendar, to answer your question. Anthropic does not use data sent through its commercial API to train its models. TimeIQ keeps the messages you send the assistant and its replies, and the TimeIQ team reviews them to fix mistakes and improve how it answers. We do not keep the calendar data the assistant reads to answer you. They are deleted when you delete your account. TimeIQ does not use, transfer, or sell Google user data, whether raw, aggregated, or derived, to create, train, or improve any machine learning or AI model, including generalized or foundational models. We send AI providers only the data a request needs.
+            TimeIQ uses AI models from Anthropic (Claude) and OpenAI (GPT), through their commercial APIs and Vercel AI Gateway with zero data retention, for three features: the Ask TimeIQ assistant, reading schedules you forward or paste, and replies to meeting emails. When you use the assistant, it can read your calendar events, including events synced from Google Calendar, to answer your question. Neither provider uses data sent through its commercial API to train its models. TimeIQ keeps the messages you send the assistant and its replies, and the TimeIQ team reviews them to fix mistakes and improve how it answers. We do not keep the calendar data the assistant reads to answer you. They are deleted when you delete your account. TimeIQ does not use, transfer, or sell Google user data, whether raw, aggregated, or derived, to create, train, or improve any machine learning or AI model, including generalized or foundational models. We send AI providers only the data a request needs.
           </Section>
 
           <Section title="How we protect your data">
