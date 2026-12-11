@@ -1,8 +1,9 @@
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { Ionicons } from "@expo/vector-icons";
+import { File, Paths } from "expo-file-system";
 import { Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HINGE, readable, useFold, useWide } from "@/components/ui";
 import { confirmAiConsent } from "@/lib/ai-consent";
@@ -47,7 +48,33 @@ const STEP_LABEL: Record<string, string> = {
 };
 
 // Kept for the app session, so leaving the screen doesn't lose the conversation (the web keeps it per tab).
-const kept: { history: Message[]; steps: Step[][] } = SCREENSHOT_MODE ? screenshotAssistant : { history: [], steps: [] };
+const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const kept: { id: string; history: Message[]; steps: Step[][] } = { id: newId(), ...(SCREENSHOT_MODE ? screenshotAssistant : { history: [], steps: [] }) };
+
+// Past chats, kept on this device per account like the website keeps them per browser.
+const MAX_CHATS = 20;
+type Chat = { id: string; title: string; at: number; history: Message[]; steps: Step[][] };
+const chatsFile = (userId: string) => new File(Paths.document, `assistant-chats-${userId}.json`);
+async function loadChats(userId: string): Promise<Chat[]> {
+  try {
+    const f = chatsFile(userId);
+    if (!f.exists) return [];
+    const list = JSON.parse(await f.text());
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+async function storeChat(userId: string, chat: Chat) {
+  try {
+    const f = chatsFile(userId);
+    const rest = (await loadChats(userId)).filter((c) => c.id !== chat.id);
+    if (!f.exists) f.create();
+    await f.write(JSON.stringify([chat, ...rest].slice(0, MAX_CHATS)));
+  } catch {
+    // Storage full or unavailable: the chat just isn't kept.
+  }
+}
 
 /** Held calls that name a new meeting; its title can be changed on the confirm card. */
 const TITLED = ["book_meeting", "find_time_with"];
@@ -121,6 +148,7 @@ export default function Assistant() {
   // Unfolded Duo: the conversation on one side of the fold, the starters and the composer on the other
   // (left and right held like a book, top and bottom held like a laptop).
   const fold = useFold();
+  const [chatId, setChatId] = useState(kept.id);
   const [history, setHistory] = useState<Message[]>(kept.history);
   const [steps, setSteps] = useState<Step[][]>(kept.steps);
   const [draft, setDraft] = useState("");
@@ -150,8 +178,34 @@ export default function Assistant() {
 
   // Only settled turns: a request still in flight when the screen closes is dropped, not resent.
   useEffect(() => {
-    if (!busy) Object.assign(kept, { history, steps });
-  }, [busy, history, steps]);
+    if (busy) return;
+    Object.assign(kept, { id: chatId, history, steps });
+    // Every finished turn updates this chat in the history, newest first.
+    const first = history.find((m) => m.role === "user" && typeof m.content === "string");
+    if (me?.id && !SCREENSHOT_MODE && first && history[history.length - 1]?.role === "assistant") {
+      storeChat(me.id, { id: chatId, title: String(first.content).slice(0, 80), at: Date.now(), history, steps });
+    }
+  }, [busy, chatId, history, steps, me?.id]);
+
+  async function showPast() {
+    if (!me?.id) return;
+    const chats = (await loadChats(me.id)).slice(0, 8);
+    if (!chats.length) return Alert.alert("No past chats yet", "Chats you have here are kept on this phone.");
+    Alert.alert("Past chats", undefined, [
+      ...chats.map((c) => ({
+        text: c.title.length > 40 ? `${c.title.slice(0, 40)}…` : c.title,
+        onPress: () => {
+          setChatId(c.id);
+          setHistory(c.history);
+          setSteps(c.steps);
+          setDraft("");
+          setTitles({});
+          setError(null);
+        },
+      })),
+      { text: "Cancel", style: "cancel" as const },
+    ]);
+  }
 
   async function send(text: string) {
     const message = text.trim();
@@ -203,6 +257,7 @@ export default function Assistant() {
   }
 
   function reset() {
+    setChatId(newId());
     setHistory([]);
     setSteps([]);
     setDraft("");
@@ -239,12 +294,18 @@ export default function Assistant() {
       <Stack.Screen
         options={{
           title: "Ask TimeIQ",
-          headerRight: () =>
-            empty ? null : (
-              <Pressable onPress={reset} disabled={busy} hitSlop={10} accessibilityRole="button" accessibilityLabel="New chat" style={{ opacity: busy ? 0.5 : 1 }}>
-                <Ionicons name="refresh" size={22} color={t.primary} />
+          headerRight: () => (
+            <View style={{ flexDirection: "row", gap: 18 }}>
+              <Pressable onPress={showPast} disabled={busy} hitSlop={10} accessibilityRole="button" accessibilityLabel="Past chats" style={{ opacity: busy ? 0.5 : 1 }}>
+                <Ionicons name="time-outline" size={23} color={t.primary} />
               </Pressable>
-            ),
+              {!empty && (
+                <Pressable onPress={reset} disabled={busy} hitSlop={10} accessibilityRole="button" accessibilityLabel="New chat" style={{ opacity: busy ? 0.5 : 1 }}>
+                  <Ionicons name="create-outline" size={22} color={t.primary} />
+                </Pressable>
+              )}
+            </View>
+          ),
         }}
       />
       <View style={fold?.x ? styles.split : { flex: 1 }}>
