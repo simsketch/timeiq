@@ -2,6 +2,7 @@
 
 ## Workflow
 - Always commit and push after making changes so they auto-deploy to Vercel
+- Before pushing, run `scripts/ci-local.sh` (or just the parts you touched: `backend`, `frontend`, `mobile`). It runs what CI runs, with a fresh local `timeiq_qa_local` database so no DB test skips
 - After pushing, check CI as well as the Vercel deploy: Vercel doesn't run lint, so a green deploy can hide a red CI
 
 ## Page speed comes first
