@@ -1,5 +1,7 @@
 import { useSignInWithApple } from "@clerk/expo/apple";
+import { useSSO } from "@clerk/expo";
 import { useHostedAuth } from "@clerk/expo/hosted-auth";
+import { Ionicons } from "@expo/vector-icons";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
@@ -12,8 +14,9 @@ export default function SignIn() {
   const scheme = useColorScheme();
   const { startHostedAuth } = useHostedAuth();
   const { startAppleAuthenticationFlow } = useSignInWithApple();
+  const { startSSOFlow } = useSSO();
   const [appleAvailable, setAppleAvailable] = useState(false);
-  const [busy, setBusy] = useState<"sign-in" | "sign-up" | "apple" | null>(null);
+  const [busy, setBusy] = useState<"sign-in" | "sign-up" | "apple" | "google" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,6 +32,20 @@ export default function SignIn() {
       if (createdSessionId && setActive) await setActive({ session: createdSessionId });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign in with Apple didn't finish. Try again.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function google() {
+    setBusy("google");
+    setError(null);
+    try {
+      // The hosted-auth callback is already on Clerk's redirect allowlist; cancel resolves with no session.
+      const { createdSessionId, setActive } = await startSSOFlow({ strategy: "oauth_google", redirectUrl: "app.timeiq://callback" });
+      if (createdSessionId && setActive) await setActive({ session: createdSessionId });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google sign-in didn't finish. Try again.");
     } finally {
       setBusy(null);
     }
@@ -73,6 +90,19 @@ export default function SignIn() {
         )}
         <Pressable
           accessibilityRole="button"
+          onPress={google}
+          disabled={!!busy}
+          style={({ pressed }) => [styles.secondary, styles.row, { borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.85 : 1 }]}
+        >
+          {busy === "google" ? <ActivityIndicator color={t.text} /> : (
+            <>
+              <Ionicons name="logo-google" size={18} color={t.text} />
+              <Text style={[styles.secondaryText, { color: t.text }]}>Continue with Google</Text>
+            </>
+          )}
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           onPress={() => go("sign-in")}
           disabled={!!busy}
           style={({ pressed }) => [styles.primary, { backgroundColor: t.primary, opacity: pressed ? 0.85 : 1 }]}
@@ -103,6 +133,7 @@ const styles = StyleSheet.create({
   apple: { width: "100%", height: 54 },
   primary: { height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   primaryText: { fontSize: 17, fontWeight: "600" },
+  row: { flexDirection: "row", gap: 10 },
   secondary: { height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1 },
   secondaryText: { fontSize: 17, fontWeight: "600" },
   error: { textAlign: "center", fontSize: 14 },
