@@ -1,7 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
+import { File, Paths } from "expo-file-system";
+import * as Sharing from "expo-sharing";
+import { WebView } from "react-native-webview";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DateField } from "@/components/date-time-field";
 import { Button, Card, Chips, Label, Notice, ToggleRow } from "@/components/ui";
@@ -11,7 +14,14 @@ import { SITE_URL } from "@/lib/config";
 import { getPref, setPref } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
 
-// Ported from frontend/src/lib/availability-share.ts (text half only; the image is drawn on a web canvas).
+// Ported from frontend/src/lib/availability-share.ts. The image is drawn by the website's own code on timeiq.app/share-image, in a hidden web view.
+const IMAGE_THEMES = [
+  { value: "classic", label: "Classic" },
+  { value: "midnight", label: "Midnight" },
+  { value: "ocean", label: "Ocean" },
+  { value: "sunset", label: "Sunset" },
+  { value: "lavender", label: "Lavender" },
+];
 interface FreeDay {
   date: string;
   windows: { start: string; end: string }[];
@@ -134,6 +144,8 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   const [includeEmpty, setIncludeEmpty] = useState(false);
   const [picking, setPicking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [imageTheme, setImageTheme] = useState("classic");
+  const [drawing, setDrawing] = useState(false);
 
   useEffect(() => {
     if (!open || !validRange) return;
@@ -170,6 +182,20 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
     () => (summary && zones.length ? buildText(summary, zones, `${SITE_URL}/book/${summary.username}`, includeEmpty) : ""),
     [summary, zones, includeEmpty]
   );
+
+  async function shareImage(data: string) {
+    setDrawing(false);
+    if (!data.startsWith("data:image/png;base64,")) return Alert.alert("Couldn't make the image", data.replace(/^error:/, ""));
+    try {
+      const file = new File(Paths.cache, "timeiq-availability.png");
+      if (file.exists) file.delete();
+      file.create();
+      await file.write(data.slice("data:image/png;base64,".length), { encoding: "base64" });
+      await Sharing.shareAsync(file.uri, { mimeType: "image/png", UTI: "public.png" });
+    } catch (e) {
+      Alert.alert("Couldn't share the image", e instanceof Error ? e.message : "Try again.");
+    }
+  }
 
   function updateZones(next: string[]) {
     setZones(next);
@@ -256,6 +282,16 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
               <ActivityIndicator style={{ marginVertical: 32 }} />
             ) : (
               <>
+                {drawing && summary && (
+                  // Off screen: the page draws the website's image from what's injected and posts back a PNG.
+                  <WebView
+                    style={styles.hidden}
+                    source={{ uri: `${SITE_URL}/share-image` }}
+                    injectedJavaScriptBeforeContentLoaded={`window.__TIQ_SHARE = ${JSON.stringify({ summary, zones, bookingUrl: `${SITE_URL}/book/${summary.username}`, theme: imageTheme })}; true;`}
+                    onMessage={(e) => shareImage(e.nativeEvent.data)}
+                    onError={() => { setDrawing(false); Alert.alert("Couldn't make the image", "Check your connection and try again."); }}
+                  />
+                )}
                 <Card style={{ paddingVertical: 4 }}>
                   <ToggleRow title="Skip weekends" value={skipWeekends} onChange={setSkipWeekends} />
                   <ToggleRow title="Show days with no openings" value={includeEmpty} onChange={setIncludeEmpty} />
@@ -278,6 +314,11 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
                     <Button title="Share" icon={<Ionicons name="share-outline" size={18} color={t.primaryText} />} onPress={() => Share.share({ message: text })} />
                   </View>
                 </View>
+                <View>
+                  <Label>Image</Label>
+                  <Chips options={IMAGE_THEMES} value={imageTheme} onChange={setImageTheme} />
+                </View>
+                <Button title="Share as image" kind="secondary" busy={drawing} icon={<Ionicons name="image-outline" size={18} color={t.text} />} onPress={() => setDrawing(true)} />
               </>
             )}
           </>
@@ -325,6 +366,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },
   head: { flexDirection: "row", alignItems: "center", padding: 16 },
   body: { padding: 16, gap: 16, paddingBottom: 48 },
   inline: { gap: 16 },

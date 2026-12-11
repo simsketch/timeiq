@@ -25,6 +25,7 @@ const isPublicRoute = createRouteMatcher([
   "/privacy",
   "/terms",
   "/support",
+  "/share-image",
   "/ios",
   "/android",
   "/api(.*)",

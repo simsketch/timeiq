@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/dashboard", "/settings", "/billing", "/imports", "/api"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/dashboard", "/settings", "/billing", "/imports", "/api", "/share-image"] }],
     sitemap: "https://timeiq.app/sitemap.xml",
   };
 }

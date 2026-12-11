@@ -3,7 +3,7 @@
 // record the full page URL, so those pages must never reach them.
 
 // Pages opened from a private link (the token is in the path or the query).
-const PRIVATE_PATHS = [/^\/invoice\//, /^\/meet\//, /^\/bookings\//, /^\/imports\/undo/, /^\/email-addresses\/confirm/];
+const PRIVATE_PATHS = [/^\/share-image/, /^\/invoice\//, /^\/meet\//, /^\/bookings\//, /^\/imports\/undo/, /^\/email-addresses\/confirm/];
 // Query parameters that carry a credential, or a URL that does (sign-in's
 // redirect_url back to an invite). Billing's session_id isn't one of them:
 // those pages report the purchase, and GA and Vercel get it redacted.
