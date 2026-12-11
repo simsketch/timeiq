@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { ShareAvailability } from "@/components/share-availability";
@@ -41,6 +41,7 @@ export default function Agenda() {
   const [events, setEvents] = useState<CachedEvent[]>([]);
   const [types, setTypes] = useState<Record<string, string>>({});
   const [refreshing, setRefreshing] = useState(false);
+  const [question, setQuestion] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [stats, setStats] = useState<{ upcoming_bookings: number; total_event_types: number } | null>(null);
@@ -180,6 +181,30 @@ export default function Agenda() {
           </Pressable>
         )}
       </View>
+  );
+
+  const ask = () => {
+    const q = question.trim();
+    setQuestion("");
+    router.push(q ? { pathname: "/assistant", params: { q } } : "/assistant");
+  };
+  const chat = (
+        <View style={[styles.ask, { borderColor: t.border, backgroundColor: t.card }]}>
+          <Ionicons name="sparkles-outline" size={18} color={t.primary} />
+          <TextInput
+            value={question}
+            onChangeText={setQuestion}
+            onSubmitEditing={ask}
+            returnKeyType="send"
+            placeholder={`What should we schedule${me?.name ? `, ${me.name.split(" ")[0]}` : ""}?`}
+            placeholderTextColor={t.muted}
+            style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 10 }}
+            accessibilityLabel="Ask TimeIQ"
+          />
+          <Pressable accessibilityRole="button" accessibilityLabel="Send to Ask TimeIQ" onPress={ask} hitSlop={8} style={[styles.askSend, { backgroundColor: t.primary }]}>
+            <Ionicons name="arrow-up" size={18} color={t.primaryText} />
+          </Pressable>
+        </View>
   );
 
   const banner = broken.length > 0 && (
@@ -327,6 +352,7 @@ export default function Agenda() {
         <View style={styles.split}>
           <View style={[styles.side, { borderColor: t.border }, fold?.x ? { width: fold.x, flexShrink: 0 } : null]}>
             {header}
+            {chat}
             {banner}
             {list}
           </View>
@@ -335,6 +361,7 @@ export default function Agenda() {
       ) : (
         <>
           {header}
+          {chat}
           {banner}
           {view === "calendar" ? calendar : list}
         </>
@@ -363,6 +390,8 @@ function isoDay(key: string): string {
 }
 
 const styles = StyleSheet.create({
+  ask: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 10, paddingLeft: 14, paddingRight: 6, borderWidth: 1, borderRadius: 14 },
+  askSend: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   calendar: { flex: 1, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 12, gap: 8 },
   calendarWide: { paddingHorizontal: 16, paddingTop: 12 },
   split: { flex: 1, flexDirection: "row" },

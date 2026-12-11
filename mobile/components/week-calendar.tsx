@@ -225,7 +225,7 @@ export function WeekCalendar({
   const t = useTheme();
   const wide = useWide();
   const [picked, setModeState] = useState<CalMode | null>(prefs.mode);
-  const mode: CalMode = picked ?? (wide ? "week" : "3day");
+  const mode: CalMode = picked ?? "day";
   const setMode = (m: CalMode) => {
     prefs.mode = m;
     setModeState(m);

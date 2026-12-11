@@ -53,9 +53,10 @@ export default function AppLayout() {
       screenOptions={({ route }) => ({
         tabBarActiveTintColor: t.primary,
         tabBarInactiveTintColor: t.muted,
-        // Unfolded Duo held like a book: three tabs left of the fold, two right of it. The root stack already pads by the side insets.
-        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.border, ...(fold?.x && { paddingLeft: 0, paddingRight: 0 }) },
-        tabBarItemStyle: fold?.x && ["index", "bookings", "meetings"].includes(route.name) ? { flex: 0, width: fold.x / 3 } : undefined,
+        // Unfolded Duo: an icon rail on the right instead of a bottom bar.
+        tabBarPosition: fold ? "right" : "bottom",
+        tabBarShowLabel: !fold,
+        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.border, ...(fold && { borderLeftColor: t.border }) },
         headerStyle: { backgroundColor: t.bg },
         headerTitleStyle: { color: t.text },
         headerShadowVisible: false,

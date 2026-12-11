@@ -1,7 +1,7 @@
 import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
-import { Stack } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -148,6 +148,8 @@ export default function Assistant() {
   // Unfolded Duo: the conversation on one side of the fold, the starters and the composer on the other
   // (left and right held like a book, top and bottom held like a laptop).
   const fold = useFold();
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  const router = useRouter();
   const [chatId, setChatId] = useState(kept.id);
   const [history, setHistory] = useState<Message[]>(kept.history);
   const [steps, setSteps] = useState<Step[][]>(kept.steps);
@@ -232,6 +234,15 @@ export default function Assistant() {
       setBusy(false);
     }
   }
+
+  // A question typed on the home screen arrives here and goes straight out, once.
+  useEffect(() => {
+    if (!q) return;
+    router.setParams({ q: undefined });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- a one-shot handoff from the home screen, not derived state
+    send(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
 
   // The last reply's emails or calendar changes wait for this answer (the server holds them).
   const last = history[history.length - 1];
