@@ -167,6 +167,7 @@ export default function Calendars() {
             zone={zone}
             gridHeight={wide ? undefined : 520}
             onRangeChange={onRangeChange}
+            onChanged={loadEvents}
             onSelect={(it) => router.push({ pathname: "/booking/[id]", params: { id: it.id } })}
           />
           <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>

@@ -126,6 +126,21 @@ export default function EventTypes() {
 
   const linkFor = (e: EventType) => (me ? `${SITE_URL}/book/${me.username}/${e.slug}` : null);
 
+  /** The web's three embed snippets, copied one at a time. */
+  function embed(e: EventType) {
+    if (!me) return;
+    const path = `${encodeURIComponent(me.username)}/${encodeURIComponent(e.slug)}`;
+    const snippets: [string, string][] = [
+      ["Inline", `<iframe src="https://timeiq.app/book/${path}?embed=1" title="Book a meeting" width="100%" height="720" style="border:0;background:transparent"></iframe>`],
+      ["Widget", `<script src="https://timeiq.app/embed.js" data-timeiq="${path}"></script>`],
+      ["Popup button", `<script src="https://timeiq.app/embed.js" data-timeiq="${path}" data-mode="popup" data-label="Book a meeting"></script>`],
+    ];
+    Alert.alert("Copy embed code", "Paste it into your website's HTML.", [
+      ...snippets.map(([text, code]) => ({ text, onPress: () => Clipboard.setStringAsync(code).then(() => Alert.alert(`${text} code copied`)) })),
+      { text: "Cancel", style: "cancel" as const },
+    ]);
+  }
+
   async function setActive(e: EventType, is_active: boolean) {
     setTypes((ts) => ts && ts.map((x) => (x.id === e.id ? { ...x, is_active } : x)));
     try {
@@ -140,11 +155,11 @@ export default function EventTypes() {
     if (!draft) return;
     const name = draft.name.trim();
     if (!name) return Alert.alert("Add a name", "For example: Intro call.");
-    setSaving(true);
     const priced = draft.price.trim();
     const cents = priced ? Math.round(Number(priced) * 100) : null;
     if (cents !== null && (!Number.isFinite(cents) || cents < 50)) return Alert.alert("Check the price", "Use at least 0.50, or leave it empty for a free meeting.");
     if (cents !== null && payments !== "ready") return Alert.alert("Set up payments first", "Finish Stripe setup to charge for bookings, or leave the price empty.");
+    setSaving(true);
     const { id: _id, price: _price, ...fields } = draft;
     const body = JSON.stringify({
       ...fields,
@@ -273,6 +288,12 @@ export default function EventTypes() {
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" onPress={() => setDraft(null)} /></View>
           <View style={{ flex: 1 }}><Button title="Save" busy={saving} onPress={save} /></View>
         </View>
+        {draft.id && (
+          <Button title="Embed on a website" kind="secondary" onPress={() => { const e = types?.find((x) => String(x.id) === draft.id); if (e) embed(e); }} />
+        )}
+        {draft.id && (
+          <Button title="Duplicate" kind="secondary" onPress={() => setDraft({ ...draft, id: null, name: `${draft.name} (copy)` })} />
+        )}
         {draft.id && (
           <Button title="Delete event type" kind="danger" onPress={() => { const e = types?.find((x) => String(x.id) === draft.id); if (e) remove(e); }} />
         )}

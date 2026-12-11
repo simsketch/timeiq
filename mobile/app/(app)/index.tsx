@@ -200,6 +200,7 @@ export default function Agenda() {
             date={selected}
             onDateChange={setSelected}
             onRangeChange={onRangeChange}
+            onChanged={load}
             onSelect={(it: CalItem) => router.push({ pathname: "/booking/[id]", params: { id: it.id } })}
             onSlotPress={(start, minutes) => {
               const at = start.getTime() < Date.now() ? nextHalfHour() : start;

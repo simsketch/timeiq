@@ -38,6 +38,7 @@ export default function Settings() {
   const me = useMe();
   const [name, setName] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
+  const [aliases, setAliases] = useState<string | null>(null);
   const [target, setTarget] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [zonePicker, setZonePicker] = useState(false);
@@ -67,7 +68,7 @@ export default function Settings() {
   }
 
   const dirty =
-    me && ((name ?? me.name ?? "") !== (me.name ?? "") || (username ?? me.username) !== me.username || (target !== null && Number(target) !== me.weekly_hours_target));
+    me && ((name ?? me.name ?? "") !== (me.name ?? "") || (username ?? me.username) !== me.username || (aliases !== null && aliases !== (me.username_aliases ?? []).join(", ")) || (target !== null && Number(target) !== me.weekly_hours_target));
 
   async function saveProfile() {
     if (!me) return;
@@ -75,10 +76,12 @@ export default function Settings() {
     const body: Partial<Me> = {};
     if (name !== null) body.name = name.trim();
     if (username !== null && username.trim().toLowerCase() !== me.username) body.username = username.trim().toLowerCase();
+    if (aliases !== null) body.username_aliases = aliases.toLowerCase().split(/[\s,]+/).filter(Boolean);
     if (target !== null) body.weekly_hours_target = Math.max(0, Math.min(168, Number(target) || 0));
     if (await patch(body)) {
       setName(null);
       setUsername(null);
+      setAliases(null);
       setTarget(null);
     }
     setSaving(false);
@@ -142,9 +145,9 @@ export default function Settings() {
       <Label>Profile</Label>
       <Card style={{ gap: 14 }}>
         <View>
-          <Text style={[styles.field, { color: t.text }]}>Display name</Text>
+          <Text style={[styles.field, { color: t.text }]}>Your name</Text>
           <Input value={name ?? me.name ?? ""} onChangeText={setName} placeholder="Your full name" />
-          <Text style={[styles.hint, { color: t.muted }]}>Shown to guests in emails and calendar invites.</Text>
+          <Text style={[styles.hint, { color: t.muted }]}>Shown on your booking page, emails, calendar invites and invoices. Your sign-in account&apos;s name is separate and never shown.</Text>
         </View>
         <View>
           <Text style={[styles.field, { color: t.text }]}>Booking link</Text>
@@ -153,6 +156,11 @@ export default function Settings() {
             <Input style={{ flex: 1 }} value={username ?? me.username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />
           </View>
           <Text style={[styles.hint, { color: t.muted }]}>Letters, numbers, - and _. Changing it breaks links you&apos;ve already shared.</Text>
+        </View>
+        <View>
+          <Text style={[styles.field, { color: t.text }]}>Other usernames</Text>
+          <Input value={aliases ?? (me.username_aliases ?? []).join(", ")} onChangeText={setAliases} placeholder="oldname, company" autoCapitalize="none" autoCorrect={false} />
+          <Text style={[styles.hint, { color: t.muted }]}>Up to 5, separated by commas. They open the same booking page; TimeIQ only ever shows your main one.</Text>
         </View>
         {me.invoicing_enabled && (
           <View>

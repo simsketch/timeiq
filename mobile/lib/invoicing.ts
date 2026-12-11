@@ -98,6 +98,7 @@ export interface InvoiceSummary {
 }
 
 export interface Invoice extends InvoiceSummary {
+  sender_name: string | null;
   show_weekly_breakdown: boolean;
   hourly_rate: string;
   client_contact_name: string | null;

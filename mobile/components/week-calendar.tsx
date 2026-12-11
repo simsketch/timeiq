@@ -38,6 +38,8 @@ export interface CalItem {
   calendarId?: string;
   /** That calendar's name, shown on its switch. */
   calendarName?: string;
+  /** Synced events: minutes blocked before and after for travel. */
+  travelMinutes?: number;
 }
 
 export type CalMode = "day" | "3day" | "week";
@@ -97,6 +99,7 @@ export function syncedItems(events: CachedEvent[]): CalItem[] {
     faded: true,
     calendarId: e.calendar_source_id,
     calendarName: e.source_name ?? "Calendar",
+    travelMinutes: e.travel_minutes ?? 0,
   }));
 }
 
@@ -194,6 +197,7 @@ export function WeekCalendar({
   gridHeight,
   refreshControl,
   hint,
+  onChanged,
 }: {
   items: CalItem[];
   /** The account's zone; the grid starts in it and the picker marks it. */
@@ -214,7 +218,10 @@ export function WeekCalendar({
   refreshControl?: React.ReactElement<RefreshControlProps>;
   /** Shown when nothing is in view. */
   hint?: string;
+  /** A synced event's travel time changed: reload (repeats of it change too). */
+  onChanged?: () => void;
 }) {
+  const api = useApi();
   const t = useTheme();
   const wide = useWide();
   const [picked, setModeState] = useState<CalMode | null>(prefs.mode);
@@ -404,7 +411,29 @@ export function WeekCalendar({
     const when = it.allDay
       ? `${new Date(it.start.toISOString().slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })} · all day`
       : `${fmt(it.start, viewZone, { weekday: "long", month: "long", day: "numeric" })} · ${timeOf(it.start, viewZone)} – ${timeOf(it.end, viewZone)}`;
-    Alert.alert(it.title, `${when}\n${it.label ?? "Your calendar"}`);
+    const travel = it.travelMinutes ?? 0;
+    const body = `${when}\n${it.label ?? "Your calendar"}${travel ? `\nTravel time: ${travel} min before and after` : ""}`;
+    if (it.allDay || !onChanged) return Alert.alert(it.title, body);
+    Alert.alert(it.title, body, [
+      { text: "Set travel time", onPress: () => pickTravel(it) },
+      { text: "Done", style: "cancel" },
+    ]);
+  }
+
+  /** Blocks time before and after a synced event for getting there and back. */
+  function pickTravel(it: CalItem) {
+    const save = async (minutes: number) => {
+      try {
+        await api(`/api/calendars/cached-events/${it.id.replace(/^synced-/, "")}`, { method: "PATCH", body: JSON.stringify({ travel_minutes: minutes }) });
+        onChanged?.();
+      } catch (e) {
+        Alert.alert("Not saved", e instanceof Error ? e.message : "Try again.");
+      }
+    };
+    Alert.alert("Travel time", "Blocked before and after this event, so no one can book you then.", [
+      ...[0, 15, 30, 45, 60, 90, 120].map((m) => ({ text: m ? `${m} minutes${m === it.travelMinutes ? " ✓" : ""}` : `None${!it.travelMinutes ? " ✓" : ""}`, onPress: () => save(m) })),
+      { text: "Cancel", style: "cancel" as const },
+    ]);
   }
 
   function open(it: CalItem) {

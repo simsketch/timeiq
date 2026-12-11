@@ -131,6 +131,12 @@ export default function ApiTokens() {
                   <Text style={{ color: t.text, fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }), fontSize: 12, flex: 1 }} selectable>{fresh}</Text>
                   <Ionicons name={copied === "fresh" ? "checkmark" : "copy-outline"} size={18} color={t.primary} />
                 </Pressable>
+                <Button title={copied === "cc" ? "Copied" : "Copy Claude Code command"} kind="secondary" onPress={() => copy(`claude mcp add --transport http timeiq ${MCP_URL} --header "Authorization: Bearer ${fresh}"`, "cc")} />
+                <Button
+                  title={copied === "json" ? "Copied" : "Copy JSON config"}
+                  kind="secondary"
+                  onPress={() => copy(JSON.stringify({ mcpServers: { timeiq: { type: "http", url: MCP_URL, headers: { Authorization: `Bearer ${fresh}` } } } }, null, 2), "json")}
+                />
               </View>
             )}
             {tokens.map((tk) => (

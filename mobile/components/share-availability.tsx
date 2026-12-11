@@ -116,9 +116,18 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   const [endDate, setEndDate] = useState("");
   const customDays = (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 + 1;
   const validRange = range !== "custom" || (Boolean(startDate && endDate) && Number.isInteger(customDays) && customDays >= 1 && customDays <= 31);
-  const query = range === "custom" ? `start_date=${startDate}&end_date=${endDate}` : `days=${range}`;
+  const [skipWeekends, setSkipWeekends] = useState(false);
+  // "Next 7 days" without weekends means 7 weekdays: fetch enough calendar days to hold them (server max 31).
+  const fetchDays = range !== "custom" && skipWeekends ? Math.min(31, range + 2 * Math.ceil(range / 5) + 2) : range;
+  const query = range === "custom" ? `start_date=${startDate}&end_date=${endDate}` : `days=${fetchDays}`;
   const [loaded, setLoaded] = useState<{ query: string; data: AvailabilitySummary } | null>(null);
-  const summary = validRange && loaded?.query === query ? loaded.data : null;
+  const raw = validRange && loaded?.query === query ? loaded.data : null;
+  // Days are calendar dates in the user's own zone, so noon UTC lands on the right weekday.
+  const summary = useMemo(() => {
+    if (!raw || !skipWeekends) return raw;
+    const weekdays = raw.days.filter((d) => ![0, 6].includes(new Date(`${d.date}T12:00:00Z`).getUTCDay()));
+    return { ...raw, days: range === "custom" ? weekdays : weekdays.slice(0, range) };
+  }, [raw, skipWeekends, range]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [zones, setZones] = useState<string[]>([]);
@@ -248,6 +257,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
             ) : (
               <>
                 <Card style={{ paddingVertical: 4 }}>
+                  <ToggleRow title="Skip weekends" value={skipWeekends} onChange={setSkipWeekends} />
                   <ToggleRow title="Show days with no openings" value={includeEmpty} onChange={setIncludeEmpty} />
                 </Card>
                 <Card>

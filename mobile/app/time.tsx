@@ -304,7 +304,24 @@ export default function Timesheet() {
         added.push(await api<TimesheetRow>("/api/timesheet-rows", { method: "POST", body: JSON.stringify({ client_id: e.client_id, description: e.description }) }));
       }
       setSavedRows((p) => [...p, ...added.filter((a) => !p.some((r) => r.id === a.id))]);
-      Alert.alert(added.length ? `Copied ${plural(added.length, "row", "rows")} from last week` : "Nothing new to copy from last week");
+      // Last week's hours land on the same weekday, only in cells this week left empty.
+      const filled = new Set(entries.map((e) => `${rowKey(e.client_id, e.description)}|${e.entry_date}`));
+      const copies = new Map<string, { client_id: string; description: string; entry_date: string; hours: number }>();
+      for (const e of prev) {
+        const date = addDays(e.entry_date, 7);
+        const cell = `${rowKey(e.client_id, e.description)}|${date}`;
+        if (filled.has(cell)) continue;
+        const c = copies.get(cell) ?? { client_id: e.client_id, description: e.description, entry_date: date, hours: 0 };
+        c.hours = Math.min(24, c.hours + Number(e.hours));
+        copies.set(cell, c);
+      }
+      const toCopy = [...copies.values()].filter((c) => c.hours > 0);
+      if (toCopy.length) {
+        await api("/api/time-entries/bulk", { method: "POST", body: JSON.stringify({ entries: toCopy.map((c) => ({ ...c, hours: c.hours.toFixed(2) })) }) });
+        await load();
+      }
+      const hours = toCopy.reduce((n, c) => n + c.hours, 0);
+      Alert.alert(hours ? `Copied ${fmtHm(hours)} from last week` : added.length ? `Copied ${plural(added.length, "row", "rows")} from last week` : "Nothing new to copy from last week");
     } catch (e) {
       Alert.alert("Not copied", errorText(e));
     } finally {

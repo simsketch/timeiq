@@ -67,6 +67,7 @@ export function useApi() {
 export interface Me {
   id: string;
   username: string;
+  username_aliases?: string[];
   email: string;
   name: string | null;
   timezone: string;
@@ -98,6 +99,8 @@ export interface Booking {
   price_cents: number | null;
   currency: string;
   rescheduled_from_id?: string | null;
+  title?: string | null;
+  series_id?: string | null;
 }
 
 export interface CachedEvent {
@@ -108,6 +111,7 @@ export interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  travel_minutes?: number;
 }
 
 export interface EventType {

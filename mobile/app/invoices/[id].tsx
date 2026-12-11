@@ -60,11 +60,15 @@ export default function InvoiceDetail() {
     setPref("invoice.copyMe", v ? "1" : "0");
   };
   const [copied, setCopied] = useState(false);
+  const [from, setFrom] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [paidOn, setPaidOn] = useState("");
 
   const show = useCallback(
     (inv: Invoice) => {
       setInvoice(inv);
       setFields({ issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" });
+      setPaidOn(inv.paid_at ? inv.paid_at.slice(0, 10) : todayIn(zone));
       // A draft can miss hours logged after it was made; surface them.
       if (inv.status === "draft") {
         api<InvoicePreview>(`/api/invoices/preview?client_id=${inv.client_id}&period_start=${inv.period_start}&period_end=${inv.period_end}`)
@@ -74,7 +78,7 @@ export default function InvoiceDetail() {
         setMissing(null);
       }
     },
-    [api]
+    [api, zone]
   );
 
   const load = useCallback(async () => {
@@ -127,8 +131,12 @@ export default function InvoiceDetail() {
   const publicUrl = `${SITE_URL}/invoice/${inv.public_token}`;
   const { expenses } = invoiceTotals(inv.lines);
 
+  const senderName = inv.sender_name || me?.name || "";
+
   function openSend(kind: "send" | "remind") {
     setChosen(emails);
+    setFrom(senderName);
+    setRemember(false);
     setSending(kind);
   }
 
@@ -136,15 +144,22 @@ export default function InvoiceDetail() {
     if (!sending) return;
     const who = chosen.length === 1 ? chosen[0] : `${chosen.length} recipients`;
     const copy = copyMe ? ", with a copy to you" : "";
-    const ok = await act(`${base}/${sending}`, "POST", { recipients: chosen, copy_me: copyMe }, sending === "send" ? `Invoice sent to ${who}${copy}` : `Reminder sent to ${who}${copy}`);
+    const ok = await act(`${base}/${sending}`, "POST", { recipients: chosen, copy_me: copyMe, sender_name: from.trim() || undefined, remember_for_client: remember }, sending === "send" ? `Invoice sent to ${who}${copy}` : `Reminder sent to ${who}${copy}`);
     if (ok) setSending(null);
   }
 
   function markPaid() {
-    Alert.alert(`Mark ${inv.number} paid?`, undefined, [
+    Alert.alert(`Mark ${inv.number} paid on ${fmtDay(paidOn)}?`, undefined, [
       { text: "Cancel", style: "cancel" },
-      { text: "Mark paid", onPress: () => act(`${base}/mark-paid`, "POST", undefined) },
+      { text: "Mark paid", onPress: () => act(`${base}/mark-paid`, "POST", { paid_on: paidOn }) },
     ]);
+  }
+
+  /** The day the money arrived decides which month the payment counts in. */
+  function pickPaidOn(day: string) {
+    if (day > todayIn(zone)) return;
+    setPaidOn(day);
+    if (inv.status === "paid") act(`${base}/mark-paid`, "POST", { paid_on: day }, "Paid date saved");
   }
 
   function voidIt() {
@@ -200,6 +215,23 @@ export default function InvoiceDetail() {
             ? "The invoice PDF goes out again with a past-due note."
             : "Recipients get the PDF and a link to view it online. Everyone you choose is on one email, so they can reply-all."}
         </Text>
+        <Card style={{ gap: 8, borderColor: t.primary, borderWidth: 1 }}>
+          <Text style={{ color: t.text, fontSize: 15, fontWeight: "600" }}>Sending as</Text>
+          <TextInput
+            value={from}
+            onChangeText={setFrom}
+            maxLength={255}
+            style={[styles.input, { borderColor: t.border, color: t.text, backgroundColor: t.bg, fontWeight: "700" }]}
+            accessibilityLabel="Sending as"
+          />
+          <Text style={{ color: t.muted, fontSize: 13 }}>The name on the invoice, the PDF and the email&apos;s From line.</Text>
+          {from.trim() !== "" && from.trim() !== senderName && (
+            <View style={styles.switchRow}>
+              <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>Use this name for every invoice to {inv.client_name}</Text>
+              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.primary }} />
+            </View>
+          )}
+        </Card>
         <Label>Send to</Label>
         <Card style={{ gap: 4, paddingVertical: 8 }}>
           {emails.map((email) => (
@@ -290,6 +322,12 @@ export default function InvoiceDetail() {
           disabled={busy || emails.length === 0}
           onPress={() => openSend("send")}
         />
+      )}
+      {(isSent || inv.status === "paid") && (
+        <Card style={{ ...styles.switchRow, paddingVertical: 8 }}>
+          <Text style={{ color: t.text, fontSize: 16, flex: 1 }}>{inv.status === "paid" ? "Paid on" : "Payment date"}</Text>
+          <DayField value={paidOn} onChange={pickPaidOn} />
+        </Card>
       )}
       {isSent && <Button title="Mark paid" kind="secondary" icon={<Ionicons name="checkmark-circle-outline" size={19} color={t.text} />} disabled={busy} onPress={markPaid} />}
       {overdue && (
@@ -407,7 +445,7 @@ export default function InvoiceDetail() {
         </Card>
       )}
 
-      <InvoiceView invoice={inv} sender={me?.name || me?.email || ""} senderEmail={me?.email ?? ""} />
+      <InvoiceView invoice={inv} sender={inv.sender_name || me?.name || me?.email || ""} senderEmail={me?.email ?? ""} />
 
       {(isDraft || isSent) && <Button title="Void invoice" kind="danger" disabled={busy} onPress={voidIt} />}
       {isDraft && <Button title="Delete draft" kind="danger" disabled={busy} onPress={remove} />}
