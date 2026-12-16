@@ -601,7 +601,9 @@
       "confirmRegenerate": "Gerar novamente o link da assinatura? O link antigo deixará de funcionar em qualquer calendário que o use.",
       "regenerated": "Novo link gerado",
       "copied": "Link da assinatura copiado"
-    }
+    },
+    "changeColor": "Mudar cor",
+    "colorN": "Cor {n}"
   },
   "gate": {
     "loading": "Carregando",

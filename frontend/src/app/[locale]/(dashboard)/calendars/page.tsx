@@ -16,7 +16,7 @@ import { FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banne
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
 import { startOfWeek } from "date-fns";
 import { TravelTime } from "@/components/travel-time";
-import { CalEvent, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
+import { CalEvent, PALETTE, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
 
 interface Calendar {
@@ -28,6 +28,7 @@ interface Calendar {
   sync_status: "ok" | "failing" | "broken";
   last_sync_error: string | null;
   failing_since: string | null;
+  color?: string | null;
 }
 
 interface CachedEvent {
@@ -38,6 +39,7 @@ interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  source_color?: string | null;
   meeting_url?: string | null;
   travel_minutes: number;
 }
@@ -49,6 +51,7 @@ export default function CalendarsPage() {
   const { getToken } = useAuth();
   const { toast } = useToast();
   const [calendars, setCalendars] = useState<Calendar[]>([]);
+  const [coloring, setColoring] = useState<string | null>(null);
   const [cachedEvents, setCachedEvents] = useState<CachedEvent[]>([]);
   const [view, setView] = useCalendarView("calendars");
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
@@ -282,6 +285,19 @@ export default function CalendarsPage() {
     }
   }
 
+  async function handleColor(id: string, color: string) {
+    setCalendars((cs) => cs.map((c) => (c.id === id ? { ...c, color } : c)));
+    setColoring(null);
+    try {
+      const token = await getToken();
+      await apiFetch(`/api/calendars/${id}`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ color }) });
+      fetchAll(); // events carry their calendar's color
+    } catch (error: any) {
+      toast({ title: tc("error"), description: error.message, variant: "destructive" });
+      fetchAll();
+    }
+  }
+
   async function handleDelete(id: string) {
     if (!confirm(t("confirmRemove"))) return;
     try {
@@ -394,7 +410,7 @@ export default function CalendarsPage() {
         {view === "calendar" ? (
           <>
             <WeekCalendar
-              calendars={calendars.map((c) => ({ id: c.id, name: c.name, color: colorFor(c.id) }))}
+              calendars={calendars.map((c) => ({ id: c.id, name: c.name, color: c.color ?? colorFor(c.id) }))}
               weekStart={weekStart}
               onWeekChange={setWeekStart}
               events={weekEvents.map((e) => ({
@@ -403,7 +419,7 @@ export default function CalendarsPage() {
                 start: new Date(e.starts_at),
                 end: new Date(e.ends_at),
                 allDay: e.is_all_day,
-                color: colorFor(e.calendar_source_id),
+                color: e.source_color ?? colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
                 travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },
@@ -587,6 +603,10 @@ export default function CalendarsPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <button type="button" onClick={() => setColoring(coloring === calendar.id ? null : calendar.id)}
+                        className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 ring-offset-2 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        style={{ background: calendar.color ?? colorFor(calendar.id) }}
+                        aria-label={t("changeColor")} aria-expanded={coloring === calendar.id} title={t("changeColor")} />
                       <h3 className="font-semibold">{calendar.name}</h3>
                       <Badge variant="secondary">
                         {calendar.type === "microsoft" ? "Outlook" : calendar.type === "ics_url" ? "ICS" : calendar.type === "email" ? t("typeEmail") : calendar.type === "meetings" ? t("typeMeetings") : calendar.type.toUpperCase()}
@@ -598,6 +618,18 @@ export default function CalendarsPage() {
                         <Badge variant="outline" className="border-amber-400 text-amber-800">{t("retrying")}</Badge>
                       )}
                     </div>
+                    {coloring === calendar.id && (
+                      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("changeColor")}>
+                        {PALETTE.map((color, i) => {
+                          const current = (calendar.color ?? colorFor(calendar.id)) === color;
+                          return (
+                            <button key={color} type="button" onClick={() => handleColor(calendar.id, color)}
+                              className={`h-7 w-7 rounded-full transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 ${current ? "ring-2 ring-offset-2 ring-black/70" : ""}`}
+                              style={{ background: color }} aria-label={t("colorN", { n: i + 1 })} aria-pressed={current} />
+                          );
+                        })}
+                      </div>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       {calendar.last_synced_at
                         ? t("lastSynced", {

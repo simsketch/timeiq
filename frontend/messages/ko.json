@@ -601,7 +601,9 @@
       "confirmRegenerate": "구독 링크를 다시 만들까요? 이전 링크를 사용하는 모든 캘린더에서 더 이상 작동하지 않아요.",
       "regenerated": "새 링크를 만들었어요",
       "copied": "구독 링크를 복사했어요"
-    }
+    },
+    "changeColor": "색상 변경",
+    "colorN": "색상 {n}"
   },
   "gate": {
     "loading": "불러오는 중",

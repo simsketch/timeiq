@@ -601,7 +601,9 @@
       "confirmRegenerate": "Rigenerare il link di abbonamento? Il vecchio link smetterà di funzionare in tutti i calendari che lo usano.",
       "regenerated": "Nuovo link generato",
       "copied": "Link di abbonamento copiato"
-    }
+    },
+    "changeColor": "Cambia colore",
+    "colorN": "Colore {n}"
   },
   "gate": {
     "loading": "Caricamento",

@@ -20,6 +20,7 @@ interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  source_color?: string | null;
 }
 
 export function AvailabilityWeek({ hours }: { hours: WeeklyHours[] }) {
@@ -72,7 +73,7 @@ export function AvailabilityWeek({ hours }: { hours: WeeklyHours[] }) {
           start: new Date(event.starts_at),
           end: new Date(event.ends_at),
           allDay: event.is_all_day,
-          color: colorFor(event.calendar_source_id),
+          color: event.source_color ?? colorFor(event.calendar_source_id),
           label: event.source_name ?? undefined,
         })) });
         setError(null);

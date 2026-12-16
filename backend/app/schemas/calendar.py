@@ -18,6 +18,7 @@ class CalendarSourceCreate(BaseModel):
 class CalendarSourceUpdate(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     ics_url: Optional[str] = Field(default=None, min_length=1)
+    color: Optional[str] = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$")
 
 
 class CalendarSourceResponse(BaseModel):
@@ -28,6 +29,7 @@ class CalendarSourceResponse(BaseModel):
     google_calendar_id: Optional[str]
     ics_url: Optional[str]
     is_active: bool
+    color: Optional[str] = None
     last_synced_at: Optional[datetime]
     sync_status: str = "ok"
     last_sync_error: Optional[str] = None
@@ -50,6 +52,7 @@ class CachedEventResponse(BaseModel):
     ends_at: datetime
     is_all_day: bool
     source_name: Optional[str] = None
+    source_color: Optional[str] = None
     meeting_url: Optional[str] = None
     travel_minutes: int = 0
 

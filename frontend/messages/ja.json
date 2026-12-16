@@ -601,7 +601,9 @@
       "confirmRegenerate": "購読リンクを再生成しますか？ 古いリンクを使っているカレンダーでは表示されなくなります。",
       "regenerated": "新しいリンクを生成しました",
       "copied": "購読リンクをコピーしました"
-    }
+    },
+    "changeColor": "色を変更",
+    "colorN": "色 {n}"
   },
   "gate": {
     "loading": "読み込み中",

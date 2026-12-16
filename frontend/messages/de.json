@@ -601,7 +601,9 @@
       "confirmRegenerate": "Abo-Link neu erzeugen? Der alte Link funktioniert dann in keinem Kalender mehr, der ihn nutzt.",
       "regenerated": "Neuer Link erzeugt",
       "copied": "Abo-Link kopiert"
-    }
+    },
+    "changeColor": "Farbe ändern",
+    "colorN": "Farbe {n}"
   },
   "gate": {
     "loading": "Wird geladen",

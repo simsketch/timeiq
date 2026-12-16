@@ -44,6 +44,7 @@ interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  source_color?: string | null;
   meeting_url?: string | null;
   travel_minutes: number;
 }
@@ -167,7 +168,7 @@ export default function BookingsPage() {
   const [newMinutes, setNewMinutes] = useState<number | undefined>(undefined);
   const [range, setRange] = useState<{ start: Date; end: Date } | null>(null);
   const [synced, setSynced] = useState<CachedEvent[]>([]);
-  const [sources, setSources] = useState<{ id: string; name: string; is_active: boolean }[]>([]);
+  const [sources, setSources] = useState<{ id: string; name: string; is_active: boolean; color?: string | null }[]>([]);
 
   function openNewBooking(start: Date, zone?: string, minutes?: number) {
     setNewStart(start);
@@ -327,7 +328,7 @@ export default function BookingsPage() {
           <WeekCalendar
             calendars={[
               { id: "bookings", name: t("timeiqBookings"), color: "hsl(var(--aurora-1))" },
-              ...sources.map((c) => ({ id: c.id, name: c.name, color: colorFor(c.id) })),
+              ...sources.map((c) => ({ id: c.id, name: c.name, color: c.color ?? colorFor(c.id) })),
             ]}
             weekStart={weekStart}
             onWeekChange={setWeekStart}
@@ -338,7 +339,7 @@ export default function BookingsPage() {
                 start: new Date(e.starts_at),
                 end: new Date(e.ends_at),
                 allDay: e.is_all_day,
-                color: colorFor(e.calendar_source_id),
+                color: e.source_color ?? colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
                 travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },

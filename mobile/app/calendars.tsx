@@ -6,7 +6,7 @@ import { Button, Card, Label, Notice, readable, useFold, useSplit } from "@/comp
 import { ConnectCalendar, type Provider, useCalendarConnect } from "@/components/connect-calendar";
 import { WeekCalendar, bookingItems, syncedItems } from "@/components/week-calendar";
 import { type Booking, type CachedEvent, type CalendarSource, type EventType, useApi } from "@/lib/api";
-import { useTheme } from "@/lib/theme";
+import { PALETTE, colorFor, useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
 
 const KIND: Record<string, { icon: React.ComponentProps<typeof Ionicons>["name"]; name: string }> = {
@@ -36,6 +36,7 @@ export default function Calendars() {
   const [saving, setSaving] = useState(false);
   // The ICS calendar whose link is being replaced, and the new link.
   const [replacing, setReplacing] = useState<string | null>(null);
+  const [coloring, setColoring] = useState<string | null>(null);
   const [newLink, setNewLink] = useState("");
   const router = useRouter();
   const wide = useSplit();
@@ -125,6 +126,17 @@ export default function Calendars() {
     loadEvents();
   });
 
+  async function recolor(id: string, color: string) {
+    setSources((list) => list?.map((c) => (c.id === id ? { ...c, color } : c)) ?? list);
+    setColoring(null);
+    try {
+      await api(`/api/calendars/${id}`, { method: "PATCH", body: JSON.stringify({ color }) });
+    } catch (e) {
+      Alert.alert("Couldn't change the color", e instanceof Error ? e.message : "Try again.");
+    }
+    await Promise.all([load(), loadEvents()]); // events carry their calendar's color
+  }
+
   async function replaceLink(id: string) {
     const link = newLink.trim().replace(/^webcal:\/\//i, "https://");
     if (!/^https?:\/\//i.test(link)) return Alert.alert("Check the link", "Paste the calendar's ICS link. It starts with https:// or webcal://.");
@@ -171,7 +183,7 @@ export default function Calendars() {
             onSelect={(it) => router.push({ pathname: "/booking/[id]", params: { id: it.id } })}
           />
           <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>
-            Each calendar has its own color. Tap a name above to show or hide it, or tap an event for its details.
+            Each calendar has its own color; tap a calendar’s dot above to change it. Tap a name above to show or hide it, or tap an event for its details.
           </Text>
         </View>
   );
@@ -202,7 +214,11 @@ export default function Calendars() {
             return (
               <View key={s.id} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }}>
               <View style={styles.source}>
-                <Ionicons name={kind.icon} size={20} color={t.muted} />
+                <Pressable accessibilityRole="button" accessibilityLabel={`Change the color of ${s.name}`} accessibilityState={{ expanded: coloring === s.id }}
+                  hitSlop={10} onPress={() => setColoring(coloring === s.id ? null : s.id)}
+                  style={[styles.colorDot, { backgroundColor: s.color ?? colorFor(s.id) }]}>
+                  <Ionicons name={kind.icon} size={13} color="#fff" />
+                </Pressable>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }} numberOfLines={1}>{s.name}</Text>
                   <Text style={{ color: failing ? t.danger : t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
@@ -226,6 +242,18 @@ export default function Calendars() {
                   <Ionicons name="trash-outline" size={20} color={t.muted} />
                 </Pressable>
               </View>
+              {coloring === s.id && (
+                <View style={styles.palette} accessibilityRole="radiogroup">
+                  {PALETTE.map((color, n) => {
+                    const current = (s.color ?? colorFor(s.id)) === color;
+                    return (
+                      <Pressable key={color} accessibilityRole="radio" accessibilityLabel={`Color ${n + 1}`} accessibilityState={{ selected: current }}
+                        onPress={() => recolor(s.id, color)}
+                        style={[styles.swatch, { backgroundColor: color }, current && { borderWidth: 3, borderColor: t.text }]} />
+                    );
+                  })}
+                </View>
+              )}
               {replacing === s.id && (
                 <View style={{ gap: 8, paddingBottom: 12 }}>
                   <TextInput
@@ -299,5 +327,8 @@ const styles = StyleSheet.create({
   side: { width: 380, flexGrow: 0, flexShrink: 0, borderRightWidth: StyleSheet.hairlineWidth },
   calPane: { flex: 1, padding: 16, paddingBottom: 32, gap: 8 },
   source: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingVertical: 8 },
+  colorDot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  palette: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingBottom: 12, paddingLeft: 40 },
+  swatch: { width: 32, height: 32, borderRadius: 16 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
 });

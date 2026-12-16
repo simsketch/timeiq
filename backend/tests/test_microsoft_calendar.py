@@ -56,6 +56,9 @@ class FakeDB:
         if self.source is not None and self.source.id is None:
             self.source.id = uuid.uuid4()
 
+    async def refresh(self, obj):
+        pass
+
     async def commit(self):
         self.commits += 1
 
@@ -360,6 +363,17 @@ async def test_owner_can_disconnect_outlook_through_existing_endpoint(oauth, mic
     response = await client.delete(f"/api/calendars/{db.source.id}")
     assert response.status_code == 204
     assert db.deleted == 1 and microsoft[1] == []
+
+
+async def test_owner_can_recolor_a_calendar_and_bad_colors_are_rejected(oauth, microsoft):
+    client, db, app = oauth
+    app.include_router(calendars.router)
+    db.source = source(user_id=db.user.id, created_at=EXPIRED)
+    response = await client.patch(f"/api/calendars/{db.source.id}", json={"color": "#EC4899"})
+    assert response.status_code == 200 and response.json()["color"] == "#ec4899"
+    assert db.source.color == "#ec4899"
+    for bad in ("red", "#ec489", "url(x)"):
+        assert (await client.patch(f"/api/calendars/{db.source.id}", json={"color": bad})).status_code == 422
 
 
 async def test_graph_mapping_free_busy_all_day_and_time_zones(microsoft):

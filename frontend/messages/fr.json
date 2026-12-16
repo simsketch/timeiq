@@ -601,7 +601,9 @@
       "confirmRegenerate": "Régénérer le lien d’abonnement ? L’ancien lien cessera de fonctionner dans tous les calendriers qui l’utilisent.",
       "regenerated": "Nouveau lien généré",
       "copied": "Lien d’abonnement copié"
-    }
+    },
+    "changeColor": "Changer la couleur",
+    "colorN": "Couleur {n}"
   },
   "gate": {
     "loading": "Chargement",

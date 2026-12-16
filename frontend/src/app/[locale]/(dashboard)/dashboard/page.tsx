@@ -38,6 +38,7 @@ interface CalendarEvent {
   is_all_day: boolean;
   calendar_source_id: string;
   source_name: string | null;
+  source_color?: string | null;
   meeting_url?: string | null;
   travel_minutes: number;
 }
@@ -46,6 +47,7 @@ interface CalendarSourceItem {
   id: string;
   name: string;
   is_active: boolean;
+  color?: string | null;
 }
 
 /** One row in "Upcoming meetings": a TimeIQ booking or a synced calendar event. */
@@ -402,7 +404,7 @@ export default function DashboardPage() {
               onWeekChange={setWeekStart}
               calendars={[
                 { id: "bookings", name: t("timeiqBookings"), color: "hsl(var(--aurora-1))" },
-                ...sources.map((c) => ({ id: c.id, name: c.name, color: colorFor(c.id) })),
+                ...sources.map((c) => ({ id: c.id, name: c.name, color: c.color ?? colorFor(c.id) })),
               ]}
               events={[
                 ...synced.map((e) => ({
@@ -411,7 +413,7 @@ export default function DashboardPage() {
                   start: new Date(e.starts_at),
                   end: new Date(e.ends_at),
                   allDay: e.is_all_day,
-                  color: colorFor(e.calendar_source_id),
+                  color: e.source_color ?? colorFor(e.calendar_source_id),
                   label: e.source_name ?? undefined,
                 joinUrl: e.meeting_url ?? undefined,
                 travel: e.is_all_day ? undefined : { id: e.id, minutes: e.travel_minutes, onSaved: reloadEvents },

@@ -601,7 +601,9 @@
       "confirmRegenerate": "Abonnementslink opnieuw maken? De oude link werkt dan niet meer in agenda’s die hem gebruiken.",
       "regenerated": "Nieuwe link gemaakt",
       "copied": "Abonnementslink gekopieerd"
-    }
+    },
+    "changeColor": "Kleur wijzigen",
+    "colorN": "Kleur {n}"
   },
   "gate": {
     "loading": "Laden",

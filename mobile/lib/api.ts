@@ -111,6 +111,7 @@ export interface CachedEvent {
   ends_at: string;
   is_all_day: boolean;
   source_name: string | null;
+  source_color?: string | null;
   travel_minutes?: number;
 }
 
@@ -148,6 +149,7 @@ export interface CalendarSource {
   last_synced_at: string | null;
   sync_status: string;
   last_sync_error: string | null;
+  color?: string | null;
 }
 
 export interface AvailabilityRule {

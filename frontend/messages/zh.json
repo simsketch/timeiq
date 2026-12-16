@@ -601,7 +601,9 @@
       "confirmRegenerate": "重新生成订阅链接？所有使用旧链接的日历都将无法继续同步。",
       "regenerated": "已生成新链接",
       "copied": "订阅链接已复制"
-    }
+    },
+    "changeColor": "更改颜色",
+    "colorN": "颜色 {n}"
   },
   "gate": {
     "loading": "正在加载",

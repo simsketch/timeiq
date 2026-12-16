@@ -601,7 +601,9 @@
       "confirmRegenerate": "¿Generar un nuevo enlace de suscripción? El enlace anterior dejará de funcionar en cualquier calendario que lo use.",
       "regenerated": "Nuevo enlace generado",
       "copied": "Enlace de suscripción copiado"
-    }
+    },
+    "changeColor": "Cambiar color",
+    "colorN": "Color {n}"
   },
   "gate": {
     "loading": "Cargando",

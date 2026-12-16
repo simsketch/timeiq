@@ -94,7 +94,7 @@ export function syncedItems(events: CachedEvent[]): CalItem[] {
     start: new Date(e.starts_at),
     end: new Date(e.ends_at),
     allDay: e.is_all_day,
-    color: colorFor(e.calendar_source_id),
+    color: e.source_color ?? colorFor(e.calendar_source_id),
     label: e.source_name ?? undefined,
     faded: true,
     calendarId: e.calendar_source_id,

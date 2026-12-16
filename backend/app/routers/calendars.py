@@ -106,8 +106,10 @@ async def update_calendar_source(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Rename a calendar or replace its ICS link. A new link is checked, then synced."""
+    """Rename or recolor a calendar, or replace its ICS link. A new link is checked, then synced."""
     source = await _get_own_source(db, user, source_id)
+    if payload.color is not None:
+        source.color = payload.color.lower()
     if payload.name is not None:
         source.name = payload.name.strip() or source.name
     if payload.ics_url is not None and payload.ics_url.strip() != (source.ics_url or ""):
@@ -214,6 +216,7 @@ async def list_cached_events(
             ends_at=e.ends_at,
             is_all_day=e.is_all_day,
             source_name=e.calendar_source.name if e.calendar_source else None,
+            source_color=e.calendar_source.color if e.calendar_source else None,
             meeting_url=e.meeting_url,
             travel_minutes=e.travel_minutes,
         )

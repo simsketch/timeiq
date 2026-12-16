@@ -601,7 +601,9 @@
       "confirmRegenerate": "Regenerate the subscription link? The old link will stop working in any calendar that uses it.",
       "regenerated": "New link generated",
       "copied": "Subscription link copied"
-    }
+    },
+    "changeColor": "Change color",
+    "colorN": "Color {n}"
   },
   "gate": {
     "loading": "Loading",
