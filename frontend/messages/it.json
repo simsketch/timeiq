@@ -603,7 +603,8 @@
       "copied": "Link di abbonamento copiato"
     },
     "changeColor": "Cambia colore",
-    "colorN": "Colore {n}"
+    "colorN": "Colore {n}",
+    "customColor": "Colore personalizzato"
   },
   "gate": {
     "loading": "Caricamento",

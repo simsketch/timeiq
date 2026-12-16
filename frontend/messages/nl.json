@@ -603,7 +603,8 @@
       "copied": "Abonnementslink gekopieerd"
     },
     "changeColor": "Kleur wijzigen",
-    "colorN": "Kleur {n}"
+    "colorN": "Kleur {n}",
+    "customColor": "Eigen kleur"
   },
   "gate": {
     "loading": "Laden",

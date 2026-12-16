@@ -603,7 +603,8 @@
       "copied": "Subscription link copied"
     },
     "changeColor": "Change color",
-    "colorN": "Color {n}"
+    "colorN": "Color {n}",
+    "customColor": "Custom color"
   },
   "gate": {
     "loading": "Loading",

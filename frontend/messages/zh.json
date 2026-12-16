@@ -603,7 +603,8 @@
       "copied": "订阅链接已复制"
     },
     "changeColor": "更改颜色",
-    "colorN": "颜色 {n}"
+    "colorN": "颜色 {n}",
+    "customColor": "自定义颜色"
   },
   "gate": {
     "loading": "正在加载",

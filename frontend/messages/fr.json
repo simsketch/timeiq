@@ -603,7 +603,8 @@
       "copied": "Lien d’abonnement copié"
     },
     "changeColor": "Changer la couleur",
-    "colorN": "Couleur {n}"
+    "colorN": "Couleur {n}",
+    "customColor": "Couleur personnalisée"
   },
   "gate": {
     "loading": "Chargement",

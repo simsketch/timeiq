@@ -603,7 +603,8 @@
       "copied": "구독 링크를 복사했어요"
     },
     "changeColor": "색상 변경",
-    "colorN": "색상 {n}"
+    "colorN": "색상 {n}",
+    "customColor": "사용자 지정 색상"
   },
   "gate": {
     "loading": "불러오는 중",

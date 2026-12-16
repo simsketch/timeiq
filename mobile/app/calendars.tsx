@@ -252,6 +252,17 @@ export default function Calendars() {
                         style={[styles.swatch, { backgroundColor: color }, current && { borderWidth: 3, borderColor: t.text }]} />
                     );
                   })}
+                  <TextInput
+                    defaultValue={s.color ?? colorFor(s.id)} placeholder="#3b82f6" placeholderTextColor={t.muted}
+                    autoCapitalize="none" autoCorrect={false} maxLength={7} returnKeyType="done"
+                    accessibilityLabel="Custom color, as a hex code like #3b82f6"
+                    onSubmitEditing={(e) => {
+                      const hex = e.nativeEvent.text.trim().replace(/^#?/, "#").toLowerCase();
+                      if (!/^#[0-9a-f]{6}$/.test(hex)) return Alert.alert("Check the color", "Enter a hex code like #3b82f6.");
+                      recolor(s.id, hex);
+                    }}
+                    style={[styles.input, styles.hex, { color: t.text, borderColor: t.border }]}
+                  />
                 </View>
               )}
               {replacing === s.id && (
@@ -330,5 +341,6 @@ const styles = StyleSheet.create({
   colorDot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   palette: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingBottom: 12, paddingLeft: 40 },
   swatch: { width: 32, height: 32, borderRadius: 16 },
+  hex: { width: 110, paddingVertical: 6, fontSize: 15 },
   input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
 });

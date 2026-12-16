@@ -298,6 +298,22 @@ export default function CalendarsPage() {
     }
   }
 
+  // The native picker fires on every drag step; save once it settles.
+  const customTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  function handleCustomColor(id: string, color: string) {
+    setCalendars((cs) => cs.map((c) => (c.id === id ? { ...c, color } : c)));
+    clearTimeout(customTimer.current);
+    customTimer.current = setTimeout(async () => {
+      try {
+        const token = await getToken();
+        await apiFetch(`/api/calendars/${id}`, { method: "PATCH", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ color }) });
+      } catch (error: any) {
+        toast({ title: tc("error"), description: error.message, variant: "destructive" });
+      }
+      fetchAll();
+    }, 500);
+  }
+
   async function handleDelete(id: string) {
     if (!confirm(t("confirmRemove"))) return;
     try {
@@ -628,6 +644,13 @@ export default function CalendarsPage() {
                               style={{ background: color }} aria-label={t("colorN", { n: i + 1 })} aria-pressed={current} />
                           );
                         })}
+                        <label title={t("customColor")}
+                          className={`relative h-7 w-7 cursor-pointer overflow-hidden rounded-full transition hover:scale-110 focus-within:outline-2 focus-within:outline-offset-2 ${PALETTE.includes(calendar.color ?? colorFor(calendar.id)) ? "" : "ring-2 ring-offset-2 ring-black/70"}`}
+                          style={{ background: "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)" }}>
+                          <input type="color" aria-label={t("customColor")} value={calendar.color ?? colorFor(calendar.id)}
+                            onChange={(e) => handleCustomColor(calendar.id, e.target.value)}
+                            className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+                        </label>
                       </div>
                     )}
                     <p className="text-sm text-muted-foreground">

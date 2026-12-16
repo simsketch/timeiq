@@ -603,7 +603,8 @@
       "copied": "Link da assinatura copiado"
     },
     "changeColor": "Mudar cor",
-    "colorN": "Cor {n}"
+    "colorN": "Cor {n}",
+    "customColor": "Cor personalizada"
   },
   "gate": {
     "loading": "Carregando",
