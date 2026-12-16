@@ -38,3 +38,20 @@ async def test_new_account_gets_30_minute_and_1_hour_meetings_once(env, monkeypa
             await db.commit()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_sync_takes_the_device_zone_for_a_new_account_only(env, monkeypatch):
+    clerk_id = f"tz_{uuid.uuid4().hex[:10]}"
+    clerk(monkeypatch, email=f"{clerk_id}@example.com")
+    app.dependency_overrides[get_current_user_clerk_id] = lambda: clerk_id
+    try:
+        assert (await env.client.post("/api/me/sync?tz=Not/AZone")).status_code == 200  # ignored, not a 422
+        assert (await env.client.post("/api/me/sync?tz=Asia/Karachi")).json()["timezone"] == "Asia/Karachi"
+        # Once the account has its own zone, a device in another zone (travel) doesn't change it.
+        assert (await env.client.post("/api/me/sync?tz=Europe/Paris")).json()["timezone"] == "Asia/Karachi"
+        async with async_session() as db:
+            await db.execute(delete(User).where(User.clerk_id == clerk_id))
+            await db.commit()
+    finally:
+        app.dependency_overrides.clear()

@@ -54,7 +54,7 @@ export function useApi() {
     async <T,>(path: string, init?: RequestInit): Promise<T> => {
       const token = await getTokenRef.current();
       if (token && userId && synced !== userId) {
-        await apiRequest(token, "/api/me/sync", { method: "POST" }).catch(() => undefined);
+        await apiRequest(token, `/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, { method: "POST" }).catch(() => undefined);
         synced = userId;
       }
       return apiRequest<T>(token, path, init);

@@ -4,7 +4,7 @@ import logging
 import re
 import secrets
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import csv
 import io
@@ -163,10 +163,15 @@ def _derive_username(email: str) -> str:
     return username or "user"
 
 
+DEFAULT_ZONE = "America/New_York"  # User.timezone's column default
+NEW_ACCOUNT = timedelta(hours=24)
+
+
 @router.post("/api/me/sync", response_model=UserResponse)
 async def sync_current_user(
     clerk_id: str = Depends(get_current_user_clerk_id),
     db: AsyncSession = Depends(get_db),
+    tz: Optional[str] = None,
 ):
     """
     Ensure the current Clerk user exists in the database.
@@ -203,6 +208,10 @@ async def sync_current_user(
 
     image_url = data.get("image_url")
 
+    try:
+        zone = validate_iana_timezone(tz) if tz else None
+    except ValueError:
+        zone = None  # a bad device zone must not block sign-in
     # Check if user already exists
     result = await db.execute(select(User).where(User.clerk_id == clerk_id))
     user = result.scalar_one_or_none()
@@ -211,6 +220,9 @@ async def sync_current_user(
         # Only sync image from Clerk — name is user-configurable
         if image_url is not None:
             user.image_url = image_url
+        # The webhook may have created the account first, without a device zone.
+        if zone and user.timezone == DEFAULT_ZONE and datetime.now(timezone.utc) - user.created_at < NEW_ACCOUNT:
+            user.timezone = zone
         user.updated_at = datetime.now(timezone.utc)
         await db.flush()
         await db.refresh(user)
@@ -237,6 +249,7 @@ async def sync_current_user(
         name=name,
         username=username,
         image_url=image_url,
+        **({"timezone": zone} if zone else {}),
     )
     db.add(user)
     await db.flush()

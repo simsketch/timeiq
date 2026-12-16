@@ -48,7 +48,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
   const authHeader = (options?.headers as Record<string, string>)?.Authorization;
   if (!userSynced && authHeader && !path.includes("/api/me/sync")) {
     userSynced = true;
-    const syncUrl = `${API_BASE}/api/me/sync`;
+    const syncUrl = `${API_BASE}/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
     fetch(syncUrl, {
       method: "POST",
       headers: {
@@ -85,7 +85,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
       typeof error.detail === "string" &&
       error.detail.includes("User not found")
     ) {
-      const syncUrl = `${API_BASE}/api/me/sync`;
+      const syncUrl = `${API_BASE}/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
       const syncRes = await fetch(syncUrl, {
         method: "POST",
         headers: {
