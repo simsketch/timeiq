@@ -1968,7 +1968,8 @@
     "signIn": {
       "jump": "前往登录 ↓",
       "label": "登录 TimeIQ",
-      "newHere": "第一次用 TimeIQ？前 7 场会议可免费试用所有功能，无需绑卡。"
+      "newHere": "第一次用 TimeIQ？前 7 场会议可免费试用所有功能，无需绑卡。",
+      "welcome": "欢迎回来。"
     },
     "signUp": {
       "meta": {

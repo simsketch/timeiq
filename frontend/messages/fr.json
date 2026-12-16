@@ -1968,7 +1968,8 @@
     "signIn": {
       "jump": "Aller à la connexion ↓",
       "label": "Se connecter à TimeIQ",
-      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 7 premiers rendez-vous. Aucune carte requise."
+      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 7 premiers rendez-vous. Aucune carte requise.",
+      "welcome": "Bon retour."
     },
     "signUp": {
       "meta": {

@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-html-link-for-pages -- full page loads are deliberate, see HeaderAuthLinks */
 
-import { useSyncExternalStore } from "react";
-import { ArrowRight } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { hasSessionCookie } from "@/lib/session-cookie";
@@ -18,21 +18,29 @@ export function HeaderAuthLinks({ onDark = false }: { onDark?: boolean }) {
   // Signed-out on the server and first paint; the cookie decides after hydration.
   const signedIn = useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
   const t = useTranslations("shell");
+  // Full page loads take a beat; a spinner on the clicked button shows the click landed.
+  const [pending, setPending] = useState<string | null>(null);
+  useEffect(() => {
+    const reset = () => setPending(null); // back/forward cache restores the page mid-spin
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+  const spin = (key: string) => pending === key ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null;
 
   if (signedIn) {
     return (
-      <a href="/dashboard">
+      <a href="/dashboard" onClick={() => setPending("dashboard")} aria-busy={pending === "dashboard"}>
         <Button variant="default" className={onDark ? PILL : undefined}>
           {t("dashboard")}
-          <ArrowRight className="h-4 w-4" />
+          {spin("dashboard") ?? <ArrowRight className="h-4 w-4" />}
         </Button>
       </a>
     );
   }
   return (
     <>
-      <a href="/sign-in">
-        <Button variant="ghost" className={onDark ? "px-2 text-[#b6b5b5] hover:bg-transparent hover:text-white sm:px-4" : undefined}>{t("signIn")}</Button>
+      <a href="/sign-in" onClick={() => setPending("signIn")} aria-busy={pending === "signIn"}>
+        <Button variant="ghost" className={onDark ? "px-2 text-[#b6b5b5] hover:bg-transparent hover:text-white sm:px-4" : undefined}>{t("signIn")}{spin("signIn")}</Button>
       </a>
       <a href="/#start">
         <Button variant="default" className={onDark ? PILL : undefined}>

@@ -1968,7 +1968,8 @@
     "signIn": {
       "jump": "Zur Anmeldung ↓",
       "label": "Bei TimeIQ anmelden",
-      "newHere": "Neu bei TimeIQ? Alle Funktionen sind für deine ersten 7 Termine kostenlos. Keine Karte nötig."
+      "newHere": "Neu bei TimeIQ? Alle Funktionen sind für deine ersten 7 Termine kostenlos. Keine Karte nötig.",
+      "welcome": "Willkommen zurück."
     },
     "signUp": {
       "meta": {

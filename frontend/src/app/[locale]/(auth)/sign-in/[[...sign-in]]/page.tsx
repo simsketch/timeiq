@@ -1,4 +1,5 @@
-import { SignIn } from "@clerk/nextjs";
+import { ClerkLoading, SignIn } from "@clerk/nextjs";
+import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LogoIcon } from "@/components/logo";
@@ -29,13 +30,15 @@ export default function SignInPage() {
           <div aria-hidden className="ch-scrim" />
           <div className="ch-beat ch-intro ch-intro--side" data-on="">
             <h1 className="ch-h1 text-[2.6rem] sm:text-5xl xl:text-[4rem] font-semibold leading-[1.02] tracking-[-0.035em] text-balance">
-              <span className="block">{t("lead")}</span>
-              <span className="block text-[#b84705]">{t("accent.default")}</span>
+              {/* Its own headline, so arriving from the look-alike homepage visibly changes the page. */}
+              <span className="block">{t("signIn.welcome")}</span>
+              <span className="block text-[#b84705]">{t("signIn.label")}</span>
             </h1>
             <p className="mt-5 max-w-[27rem] text-[16px] sm:text-[17px] font-medium leading-[1.45] text-[#27272a] text-pretty">{t("intro")}</p>
             {/* The chat demo, small, only where the screen has room for it beside the copy. */}
             <div className="ch-story mt-6 max-w-[22rem] text-[13px] pointer-events-auto" aria-hidden="true"><SchedulingStory /></div>
             <section aria-label={t("signIn.label")} className="ch-signup mt-5 w-full max-w-[29rem] pointer-events-auto">
+              <ClerkLoading><AuthFormSkeleton /></ClerkLoading>
               <SignIn signUpUrl="/#start" appearance={{ elements: {
                 rootBox: { width: "100%" },
                 cardBox: { width: "100%", maxWidth: "none", boxShadow: "none", overflow: "visible" },

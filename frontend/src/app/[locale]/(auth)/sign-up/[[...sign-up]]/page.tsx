@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SignUp } from "@clerk/nextjs";
+import { ClerkLoading, SignUp } from "@clerk/nextjs";
+import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 import { ArrowDown, ArrowRight, Check, ShieldCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LogoIcon } from "@/components/logo";
@@ -65,6 +66,7 @@ export default async function SignUpPage({
           <section id="create-account" aria-labelledby="create-account-heading" className="min-w-0 scroll-mt-5 rounded-[1.6rem] border border-[#e4dfd4] bg-white p-5 shadow-[0_20px_60px_-35px_rgba(49,37,18,0.35)] sm:p-6">
             <h2 id="create-account-heading" className="sr-only">{t("signUp.createAccount")}</h2>
             <p className="mb-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-[#a34410]">{t("signUp.tryEverything")}</p>
+            <ClerkLoading><AuthFormSkeleton /></ClerkLoading>
             <SignUp initialValues={email ? { emailAddress: email } : undefined} appearance={{ elements: {
               rootBox: { width: "100%" },
               cardBox: { width: "100%", maxWidth: "none", boxShadow: "none" },

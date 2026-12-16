@@ -1968,7 +1968,8 @@
     "signIn": {
       "jump": "Ir a iniciar sesión ↓",
       "label": "Iniciar sesión en TimeIQ",
-      "newHere": "¿Nuevo en TimeIQ? Puedes probar todas las funciones gratis durante tus primeras 7 reuniones. No necesitas tarjeta."
+      "newHere": "¿Nuevo en TimeIQ? Puedes probar todas las funciones gratis durante tus primeras 7 reuniones. No necesitas tarjeta.",
+      "welcome": "Hola de nuevo."
     },
     "signUp": {
       "meta": {

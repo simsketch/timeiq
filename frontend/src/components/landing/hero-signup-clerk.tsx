@@ -1,6 +1,7 @@
 "use client";
 
-import { ClerkProvider, SignUp } from "@clerk/nextjs";
+import { ClerkLoading, ClerkProvider, SignUp } from "@clerk/nextjs";
+import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 import { deDE, esES, frFR, itIT, jaJP, koKR, nlNL, ptBR, zhCN } from "@clerk/localizations";
 import { useLocale } from "next-intl";
 
@@ -11,6 +12,7 @@ export default function HeroSignUpClerk({ email }: { email?: string }) {
   const locale = useLocale();
   return (
     <ClerkProvider localization={LOCALIZATIONS[locale]}>
+      <ClerkLoading><AuthFormSkeleton /></ClerkLoading>
       <SignUp
         routing="hash"
         forceRedirectUrl="/dashboard"

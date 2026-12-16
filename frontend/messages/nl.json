@@ -1968,7 +1968,8 @@
     "signIn": {
       "jump": "Naar inloggen ↓",
       "label": "Inloggen bij TimeIQ",
-      "newHere": "Nieuw bij TimeIQ? Je kunt elke functie gratis proberen voor je eerste 7 meetings. Geen creditcard nodig."
+      "newHere": "Nieuw bij TimeIQ? Je kunt elke functie gratis proberen voor je eerste 7 meetings. Geen creditcard nodig.",
+      "welcome": "Welkom terug."
     },
     "signUp": {
       "meta": {
