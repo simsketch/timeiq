@@ -10,6 +10,8 @@ import { SubscriptionGate } from "@/components/billing/subscription-gate";
 import { CalendarHealthBanner } from "@/components/dashboard/calendar-health-banner";
 import { UNGATED_PATHS } from "@/lib/api";
 import { SignupPixel } from "@/components/signup-pixel";
+import { bwFonts } from "@/components/landing/bw/fonts";
+import "@/components/landing/bw/bw.css";
 
 export default async function DashboardLayout({
   children,
@@ -25,7 +27,7 @@ export default async function DashboardLayout({
   return (
     <LocalizedClerkProvider>
       <NextIntlClientProvider messages={await getMessages()}>
-        <div className="relative min-h-screen md:h-screen md:flex md:overflow-hidden">
+        <div className={`bw-app ${bwFonts} relative min-h-screen md:h-screen md:flex md:overflow-hidden`}>
           <div className="aurora-bg aurora-bg-soft" aria-hidden />
           <div className="grain" aria-hidden />
 
