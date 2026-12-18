@@ -2122,7 +2122,8 @@
       "orEmail": "또는 이메일로 가입",
       "thenOutlook": "이메일로 가입한 뒤 Outlook 연결",
       "thenIcloud": "이메일로 가입한 뒤 iCloud 링크 추가",
-      "failed": "Google 가입을 시작하지 못했어요. 다시 시도해 주세요."
+      "failed": "Google 가입을 시작하지 못했어요. 다시 시도해 주세요.",
+      "quickCheck": "잠깐 확인한 뒤 캘린더를 연결할게요."
     }
   },
   "billing": {

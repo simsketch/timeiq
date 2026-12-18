@@ -2122,7 +2122,8 @@
       "orEmail": "ou cadastre-se com email",
       "thenOutlook": "Cadastre-se com email e depois conecte o Outlook",
       "thenIcloud": "Cadastre-se com email e depois adicione seu link do iCloud",
-      "failed": "O cadastro com Google não começou. Tente de novo."
+      "failed": "O cadastro com Google não começou. Tente de novo.",
+      "quickCheck": "Uma verificação rápida e conectamos seu calendário."
     }
   },
   "billing": {

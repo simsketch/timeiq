@@ -2122,7 +2122,8 @@
       "orEmail": "of meld je aan met e-mail",
       "thenOutlook": "Meld je aan met e-mail en koppel dan Outlook",
       "thenIcloud": "Meld je aan met e-mail en voeg dan je iCloud-link toe",
-      "failed": "Aanmelden met Google startte niet. Probeer het opnieuw."
+      "failed": "Aanmelden met Google startte niet. Probeer het opnieuw.",
+      "quickCheck": "Even een korte check, dan koppelen we je agenda."
     }
   },
   "billing": {

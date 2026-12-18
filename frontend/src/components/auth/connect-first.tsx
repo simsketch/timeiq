@@ -68,6 +68,8 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
           <img src="/bw/mark-icloud.webp" alt="" width={22} height={22} />{t("icloud")}
         </button>
       </div>
+      {/* Clerk may show a Cloudflare check before Google; say why the form below changed. */}
+      {busy && <p role="status" className="text-center text-[14px] font-semibold">{t("quickCheck")}</p>}
       {error && <p role="alert" className="text-[13px] text-[#b42318]">{error}</p>}
       <p className="text-center text-[13px] leading-[18px] text-[var(--bw-muted)]">{t("readOnly")}</p>
 

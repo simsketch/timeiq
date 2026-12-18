@@ -2122,7 +2122,8 @@
       "orEmail": "or sign up with email",
       "thenOutlook": "Sign up with email, then connect Outlook",
       "thenIcloud": "Sign up with email, then add your iCloud link",
-      "failed": "Google sign-up didn’t start. Try again."
+      "failed": "Google sign-up didn’t start. Try again.",
+      "quickCheck": "Quick check, then we connect your calendar."
     }
   },
   "billing": {

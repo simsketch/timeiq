@@ -2122,7 +2122,8 @@
       "orEmail": "ou inscrivez-vous par e-mail",
       "thenOutlook": "Inscrivez-vous par e-mail, puis connectez Outlook",
       "thenIcloud": "Inscrivez-vous par e-mail, puis ajoutez votre lien iCloud",
-      "failed": "L’inscription Google n’a pas démarré. Réessayez."
+      "failed": "L’inscription Google n’a pas démarré. Réessayez.",
+      "quickCheck": "Petite vérification, puis nous connectons votre calendrier."
     }
   },
   "billing": {

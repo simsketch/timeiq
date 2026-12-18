@@ -2122,7 +2122,8 @@
       "orEmail": "またはメールで登録",
       "thenOutlook": "メールで登録してから Outlook をつなぐ",
       "thenIcloud": "メールで登録してから iCloud のリンクを追加",
-      "failed": "Google での登録を開始できませんでした。もう一度お試しください。"
+      "failed": "Google での登録を開始できませんでした。もう一度お試しください。",
+      "quickCheck": "簡単な確認のあと、カレンダーをつなぎます。"
     }
   },
   "billing": {

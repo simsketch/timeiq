@@ -2122,7 +2122,8 @@
       "orEmail": "oppure registrati con l’email",
       "thenOutlook": "Registrati con l’email, poi collega Outlook",
       "thenIcloud": "Registrati con l’email, poi aggiungi il link iCloud",
-      "failed": "La registrazione con Google non è partita. Riprova."
+      "failed": "La registrazione con Google non è partita. Riprova.",
+      "quickCheck": "Un controllo veloce, poi colleghiamo il tuo calendario."
     }
   },
   "billing": {

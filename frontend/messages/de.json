@@ -2122,7 +2122,8 @@
       "orEmail": "oder mit E-Mail registrieren",
       "thenOutlook": "Mit E-Mail registrieren, dann Outlook verbinden",
       "thenIcloud": "Mit E-Mail registrieren, dann iCloud-Link hinzufügen",
-      "failed": "Die Google-Anmeldung startete nicht. Versuch es noch einmal."
+      "failed": "Die Google-Anmeldung startete nicht. Versuch es noch einmal.",
+      "quickCheck": "Kurzer Check, dann verbinden wir deinen Kalender."
     }
   },
   "billing": {
