@@ -43,6 +43,9 @@
 .bw-label { font-weight: 600; font-size: 13px; line-height: 18px; }
 .bw-muted { color: var(--bw-muted); }
 
+/* Phone hero tray: all four edges fade into the section, so the render has no box. */
+.bw-feather { mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent), linear-gradient(transparent, #000 20%, #000 78%, transparent); mask-composite: intersect; -webkit-mask-composite: source-in; }
+
 /* Desktop hero: the copy keeps a narrow wash of the tray grey, so the clay tray beside it stays at full strength. */
 .bw-hero-fade { background: linear-gradient(90deg, #f8f8f8 0%, #f8f8f8 34%, rgba(248,248,248,0.7) 44%, rgba(248,248,248,0) 56%); }
 @media (min-width: 1024px) {

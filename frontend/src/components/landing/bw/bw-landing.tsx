@@ -7,7 +7,7 @@ import { PublicPricingCards } from "@/components/billing/pricing-card";
 import type { Headline } from "@/components/landing/headlines";
 import { BwFooter } from "./bw-footer";
 import { BwHeader } from "./bw-header";
-import { HeroTray } from "./hero-tray";
+import { HeroTray, HeroTrayPhone } from "./hero-tray";
 import { BwMotion } from "./bw-motion";
 import { ClerkHashReturn } from "./clerk-hash-return";
 import { bwFonts } from "./fonts";
@@ -145,8 +145,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
               </ul>
             </div>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element -- phone crop of the same render, below the copy */}
-          <img src="/bw/hero-tray-square.webp" alt="" width={640} height={604} loading="lazy" className="mx-auto block w-full max-w-[420px] lg:hidden" />
+          <HeroTrayPhone />
         </section>
 
         {/* 8:15 AM: three calendars, two orange gaps free in all of them */}

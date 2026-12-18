@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-10-24T05:47:14.482Z",
         "reason": "Claude: flagged rows and grid cells sit inside the card's 44px padding"
+      },
+      {
+        "rule": "clipped-overflow-container",
+        "value": "*",
+        "files": [
+          "docs/marketing/creatives/src/bw-ad.html"
+        ],
+        "createdAt": "2026-12-18T18:56:59.592Z",
+        "reason": "Claude: fixed-size ad canvas rendered to PNG; overflow hidden is the crop, no tooltips or menus"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs/marketing/creatives/src/bw-ad.html"
+        ],
+        "createdAt": "2026-12-18T18:56:59.614Z",
+        "reason": "Claude: the darker bottom edge on the CTA and chips is the Block week block style (spec: an edge in a darker shade), not a side tab"
       }
     ]
   }

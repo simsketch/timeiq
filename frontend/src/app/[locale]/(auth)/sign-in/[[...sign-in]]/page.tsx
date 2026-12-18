@@ -15,7 +15,7 @@ export default function SignInPage() {
     <div className={`bw ${bwFonts} min-h-screen`}>
       <header className="bw-wrap flex items-center justify-between gap-3 py-5">
         <Link href="/" className="flex items-center gap-2.5" aria-label={t("home")}>
-          <LogoIcon className="h-8 w-8" />
+          <LogoIcon className="h-11 w-11" />
           <span className="bw-d text-[22px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
         </Link>
         <a href="/sign-up" className="bw-btn bw-btn--ink bw-btn--sm">{shell("startFree")}</a>

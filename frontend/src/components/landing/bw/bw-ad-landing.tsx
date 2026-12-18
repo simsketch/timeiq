@@ -4,7 +4,7 @@ import { LogoIcon } from "@/components/logo";
 import type { Headline } from "@/components/landing/headlines";
 import { ClerkHashReturn } from "./clerk-hash-return";
 import { bwFonts } from "./fonts";
-import { HeroTray } from "./hero-tray";
+import { HeroTray, HeroTrayPhone } from "./hero-tray";
 import "./bw.css";
 
 /** A paid-ad landing page: the ad's own headline, then the three connect buttons. No nav, so the only way on is connecting. */
@@ -41,8 +41,8 @@ export function BwAdLanding({ headline }: { headline: Headline }) {
     <div className={`bw ${bwFonts} min-h-screen`}>
       <ClerkHashReturn />
       <header className="bw-wrap flex items-center gap-2.5 py-5">
-        <LogoIcon className="h-8 w-8" />
-        <span className="bw-d text-[22px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
+        <LogoIcon className="h-11 w-11" />
+        <span className="bw-d text-[24px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
       </header>
       <main className="bw-wrap flex flex-col gap-16 pb-16">
         <section className="relative overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
@@ -56,6 +56,7 @@ export function BwAdLanding({ headline }: { headline: Headline }) {
             <p className="bw-sub max-w-[30rem] text-[18px] leading-7">{sub}</p>
             {buttons}
           </div>
+          <HeroTrayPhone />
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
