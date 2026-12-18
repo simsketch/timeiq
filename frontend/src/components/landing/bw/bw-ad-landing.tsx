@@ -4,6 +4,7 @@ import { LogoIcon } from "@/components/logo";
 import type { Headline } from "@/components/landing/headlines";
 import { ClerkHashReturn } from "./clerk-hash-return";
 import { bwFonts } from "./fonts";
+import { HeroTray } from "./hero-tray";
 import "./bw.css";
 
 /** A paid-ad landing page: the ad's own headline, then the three connect buttons. No nav, so the only way on is connecting. */
@@ -45,8 +46,7 @@ export function BwAdLanding({ headline }: { headline: Headline }) {
       </header>
       <main className="bw-wrap flex flex-col gap-16 pb-16">
         <section className="relative overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
-          <img src="/bw/hero-tray.webp" alt="" width={1344} height={756} fetchPriority="low" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-none lg:block" />
+          <HeroTray />
           <div aria-hidden className="absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg,#f8f8f8 0%,#f8f8f8 48%,rgba(248,248,248,0) 100%)" }} />
           <div className="relative flex flex-col gap-6 px-6 py-12 sm:px-12 lg:min-h-[640px] lg:max-w-[680px] lg:justify-center lg:px-16">
             <h1 className="bw-h1">
