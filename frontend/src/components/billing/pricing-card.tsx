@@ -38,21 +38,28 @@ export function PricingCards() {
  * For public pages that skip Clerk. Signed-in visitors finish on
  * /billing/checkout, which has Clerk; everyone else goes straight to Stripe.
  */
-export function PublicPricingCards({ headline }: { headline?: string }) {
+export function PublicPricingCards({ headline, variant }: { headline?: string; variant?: "bw" }) {
   const signedIn = useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
   const checkoutUrl = async () => (hasSessionCookie() ? "/billing/checkout" : startGuestCheckout());
   return (
     <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto items-stretch">
-      <FreeCard signedIn={signedIn} headline={headline} />
-      <PricingCardView compact={false} ready checkoutUrl={checkoutUrl} headline={headline} secondary />
+      <FreeCard signedIn={signedIn} headline={headline} bw={variant === "bw"} />
+      <PricingCardView compact={false} ready checkoutUrl={checkoutUrl} headline={headline} secondary bw={variant === "bw"} />
     </div>
   );
 }
 
+// Block week classes for the public cards; the in-app cards keep the app's look.
+const BW = {
+  free: "bw-card p-7 sm:p-8 w-full flex flex-col",
+  paid: "rounded-[var(--bw-r-card)] bg-[var(--bw-free-tint)] shadow-[inset_0_0_0_1.5px_var(--bw-free-tint-edge),inset_0_-5px_0_var(--bw-free-tint-edge)] p-7 sm:p-8 w-full flex flex-col",
+  price: "bw-d text-[72px] font-extrabold leading-[68px] tracking-[-0.06em]",
+};
+
 const FREE_INCLUDED = ["everything", "link", "forward", "group"] as const;
 
 /** Free to start: the first meetings are on us, no card. */
-function FreeCard({ signedIn, headline }: { signedIn: boolean; headline?: string }) {
+function FreeCard({ signedIn, headline, bw = false }: { signedIn: boolean; headline?: string; bw?: boolean }) {
   const t = useTranslations("pricing.cards");
   const locale = useLocale();
   const [freeMeetings, setFreeMeetings] = useState(7);
@@ -60,10 +67,10 @@ function FreeCard({ signedIn, headline }: { signedIn: boolean; headline?: string
     fetchPricing().then((p) => p.free_meetings && setFreeMeetings(p.free_meetings)).catch(() => null);
   }, []);
   return (
-    <div className="glass rounded-[1.75rem] p-7 sm:p-9 w-full flex flex-col">
-      <div className="text-sm font-medium mb-6">{t("freeTitle")}</div>
+    <div className={bw ? BW.free : "glass rounded-[1.75rem] p-7 sm:p-9 w-full flex flex-col"}>
+      <div className={bw ? "bw-d text-[17px] font-bold mb-5" : "text-sm font-medium mb-6"}>{t("freeTitle")}</div>
       <div className="flex flex-wrap items-baseline gap-x-2 mb-2">
-        <span className="font-display text-6xl tracking-[-0.03em]">{fmtCents(0, "USD", locale)}</span>
+        <span className={bw ? BW.price : "font-display text-6xl tracking-[-0.03em]"}>{fmtCents(0, "USD", locale)}</span>
         <span className="text-muted-foreground">{t("freeFor", { count: freeMeetings })}</span>
       </div>
       <p className="text-sm text-muted-foreground mb-7 text-pretty">
@@ -73,11 +80,20 @@ function FreeCard({ signedIn, headline }: { signedIn: boolean; headline?: string
       <ul className="space-y-2.5 mb-8 text-sm">
         {FREE_INCLUDED.map((key) => (
           <li key={key} className="flex items-start gap-2.5">
-            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[hsl(var(--brand))]" />
+            {bw ? <span className="bw-check mt-0.5" aria-hidden /> : <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-[hsl(var(--brand))]" />}
             <span>{t(`freeIncluded.${key}`)}</span>
           </li>
         ))}
       </ul>
+      {bw ? (
+        signedIn ? (
+          // eslint-disable-next-line @next/next/no-html-link-for-pages -- full load lets Clerk refresh the session on Clerk-free pages
+          <a href="/dashboard" className="bw-btn bw-btn--ink mt-auto w-full">{t("goDashboard")}<ArrowRight className="h-4 w-4" /></a>
+        ) : (
+          // eslint-disable-next-line @next/next/no-html-link-for-pages -- sign-up is a Clerk page
+          <a href="/sign-up" className="bw-btn bw-btn--ink mt-auto w-full" onClick={() => track("Lead", { ...(headline && { content_name: headline }) })}>{t("connectCalendars")}</a>
+        )
+      ) : (
       <Button asChild variant="brand" size="xl" className="w-full mt-auto">
         {signedIn ? (
           // eslint-disable-next-line @next/next/no-html-link-for-pages -- full load lets Clerk refresh the session on Clerk-free pages
@@ -92,6 +108,7 @@ function FreeCard({ signedIn, headline }: { signedIn: boolean; headline?: string
           </Link>
         )}
       </Button>
+      )}
       <p className="mt-3 text-center text-[11px] text-muted-foreground">{t("signUpWith")}</p>
     </div>
   );
@@ -103,6 +120,7 @@ function PricingCardView({
   checkoutUrl,
   headline,
   secondary = false,
+  bw = false,
 }: {
   compact: boolean;
   ready: boolean;
@@ -110,6 +128,7 @@ function PricingCardView({
   // Beside the Free card, which takes the primary button.
   secondary?: boolean;
   headline?: string;
+  bw?: boolean;
 }) {
   const { toast } = useToast();
   const t = useTranslations("pricing.cards");
@@ -167,9 +186,9 @@ function PricingCardView({
   if (busy) buttonLabel = t("opening");
 
   return (
-    <div className={`glass rounded-[1.75rem] p-7 sm:p-9 w-full flex flex-col ${secondary ? "" : "max-w-md mx-auto"}`}>
+    <div className={bw ? BW.paid : `glass rounded-[1.75rem] p-7 sm:p-9 w-full flex flex-col ${secondary ? "" : "max-w-md mx-auto"}`}>
       <div className="flex items-center justify-between gap-3 mb-6">
-        <div className="text-sm font-medium">
+        <div className={bw ? "bw-d text-[17px] font-bold" : "text-sm font-medium"}>
           {pricing ? (founderOpen ? t("founder") : t("standard")) : "TimeIQ"}
         </div>
       </div>
@@ -177,7 +196,7 @@ function PricingCardView({
       {pricing && price !== null ? (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 mb-2">
-            <span className="font-display text-6xl tracking-[-0.03em]">{fmtCents(price, currency, locale)}</span>
+            <span className={bw ? `${BW.price} text-[var(--bw-free)]` : "font-display text-6xl tracking-[-0.03em]"}>{fmtCents(price, currency, locale)}</span>
             <span className="text-muted-foreground">{t("perYear")}</span>
           </div>
           <p className="text-sm text-muted-foreground mb-7 text-pretty">
@@ -209,13 +228,16 @@ function PricingCardView({
         <ul className="space-y-2.5 mb-8 text-sm">
           {INCLUDED.map((key) => (
             <li key={key} className="flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+              {bw ? <span className="bw-check mt-0.5" aria-hidden /> : <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />}
               <span>{t(`included.${key}`)}</span>
             </li>
           ))}
         </ul>
       )}
 
+      {bw ? (
+        <button type="button" className="bw-btn bw-btn--line mt-auto w-full" onClick={subscribe} disabled={busy || price === null}>{buttonLabel}</button>
+      ) : (
       <Button
         variant={secondary ? "outline" : "default"}
         size="xl"
@@ -226,6 +248,7 @@ function PricingCardView({
         {buttonLabel}
         <ArrowRight className="h-4 w-4" />
       </Button>
+      )}
       <p className="mt-3 text-center text-[11px] text-muted-foreground">{t("secure")}</p>
     </div>
   );

@@ -1831,6 +1831,30 @@
         "l11": "Fun fact: I’m boneless, and so is a good schedule.",
         "l12": "Drag me anywhere. I’m a great swimmer."
       }
+    },
+    "bw": {
+      "connectOnce": "Connect <google>Google</google> <outlook>Outlook</outlook> and <icloud>iCloud</icloud> once.",
+      "sub": "Share one link that only shows when you’re truly free, or just tell TimeIQ who you need to meet.",
+      "connectCalendars": "Connect your calendars",
+      "free7": "7 meetings free",
+      "noCard": "No credit card",
+      "readOnly": "Read-only calendar access",
+      "close1": "Vibe scheduling.",
+      "close2": "Say it.",
+      "close3": "It’s scheduled.",
+      "closeCta": "Start free: 7 meetings on us"
+    },
+    "ad": {
+      "oneSub": "Run Google, Outlook and iCloud? TimeIQ checks all three before a client books.",
+      "threeSub": "TimeIQ checks Google, Outlook and iCloud, so your link only shows when you’re truly free.",
+      "b1Title": "Every calendar, checked first",
+      "b1Body": "Work, personal and client calendars in one week. A client can’t book over the dentist.",
+      "b2Title": "One link to share",
+      "b2Body": "It only shows times you’re truly free, inside your working hours and buffers.",
+      "b3Title": "Or just say who to meet",
+      "b3Body": "CC agent@timeiq.app on the email thread instead of sending a link.",
+      "closeTitle": "First 7 meetings free.",
+      "closeBody": "No credit card. After that, $19 a year for the first 100 people, then $29."
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "Forward any schedule.",
       "accent": "It’s on your calendar."
+    },
+    "one-calendar": {
+      "lead": "Your booking link",
+      "accent": "sees one calendar."
+    },
+    "three-calendars": {
+      "lead": "Three calendars.",
+      "accent": "One link."
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "Group meetings that find a time for everyone",
         "locked": "Founder price locked in for life"
       },
-      "secure": "Secure checkout by Stripe · Cancel anytime"
+      "secure": "Secure checkout by Stripe · Cancel anytime",
+      "connectCalendars": "Connect your calendars"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "See plans",
       "fallback": "Start free, then choose a plan.",
       "seePricing": "See current pricing"
+    },
+    "connect": {
+      "title": "Three calendars. One link.",
+      "sub": "TimeIQ checks Google, Outlook and iCloud, so your link only shows when you’re truly free.",
+      "google": "Connect Google Calendar",
+      "outlook": "Connect Outlook",
+      "icloud": "Add iCloud calendar",
+      "readOnly": "Read-only access to your calendar. Disconnect whenever you like.",
+      "orEmail": "or sign up with email",
+      "thenOutlook": "Sign up with email, then connect Outlook",
+      "thenIcloud": "Sign up with email, then add your iCloud link",
+      "failed": "Google sign-up didn’t start. Try again."
     }
   },
   "billing": {

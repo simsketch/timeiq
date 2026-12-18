@@ -1831,6 +1831,30 @@
         "l11": "Le saviez-vous : je n’ai pas d’os, et un bon planning non plus.",
         "l12": "Faites-moi glisser où vous voulez. Je nage très bien."
       }
+    },
+    "bw": {
+      "connectOnce": "Connectez <google>Google</google>, <outlook>Outlook</outlook> et <icloud>iCloud</icloud> une fois.",
+      "sub": "Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir.",
+      "connectCalendars": "Connecter vos calendriers",
+      "free7": "7 rendez-vous offerts",
+      "noCard": "Sans carte bancaire",
+      "readOnly": "Accès en lecture seule",
+      "close1": "Le planning au feeling.",
+      "close2": "Dites-le.",
+      "close3": "C’est planifié.",
+      "closeCta": "Commencez gratuitement : 7 rendez-vous offerts"
+    },
+    "ad": {
+      "oneSub": "Vous jonglez entre Google, Outlook et iCloud ? TimeIQ vérifie les trois avant qu’un client réserve.",
+      "threeSub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
+      "b1Title": "Chaque calendrier, vérifié d’abord",
+      "b1Body": "Travail, perso et clients dans une seule semaine. Aucun client ne réserve sur votre dentiste.",
+      "b2Title": "Un seul lien à partager",
+      "b2Body": "Il ne montre que vos vrais créneaux libres, dans vos horaires et vos marges.",
+      "b3Title": "Ou dites qui voir",
+      "b3Body": "Mettez agent@timeiq.app en copie du fil au lieu d’envoyer un lien.",
+      "closeTitle": "Les 7 premiers rendez-vous offerts.",
+      "closeBody": "Sans carte. Ensuite, 19 $ par an pour les 100 premiers, puis 29 $."
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "Transférez n’importe quel planning.",
       "accent": "Il est dans votre agenda."
+    },
+    "one-calendar": {
+      "lead": "Votre lien de réservation",
+      "accent": "ne voit qu’un calendrier."
+    },
+    "three-calendars": {
+      "lead": "Trois calendriers.",
+      "accent": "Un seul lien."
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "Des réunions de groupe qui trouvent un créneau pour tous",
         "locked": "Prix fondateur garanti à vie"
       },
-      "secure": "Paiement sécurisé par Stripe · Résiliable à tout moment"
+      "secure": "Paiement sécurisé par Stripe · Résiliable à tout moment",
+      "connectCalendars": "Connecter vos calendriers"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "Voir les offres",
       "fallback": "Commencez gratuitement, puis choisissez une offre.",
       "seePricing": "Voir les tarifs actuels"
+    },
+    "connect": {
+      "title": "Trois calendriers. Un seul lien.",
+      "sub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
+      "google": "Connecter Google Agenda",
+      "outlook": "Connecter Outlook",
+      "icloud": "Ajouter un calendrier iCloud",
+      "readOnly": "Accès en lecture seule à votre calendrier. Déconnectable à tout moment.",
+      "orEmail": "ou inscrivez-vous par e-mail",
+      "thenOutlook": "Inscrivez-vous par e-mail, puis connectez Outlook",
+      "thenIcloud": "Inscrivez-vous par e-mail, puis ajoutez votre lien iCloud",
+      "failed": "L’inscription Google n’a pas démarré. Réessayez."
     }
   },
   "billing": {

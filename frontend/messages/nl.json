@@ -1831,6 +1831,30 @@
         "l11": "Leuk weetje: ik heb geen botten, en een goede planning ook niet.",
         "l12": "Sleep me waarheen je wilt. Ik ben een topzwemmer."
       }
+    },
+    "bw": {
+      "connectOnce": "Koppel <google>Google</google>, <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
+      "sub": "Deel één link die alleen laat zien wanneer je echt vrij bent, of vertel TimeIQ gewoon wie je moet spreken.",
+      "connectCalendars": "Koppel je agenda’s",
+      "free7": "7 afspraken gratis",
+      "noCard": "Geen creditcard",
+      "readOnly": "Agenda alleen-lezen",
+      "close1": "Vibe scheduling.",
+      "close2": "Zeg het.",
+      "close3": "Het staat gepland.",
+      "closeCta": "Gratis beginnen: 7 afspraken van ons"
+    },
+    "ad": {
+      "oneSub": "Gebruik je Google, Outlook en iCloud? TimeIQ checkt ze alle drie voordat een klant boekt.",
+      "threeSub": "TimeIQ checkt Google, Outlook en iCloud, zodat je link alleen laat zien wanneer je echt vrij bent.",
+      "b1Title": "Elke agenda eerst gecheckt",
+      "b1Body": "Werk, privé en klanten in één week. Geen klant boekt over je tandarts heen.",
+      "b2Title": "Eén link om te delen",
+      "b2Body": "Hij toont alleen tijden waarop je echt vrij bent, binnen je werktijden en buffers.",
+      "b3Title": "Of zeg wie je wilt spreken",
+      "b3Body": "Zet agent@timeiq.app in de cc van de mail in plaats van een link te sturen.",
+      "closeTitle": "De eerste 7 afspraken gratis.",
+      "closeBody": "Geen creditcard. Daarna $19 per jaar voor de eerste 100, daarna $29."
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "Stuur elk schema door.",
       "accent": "Het staat in je agenda."
+    },
+    "one-calendar": {
+      "lead": "Je boekingslink",
+      "accent": "ziet maar één agenda."
+    },
+    "three-calendars": {
+      "lead": "Drie agenda’s.",
+      "accent": "Eén link."
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "Groepsmeetings die voor iedereen een tijdstip vinden",
         "locked": "Founderprijs voor altijd vastgelegd"
       },
-      "secure": "Veilig afrekenen via Stripe · Altijd opzegbaar"
+      "secure": "Veilig afrekenen via Stripe · Altijd opzegbaar",
+      "connectCalendars": "Koppel je agenda’s"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "Abonnementen bekijken",
       "fallback": "Begin gratis en kies daarna een abonnement.",
       "seePricing": "Actuele prijzen bekijken"
+    },
+    "connect": {
+      "title": "Drie agenda’s. Eén link.",
+      "sub": "TimeIQ checkt Google, Outlook en iCloud, zodat je link alleen laat zien wanneer je echt vrij bent.",
+      "google": "Google Agenda koppelen",
+      "outlook": "Outlook koppelen",
+      "icloud": "iCloud-agenda toevoegen",
+      "readOnly": "Alleen-lezen toegang tot je agenda. Ontkoppel wanneer je wilt.",
+      "orEmail": "of meld je aan met e-mail",
+      "thenOutlook": "Meld je aan met e-mail en koppel dan Outlook",
+      "thenIcloud": "Meld je aan met e-mail en voeg dan je iCloud-link toe",
+      "failed": "Aanmelden met Google startte niet. Probeer het opnieuw."
     }
   },
   "billing": {

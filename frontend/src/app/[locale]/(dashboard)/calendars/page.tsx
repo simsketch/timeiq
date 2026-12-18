@@ -179,6 +179,25 @@ export default function CalendarsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fixRequest, calendars, outlookEnabled]);
 
+  // Sign-up's connect buttons land here with ?connect=google|outlook|ics: carry on with that step once.
+  const connectHandled = useRef(false);
+  useEffect(() => {
+    if (connectHandled.current) return;
+    const want = new URLSearchParams(window.location.search).get("connect");
+    if (!want) return;
+    if (want === "google" && !googleEnabled) return;
+    if (want === "outlook" && !outlookEnabled) return;
+    connectHandled.current = true;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("connect");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+    if (want === "google") handleConnectGoogle();
+    else if (want === "outlook") handleConnectOutlook();
+    else if (want === "ics") queueMicrotask(() => setShowAddForm(true));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the provider status arrives
+  }, [googleEnabled, outlookEnabled]);
+
   async function handleConnectGoogle() {
     setConnectingGoogle(true);
     try {

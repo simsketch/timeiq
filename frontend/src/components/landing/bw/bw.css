@@ -1,0 +1,88 @@
+/* Block week: the marketing system. Everything is scoped under .bw so the app's own pages don't change. */
+.bw {
+  --bw-ground: #ffffff;
+  --bw-base: #f4f5f7;
+  --bw-ink: #111318;
+  --bw-muted: #6b7280;
+  --bw-line: #e5e7eb;
+  --bw-work: #5b8def;
+  --bw-work-edge: #3f6fd1;
+  --bw-personal: #4cc38a;
+  --bw-personal-edge: #2fa26c;
+  --bw-busy: #d9dce3;
+  --bw-busy-edge: #bfc3cc;
+  --bw-free: #f2690d;
+  --bw-free-edge: #c8500a;
+  --bw-free-tint: #fef3ea;
+  --bw-free-tint-edge: #fad9c2;
+  --bw-r-chip: 12px;
+  --bw-r-block: 16px;
+  --bw-r-card: 24px;
+  --bw-r-tray: 32px;
+  --bw-display: var(--bw-font-display), "Hiragino Sans", "PingFang SC", "Apple SD Gothic Neo", "Noto Sans CJK JP", system-ui, sans-serif;
+  --bw-text: var(--bw-font-body), "Hiragino Sans", "PingFang SC", "Apple SD Gothic Neo", "Noto Sans CJK JP", system-ui, sans-serif;
+  --bw-spring: cubic-bezier(0.34, 1.5, 0.64, 1);
+  background: var(--bw-ground);
+  color: var(--bw-ink);
+  font-family: var(--bw-text);
+  font-size: 17px;
+  line-height: 27px;
+  -webkit-font-smoothing: antialiased;
+}
+.bw-wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding-inline: 20px; }
+@media (min-width: 768px) { .bw-wrap { padding-inline: 40px; } }
+
+/* Type */
+.bw-d, .bw-label, .bw-h1, .bw-h2, .bw-h3, .bw-btn, .bw-chip { font-family: var(--bw-display); }
+.bw-h1 { font-weight: 800; font-size: clamp(44px, 6.4vw, 72px); line-height: 0.94; letter-spacing: -0.055em; text-wrap: balance; }
+.bw-h2 { font-weight: 800; font-size: clamp(38px, 4.4vw, 56px); line-height: 0.97; letter-spacing: -0.05em; text-wrap: balance; }
+.bw-h3 { font-weight: 800; font-size: clamp(32px, 3vw, 40px); line-height: 1.05; letter-spacing: -0.045em; text-wrap: balance; }
+.bw-sub { color: var(--bw-muted); font-size: 17px; line-height: 27px; text-wrap: pretty; }
+.bw-label { font-weight: 600; font-size: 13px; line-height: 18px; }
+.bw-muted { color: var(--bw-muted); }
+
+/* Parts: an edge in a darker shade, never a drop shadow */
+.bw-ring { box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
+.bw-card { background: var(--bw-ground); border-radius: var(--bw-r-card); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -5px 0 var(--bw-line); }
+.bw-tray { background: var(--bw-base); border-radius: var(--bw-r-tray); }
+.bw-chip { display: inline-flex; align-items: center; gap: 7px; background: var(--bw-ground); border-radius: var(--bw-r-chip); padding: 5px 12px 8px; font-weight: 700; font-size: 14px; line-height: 18px; box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); white-space: nowrap; }
+.bw-chip img { width: 26px; height: 26px; border-radius: 7px; margin: -3px 0 -3px -7px; }
+.bw-time { display: inline-flex; align-items: baseline; gap: 4px; align-self: flex-start; background: var(--bw-ground); border-radius: var(--bw-r-chip); padding: 6px 12px 9px; box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); font-family: var(--bw-display); }
+.bw-time b { font-weight: 800; font-size: 18px; line-height: 20px; letter-spacing: -0.02em; }
+.bw-time small { font-weight: 700; font-size: 12px; line-height: 14px; color: var(--bw-muted); }
+.bw-time--dark { background: #22252c; box-shadow: inset 0 -3px 0 #000; color: #fff; }
+.bw-time--dark small { color: #9ca3af; }
+
+.bw-b { border-radius: 12px; box-shadow: inset 0 -4px 0 var(--edge); background: var(--fill); color: var(--bw-ink); font-family: var(--bw-display); font-weight: 600; font-size: 12px; line-height: 14px; }
+.bw-work { --fill: var(--bw-work); --edge: var(--bw-work-edge); }
+.bw-personal { --fill: var(--bw-personal); --edge: var(--bw-personal-edge); }
+.bw-busy { --fill: var(--bw-busy); --edge: var(--bw-busy-edge); }
+.bw-free { --fill: var(--bw-free); --edge: var(--bw-free-edge); }
+
+/* Buttons press 2px and lose their edge */
+.bw-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 14px 24px 18px; border-radius: var(--bw-r-block); font-weight: 700; font-size: 17px; line-height: 20px; transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms; cursor: pointer; text-decoration: none; }
+.bw-btn:hover { filter: brightness(1.04); }
+.bw-btn:active { transform: translateY(2px); }
+.bw-btn:focus-visible, .bw a:focus-visible { outline: 2px solid var(--bw-ink); outline-offset: 3px; }
+.bw-btn--free { background: var(--bw-free); color: var(--bw-ink); box-shadow: inset 0 -4px 0 var(--bw-free-edge); }
+.bw-btn--ink { background: var(--bw-ink); color: #fff; box-shadow: inset 0 -3px 0 #000; }
+.bw-btn--line { background: var(--bw-ground); color: var(--bw-ink); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
+.bw-btn:active, .bw-btn--free:active, .bw-btn--ink:active, .bw-btn--line:active { box-shadow: inset 0 0 0 1.5px transparent; }
+.bw-btn--line:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
+.bw-btn--sm { min-height: 40px; padding: 9px 16px 12px; font-size: 14px; border-radius: var(--bw-r-chip); }
+.bw-btn[disabled] { opacity: 0.55; cursor: default; transform: none; }
+
+.bw-check { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; background: var(--bw-personal); box-shadow: inset 0 -2px 0 var(--bw-personal-edge); flex-shrink: 0; }
+.bw-check svg { width: 12px; height: 12px; }
+
+/* Motion: blocks drop into place on a spring; orange lands last. Only below-the-fold figures animate. */
+.bw[data-motion] [data-reveal]:not([data-in]) [data-drop] { opacity: 0; transform: translateY(-16px); }
+.bw[data-motion] [data-reveal][data-in] [data-drop] { animation: bw-drop 320ms var(--bw-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.bw[data-motion] [data-reveal][data-in] [data-drop="last"] { animation-delay: calc(var(--i, 0) * 45ms + 260ms); }
+@keyframes bw-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bw[data-motion] [data-reveal][data-in] [data-drop] { animation: bw-fade 150ms linear both; animation-delay: 0ms; }
+  .bw[data-motion] [data-reveal]:not([data-in]) [data-drop] { transform: none; }
+  .bw-btn:active { transform: none; }
+}
+@keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }

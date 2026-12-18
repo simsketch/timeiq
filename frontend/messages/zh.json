@@ -1831,6 +1831,30 @@
         "l11": "冷知识：我没有骨头，好的日程也一样灵活。",
         "l12": "把我拖到任何地方，我游泳可厉害了。"
       }
+    },
+    "bw": {
+      "connectOnce": "只需连接一次 <google>Google</google>、<outlook>Outlook</outlook> 和 <icloud>iCloud</icloud>。",
+      "sub": "分享一个只显示你真正空闲时间的链接，或者直接告诉 TimeIQ 你要见谁。",
+      "connectCalendars": "连接你的日历",
+      "free7": "前 7 场会议免费",
+      "noCard": "无需信用卡",
+      "readOnly": "日历只读访问",
+      "close1": "开口就能排日程。",
+      "close2": "说出来。",
+      "close3": "已经排好。",
+      "closeCta": "免费开始：前 7 场会议免费"
+    },
+    "ad": {
+      "oneSub": "同时用 Google、Outlook 和 iCloud？TimeIQ 会在客户预约前检查全部三个。",
+      "threeSub": "TimeIQ 会检查 Google、Outlook 和 iCloud，你的链接只显示你真正空闲的时间。",
+      "b1Title": "每个日历都先检查",
+      "b1Body": "工作、个人和客户日程放进同一周。客户不会订在你看牙医的时间。",
+      "b2Title": "只需分享一个链接",
+      "b2Body": "只显示你在工作时间和缓冲时间内真正空闲的时段。",
+      "b3Title": "或者直接说要见谁",
+      "b3Body": "在邮件里抄送 agent@timeiq.app，不用发链接。",
+      "closeTitle": "前 7 场会议免费。",
+      "closeBody": "无需信用卡。之后前 100 人每年 19 美元，之后每年 29 美元。"
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "转发任何日程。",
       "accent": "它就在你的日历上了。"
+    },
+    "one-calendar": {
+      "lead": "你的预约链接",
+      "accent": "只看得到一个日历。"
+    },
+    "three-calendars": {
+      "lead": "三个日历，",
+      "accent": "一个链接。"
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "为所有人找到时间的群组会议",
         "locked": "创始价终身锁定"
       },
-      "secure": "Stripe 安全结账 · 随时可取消"
+      "secure": "Stripe 安全结账 · 随时可取消",
+      "connectCalendars": "连接你的日历"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "查看套餐",
       "fallback": "免费开始，之后再选择套餐。",
       "seePricing": "查看当前价格"
+    },
+    "connect": {
+      "title": "三个日历，一个链接。",
+      "sub": "TimeIQ 会检查 Google、Outlook 和 iCloud，你的链接只显示你真正空闲的时间。",
+      "google": "连接 Google 日历",
+      "outlook": "连接 Outlook",
+      "icloud": "添加 iCloud 日历",
+      "readOnly": "日历仅为只读访问，可随时断开。",
+      "orEmail": "或用邮箱注册",
+      "thenOutlook": "先用邮箱注册，再连接 Outlook",
+      "thenIcloud": "先用邮箱注册，再添加 iCloud 链接",
+      "failed": "Google 注册没有启动，请重试。"
     }
   },
   "billing": {

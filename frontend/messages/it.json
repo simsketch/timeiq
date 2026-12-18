@@ -1831,6 +1831,30 @@
         "l11": "Curiosità: non ho ossa, e nemmeno un buon programma ha punti rigidi.",
         "l12": "Trascinami dove vuoi. Sono un ottimo nuotatore."
       }
+    },
+    "bw": {
+      "connectOnce": "Collega <google>Google</google>, <outlook>Outlook</outlook> e <icloud>iCloud</icloud> una volta.",
+      "sub": "Condividi un link che mostra solo quando sei davvero libero, o di’ a TimeIQ chi devi incontrare.",
+      "connectCalendars": "Collega i tuoi calendari",
+      "free7": "7 riunioni gratis",
+      "noCard": "Nessuna carta",
+      "readOnly": "Accesso in sola lettura",
+      "close1": "Vibe scheduling.",
+      "close2": "Dillo.",
+      "close3": "È in calendario.",
+      "closeCta": "Inizia gratis: 7 riunioni offerte da noi"
+    },
+    "ad": {
+      "oneSub": "Usi Google, Outlook e iCloud? TimeIQ li controlla tutti e tre prima che un cliente prenoti.",
+      "threeSub": "TimeIQ controlla Google, Outlook e iCloud, così il tuo link mostra solo quando sei davvero libero.",
+      "b1Title": "Ogni calendario, controllato prima",
+      "b1Body": "Lavoro, personale e clienti in una settimana. Nessun cliente prenota sopra il dentista.",
+      "b2Title": "Un link da condividere",
+      "b2Body": "Mostra solo gli orari in cui sei davvero libero, nel tuo orario e con i margini.",
+      "b3Title": "Oppure di’ chi incontrare",
+      "b3Body": "Metti agent@timeiq.app in copia nel thread invece di mandare un link.",
+      "closeTitle": "Le prime 7 riunioni gratis.",
+      "closeBody": "Nessuna carta. Poi 19 $ l’anno per le prime 100 persone, poi 29 $."
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "Inoltra qualsiasi programma.",
       "accent": "È già nel tuo calendario."
+    },
+    "one-calendar": {
+      "lead": "Il tuo link di prenotazione",
+      "accent": "vede un solo calendario."
+    },
+    "three-calendars": {
+      "lead": "Tre calendari.",
+      "accent": "Un link."
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "Riunioni di gruppo che trovano un orario per tutti",
         "locked": "Prezzo da fondatore bloccato per sempre"
       },
-      "secure": "Pagamento sicuro con Stripe · Disdici quando vuoi"
+      "secure": "Pagamento sicuro con Stripe · Disdici quando vuoi",
+      "connectCalendars": "Collega i tuoi calendari"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "Vedi i piani",
       "fallback": "Inizia gratis, poi scegli un piano.",
       "seePricing": "Vedi i prezzi attuali"
+    },
+    "connect": {
+      "title": "Tre calendari. Un link.",
+      "sub": "TimeIQ controlla Google, Outlook e iCloud, così il tuo link mostra solo quando sei davvero libero.",
+      "google": "Collega Google Calendar",
+      "outlook": "Collega Outlook",
+      "icloud": "Aggiungi calendario iCloud",
+      "readOnly": "Accesso in sola lettura al tuo calendario. Scollegalo quando vuoi.",
+      "orEmail": "oppure registrati con l’email",
+      "thenOutlook": "Registrati con l’email, poi collega Outlook",
+      "thenIcloud": "Registrati con l’email, poi aggiungi il link iCloud",
+      "failed": "La registrazione con Google non è partita. Riprova."
     }
   },
   "billing": {

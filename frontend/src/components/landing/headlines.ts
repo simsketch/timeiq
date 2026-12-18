@@ -9,6 +9,9 @@ export const HEADLINES = {
   "free-meetings": { id: "free-meetings", lead: "Your first 7 meetings", accent: "are on us." },
   "cc-timeiq": { id: "cc-timeiq", lead: "Cc TimeIQ.", accent: "It finds the time." },
   "forward-schedule": { id: "forward-schedule", lead: "Forward any schedule.", accent: "It’s on your calendar." },
+  // Funnel ad concepts: each gets its own page with no nav (see AD_PAGES).
+  "one-calendar": { id: "one-calendar", lead: "Your booking link", accent: "sees one calendar." },
+  "three-calendars": { id: "three-calendars", lead: "Three calendars.", accent: "One link." },
 } satisfies Record<string, Headline>;
 
 export type HeadlineVariant = Exclude<keyof typeof HEADLINES, "default">;
@@ -19,3 +22,6 @@ export function variantForAd(utmContent: string | null): HeadlineVariant | null 
   const name = (utmContent ?? "").toLowerCase();
   return HEADLINE_VARIANTS.find((v) => name.includes(v)) ?? null;
 }
+
+/** Variants that land on a dedicated connect page instead of the homepage. */
+export const AD_PAGES: readonly string[] = ["one-calendar", "three-calendars"];

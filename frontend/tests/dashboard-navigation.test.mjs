@@ -614,34 +614,30 @@ function visibleText(tree) {
   return visibleText(tree.props?.children);
 }
 
-test("signup leads with the AI agent, keeps recognized ad angles, and preserves Clerk routing", async () => {
+test("signup leads with connecting a calendar, keeps recognized ad angles, and returns invitees to their invite", async () => {
   const page = load("app/[locale]/(auth)/sign-up/[[...sign-up]]/page.tsx", {
     "@clerk/nextjs": { SignUp: "SignUp" },
     "@/components/landing/headlines": load("components/landing/headlines.ts"),
   }).default;
   for (const [query, expected] of [
-    [{ utm_content: "G-all-calendars" }, "Your AI agent. Every calendar, handled."],
-    [{ utm_content: "D-cc-timeiq" }, "Your AI agent. Just Cc it."],
-    [{ utm_content: "B-no-upsells" }, "Your AI agent. One clear price."],
-    [{ utm_content: "K-free-meetings" }, "Your AI agent. Your first 7 meetings free."],
-    [{ utm_content: "N-forward-schedule-free" }, "Your AI agent. Forward it. It’s scheduled."],
-    [{}, "Your AI agent. Your schedule, handled."],
-    [{ utm_content: "<script>untrusted ad copy</script>" }, "Your AI agent. Your schedule, handled."],
-    [{ utm_content: ["G-all-calendars", "D-cc-timeiq"] }, "Your AI agent. Your schedule, handled."],
+    [{ utm_content: "G-all-calendars" }, "Three calendars. One link. Every calendar, handled."],
+    [{ utm_content: "D-cc-timeiq" }, "Three calendars. One link. Just Cc it."],
+    [{ utm_content: "G-three-calendars" }, "Three calendars. One link."],
+    [{}, "Three calendars. One link."],
+    [{ utm_content: "<script>untrusted ad copy</script>" }, "Three calendars. One link."],
+    [{ utm_content: ["G-all-calendars", "D-cc-timeiq"] }, "Three calendars. One link."],
   ]) {
     const tree = await page({ searchParams: Promise.resolve({ ...query, redirect_url: "/meet/invite-token" }) });
     assert.equal(visibleText(find(tree, (node) => node.type === "h1")).replace(/\s+/g, " ").trim(), expected);
     assert.equal(visibleText(tree).includes("untrusted ad copy"), false);
-    const copy = visibleText(tree).replace(/\s+/g, " ");
-    for (const message of [
-      "7 meetings free · No credit card",
-      "Try every feature free",
-    ]) assert.ok(copy.includes(message), `Signup must explain: ${message}`);
+    assert.ok(visibleText(tree).replace(/\s+/g, " ").includes("7 meetings free · No credit card"));
     assert.ok(find(tree, (node) => node.type === "AuthFeatureShowcase"));
-    const signup = find(tree, (node) => node.type === "SignUp");
-    assert.ok(signup);
-    for (const prop of ["forceRedirectUrl", "signInForceRedirectUrl", "afterSignUpUrl", "routing", "path"])
-      assert.equal(signup.props[prop], undefined, `${prop} must keep Clerk's existing behavior`);
+    const connect = find(tree, (node) => node.type === "ConnectFirst");
+    assert.equal(connect.props.returnTo, "/meet/invite-token", "an invitee goes back to the invite after signing up");
+  }
+  for (const unsafe of ["//evil.example/x", "https://evil.example", ["/a", "/b"]]) {
+    const tree = await page({ searchParams: Promise.resolve({ redirect_url: unsafe }) });
+    assert.equal(find(tree, (node) => node.type === "ConnectFirst").props.returnTo, undefined);
   }
 });
 

@@ -1831,6 +1831,30 @@
         "l11": "豆知識: ぼくには骨がありません。いいスケジュールにも無駄な骨はありません。",
         "l12": "どこにでもドラッグしてね。泳ぎは得意です。"
       }
+    },
+    "bw": {
+      "connectOnce": "<google>Google</google>・<outlook>Outlook</outlook>・<icloud>iCloud</icloud> を一度つなぐだけ。",
+      "sub": "本当に空いている時間だけを表示するリンクを共有するか、会いたい相手を TimeIQ に伝えるだけ。",
+      "connectCalendars": "カレンダーをつなぐ",
+      "free7": "7件まで無料",
+      "noCard": "クレジットカード不要",
+      "readOnly": "カレンダーは読み取り専用",
+      "close1": "話すだけで予定調整。",
+      "close2": "言うだけ。",
+      "close3": "もう予定に入っています。",
+      "closeCta": "無料で始める：7件まで無料"
+    },
+    "ad": {
+      "oneSub": "Google・Outlook・iCloud を使い分けていますか？ TimeIQ は予約前に3つすべてを確認します。",
+      "threeSub": "TimeIQ が Google・Outlook・iCloud を確認するので、リンクには本当に空いている時間だけが表示されます。",
+      "b1Title": "すべてのカレンダーを先に確認",
+      "b1Body": "仕事・プライベート・顧客の予定を1週間に。歯医者の時間に予約が入ることはありません。",
+      "b2Title": "共有するリンクは1つ",
+      "b2Body": "勤務時間とバッファの中で、本当に空いている時間だけを表示します。",
+      "b3Title": "会いたい相手を伝えるだけでも",
+      "b3Body": "リンクを送る代わりに、メールのスレッドに agent@timeiq.app を CC してください。",
+      "closeTitle": "最初の7件は無料。",
+      "closeBody": "クレジットカード不要。その後は先着100名が年19ドル、以降は29ドル。"
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "どんな予定表も転送するだけ。",
       "accent": "カレンダーに入ります。"
+    },
+    "one-calendar": {
+      "lead": "あなたの予約リンクは",
+      "accent": "カレンダーを1つしか見ていません。"
+    },
+    "three-calendars": {
+      "lead": "3つのカレンダー。",
+      "accent": "リンクは1つ。"
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "全員の時間を見つけるグループミーティング",
         "locked": "創設メンバー価格がずっと続く"
       },
-      "secure": "Stripe による安全な決済 · いつでも解約可能"
+      "secure": "Stripe による安全な決済 · いつでも解約可能",
+      "connectCalendars": "カレンダーをつなぐ"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "プランを見る",
       "fallback": "無料で始めて、あとからプランを選べます。",
       "seePricing": "現在の料金を見る"
+    },
+    "connect": {
+      "title": "3つのカレンダー。リンクは1つ。",
+      "sub": "TimeIQ が Google・Outlook・iCloud を確認するので、リンクには本当に空いている時間だけが表示されます。",
+      "google": "Google カレンダーをつなぐ",
+      "outlook": "Outlook をつなぐ",
+      "icloud": "iCloud カレンダーを追加",
+      "readOnly": "カレンダーへのアクセスは読み取り専用。いつでも解除できます。",
+      "orEmail": "またはメールで登録",
+      "thenOutlook": "メールで登録してから Outlook をつなぐ",
+      "thenIcloud": "メールで登録してから iCloud のリンクを追加",
+      "failed": "Google での登録を開始できませんでした。もう一度お試しください。"
     }
   },
   "billing": {

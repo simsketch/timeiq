@@ -1831,6 +1831,30 @@
         "l11": "재밌는 사실: 저는 뼈가 없어요. 좋은 일정도 군더더기가 없죠.",
         "l12": "아무 데나 끌어다 놓으세요. 저 수영 잘해요."
       }
+    },
+    "bw": {
+      "connectOnce": "<google>Google</google>, <outlook>Outlook</outlook>, <icloud>iCloud</icloud>를 한 번만 연결하세요.",
+      "sub": "정말 비어 있는 시간만 보여 주는 링크를 공유하거나, 만나야 할 사람을 TimeIQ에 말하기만 하세요.",
+      "connectCalendars": "캘린더 연결하기",
+      "free7": "미팅 7건 무료",
+      "noCard": "신용카드 불필요",
+      "readOnly": "캘린더 읽기 전용 접근",
+      "close1": "말로 하는 일정 관리.",
+      "close2": "말하세요.",
+      "close3": "일정이 잡혔어요.",
+      "closeCta": "무료로 시작: 미팅 7건 무료"
+    },
+    "ad": {
+      "oneSub": "Google, Outlook, iCloud를 함께 쓰나요? TimeIQ가 고객이 예약하기 전에 세 곳을 모두 확인합니다.",
+      "threeSub": "TimeIQ가 Google, Outlook, iCloud를 확인하니 링크에는 정말 비어 있는 시간만 보입니다.",
+      "b1Title": "모든 캘린더를 먼저 확인",
+      "b1Body": "업무, 개인, 고객 일정을 한 주에. 고객이 치과 예약 위에 예약할 수 없어요.",
+      "b2Title": "공유할 링크 하나",
+      "b2Body": "근무 시간과 여유 시간 안에서 정말 비어 있는 시간만 보여 줍니다.",
+      "b3Title": "아니면 만날 사람만 말하세요",
+      "b3Body": "링크를 보내는 대신 이메일 스레드에 agent@timeiq.app을 참조로 넣으세요.",
+      "closeTitle": "처음 미팅 7건 무료.",
+      "closeBody": "신용카드 불필요. 이후 선착순 100명은 연 19달러, 그다음은 29달러."
     }
   },
   "headlines": {
@@ -1861,6 +1885,14 @@
     "forward-schedule": {
       "lead": "어떤 일정이든 전달하세요.",
       "accent": "바로 캘린더에 들어가요."
+    },
+    "one-calendar": {
+      "lead": "예약 링크는",
+      "accent": "캘린더 하나만 봅니다."
+    },
+    "three-calendars": {
+      "lead": "캘린더 세 개.",
+      "accent": "링크 하나."
     }
   },
   "shell": {
@@ -1953,7 +1985,8 @@
         "group": "모두에게 맞는 시간을 찾아 주는 그룹 미팅",
         "locked": "창립 멤버 가격 평생 고정"
       },
-      "secure": "Stripe 보안 결제 · 언제든 해지 가능"
+      "secure": "Stripe 보안 결제 · 언제든 해지 가능",
+      "connectCalendars": "캘린더 연결하기"
     }
   },
   "auth": {
@@ -2078,6 +2111,18 @@
       "seePlans": "요금제 보기",
       "fallback": "무료로 시작하고, 그다음에 요금제를 고르세요.",
       "seePricing": "현재 요금 보기"
+    },
+    "connect": {
+      "title": "캘린더 세 개. 링크 하나.",
+      "sub": "TimeIQ가 Google, Outlook, iCloud를 확인하니 링크에는 정말 비어 있는 시간만 보입니다.",
+      "google": "Google 캘린더 연결",
+      "outlook": "Outlook 연결",
+      "icloud": "iCloud 캘린더 추가",
+      "readOnly": "캘린더는 읽기 전용으로만 접근합니다. 언제든 연결을 끊을 수 있어요.",
+      "orEmail": "또는 이메일로 가입",
+      "thenOutlook": "이메일로 가입한 뒤 Outlook 연결",
+      "thenIcloud": "이메일로 가입한 뒤 iCloud 링크 추가",
+      "failed": "Google 가입을 시작하지 못했어요. 다시 시도해 주세요."
     }
   },
   "billing": {
