@@ -24,6 +24,8 @@ const GeistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  // iOS Safari otherwise turns emails and numbers into underlined links that break layouts.
+  formatDetection: { email: false, telephone: false, address: false },
   metadataBase: new URL(SITE),
   title: "TimeIQ - Meetings that book themselves. Just say the word.",
   description: DESCRIPTION,

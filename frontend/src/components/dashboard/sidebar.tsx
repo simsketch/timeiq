@@ -70,71 +70,43 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const visible = routes.filter((r) => (!r.invoicing || features.invoicing) && (!r.admin || features.admin));
 
   return (
-    <div className="relative flex h-full min-h-0 w-full flex-col rounded-[1.5rem] overflow-hidden aurora-bg-dark">
-      <div className="pointer-events-none absolute inset-0 rounded-[1.5rem] ring-1 ring-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_20px_60px_-20px_rgba(0,0,0,0.5)]" />
-
+    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[var(--bw-r-tray)] bg-[var(--bw-base)] text-[var(--bw-ink)]">
       <div className="relative z-10 flex h-full min-h-0 flex-col py-7">
-        <div className="px-6 mb-9">
-          <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 group">
-            <LogoIcon className="h-14 w-14 shrink-0 rounded-[24%] ring-1 ring-white/15" />
-            <span className="text-[26px] font-semibold tracking-tight text-white">
-              TimeIQ
-            </span>
+        <div className="px-6 mb-8">
+          <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
+            <LogoIcon className="h-14 w-14 shrink-0 rounded-[24%]" />
+            <span className="font-[family-name:var(--bw-display)] text-[26px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
           </Link>
-          <div className="mt-1 text-xs text-white/40">
-            {t("workspace")}
-          </div>
         </div>
 
-        <nav aria-label={t("mainNavigation")} className="sidebar-scroll flex-1 min-h-0 overflow-y-auto px-3 space-y-0.5">
+        <nav aria-label={t("mainNavigation")} className="sidebar-scroll flex-1 min-h-0 overflow-y-auto px-3 space-y-1">
           {visible.map((route) => {
             const isActive = pathname === route.href || pathname.startsWith(`${route.href}/`);
             return (
-              <div key={route.href} className={route.href === "/settings" ? "mt-5! border-t border-white/10 pt-3" : undefined}>
-                {route.href === "/settings" && <p className="px-4 pb-2 pt-2 text-xs font-medium text-white/50">{t("workspace")}</p>}
-                {route.href === "/event-types" && <p className="px-4 pb-2 pt-5 text-xs font-medium text-white/35">{t("scheduling")}</p>}
-                {route.href === "/time" && <p className="px-4 pb-2 pt-5 text-xs font-medium text-white/35">{t("timeInvoicing")}</p>}
+              <div key={route.href} className={route.href === "/settings" ? "mt-5! border-t-[1.5px] border-[var(--bw-line)] pt-3" : undefined}>
+                {route.href === "/settings" && <p className="px-4 pb-2 pt-2 text-xs font-semibold text-[var(--bw-muted)]">{t("workspace")}</p>}
+                {route.href === "/event-types" && <p className="px-4 pb-2 pt-5 text-xs font-semibold text-[var(--bw-muted)]">{t("scheduling")}</p>}
+                {route.href === "/time" && <p className="px-4 pb-2 pt-5 text-xs font-semibold text-[var(--bw-muted)]">{t("timeInvoicing")}</p>}
                 <Link
                   href={route.href}
                   onClick={onNavigate}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "group relative flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ease-out",
-                    isActive ? "text-white" : "text-white/55 hover:text-white"
+                    "flex items-center gap-3 rounded-[var(--bw-r-chip)] px-4 pb-[11px] pt-2 text-[15px] font-semibold transition-colors",
+                    isActive
+                      ? "bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
+                      : "text-[#4b5060] hover:bg-[#eceef1] hover:text-[var(--bw-ink)]"
                   )}
                 >
-                  {isActive && (
-                    <>
-                      <span className="absolute inset-0 rounded-xl bg-white/[0.08] backdrop-blur-sm border border-white/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_6px_20px_-10px_rgba(0,0,0,0.6)]" />
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full bg-[linear-gradient(180deg,hsl(var(--aurora-2)),hsl(var(--aurora-1)))] shadow-[0_0_12px_hsl(var(--aurora-1))]" />
-                    </>
-                  )}
-
-                  {!isActive && (
-                    <span className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 bg-white/[0.05] transition-opacity duration-300" />
-                  )}
-
-                  <route.icon
-                    className={cn(
-                      "relative z-10 h-[18px] w-[18px] transition-colors duration-300",
-                      isActive
-                        ? "text-white"
-                        : "text-white/45 group-hover:text-white/85"
-                    )}
-                  />
-                  <span className="relative z-10">{t(route.label)}</span>
+                  <route.icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.4 : 2} />
+                  <span>{t(route.label)}</span>
                 </Link>
               </div>
             );
           })}
         </nav>
-
-        <div className="px-6 pt-5">
-          <div className="h-px bg-gradient-to-r from-transparent via-white/12 to-transparent" />
-          <div className="pt-5 pl-12 text-[10px] font-mono uppercase tracking-[0.2em] text-white/30">
-            v1.0
-          </div>
-        </div>
+        {/* Room for the account button the layout pins here. */}
+        <div className="h-14" />
       </div>
     </div>
   );

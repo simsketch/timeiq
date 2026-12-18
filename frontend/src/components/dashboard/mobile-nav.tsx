@@ -78,7 +78,7 @@ export function MobileNav() {
             type="button"
             aria-label={t("closeNavigation")}
             onClick={() => setOpen(false)}
-            className="absolute top-5 right-5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white/80 hover:text-white hover:bg-white/20 transition"
+            className="absolute top-5 right-5 z-20 inline-flex h-9 w-9 items-center justify-center rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] text-[var(--bw-ink)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
           >
             <X className="h-5 w-5" />
           </button>

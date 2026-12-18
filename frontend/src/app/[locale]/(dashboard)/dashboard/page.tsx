@@ -455,13 +455,13 @@ export default function DashboardPage() {
                   key={item.key}
                   className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     {item.booking ? (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 to-blue-600 text-sm font-semibold text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-ink)] text-sm font-semibold text-white">
                         {getInitials(item.title)}
                       </div>
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
                         <CalendarDays className="h-5 w-5 text-muted-foreground" aria-hidden />
                       </div>
                     )}
@@ -511,8 +511,8 @@ export default function DashboardPage() {
                   key={booking.id}
                   className="flex items-center justify-between py-4 first:pt-0 last:pb-0 opacity-60"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-500">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-500">
                       {getInitials(booking.visitor_name)}
                     </div>
                     <div className="min-w-0">
