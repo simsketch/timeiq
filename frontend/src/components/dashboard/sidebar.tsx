@@ -72,27 +72,27 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[var(--bw-r-tray)] bg-[var(--bw-base)] text-[var(--bw-ink)]">
       <div className="relative z-10 flex h-full min-h-0 flex-col py-7">
-        <div className="px-6 mb-8">
+        <div className="px-6 mb-5">
           <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
             <LogoIcon className="h-14 w-14 shrink-0 rounded-[24%]" />
             <span className="font-[family-name:var(--bw-display)] text-[26px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
           </Link>
         </div>
 
-        <nav aria-label={t("mainNavigation")} className="sidebar-scroll flex-1 min-h-0 overflow-y-auto px-3 space-y-1">
+        <nav aria-label={t("mainNavigation")} className="sidebar-scroll flex-1 min-h-0 overflow-y-auto px-3 space-y-0.5">
           {visible.map((route) => {
             const isActive = pathname === route.href || pathname.startsWith(`${route.href}/`);
             return (
-              <div key={route.href} className={route.href === "/settings" ? "mt-5! border-t-[1.5px] border-[var(--bw-line)] pt-3" : undefined}>
+              <div key={route.href} className={route.href === "/settings" ? "mt-3! border-t-[1.5px] border-[var(--bw-line)] pt-3" : undefined}>
                 {route.href === "/settings" && <p className="px-4 pb-2 pt-2 text-xs font-semibold text-[var(--bw-muted)]">{t("workspace")}</p>}
-                {route.href === "/event-types" && <p className="px-4 pb-2 pt-5 text-xs font-semibold text-[var(--bw-muted)]">{t("scheduling")}</p>}
-                {route.href === "/time" && <p className="px-4 pb-2 pt-5 text-xs font-semibold text-[var(--bw-muted)]">{t("timeInvoicing")}</p>}
+                {route.href === "/event-types" && <p className="px-4 pb-1.5 pt-4 text-xs font-semibold text-[var(--bw-muted)]">{t("scheduling")}</p>}
+                {route.href === "/time" && <p className="px-4 pb-1.5 pt-4 text-xs font-semibold text-[var(--bw-muted)]">{t("timeInvoicing")}</p>}
                 <Link
                   href={route.href}
                   onClick={onNavigate}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 rounded-[var(--bw-r-chip)] px-4 pb-[11px] pt-2 text-[15px] font-semibold transition-colors",
+                    "flex items-center gap-3 rounded-[var(--bw-r-chip)] px-4 pb-[9px] pt-[7px] text-[15px] font-semibold transition-colors",
                     isActive
                       ? "bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
                       : "text-[#4b5060] hover:bg-[#eceef1] hover:text-[var(--bw-ink)]"
