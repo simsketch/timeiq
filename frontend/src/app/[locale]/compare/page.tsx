@@ -56,7 +56,7 @@ export default function CompareIndex() {
           </table>
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
-          Features counts full marks only, out of the same list; each comparison shows partial marks and notes.
+          The feature count includes only features each tool fully offers. Each comparison also shows the ones with limits, with notes.
         </p>
         <div className="mt-16"><TimeIQCta /></div>
       </div>

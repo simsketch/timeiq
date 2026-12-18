@@ -44,7 +44,7 @@ function MarkCell({ cell, name }: { cell: Cell; name: string }) {
     cell.mark === "yes" ? (
       <Check className="size-4 text-[#b34409]" aria-label="Included" />
     ) : cell.mark === "partial" ? (
-      <Minus className="size-4 text-amber-600" aria-label="Partly, or on some plans" />
+      <Minus className="size-4 text-amber-600" aria-label="With limits: only part of it, or only on some plans" />
     ) : (
       <X className="size-4 text-muted-foreground/60" aria-label="Not found" />
     );
@@ -135,7 +135,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                   <div className={`h-full ${r.bar}`} style={{ width: `${(r.s.yes / r.s.total) * 100}%` }} />
                 </div>
-                <div className="mt-1 text-xs text-muted-foreground">{r.s.partial} more partly, or on some plans</div>
+                <div className="mt-1 text-xs text-muted-foreground">Plus {r.s.partial} more with limits</div>
               </div>
             ))}
           </div>
@@ -162,7 +162,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
             <h2 className="text-3xl font-semibold tracking-[-0.03em]">TimeIQ and {c.name}, feature by feature</h2>
             <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1"><Check className="size-3.5 text-[#b34409]" /> Included</span>
-              <span className="inline-flex items-center gap-1"><Minus className="size-3.5 text-amber-600" /> Partly, or on some plans</span>
+              <span className="inline-flex items-center gap-1"><Minus className="size-3.5 text-amber-600" /> With limits (only part of it, or only on some plans)</span>
               <span className="inline-flex items-center gap-1"><X className="size-3.5" /> Not offered, or no mention on their site</span>
             </div>
           </div>
