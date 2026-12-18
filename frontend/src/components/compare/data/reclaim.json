@@ -129,7 +129,7 @@
    "source": "https://reclaim.ai/blog/calendly-vs-reclaim"
   },
   "teams": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Paid seats: Starter up to 10, Business up to 100, Enterprise SSO/SCIM",
    "source": "https://reclaim.ai/pricing"
   },
@@ -157,6 +157,31 @@
    "mark": "no",
    "note": "No mention found of interface languages beyond English",
    "source": "https://reclaim.ai/pricing"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.reclaim.ai/llms.txt"
+  },
+  "shareTimes": {
+   "mark": "partial",
+   "note": "Copy times as plain text, in one time zone",
+   "source": "https://help.reclaim.ai/en/articles/7920574-personalizing-and-sharing-one-off-links-and-times-from-scheduling-links"
+  },
+  "travelTime": {
+   "mark": "yes",
+   "note": "Travel time around events with an address, every plan",
+   "source": "https://help.reclaim.ai/en/articles/17125050-buffer-agent-overview-auto-schedule-travel-time-meeting-prep-and-breaks"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://reclaim.ai/pricing"
+  },
+  "pushAlerts": {
+   "mark": "no",
+   "note": "No iPhone or Android app",
+   "source": "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device"
   }
  },
  "glance": {
@@ -185,6 +210,8 @@
   "https://help.reclaim.ai/en/articles/3640324-connect-a-shared-calendar-to-reclaim",
   "https://help.reclaim.ai/en/articles/6516165-connected-calendar-overview",
   "https://help.reclaim.ai/en/articles/12304545-how-to-use-smart-meetings",
-  "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device"
+  "https://help.reclaim.ai/en/articles/6916961-how-to-use-reclaim-on-your-mobile-device",
+  "https://help.reclaim.ai/en/articles/7920574-personalizing-and-sharing-one-off-links-and-times-from-scheduling-links",
+  "https://help.reclaim.ai/en/articles/17125050-buffer-agent-overview-auto-schedule-travel-time-meeting-prep-and-breaks"
  ]
 }

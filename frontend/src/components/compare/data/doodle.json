@@ -1,6 +1,6 @@
 {
  "name": "Doodle",
- "pricing": "Pro is $17/month billed monthly or $132/year billed annually (one license); Team is $21/user/month monthly or $16/user/month billed annually (minimum 2 users); Enterprise is custom, starting at $15,000/year.",
+ "pricing": "Pro is $17/month billed monthly or $132/year billed annually (one license); Team is $21/user/month monthly or $16/user/month billed annually (minimum 2 users); Enterprise is custom, starting at $11,000/year.",
  "pricingUrl": "https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost",
  "marks": {
   "bookingLink": {
@@ -14,12 +14,12 @@
    "source": "https://doodle.com/en/premium/"
   },
   "buffers": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Buffer between bookings; the App Store listing places buffers under Pro",
    "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
   },
   "limits": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Min notice and max bookings/day; daily limits listed under Pro in app",
    "source": "https://help.doodle.com/en/articles/9457322-how-do-i-create-a-booking-page"
   },
@@ -129,7 +129,7 @@
    "source": "https://doodle.com/en/product-overview/"
   },
   "teams": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Team plan: admin console, roles, co-hosting",
    "source": "https://doodle.com/en/premium/"
   },
@@ -140,8 +140,8 @@
   },
   "publicPrices": {
    "mark": "yes",
-   "note": "Enterprise is custom (from $15,000/yr)",
-   "source": "https://help.doodle.com/en/articles/9457366-how-much-does-doodle-cost"
+   "note": "Enterprise is custom (from $11,000/yr)",
+   "source": "https://doodle.com/en/premium/"
   },
   "iosApp": {
    "mark": "yes",
@@ -157,6 +157,31 @@
    "mark": "yes",
    "note": "5: English, German, French, Spanish, Italian",
    "source": "https://doodle.com/en/website-imprint/"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.doodle.com/sitemap.xml"
+  },
+  "shareTimes": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.doodle.com/en/articles/9979483-introduction-to-1-1"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Buffers around its own bookings only",
+   "source": "https://help.doodle.com/en/articles/9457375-how-to-use-booking-intervals-and-buffer-times-with-booking-page"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.doodle.com/en/articles/9457293-general-terms-and-conditions"
+  },
+  "pushAlerts": {
+   "mark": "no",
+   "note": "",
+   "source": "https://apps.apple.com/us/app/id6759348057"
   }
  },
  "glance": {
@@ -180,6 +205,12 @@
   "https://doodle.com/en/product-overview/",
   "https://doodle.com/en/scheduling-app/",
   "https://doodle.com/en/website-imprint/",
-  "https://apps.apple.com/us/app/doodle-scheduling-polls/id6759348057"
+  "https://apps.apple.com/us/app/doodle-scheduling-polls/id6759348057",
+  "https://help.doodle.com/sitemap.xml",
+  "https://help.doodle.com/en/articles/9979483-introduction-to-1-1",
+  "https://help.doodle.com/en/articles/9457375-how-to-use-booking-intervals-and-buffer-times-with-booking-page",
+  "https://help.doodle.com/en/articles/9457293-general-terms-and-conditions",
+  "https://apps.apple.com/us/app/id6759348057",
+  "https://help.doodle.com/en/articles/13038481-team-plan-benefits-and-pricing-options"
  ]
 }

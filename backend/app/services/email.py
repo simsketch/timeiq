@@ -948,6 +948,53 @@ def send_welcome(user: User) -> None:
     )
 
 
+def render_connect_nudge(user: User) -> str:
+    first = (user.name or "").split(" ")[0] or "there"
+    site = _site()
+    body = (
+        t.h1(f"One step left, {first}.")
+        + t.p("Your booking link is live, but TimeIQ can't see your calendar yet, so it can't tell when you're busy. Connect Google, Outlook or an iCloud link and people only book times you're truly free.")
+        + t.buttons(t.button("Connect your calendar", f"{site}/calendars"))
+        + t.p("It's read-only and takes a minute. Reply to this email if anything gets in the way and I'll help.")
+        + t.signoff(MAKER_NAME, MAKER_ROLE)
+    )
+    return t.layout("welcome", "Connect your calendar so people only book when you're free", body)
+
+
+async def send_connect_nudges(now: datetime | None = None) -> dict[str, int]:
+    """Hourly: accounts that signed up 24 to 25 hours ago and still have no calendar get one nudge.
+    The one-hour window means each account is picked once; the idempotency key covers retries."""
+    from sqlalchemy import exists, select
+
+    from app.database import async_session
+    from app.models.calendar_source import CalendarSource
+
+    now = now or datetime.now(timezone.utc)
+    async with async_session() as db:
+        users = (await db.execute(
+            select(User).where(
+                User.created_at > now - timedelta(hours=25),
+                User.created_at <= now - timedelta(hours=24),
+                User.email.is_not(None),
+                ~exists().where(CalendarSource.user_id == User.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))),
+            )
+        )).scalars().all()
+    _init_resend()
+    for user in users:
+        await _send_durable(
+            {
+                "from": f"{MAKER_NAME} at TimeIQ <bookings@timeiq.app>",
+                "to": [user.email],
+                "reply_to": MAKER_EMAIL,
+                "subject": "Connect your calendar to finish setting up TimeIQ",
+                "html": render_connect_nudge(user),
+            },
+            "connect-nudge",
+            f"connect-nudge/{user.id}",
+        )
+    return {"sent": len(users)}
+
+
 def render_free_meetings(user: User, left: int, free: int) -> str:
     site = _site()
     if left:

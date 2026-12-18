@@ -9,7 +9,7 @@
    "source": "https://acuityscheduling.com/features"
   },
   "eventTypes": {
-   "mark": "no",
+   "mark": "partial",
    "note": "No free plan; custom appointment types on all paid plans",
    "source": "https://acuityscheduling.com/signup.php"
   },
@@ -44,7 +44,7 @@
    "source": "https://acuityscheduling.com/features/online-booking"
   },
   "whiteLabel": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Removing \"Powered by\" branding needs Premium ($55/mo annual)",
    "source": "https://acuityscheduling.com/signup.php"
   },
@@ -129,7 +129,7 @@
    "source": "https://acuityscheduling.com/features"
   },
   "teams": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Staff calendars: up to 6 on Standard, 36 on Premium",
    "source": "https://acuityscheduling.com/signup.php"
   },
@@ -157,6 +157,31 @@
    "mark": "yes",
    "note": "Scheduling page in 12 languages (help FAQ; older article lists 6)",
    "source": "https://help.acuityscheduling.com/hc/articles/16676930385933"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.acuityscheduling.com/hc/en-us/articles/16676923391757-Importing-appointments-and-clients-to-Acuity-Scheduling"
+  },
+  "shareTimes": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.acuityscheduling.com/hc/en-us/articles/16676921819917-Share-your-scheduling-page-with-clients"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Padding around its own appointments, described as for travel",
+   "source": "https://help.acuityscheduling.com/hc/en-us/articles/16676926857101-Adding-padding-between-appointments"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://acuityscheduling.com/signup.php"
+  },
+  "pushAlerts": {
+   "mark": "yes",
+   "note": "Admin app: new, rescheduled and canceled bookings",
+   "source": "https://help.acuityscheduling.com/hc/en-us/articles/16676868721165-Using-the-Acuity-Scheduling-Admin-mobile-app"
   }
  },
  "glance": {
@@ -183,6 +208,10 @@
   "https://help.acuityscheduling.com/hc/articles/16676930385933",
   "https://help.acuityscheduling.com/hc/articles/16676948508685",
   "https://apps.apple.com/us/app/-/id1179146771",
-  "https://play.google.com/store/apps/details?id=com.acuityscheduling.app.android"
+  "https://play.google.com/store/apps/details?id=com.acuityscheduling.app.android",
+  "https://help.acuityscheduling.com/hc/en-us/articles/16676923391757-Importing-appointments-and-clients-to-Acuity-Scheduling",
+  "https://help.acuityscheduling.com/hc/en-us/articles/16676921819917-Share-your-scheduling-page-with-clients",
+  "https://help.acuityscheduling.com/hc/en-us/articles/16676926857101-Adding-padding-between-appointments",
+  "https://help.acuityscheduling.com/hc/en-us/articles/16676868721165-Using-the-Acuity-Scheduling-Admin-mobile-app"
  ]
 }

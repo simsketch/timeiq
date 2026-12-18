@@ -39,7 +39,7 @@
    "source": "https://savvycal.com/pricing"
   },
   "embed": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Inline, popup or button embeds (paid plans)",
    "source": "https://docs.savvycal.com/embedding-links-on-your-website"
   },
@@ -119,7 +119,7 @@
    "source": "https://docs.savvycal.com/scheduling-group-meetings-with-polls"
   },
   "roundRobin": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Round robin with priorities or even rotation (paid plans)",
    "source": "https://docs.savvycal.com/round-robin-scheduling-links"
   },
@@ -157,6 +157,31 @@
    "mark": "partial",
    "note": "Booking pages in English, French, Dutch; app and emails in English only",
    "source": "https://docs.savvycal.com/what-schedulers-see-on-your-booking-page"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://docs.savvycal.com/llms-full.txt"
+  },
+  "shareTimes": {
+   "mark": "partial",
+   "note": "Copy picked times as text, one time zone; paid plans",
+   "source": "https://docs.savvycal.com/proposing-times"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Buffers around its own bookings only",
+   "source": "https://docs.savvycal.com/add-buffer-time-between-meetings"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://savvycal.com/features"
+  },
+  "pushAlerts": {
+   "mark": "no",
+   "note": "No mobile app",
+   "source": "https://docs.savvycal.com/llms-full.txt"
   }
  },
  "glance": {
@@ -195,6 +220,8 @@
   "https://docs.savvycal.com/managing-your-subscription",
   "https://docs.savvycal.com/what-schedulers-see-on-your-booking-page",
   "https://apps.apple.com/us/search?term=savvycal",
-  "https://play.google.com/store/search?q=savvycal&c=apps"
+  "https://play.google.com/store/search?q=savvycal&c=apps",
+  "https://docs.savvycal.com/proposing-times",
+  "https://docs.savvycal.com/add-buffer-time-between-meetings"
  ]
 }

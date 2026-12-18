@@ -77,7 +77,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
     { q: `Does TimeIQ work with the calendars I use with ${c.name}?`, a: `TimeIQ checks ${US_GLANCE.calendars}. ${c.name}: ${c.glance.calendars}.` },
     {
       q: "Is TimeIQ a good fit for teams?",
-      a: `TimeIQ is built for one person's schedule, so it has no round robin, routing forms or shared team admin. ${c.fit}`,
+      a: `TimeIQ is built around one person's schedule. It finds times with groups and runs meeting polls, and it has no round robin, routing forms or shared team admin. ${c.fit}`,
     },
   ];
   const jsonLd = [

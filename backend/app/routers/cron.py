@@ -101,6 +101,8 @@ async def cron_weekly_summary(authorization: str = Header(..., description="Bear
 
 @router.get("/api/cron/push-tips")
 async def cron_push_tips(authorization: str = Header(..., description="Bearer <CRON_SECRET>")):
-    """Opt-in feature tips for free and trial accounts. Hourly."""
+    """Opt-in feature tips for free and trial accounts, and the day-one connect-your-calendar email. Hourly."""
+    from app.services.email import send_connect_nudges
+
     _require_cron_secret(authorization)
-    return {"status": "ok", "results": await push_tips.send_push_tips()}
+    return {"status": "ok", "results": await push_tips.send_push_tips(), "connect_nudges": await send_connect_nudges()}

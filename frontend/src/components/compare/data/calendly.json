@@ -157,6 +157,31 @@
    "mark": "yes",
    "note": "Booking pages in 8 languages (English + 7); AI features English only",
    "source": "https://calendly.com/help/how-to-change-your-event-type-language"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://calendly.com/help/how-to-schedule-with-callie"
+  },
+  "shareTimes": {
+   "mark": "partial",
+   "note": "Copy picked times as text, in one time zone",
+   "source": "https://calendly.com/help/how-to-offer-time-slots-in-an-email"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Buffers around its own bookings, described as for travel",
+   "source": "https://calendly.com/help/how-to-use-buffers"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://github.com/calendly"
+  },
+  "pushAlerts": {
+   "mark": "yes",
+   "note": "New, rescheduled and canceled meetings",
+   "source": "https://calendly.com/help/how-to-view-and-manage-notifications-in-the-calendly-mobile-app"
   }
  },
  "glance": {
@@ -183,6 +208,10 @@
   "https://calendly.com/help/calendly-zoom",
   "https://calendly.com/help/how-to-change-your-event-type-language",
   "https://calendly.com/help/calendly-mobile-app-overview",
-  "https://apps.apple.com/us/app/calendly-scheduling-companion/id1451094657"
+  "https://apps.apple.com/us/app/calendly-scheduling-companion/id1451094657",
+  "https://calendly.com/help/how-to-schedule-with-callie",
+  "https://calendly.com/help/how-to-offer-time-slots-in-an-email",
+  "https://github.com/calendly",
+  "https://calendly.com/help/how-to-view-and-manage-notifications-in-the-calendly-mobile-app"
  ]
 }

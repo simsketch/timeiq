@@ -157,6 +157,31 @@
    "mark": "yes",
    "note": "6 interface languages; booking links in 8",
    "source": "https://docs.onecal.io/docs/booking-links/language-preference"
+  },
+  "emailImport": {
+   "mark": "no",
+   "note": "",
+   "source": "https://docs.onecal.io/docs/ai-assistant"
+  },
+  "shareTimes": {
+   "mark": "partial",
+   "note": "Copy picked times as text; your time zone",
+   "source": "https://docs.onecal.io/docs/booking-links/copy-availability"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Buffers around its own bookings, described as for travel",
+   "source": "https://docs.onecal.io/docs/booking-links/event-buffers"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://github.com/OneCal"
+  },
+  "pushAlerts": {
+   "mark": "yes",
+   "note": "Booking alerts in its apps, off by default",
+   "source": "https://docs.onecal.io/docs/mobile-apps"
   }
  },
  "glance": {
@@ -183,6 +208,11 @@
   "https://docs.onecal.io/docs/booking-links/language-preference",
   "https://docs.onecal.io/docs/help/ics-calendars",
   "https://docs.onecal.io/docs/calendar-view/public-calendar-feeds",
-  "https://apps.apple.com/us/app/onecal-unified-calendar/id6759604806"
+  "https://apps.apple.com/us/app/onecal-unified-calendar/id6759604806",
+  "https://docs.onecal.io/docs/ai-assistant",
+  "https://docs.onecal.io/docs/booking-links/copy-availability",
+  "https://docs.onecal.io/docs/booking-links/event-buffers",
+  "https://github.com/OneCal",
+  "https://docs.onecal.io/docs/mobile-apps"
  ]
 }

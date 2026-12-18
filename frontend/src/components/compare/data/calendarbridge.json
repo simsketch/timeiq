@@ -129,7 +129,7 @@
    "source": "https://calendarbridge.com/scheduling-pages-for-people-with-multiple-calendars/"
   },
   "teams": {
-   "mark": "yes",
+   "mark": "partial",
    "note": "Group plans with admin portal and managed users/syncs",
    "source": "https://calendarbridge.com/pricing-group/"
   },
@@ -157,6 +157,31 @@
    "mark": "yes",
    "note": "App: 19 languages; website in 13",
    "source": "https://help.calendarbridge.com/announcements/mobile-app-biggest-update/"
+  },
+  "emailImport": {
+   "mark": "yes",
+   "note": "Email images or PDFs to its AI assistant",
+   "source": "https://calendarbridge.com/blog/how-to-import-flyers-pictures-events-to-your-calendar-with-ai/"
+  },
+  "shareTimes": {
+   "mark": "partial",
+   "note": "AI assistant emails proposed times; one time zone",
+   "source": "https://help.calendarbridge.com/help/ai-assistant.html"
+  },
+  "travelTime": {
+   "mark": "partial",
+   "note": "Buffers around its own bookings only",
+   "source": "https://help.calendarbridge.com/help/schedulers.html"
+  },
+  "openSource": {
+   "mark": "no",
+   "note": "",
+   "source": "https://calendarbridge.com/app/"
+  },
+  "pushAlerts": {
+   "mark": "no",
+   "note": "",
+   "source": "https://help.calendarbridge.com/announcements/mobile-app-biggest-update/"
   }
  },
  "glance": {
@@ -183,6 +208,7 @@
   "https://help.calendarbridge.com/user-docs/connecting-calendar-accounts/",
   "https://help.calendarbridge.com/announcements/mobile-app-biggest-update/",
   "https://apps.apple.com/us/app/calendarbridge/id6749902669",
-  "https://play.google.com/store/apps/details?id=com.calendarbridge.m&hl=en_US"
+  "https://play.google.com/store/apps/details?id=com.calendarbridge.m&hl=en_US",
+  "https://calendarbridge.com/blog/how-to-import-flyers-pictures-events-to-your-calendar-with-ai/"
  ]
 }

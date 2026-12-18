@@ -116,6 +116,8 @@ async def test_cron_requires_secret(monkeypatch):
     monkeypatch.setattr(settings, "CRON_SECRET", "cron-test")
     send = AsyncMock(return_value={"sent": 0})
     monkeypatch.setattr(push_tips, "send_push_tips", send)
+    from app.services import email as email_service
+    monkeypatch.setattr(email_service, "send_connect_nudges", AsyncMock(return_value={"sent": 0}))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         assert (await client.get("/api/cron/push-tips", headers={"Authorization": "Bearer wrong"})).status_code == 401
         send.assert_not_awaited()
@@ -170,3 +172,27 @@ async def test_opt_in_via_me_then_cron_sends_once_per_day(env, monkeypatch):
         await db.commit()
     await run(noon + timedelta(days=3))
     assert len([s for s in sent if s[0] == free.id]) == 3
+
+
+@local_db
+async def test_connect_nudge_goes_once_to_accounts_without_a_calendar(env):
+    from sqlalchemy import update
+
+    from app.models.calendar_source import CalendarSource
+    from app.services.email import send_connect_nudges
+
+    now = datetime.now(timezone.utc)
+    bare, connected, fresh = env.users
+    async with async_session() as db:
+        await db.execute(update(User).where(User.id.in_([bare.id, connected.id])).values(created_at=now - timedelta(hours=24, minutes=30)))
+        await db.execute(update(User).where(User.id == fresh.id).values(created_at=now - timedelta(hours=2)))
+        db.add(CalendarSource(user_id=connected.id, name="Work", type="google"))
+        await db.commit()
+    await send_connect_nudges(now)
+    sent_to = [m["to"][0] for m in env.mail]
+    assert sent_to.count(bare.email) == 1
+    assert connected.email not in sent_to and fresh.email not in sent_to
+    # An hour later the same account is outside the window, so it never gets a second one.
+    env.mail.clear()
+    await send_connect_nudges(now + timedelta(hours=1))
+    assert bare.email not in [m["to"][0] for m in env.mail]
