@@ -1,13 +1,13 @@
 import { useColorScheme } from "react-native";
 
 const light = {
-  bg: "#f4f5f6",
+  // Block week (the website's palette): grey base, white blocks, ink text and actions, one tangerine accent.
+  bg: "#f4f5f7",
   card: "#ffffff",
-  text: "#141414",
+  text: "#111318",
   muted: "#62656b",
-  border: "#e4e5e7",
-  // Brand kit: graphite actions, one tangerine accent (brand/README.md).
-  primary: "#141414",
+  border: "#e5e7eb",
+  primary: "#111318",
   primaryText: "#ffffff",
   brand: "#f2690d",
   danger: "#dc2626",

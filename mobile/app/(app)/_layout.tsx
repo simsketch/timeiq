@@ -48,15 +48,25 @@ export default function AppLayout() {
     resetShareIntent();
   }, [hasShareIntent, shareIntent, resetShareIntent, router]);
 
+  // Held like a book, the bottom bar would sit across both halves; a side rail keeps it off the fold.
+  const rail = !!fold?.x;
   return (
     <Tabs
-      screenOptions={({ route }) => ({
-        tabBarActiveTintColor: t.primary,
+      // The root stack already pads by the side insets (an iPhone Duo's status bar sits on one side), so don't pad twice.
+      safeAreaInsets={{ left: 0, right: 0 }}
+      screenOptions={() => ({
+        tabBarActiveTintColor: t.text,
         tabBarInactiveTintColor: t.muted,
-        // Unfolded Duo: an icon rail on the right instead of a bottom bar.
-        tabBarPosition: fold ? "right" : "bottom",
-        tabBarShowLabel: !fold,
-        tabBarStyle: { backgroundColor: t.card, borderTopColor: t.border, ...(fold && { borderLeftColor: t.border }) },
+        tabBarPosition: rail ? "right" : "bottom",
+        tabBarVariant: rail ? "material" : "uikit",
+        tabBarLabelPosition: "below-icon",
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        // The page's grey, so the bar runs on under the Duo's side status bar without a seam.
+        tabBarStyle: {
+          backgroundColor: t.bg,
+          borderTopColor: t.border,
+          ...(rail && { borderLeftColor: t.border, paddingHorizontal: 8 }),
+        },
         headerStyle: { backgroundColor: t.bg },
         headerTitleStyle: { color: t.text },
         headerShadowVisible: false,
