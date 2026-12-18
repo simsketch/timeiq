@@ -68,11 +68,11 @@ function BookingCard({
   return (
     <Card>
       <CardContent className="py-4">
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
               <h3 className="font-semibold">{booking.title ? `${booking.title} · ${booking.visitor_name}` : booking.visitor_name}</h3>
-              {booking.series_id && <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
+              {booking.series_id && <span className="rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
             </div>
             <p className="text-sm text-muted-foreground mb-1">
               {booking.visitor_email}
@@ -295,7 +295,7 @@ export default function BookingsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">
             {t("subtitle")}
           </p>
@@ -372,7 +372,7 @@ export default function BookingsPage() {
           {selectedSynced && (
             <Card>
               <CardContent className="flex items-start justify-between gap-4 py-4">
-                <div>
+                <div className="min-w-0 break-words">
                   <p className="font-semibold">{selectedSynced.title || t("busy")}</p>
                   <p className="text-sm text-muted-foreground">
                     {selectedSynced.is_all_day

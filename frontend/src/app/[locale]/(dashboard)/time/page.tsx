@@ -511,7 +511,7 @@ export default function TimePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">
             {t("subtitle")}
           </p>
@@ -588,7 +588,7 @@ export default function TimePage() {
                           className={cn(
                             "font-semibold px-1 py-2 text-center w-[6.25rem]",
                             weekend && "text-muted-foreground/60",
-                            isToday(d) && "text-primary"
+                            isToday(d) && "text-[var(--bw-ink)] font-extrabold"
                           )}
                         >
                           <div>{d.toLocaleDateString(locale, { weekday: "long" })}</div>
@@ -700,7 +700,7 @@ export default function TimePage() {
                         {target > 0 && (
                           <span className="h-1.5 w-28 rounded-full bg-foreground/[0.08] overflow-hidden" aria-hidden>
                             <span
-                              className="block h-full rounded-full bg-[linear-gradient(90deg,hsl(var(--aurora-5)),hsl(var(--aurora-1)),hsl(var(--aurora-4)))]"
+                              className="block h-full rounded-full bg-[var(--bw-ink)]"
                               style={{ width: `${Math.min(100, (weekTotal / target) * 100)}%` }}
                             />
                           </span>
@@ -952,7 +952,7 @@ function HourCell({
       }}
       className={cn(
         "h-9 w-full rounded-md border bg-background text-center tabular-nums outline-none transition",
-        "focus:ring-2 focus:ring-primary/40 focus:border-primary",
+        "focus:ring-2 focus:ring-[var(--bw-ink)] focus:border-transparent",
         weekend && !value && "bg-[repeating-linear-gradient(135deg,transparent,transparent_4px,hsl(var(--muted))_4px,hsl(var(--muted))_5px)]",
         saving && "opacity-50"
       )}

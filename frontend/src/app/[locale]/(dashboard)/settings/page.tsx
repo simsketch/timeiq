@@ -188,7 +188,7 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
         <p className="text-muted-foreground mt-2">
           {t("subtitle")}
         </p>
@@ -246,7 +246,7 @@ export default function SettingsPage() {
         </Card>
 
         {settings.invoicing_enabled && (
-        <div className="space-y-2 max-w-xs">
+        <div className="space-y-2 rounded-[var(--bw-r-card)] bg-[var(--bw-base)] p-5">
           <Label htmlFor="weekly_hours_target">{t("weeklyTarget")}</Label>
           <Input
             id="weekly_hours_target"
@@ -260,8 +260,8 @@ export default function SettingsPage() {
         </div>
         )}
 
-        <div className="flex items-center justify-between gap-4 max-w-md">
-          <div className="space-y-1">
+        <div className="flex items-center justify-between gap-4 rounded-[var(--bw-r-card)] bg-[var(--bw-base)] p-5">
+          <div className="min-w-0 space-y-1">
             <Label htmlFor="weekly_summary_enabled">{t("weekEmail")}</Label>
             <p className="text-xs text-muted-foreground">{t("weekEmailHelp")}</p>
           </div>
@@ -297,7 +297,7 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="text-sm space-y-1">
+              <div className="min-w-0 text-sm space-y-1">
                 <p>
                   <span className="text-muted-foreground">{t("plan.label")}</span>{" "}
                   <span className="font-medium">
@@ -366,7 +366,7 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/30">
+      <Card className="[&]:shadow-[inset_0_0_0_1.5px_#fca5a5,inset_0_-3px_0_#fca5a5]">
         <CardHeader>
           <CardTitle className="text-destructive">{t("deleteTitle")}</CardTitle>
         </CardHeader>

@@ -73,7 +73,7 @@ export function BookingBrandingCard({ username, initialLogo, initialWhiteLabel }
       <CardContent className="space-y-5">
         <p className="text-sm text-muted-foreground">{t("body")}</p>
         {logo && (
-          <div className="flex items-center gap-4 rounded-lg border bg-white p-4">
+          <div className="flex flex-wrap items-center gap-4 rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-4">
             {/* Uploaded logos are bounded, validated PNG data URLs. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={logo} alt={t("logoAlt")} className="max-h-20 max-w-60 object-contain" />
@@ -82,7 +82,7 @@ export function BookingBrandingCard({ username, initialLogo, initialWhiteLabel }
         )}
         <label className="block space-y-2 text-sm font-medium">
           {t("upload")}
-          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} className="block w-full text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-2" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
+          <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} className="block w-full text-sm file:mr-3 file:rounded-[var(--bw-r-chip)] file:border-0 file:bg-[var(--bw-base)] file:px-3 file:py-2" onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
           <span className="block text-xs font-normal text-muted-foreground">{t("uploadHelp")}</span>
         </label>
         <label className="flex items-center justify-between gap-4 text-sm">

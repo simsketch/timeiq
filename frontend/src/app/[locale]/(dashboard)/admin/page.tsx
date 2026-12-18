@@ -77,7 +77,7 @@ export default function AdminPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Owner dashboard</p>
-          <h1 className="mt-2 text-4xl font-display">Admin</h1>
+          <h1 className="mt-2 text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">Admin</h1>
           <p className="mt-2 text-sm text-muted-foreground">Application analytics · only available to simsketch@gmail.com</p>
         </div>
         <Button variant="outline" disabled={loading} onClick={() => setRefresh((n) => n + 1)}>Refresh</Button>
@@ -87,17 +87,17 @@ export default function AdminPage() {
       {data && <>
         <p className="text-xs text-muted-foreground">Updated {new Date(data.generated_at).toLocaleString()}. Counts include your account. These are registered users, not website visitors.</p>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {cards.map(([label, value]) => <div key={label} className="rounded-2xl border bg-background/70 p-5">
+          {cards.map(([label, value]) => <div key={label} className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
             <p className="text-sm text-muted-foreground">{label}</p>
             <p className="mt-3 text-3xl font-semibold tabular-nums">{value.toLocaleString()}</p>
           </div>)}
         </div>
-        <section className="rounded-2xl border bg-background/70 p-5">
+        <section className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
           <h2 className="text-lg font-semibold">Sign-ups over the last 30 days</h2>
           <p className="mt-1 text-sm text-muted-foreground">Daily totals in UTC. Hover or focus on a day for its count.</p>
           <div className="mt-6 flex h-32 items-end gap-1" aria-label="Daily sign-ups">
-            {data.signups.map((day) => <div key={day.date} tabIndex={0} title={`${day.date}: ${day.count} sign-ups`} aria-label={`${day.date}: ${day.count} sign-ups`} className="flex h-full min-w-0 flex-1 items-end rounded-sm focus-visible:outline-2 focus-visible:outline-primary">
-              <div className={day.count ? "w-full rounded-t bg-primary" : "w-full rounded-t bg-muted-foreground/20"} style={{ height: `${Math.max(3, day.count / peak * 100)}%` }} />
+            {data.signups.map((day) => <div key={day.date} tabIndex={0} title={`${day.date}: ${day.count} sign-ups`} aria-label={`${day.date}: ${day.count} sign-ups`} className="flex h-full min-w-0 flex-1 items-end rounded-sm focus-visible:outline-2 focus-visible:outline-[var(--bw-ink)]">
+              <div className={day.count ? "w-full rounded-t bg-[var(--bw-ink)]" : "w-full rounded-t bg-muted-foreground/20"} style={{ height: `${Math.max(3, day.count / peak * 100)}%` }} />
             </div>)}
           </div>
           <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>{data.signups[0]?.date}</span><span>{data.signups.at(-1)?.date}</span></div>
@@ -106,12 +106,12 @@ export default function AdminPage() {
         <section>
           <h2 className="mb-4 text-lg font-semibold">Product activity</h2>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.entries(data.activity).map(([key, value]) => <div key={key} className="flex items-center justify-between gap-4 rounded-xl border bg-background/70 p-4">
+            {Object.entries(data.activity).map(([key, value]) => <div key={key} className="flex items-center justify-between gap-4 rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-4">
               <dt className="text-sm text-muted-foreground">{activityLabels[key] ?? key}</dt><dd className="text-xl font-semibold tabular-nums">{value}</dd>
             </div>)}
           </dl>
         </section>
-        <section className="rounded-2xl border bg-background/70 p-5">
+        <section className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
           <h2 className="text-lg font-semibold">Latest registered users</h2>
           <p className="mt-1 text-sm text-muted-foreground">Most recent 50 accounts. Own meeting types leave out the two every account starts with; availability days count only once someone saves their hours.</p>
           <div className="mt-4 overflow-x-auto">
@@ -127,7 +127,7 @@ export default function AdminPage() {
           </div>
         </section>
         <AdminChatLog />
-        <section className="rounded-2xl border bg-background/70 p-5">
+        <section className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
           <h2 className="text-lg font-semibold">Sign-ups by first ad source · all time</h2>
           <div className="mt-4 overflow-x-auto"><table className="w-full text-left text-sm">
             <thead><tr className="border-b text-muted-foreground">{["Source", "Campaign", "Ad", "Users"].map((label) => <th key={label} scope="col" className="p-3 font-medium">{label}</th>)}</tr></thead>

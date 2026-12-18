@@ -39,7 +39,7 @@ export function AdminChatLog() {
     return () => { cancelled = true; };
   }, [refresh, getToken]);
   return (
-    <section className="rounded-2xl border bg-background/70 p-5">
+    <section className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Ask TimeIQ chats</h2>

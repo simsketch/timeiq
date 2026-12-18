@@ -81,8 +81,8 @@ export function BookingScenePicker({ username, initial }: { username: string; in
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => choose(choice)}
-                  className={`block w-full overflow-hidden rounded-xl border text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    isSelected ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-foreground/30"
+                  className={`block w-full overflow-hidden rounded-[var(--bw-r-block)] text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bw-ink)] ${
+                    isSelected ? "shadow-[inset_0_0_0_2px_var(--bw-ink)]" : "shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
                   }`}
                 >
                   <span className="relative block aspect-[4/5] bg-muted">
@@ -110,7 +110,7 @@ export function BookingScenePicker({ username, initial }: { username: string; in
                       </span>
                     )}
                     {isSelected && (
-                      <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <span className="absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full bg-[var(--bw-ink)] text-white">
                         <Check className="h-3.5 w-3.5" />
                       </span>
                     )}
@@ -128,7 +128,7 @@ export function BookingScenePicker({ username, initial }: { username: string; in
                   href={pageUrl(choice)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-background/85 px-2 py-1 text-xs font-medium opacity-0 shadow-sm backdrop-blur transition group-hover:opacity-100 focus-visible:opacity-100"
+                  className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-[var(--bw-r-chip)] bg-white px-2 py-1 text-xs font-medium opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
                 >
                   {t("look.previewShort")} <ExternalLink className="h-3 w-3" />
                 </a>

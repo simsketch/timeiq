@@ -79,7 +79,7 @@ export function useCalendarView(key: string): [CalendarView, (v: CalendarView) =
 export function ViewToggle({ view, onChange }: { view: CalendarView; onChange: (v: CalendarView) => void }) {
   const t = useTranslations("calendars.grid");
   return (
-    <div className="inline-flex rounded-lg border p-0.5" role="group" aria-label={t("view")}>
+    <div className="inline-flex rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-0.5" role="group" aria-label={t("view")}>
       {(["calendar", "list"] as const).map((v) => (
         <button
           key={v}
@@ -87,7 +87,7 @@ export function ViewToggle({ view, onChange }: { view: CalendarView; onChange: (
           onClick={() => onChange(v)}
           aria-pressed={view === v}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors",
+            "inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-sm transition-colors",
             view === v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
           )}
         >
@@ -506,8 +506,8 @@ export function WeekCalendar({
                 aria-checked={on}
                 onClick={() => toggleCalendar(c.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors",
-                  on ? "bg-background ring-foreground/15" : "text-muted-foreground line-through ring-foreground/[0.06]"
+                  "inline-flex items-center gap-2 rounded-[var(--bw-r-chip)] px-3 py-1 text-xs font-medium transition-colors",
+                  on ? "bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]" : "bg-[var(--bw-base)] text-muted-foreground line-through"
                 )}
               >
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: c.color, opacity: on ? 1 : 0.35 }} />
@@ -569,7 +569,7 @@ export function WeekCalendar({
         <span className="font-medium">{label}</span>
         {mode !== "month" && !inView.length && emptyHint && <span className="hidden text-sm text-muted-foreground sm:inline">· {emptyHint}</span>}
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-lg border p-0.5" role="group" aria-label={t("range")}>
+          <div className="inline-flex rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-0.5" role="group" aria-label={t("range")}>
             {modes.map((m) => (
               <button
                 key={m}
@@ -577,7 +577,7 @@ export function WeekCalendar({
                 onClick={() => chooseMode(m)}
                 aria-pressed={mode === m}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-sm transition-colors",
+                  "rounded-[10px] px-2.5 py-1 text-sm transition-colors",
                   mode === m ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -595,7 +595,7 @@ export function WeekCalendar({
             aria-label={t("timeZone")}
             value={viewZone}
             onChange={(e) => setStoredZone(e.target.value === baseZone ? "" : e.target.value)}
-            className="h-8 max-w-[18rem] rounded-md border bg-background px-2 text-sm"
+            className="h-8 max-w-[18rem] rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] px-2 shadow-[inset_0_0_0_1.5px_var(--bw-line)] text-sm"
           >
             {zones.map((z) => (
               <option key={z} value={z}>
@@ -623,11 +623,11 @@ export function WeekCalendar({
           onOpen={openDetail}
         />
       ) : (
-      <div ref={scroller} className={cn("w-full max-w-full overflow-auto overscroll-contain rounded-xl border", fullDay && "max-h-[min(70vh,680px)]")}>
+      <div ref={scroller} className={cn("w-full max-w-full overflow-auto overscroll-contain rounded-[var(--bw-r-card)] border border-[var(--bw-line)]", fullDay && "max-h-[min(70vh,680px)]")}>
         <div className={cn(days.length === 7 && "min-w-[720px]")}>
           <div className="sticky top-0 z-20 bg-background">
           {/* Day headers: in the week, a day opens it on its own */}
-          <div className="grid border-b bg-muted/30" style={columns}>
+          <div className="grid border-b bg-[var(--bw-base)]" style={columns}>
             <div />
             {days.map((d) => {
               const today = displayNow && isSameDay(d, displayNow);
@@ -889,8 +889,8 @@ function MonthGrid({
   const locale = useLocale();
   const cells = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
   return (
-    <div className="overflow-hidden rounded-xl border">
-      <div className="grid grid-cols-7 border-b bg-muted/30">
+    <div className="overflow-hidden rounded-[var(--bw-r-card)] border border-[var(--bw-line)]">
+      <div className="grid grid-cols-7 border-b bg-[var(--bw-base)]">
         {cells.slice(0, 7).map((d) => (
           <div key={d.toISOString()} className="py-2 text-center text-xs text-muted-foreground">
             {fmtDay(d, locale, { weekday: "short" })}

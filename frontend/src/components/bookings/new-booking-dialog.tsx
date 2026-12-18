@@ -237,7 +237,7 @@ export function NewBookingDialog({
               <Textarea id="nb-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
             </div>
             {conflict && (
-              <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
+              <p role="alert" className="rounded-[var(--bw-r-chip)] bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 {conflict}
               </p>
             )}

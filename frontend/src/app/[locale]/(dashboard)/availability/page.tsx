@@ -133,7 +133,7 @@ export default function AvailabilityPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
         <p className="text-muted-foreground mt-2">
           {t("subtitle")}
         </p>
@@ -146,7 +146,7 @@ export default function AvailabilityPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             {loadError && (
-              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 p-4 text-sm">
+              <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[var(--bw-r-chip)] bg-red-50 p-4 text-sm text-red-800">
                 <span>{loadError}</span>
                 <Button size="sm" variant="outline" onClick={() => fetchAvailability()}>{tc("retry")}</Button>
               </div>
@@ -159,7 +159,7 @@ export default function AvailabilityPage() {
               return (
                 <div
                   key={index}
-                  className="flex flex-wrap items-center gap-3 p-4 border rounded-lg"
+                  className="flex flex-wrap items-center gap-3 rounded-[var(--bw-r-block)] p-4 bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
                 >
                   <div className="w-28">
                     <Label className="font-medium">{day}</Label>

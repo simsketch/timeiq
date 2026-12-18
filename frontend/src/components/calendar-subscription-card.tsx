@@ -122,7 +122,7 @@ export function CalendarSubscriptionCard() {
         {feed ? (
           <>
             <div className="flex gap-2">
-              <Input value={feed.url} readOnly className="flex-1" />
+              <Input value={feed.url} readOnly className="min-w-0 flex-1" />
               <Button
                 type="button"
                 variant="outline"

@@ -286,7 +286,7 @@ export default function EventTypesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
         <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
       </div>
 
@@ -486,13 +486,13 @@ export default function EventTypesPage() {
         {eventTypes.map((eventType) => (
           <Card key={eventType.id}>
             <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2">
                   <div
-                    className="w-3 h-3 rounded-full ring-4 ring-white/50"
+                    className="w-3 h-3 shrink-0 rounded-full"
                     style={{ backgroundColor: eventType.color }}
                   />
-                  <CardTitle className="text-lg">{eventType.name}</CardTitle>
+                  <CardTitle className="text-lg truncate">{eventType.name}</CardTitle>
                 </div>
                 <Switch
                   checked={eventType.is_active}
@@ -506,14 +506,14 @@ export default function EventTypesPage() {
                 {eventType.price_cents != null && ` · ${bookingPrice(eventType.price_cents, eventType.currency, locale)}`}
               </p>
               {eventType.description && (
-                <p className="text-sm mb-4">{eventType.description}</p>
+                <p className="text-sm mb-4 break-words">{eventType.description}</p>
               )}
               {eventType.location && (
                 <p className="text-sm text-muted-foreground mb-4 truncate" title={eventType.location}>
                   {eventType.location}
                 </p>
               )}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -558,8 +558,8 @@ export default function EventTypesPage() {
       </div>
 
       {eventTypes.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">{t("empty")}</p>
+        <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center">
+          <p className="font-[family-name:var(--bw-display)] text-lg font-bold">{t("empty")}</p>
         </div>
       )}
       <ConnectCard />

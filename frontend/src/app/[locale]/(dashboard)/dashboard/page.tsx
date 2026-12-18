@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  Calendar, Clock, ArrowRight, Plus, Copy, Check,
+  ArrowRight, Plus, Copy, Check,
   CalendarDays, ExternalLink
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
@@ -19,7 +19,6 @@ import { ClockLoader } from "@/components/ui/clock-loader";
 import { OnboardingChecklist } from "@/components/dashboard/onboarding-checklist";
 import { AssistantChat } from "@/components/dashboard/assistant-chat";
 import { MoneyStats, fmtMoney } from "@/lib/invoicing";
-import { Timer, Receipt, Wallet, BadgeCheck } from "lucide-react";
 
 interface Booking {
   id: number;
@@ -215,9 +214,9 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header row */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">
             {user?.firstName ? t("greeting", { part: greeting, name: user.firstName }) : t("greetingNoName", { part: greeting })}
           </h1>
           <p className="text-muted-foreground mt-2">
@@ -238,12 +237,12 @@ export default function DashboardPage() {
 
       {/* Share link card, at the top */}
       {profile && (
-        <Card className="border-dashed">
+        <Card>
           <CardContent className="p-6">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex min-w-0 flex-[1_1_18rem] items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white">
-                  <ExternalLink className="h-5 w-5 text-gray-600" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]">
+                  <ExternalLink className="h-5 w-5 text-[var(--bw-ink)]" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-muted-foreground mb-1">
@@ -288,17 +287,13 @@ export default function DashboardPage() {
               label: t("hoursThisWeek"),
               values: [t("hours", { hours: money.hours_this_week.toFixed(1) })],
               sub: money.weekly_hours_target ? t("ofTarget", { hours: money.weekly_hours_target }) : "",
-              icon: Timer,
               href: "/time",
-              tone: "text-[hsl(var(--aurora-2))] bg-[hsl(var(--aurora-2)/0.12)]",
             },
             {
               label: t("unbilled"),
               values: amountsFor(money, "unbilled_amount", locale),
               sub: t("readyToInvoice"),
-              icon: Wallet,
               href: "/invoices",
-              tone: "text-[hsl(var(--aurora-1))] bg-[hsl(var(--aurora-1)/0.12)]",
             },
             {
               label: t("outstanding"),
@@ -309,27 +304,20 @@ export default function DashboardPage() {
                   : money.outstanding_count;
                 return t("sentInvoices", { count: n });
               })(),
-              icon: Receipt,
               href: "/invoices",
-              tone: "text-[hsl(var(--aurora-5))] bg-[hsl(var(--aurora-5)/0.12)]",
             },
             {
               label: t("paidThisMonth"),
               values: amountsFor(money, "paid_this_month", locale),
               sub: new Date().toLocaleDateString(locale, { month: "long" }),
-              icon: BadgeCheck,
               href: "/invoices",
-              tone: "text-[hsl(var(--aurora-4))] bg-[hsl(var(--aurora-4)/0.12)]",
             },
           ].map((tile) => (
             <Link key={tile.label} href={tile.href}>
-              <Card className="h-full hover:bg-muted/30 transition">
+              <Card className="h-full transition hover:bg-[var(--bw-base)]">
                 <CardContent className="p-5">
-                  <div className={`inline-flex h-9 w-9 items-center justify-center rounded-lg mb-3 ${tile.tone}`}>
-                    <tile.icon className="h-4 w-4" />
-                  </div>
                   <p className="text-sm text-muted-foreground">{tile.label}</p>
-                  <p className="text-2xl font-bold tracking-tight tabular-nums">{tile.values[0]}</p>
+                  <p className="mt-1 break-words font-[family-name:var(--bw-display)] text-3xl font-extrabold tracking-[-0.03em] tabular-nums">{tile.values[0]}</p>
                   {tile.values.slice(1).map((other) => (
                     <p key={other} className="text-base font-semibold tracking-tight tabular-nums">
                       + {other}
@@ -347,33 +335,19 @@ export default function DashboardPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10">
-                <CalendarDays className="h-6 w-6 text-blue-500" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t("upcomingBookings")}
-                </p>
-                <p className="text-3xl font-bold">{stats.upcoming_bookings}</p>
-              </div>
-            </div>
+            <p className="text-sm font-medium text-muted-foreground">
+              {t("upcomingBookings")}
+            </p>
+            <p className="mt-1 font-[family-name:var(--bw-display)] text-4xl font-extrabold tracking-[-0.03em] tabular-nums">{stats.upcoming_bookings}</p>
           </CardContent>
         </Card>
 
         <Card>
           <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500/10">
-                <Clock className="h-6 w-6 text-orange-500" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t("eventTypes")}
-                </p>
-                <p className="text-3xl font-bold">{stats.total_event_types}</p>
-              </div>
-            </div>
+            <p className="text-sm font-medium text-muted-foreground">
+              {t("eventTypes")}
+            </p>
+            <p className="mt-1 font-[family-name:var(--bw-display)] text-4xl font-extrabold tracking-[-0.03em] tabular-nums">{stats.total_event_types}</p>
           </CardContent>
         </Card>
       </div>
@@ -381,8 +355,8 @@ export default function DashboardPage() {
       {/* Upcoming meetings card */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <CardTitle>{view === "calendar" ? t("yourWeek") : t("upcomingMeetings")}</CardTitle>
               <CardDescription>{t("upcomingDescription")}</CardDescription>
             </div>
@@ -434,10 +408,7 @@ export default function DashboardPage() {
               emptyHint={t("nothingThisWeek")}
             />
           ) : upcoming.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-100 mb-4">
-                <Calendar className="h-8 w-8 text-gray-400" />
-              </div>
+            <div className="flex flex-col items-center justify-center rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-4 py-12 text-center">
               <h3 className="text-lg font-semibold mb-2">{t("noUpcoming")}</h3>
               <p className="text-sm text-muted-foreground mb-4 max-w-sm">
                 {t("noUpcomingHint")}
@@ -453,15 +424,15 @@ export default function DashboardPage() {
               {upcoming.map((item) => (
                 <div
                   key={item.key}
-                  className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
+                  className="flex items-center justify-between gap-3 py-4 first:pt-0 last:pb-0"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     {item.booking ? (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-ink)] text-sm font-semibold text-white">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-base)] text-sm font-semibold text-[var(--bw-ink)]">
                         {getInitials(item.title)}
                       </div>
                     ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-base)]">
                         <CalendarDays className="h-5 w-5 text-muted-foreground" aria-hidden />
                       </div>
                     )}
@@ -472,7 +443,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-4">
+                  <div className="text-right shrink-0">
                     <p className="text-sm font-medium">
                       {new Date(item.starts_at).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
                     </p>
@@ -491,8 +462,8 @@ export default function DashboardPage() {
       {pastBookings.length > 0 && (
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
                 <CardTitle className="text-muted-foreground">{t("pastMeetings")}</CardTitle>
                 <CardDescription>{t("pastDescription")}</CardDescription>
               </div>
@@ -509,10 +480,10 @@ export default function DashboardPage() {
               {pastBookings.map((booking) => (
                 <div
                   key={booking.id}
-                  className="flex items-center justify-between py-4 first:pt-0 last:pb-0 opacity-60"
+                  className="flex items-center justify-between gap-3 py-4 first:pt-0 last:pb-0 opacity-60"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-200 text-sm font-semibold text-gray-500">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-base)] text-sm font-semibold text-[var(--bw-muted)]">
                       {getInitials(booking.visitor_name)}
                     </div>
                     <div className="min-w-0">
@@ -522,7 +493,7 @@ export default function DashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 ml-4">
+                  <div className="text-right shrink-0">
                     <p className="text-sm font-medium">
                       {new Date(booking.starts_at).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" })}
                     </p>

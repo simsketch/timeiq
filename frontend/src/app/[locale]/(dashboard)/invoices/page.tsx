@@ -151,7 +151,7 @@ export default function InvoicesPage() {
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
@@ -254,9 +254,7 @@ export default function InvoicesPage() {
       </div>
 
       {invoices.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">{t("empty")}</CardContent>
-        </Card>
+        <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
         <div className="space-y-3">
           {invoices.map((inv) => (
@@ -267,7 +265,7 @@ export default function InvoicesPage() {
             >
               <CardContent className="py-4 flex flex-wrap items-center gap-x-6 gap-y-2">
                 <span className="font-mono font-semibold w-24">{inv.number}</span>
-                <span className="flex-1 min-w-[10rem]">{inv.client_name}</span>
+                <span className="flex-1 min-w-[10rem] break-words">{inv.client_name}</span>
                 <span className="text-sm text-muted-foreground">
                   {t("periodRange", { start: fmtDate(inv.period_start, locale), end: fmtDate(inv.period_end, locale) })}
                 </span>

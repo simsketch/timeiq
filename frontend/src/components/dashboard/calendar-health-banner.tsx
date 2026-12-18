@@ -42,7 +42,7 @@ export function CalendarHealthBanner() {
     else router.push(`/calendars?fix=${encodeURIComponent(id)}`);
   }
   return (
-    <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    <div role="alert" className="mb-6 flex items-start gap-3 rounded-[var(--bw-r-chip)] bg-red-50 px-4 py-3 text-sm text-red-800">
       <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
       <p>
         {t.rich("brokenBanner", { count: broken.length, name: broken[0].name, strong: (chunks) => <strong>{chunks}</strong> })}{" "}

@@ -31,7 +31,7 @@ export function AdminAdPerformance() {
   }, [days, refresh, getToken]);
   const money = (value: number) => new Intl.NumberFormat(undefined, { style: "currency", currency: report?.currency || "USD" }).format(value);
   return (
-    <section className="rounded-2xl border bg-background/70 p-5">
+    <section className="rounded-[var(--bw-r-block)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-lg font-semibold">Ad performance</h2><p className="mt-1 text-sm text-muted-foreground">Live results from Meta, alongside TimeIQ registrations.</p></div>
         <div className="flex items-center gap-2">

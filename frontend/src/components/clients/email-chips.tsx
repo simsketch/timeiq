@@ -60,10 +60,10 @@ export function EmailChips({
             key={email}
             title={valid ? undefined : t("invalid")}
             className={cn(
-              "inline-flex max-w-full items-center gap-1 rounded-md py-0.5 pl-2 pr-1",
+              "inline-flex max-w-full items-center gap-1 rounded-[var(--bw-r-chip)] py-0.5 pl-2 pr-1",
               valid
-                ? "bg-secondary text-secondary-foreground"
-                : "bg-destructive/10 text-destructive ring-1 ring-destructive/40"
+                ? "bg-[var(--bw-base)] text-[var(--bw-ink)]"
+                : "bg-red-50 text-red-800"
             )}
           >
             <span className="truncate">{email}</span>

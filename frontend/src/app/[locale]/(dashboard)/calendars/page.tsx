@@ -409,9 +409,9 @@ export default function CalendarsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">
             {t("subtitle")}
           </p>
@@ -433,7 +433,7 @@ export default function CalendarsPage() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>{t("addCalendar")}</CardTitle>
             <div className="flex flex-wrap justify-end gap-2">
 {googleEnabled && (
@@ -547,7 +547,7 @@ export default function CalendarsPage() {
             {selected && (
               <Card>
                 <CardContent className="flex items-start justify-between gap-4 py-4">
-                  <div>
+                  <div className="min-w-0 break-words">
                     <p className="font-semibold">{selected.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {selected.allDay
@@ -636,7 +636,7 @@ export default function CalendarsPage() {
             <Card key={calendar.id} id={`calendar-${calendar.id}`} className="scroll-mt-24">
               <CardContent className="py-4">
                 <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <button type="button" onClick={() => setColoring(coloring === calendar.id ? null : calendar.id)}
                         className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 ring-offset-2 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2"

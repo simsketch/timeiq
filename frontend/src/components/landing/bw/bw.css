@@ -1,5 +1,5 @@
 /* Block week: the marketing system. Everything is scoped under .bw so the app's own pages don't change. */
-.bw, .bw-app {
+.bw, body:has(.bw-app) {
   --bw-ground: #ffffff;
   --bw-base: #f4f5f7;
   --bw-ink: #111318;
@@ -101,7 +101,7 @@
 @keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* The signed-in app in Block week: the same tokens re-skin the shared theme, so every page follows. */
-.bw-app {
+body:has(.bw-app) {
   --background: 0 0% 100%;
   --foreground: 225 17% 8%;
   --card-foreground: 225 17% 8%;
@@ -117,42 +117,42 @@
   background: var(--bw-ground);
   font-family: var(--bw-text);
 }
-.bw-app h1, .bw-app h2, .bw-app h3, .bw-app .font-display { font-family: var(--bw-display); letter-spacing: -0.03em; }
-.bw-app h1 { font-weight: 800; }
-.bw-app .aurora-bg, .bw-app .grain, .bw-app .glass-chroma::before { display: none; }
-.bw-app .glass {
+body:has(.bw-app) h1, body:has(.bw-app) h2, body:has(.bw-app) h3, body:has(.bw-app) .font-display { font-family: var(--bw-display); letter-spacing: -0.03em; }
+body:has(.bw-app) h1 { font-weight: 800; }
+body:has(.bw-app) .aurora-bg, body:has(.bw-app) .grain, body:has(.bw-app) .glass-chroma::before { display: none; }
+body:has(.bw-app) .glass {
   background: var(--bw-ground);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 0;
   box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -4px 0 var(--bw-line);
 }
-.bw-app .glass-hover:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #d1d5db, inset 0 -4px 0 #d1d5db; }
+body:has(.bw-app) .glass-hover:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #d1d5db, inset 0 -4px 0 #d1d5db; }
 /* The sidebar is the ink panel from the homepage's night section. */
-.bw-app .aurora-bg-dark { background: var(--bw-ink); }
+body:has(.bw-app) .aurora-bg-dark { background: var(--bw-ink); }
 
 /* App controls as blocks: a darker bottom edge that presses down, Bricolage labels, no glow or shimmer. */
-.bw-app [data-variant] { font-family: var(--bw-display); font-weight: 700; letter-spacing: -0.01em; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
-.bw-app [data-variant]::before, .bw-app [data-variant]::after { content: none; }
-.bw-app [data-variant]:hover { transform: none; }
-.bw-app [data-variant]:active { transform: translateY(2px); }
-.bw-app [data-variant="default"], .bw-app [data-variant="brandInk"] { background: var(--bw-ink); color: #fff; box-shadow: inset 0 -3px 0 #000; }
-.bw-app [data-variant="default"]:hover, .bw-app [data-variant="brandInk"]:hover { background: #23262e; }
-.bw-app [data-variant="brand"], .bw-app [data-variant="aurora"] { background: var(--bw-free); color: var(--bw-ink); box-shadow: inset 0 -4px 0 var(--bw-free-edge); }
-.bw-app [data-variant="outline"], .bw-app [data-variant="glass"], .bw-app [data-variant="secondary"] { background: var(--bw-ground); color: var(--bw-ink); border: 0; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
-.bw-app [data-variant="outline"]:hover, .bw-app [data-variant="glass"]:hover, .bw-app [data-variant="secondary"]:hover { background: var(--bw-base); }
-.bw-app [data-variant="destructive"] { box-shadow: inset 0 -3px 0 #991b1b; }
-.bw-app [data-variant="ghost"]:hover { background: var(--bw-base); }
-.bw-app [data-variant]:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
-.bw-app [data-variant="ghost"]:active, .bw-app [data-variant="link"]:active { box-shadow: none; transform: none; }
-@media (prefers-reduced-motion: reduce) { .bw-app [data-variant]:active { transform: none; } }
+body:has(.bw-app) [data-variant] { font-family: var(--bw-display); font-weight: 700; letter-spacing: -0.01em; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
+body:has(.bw-app) [data-variant]::before, body:has(.bw-app) [data-variant]::after { content: none; }
+body:has(.bw-app) [data-variant]:hover { transform: none; }
+body:has(.bw-app) [data-variant]:active { transform: translateY(2px); }
+body:has(.bw-app) [data-variant="default"], body:has(.bw-app) [data-variant="brandInk"] { background: var(--bw-ink); color: #fff; box-shadow: inset 0 -3px 0 #000; }
+body:has(.bw-app) [data-variant="default"]:hover, body:has(.bw-app) [data-variant="brandInk"]:hover { background: #23262e; }
+body:has(.bw-app) [data-variant="brand"], body:has(.bw-app) [data-variant="aurora"] { background: var(--bw-free); color: var(--bw-ink); box-shadow: inset 0 -4px 0 var(--bw-free-edge); }
+body:has(.bw-app) [data-variant="outline"], body:has(.bw-app) [data-variant="glass"], body:has(.bw-app) [data-variant="secondary"] { background: var(--bw-ground); color: var(--bw-ink); border: 0; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
+body:has(.bw-app) [data-variant="outline"]:hover, body:has(.bw-app) [data-variant="glass"]:hover, body:has(.bw-app) [data-variant="secondary"]:hover { background: var(--bw-base); }
+body:has(.bw-app) [data-variant="destructive"] { box-shadow: inset 0 -3px 0 #991b1b; }
+body:has(.bw-app) [data-variant="ghost"]:hover { background: var(--bw-base); }
+body:has(.bw-app) [data-variant]:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
+body:has(.bw-app) [data-variant="ghost"]:active, body:has(.bw-app) [data-variant="link"]:active { box-shadow: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { body:has(.bw-app) [data-variant]:active { transform: none; } }
 
 /* Fields: a clear line, ink focus ring. Tabs: a grey tray with the active tab as a white block. */
-.bw-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .bw-app textarea, .bw-app button[role="combobox"] { border: 1.5px solid var(--bw-line); border-radius: var(--bw-r-chip); background: var(--bw-ground); }
-.bw-app input:focus-visible, .bw-app textarea:focus-visible, .bw-app button[role="combobox"]:focus-visible { border-color: var(--bw-ink); --tw-ring-color: transparent; box-shadow: 0 0 0 3px rgb(17 19 24 / 0.08); }
-.bw-app [role="tablist"] { background: var(--bw-base); border-radius: var(--bw-r-chip); padding: 4px; }
-.bw-app [role="tab"] { border-radius: 9px; font-weight: 600; }
-.bw-app [role="tab"][data-state="active"] { background: var(--bw-ground); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -2px 0 var(--bw-line); }
-.bw-app .glass { border-radius: var(--bw-r-card); }
+body:has(.bw-app) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), body:has(.bw-app) textarea, body:has(.bw-app) button[role="combobox"] { border: 1.5px solid var(--bw-line); border-radius: var(--bw-r-chip); background: var(--bw-ground); }
+body:has(.bw-app) input:focus-visible, body:has(.bw-app) textarea:focus-visible, body:has(.bw-app) button[role="combobox"]:focus-visible { border-color: var(--bw-ink); --tw-ring-color: transparent; box-shadow: 0 0 0 3px rgb(17 19 24 / 0.08); }
+body:has(.bw-app) [role="tablist"] { background: var(--bw-base); border-radius: var(--bw-r-chip); padding: 4px; }
+body:has(.bw-app) [role="tab"] { border-radius: 9px; font-weight: 600; }
+body:has(.bw-app) [role="tab"][data-state="active"] { background: var(--bw-ground); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -2px 0 var(--bw-line); }
+body:has(.bw-app) .glass { border-radius: var(--bw-r-card); }
 /* Switches are on/off for real things, so "on" is ink, never orange. */
-.bw-app button[role="switch"][data-state="checked"] { background: var(--bw-ink); }
+body:has(.bw-app) button[role="switch"][data-state="checked"] { background: var(--bw-ink); }

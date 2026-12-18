@@ -315,7 +315,7 @@ export function ShareAvailability() {
                   readOnly
                   value={text}
                   rows={Math.min(14, text.split("\n").length + 1)}
-                  className="w-full rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed"
+                  className="w-full rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-3 font-mono text-xs leading-relaxed"
                 />
                 <Button size="sm" onClick={copyText}>
                   {copied === "text" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}

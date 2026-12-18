@@ -151,7 +151,7 @@ export default function ClientsPage() {
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
         </div>
         <Dialog
@@ -243,11 +243,7 @@ export default function ClientsPage() {
       </div>
 
       {clients.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            {t("empty")}
-          </CardContent>
-        </Card>
+        <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {clients.map((c) => (
@@ -256,7 +252,7 @@ export default function ClientsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h3 className="font-semibold truncate">{c.name}</h3>
-                    {c.contact_name && <p className="text-sm text-muted-foreground">{c.contact_name}</p>}
+                    {c.contact_name && <p className="text-sm text-muted-foreground truncate">{c.contact_name}</p>}
                     {c.billing_email && (
                       <p className="text-sm text-muted-foreground truncate">{c.billing_email}</p>
                     )}

@@ -38,7 +38,7 @@ function Answer({ value, who }: { value: boolean | null | undefined; who: string
     );
   if (value === false)
     return (
-      <span title={t("cantMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+      <span title={t("cantMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-[var(--bw-r-chip)] bg-red-50 text-red-800">
         <X className="h-3.5 w-3.5" />
       </span>
     );
@@ -168,7 +168,7 @@ export default function MeetingPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight break-words">{m.title}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em] break-words">{m.title}</h1>
           <p className="text-muted-foreground mt-2">
             {t("summary", { minutes: m.duration_minutes, people: total + 1 })}
             {m.location ? ` · ${m.location}` : ""}
@@ -285,7 +285,7 @@ export default function MeetingPage() {
                 );
               })}
               {m.slots.length > SHOWN && (
-                <button type="button" className="text-sm font-medium text-orange-700 hover:underline" onClick={() => setShowAll(!showAll)}>
+                <button type="button" className="text-sm font-medium underline underline-offset-2" onClick={() => setShowAll(!showAll)}>
                   {showAll ? td("showFewer") : td("showAll", { count: m.slots.length })}
                 </button>
               )}

@@ -151,7 +151,7 @@ export function ApiTokensCard() {
           {apps === null ? !loadError && <p className="text-sm text-muted-foreground">{t("loadingApps")}</p> : apps.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noApps")}</p>
           ) : (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y divide-[var(--bw-line)] rounded-[var(--bw-r-chip)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]">
               {apps.map((app) => (
                 <li key={app.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
@@ -182,9 +182,9 @@ export function ApiTokensCard() {
         </form>
 
         {created && (
-          <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+          <div className="space-y-3 rounded-[var(--bw-r-card)] bg-[var(--bw-base)] p-4">
             <p className="text-sm font-medium">{t("copyNow")}</p>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <Input value={created} readOnly className="font-mono text-xs" aria-label={t("newToken")} />
               <Button type="button" variant="outline" onClick={() => copy(created, "token")} aria-label={t("copyToken")}>
                 {copied === "token" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -198,14 +198,14 @@ export function ApiTokensCard() {
                   role="tab"
                   aria-selected={client === id}
                   onClick={() => setClient(id)}
-                  className={`rounded-full px-3 py-1 ${client === id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted"}`}
+                  className={`rounded-[var(--bw-r-chip)] px-3 py-1 ${client === id ? "bg-[var(--bw-ink)] text-white" : "text-muted-foreground hover:bg-white"}`}
                 >
                   {label}
                 </button>
               ))}
             </div>
             <div className="relative">
-              <pre className="overflow-x-auto whitespace-pre rounded-md bg-muted p-3 pr-12 text-xs leading-relaxed">{setupSnippet(client, created)}</pre>
+              <pre className="overflow-x-auto whitespace-pre rounded-[var(--bw-r-chip)] bg-white p-3 pr-12 text-xs leading-relaxed">{setupSnippet(client, created)}</pre>
               <Button
                 type="button"
                 variant="ghost"
@@ -230,7 +230,7 @@ export function ApiTokensCard() {
           {tokens === null ? null : tokens.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noTokens")}</p>
           ) : (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y divide-[var(--bw-line)] rounded-[var(--bw-r-chip)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]">
               {tokens.map((token) => (
                 <li key={token.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">

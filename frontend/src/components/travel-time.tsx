@@ -47,7 +47,7 @@ export function TravelTime({ id, minutes, onSaved }: Travel) {
       <select
         value={value}
         onChange={(e) => save(Number(e.target.value))}
-        className="mt-1 block rounded-lg border bg-card px-3 py-2 text-sm font-normal"
+        className="mt-1 block rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] px-3 py-2 text-sm font-normal shadow-[inset_0_0_0_1.5px_var(--bw-line)]"
       >
         {[0, 15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{label.format(m)}</option>)}
       </select>

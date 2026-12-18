@@ -301,12 +301,12 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
   const empty = turns.length === 0;
 
   return (
-    <section aria-label={t("title")} className="rounded-2xl border bg-card shadow-sm">
+    <section aria-label={t("title")} className="rounded-[var(--bw-r-tray)] bg-[var(--bw-base)]">
       <div className={cn("px-5 sm:px-7", empty ? "pt-7 pb-2" : "pt-5")}>
         {empty ? (
           <div className="relative">
             <div className="absolute -right-2 -top-3">{historyButton}</div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">
               {firstName ? t("headingName", { name: firstName }) : t("heading")}
             </h2>
             <p className="mt-1.5 text-muted-foreground">
@@ -314,8 +314,8 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
             </p>
           </div>
         ) : (
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-muted-foreground">{t("title")}</p>
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-sm font-medium text-muted-foreground">{t("title")}</p>
             <div className="flex items-center gap-3">
               <button type="button" onClick={reset} disabled={busy} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground disabled:opacity-50">
                 <RotateCcw className="h-3.5 w-3.5" /> {t("newChat")}
@@ -331,7 +331,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
           {turns.map((turn, i) =>
             turn.role === "user" ? (
               <div key={i} className="flex justify-end">
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-foreground px-4 py-2.5 text-background">{turn.text}</p>
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-[var(--bw-r-block)] bg-[var(--bw-ink)] px-4 py-2.5 text-white [overflow-wrap:anywhere]">{turn.text}</p>
               </div>
             ) : (
               <div key={i} className="flex gap-3">
@@ -340,14 +340,14 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
                   {turn.steps && turn.steps.length > 0 && (
                     <div className="mb-2 flex flex-wrap gap-1.5">
                       {[...new Set(turn.steps.map((s) => s.tool))].map((tool) => (
-                        <span key={tool} className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        <span key={tool} className="rounded-full bg-[var(--bw-ground)] px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                           {t.has(`steps.${tool}` as Parameters<typeof t>[0]) ? t(`steps.${tool}` as Parameters<typeof t>[0]) : tool.replaceAll("_", " ")}
                         </span>
                       ))}
                     </div>
                   )}
                   {held && i === turns.length - 1 ? (
-                    <div className="rounded-xl border bg-background p-4">
+                    <div className="rounded-[var(--bw-r-block)] p-4 bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]">
                       <Reply text={turn.text} />
                       {naming.map((b) => (
                         <label key={String(b.id)} className="mt-4 block text-sm text-muted-foreground">
@@ -392,8 +392,8 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
         onSubmit={(e) => { e.preventDefault(); send(draft); }}
       >
         <div className={cn(
-          "flex items-end gap-2 rounded-2xl border bg-background px-3 py-2 transition focus-within:border-foreground/40",
-          listening && "border-[hsl(var(--brand))] ring-2 ring-[hsl(var(--brand)/0.2)]",
+          "flex items-end gap-2 rounded-[var(--bw-r-block)] px-3 py-2 transition bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--bw-ink),inset_0_-3px_0_var(--bw-ink)]",
+          listening && "shadow-[inset_0_0_0_1.5px_var(--bw-ink),inset_0_-3px_0_var(--bw-ink)]",
         )}>
           <textarea
             ref={input}
@@ -415,7 +415,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
               aria-pressed={listening}
               className={cn(
                 "mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition",
-                listening ? "bg-[hsl(var(--brand))] text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                listening ? "bg-[var(--bw-ink)] text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {listening ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-5 w-5" />}
@@ -425,7 +425,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
             type="submit"
             disabled={!draft.trim() || busy}
             aria-label={t("send")}
-            className="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition disabled:opacity-30"
+            className="mb-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--bw-ink)] text-white transition disabled:opacity-30"
           >
             <ArrowUp className="h-5 w-5" />
           </button>
@@ -438,7 +438,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
                 key={s}
                 type="button"
                 onClick={() => (s === "paste" ? (setDraft(`${t("pastePrefix")}\n`), input.current?.focus()) : send(t(`suggestions.${s}`)))}
-                className="rounded-full border px-3 py-1.5 text-sm text-muted-foreground transition hover:border-foreground/30 hover:text-foreground"
+                className="rounded-full px-3 py-1.5 text-sm text-[var(--bw-ink)] transition hover:bg-[var(--bw-line)] bg-[var(--bw-ground)] shadow-[inset_0_0_0_1.5px_var(--bw-line),inset_0_-3px_0_var(--bw-line)]"
               >
                 {t(`suggestions.${s}`)}
               </button>

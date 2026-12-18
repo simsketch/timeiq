@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
-import { Plus, UsersRound, CheckCircle2, Clock, XCircle, Mail, Copy, Check } from "lucide-react";
+import { Plus, CheckCircle2, Clock, XCircle, Mail, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -63,7 +63,7 @@ function StatusBadge({ m }: { m: MeetingSummary }) {
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800">
+    <span className="inline-flex items-center gap-1 rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2.5 py-0.5 text-xs font-medium text-[var(--bw-ink)]">
       <Clock className="h-3 w-3" /> {t("answered", { done: m.responded_count, total: m.participant_count })}
     </span>
   );
@@ -166,7 +166,7 @@ export default function MeetingsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2 max-w-xl">
             {t("subtitle")}
           </p>
@@ -177,13 +177,13 @@ export default function MeetingsPage() {
       </div>
 
       {address && (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-orange-50/60 px-4 py-3 text-sm">
-          <Mail className="h-4 w-4 shrink-0 text-orange-700" />
+        <div className="flex flex-wrap items-center gap-3 rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-4 py-3 text-sm">
+          <Mail className="h-4 w-4 shrink-0" />
           <span className="min-w-0 flex-1">
             {t.rich("ccTip", {
               address,
               b: (chunks) => <span className="font-medium">{chunks}</span>,
-              code: (chunks) => <code className="rounded bg-white/80 px-1.5 py-0.5 text-xs break-all">{chunks}</code>,
+              code: (chunks) => <code className="rounded-[var(--bw-r-chip)] bg-[var(--bw-ground)] px-1.5 py-0.5 text-xs break-all">{chunks}</code>,
             })}
           </span>
           <Button size="sm" variant="outline" onClick={copyAddress}>
@@ -198,13 +198,10 @@ export default function MeetingsPage() {
           <ClockLoader />
         </div>
       ) : meetings.length === 0 ? (
-        <Card>
+        <Card className="bg-[var(--bw-base)]">
           <CardContent className="flex flex-col items-center gap-4 py-14 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-700">
-              <UsersRound className="h-6 w-6" />
-            </div>
             <div>
-              <div className="font-semibold">{t("emptyTitle")}</div>
+              <div className="font-semibold font-[family-name:var(--bw-display)] text-lg">{t("emptyTitle")}</div>
               <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 {t("emptyBody")}
               </p>

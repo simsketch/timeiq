@@ -198,7 +198,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight font-mono">{invoice.number}</h1>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em] font-mono">{invoice.number}</h1>
           <StatusBadge status={invoice.status} />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -295,7 +295,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       </div>
 
       {isDraft && missing && missing.entry_count > 0 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="rounded-[var(--bw-r-block)] bg-amber-50 text-amber-900 p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">
             {t("missingEntries", { count: missing.entry_count, hours: parseFloat(String(missing.total_hours)) })}
           </p>
@@ -312,7 +312,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       )}
 
       {isDraft && !invoice.client_billing_email && (
-        <p className="text-sm text-amber-600">
+        <p className="text-sm text-amber-800">
           {t("noBillingEmail")}
         </p>
       )}
@@ -352,7 +352,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       )}
 
       {!isVoid && (
-        <div className="rounded-xl border p-4 flex items-center justify-between gap-4">
+        <div className="rounded-[var(--bw-r-block)] bg-[var(--bw-base)] p-4 flex items-center justify-between gap-4">
           <div>
             <Label htmlFor="weekly-toggle">{t("gridToggle")}</Label>
             <p className="text-sm text-muted-foreground">

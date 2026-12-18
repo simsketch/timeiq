@@ -91,7 +91,7 @@ export function SendDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-2 rounded-md border border-primary/30 bg-primary/5 p-3">
+        <div className="space-y-2 rounded-[12px] bg-[#f4f5f7] p-3">
           <label htmlFor="send-as" className="block text-sm font-medium">{t("sendingAs")}</label>
           <input
             id="send-as"

@@ -140,7 +140,7 @@ export function EmailSchedules({ onChange }: { onChange?: () => void }) {
         <div className="space-y-2">
           <p className="text-sm font-medium">{t("ccHeading")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-md border bg-muted/40 px-3 py-2 text-sm break-all">{inbox.agent_address}</code>
+            <code className="rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-3 py-2 text-sm break-all">{inbox.agent_address}</code>
             <Button size="sm" variant="outline" onClick={() => copy(inbox.agent_address)}>
               {copied === inbox.agent_address ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
               {copied === inbox.agent_address ? tc("copied") : tc("copy")}
@@ -171,7 +171,7 @@ export function EmailSchedules({ onChange }: { onChange?: () => void }) {
           <p className="text-sm font-medium">{t("privateHeading")}</p>
           <p className="text-sm text-muted-foreground">{t("privateHelp")}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-md border bg-muted/40 px-3 py-2 text-sm break-all">{inbox.address}</code>
+            <code className="rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-3 py-2 text-sm break-all">{inbox.address}</code>
             <Button size="sm" variant="outline" onClick={() => copy(inbox.address)}>
               {copied === inbox.address ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
               {copied === inbox.address ? tc("copied") : tc("copy")}
@@ -191,7 +191,7 @@ export function EmailSchedules({ onChange }: { onChange?: () => void }) {
           </div>
         </div>
         {!inbox.enabled && (
-          <p className="text-sm text-amber-700">{t("disabled")}</p>
+          <p className="text-sm text-amber-800">{t("disabled")}</p>
         )}
 
         {inbox.imports.length > 0 && (
