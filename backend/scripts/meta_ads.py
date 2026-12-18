@@ -12,6 +12,7 @@ Commands (run from backend/ with .venv/bin/python):
     scripts/meta_ads.py launch --budget 5 [--live]  create campaign + ad set + ads (PAUSED unless --live)
     scripts/meta_ads.py status                      list campaign/ad set/ad statuses
     scripts/meta_ads.py free                        add the free-to-start sign-up ad set + ads (PAUSED)
+    scripts/meta_ads.py blockweek                   add the Block week ad set (P, Q, R) live and pause the older ad sets
     scripts/meta_ads.py report [--days 7]           per-ad spend, clicks, CTR, CPC, purchases, cost per purchase
     scripts/meta_ads.py pause <ad_id> | resume <ad_id>
     scripts/meta_ads.py add-ad --image path --name N --headline H --body B [--live]
@@ -187,13 +188,55 @@ CREATIVES = [
     },
 ]
 
+# Block week set (2026-12-18): the redesigned site. utm_content carries the ad name, which the
+# homepage middleware maps to /lp/one-calendar or /lp/three-calendars (R has no variant: homepage).
+BW_LANDING = "https://timeiq.app/?utm_source=facebook&utm_medium=paid&utm_campaign=blockweek&utm_content={{ad.name}}"
+BW_ADSET_NAME = "Block week - connect"
+BW_DESC = "7 meetings free. No credit card."
+CREATIVES += [
+    {
+        "name": "P-one-calendar",
+        "image": CREATIVES_DIR / "ad-P-one-calendar-1080.png",
+        "headline": "Your booking link sees one calendar.",
+        "body": (
+            "On Google for work, Outlook for clients and iCloud for family? Most booking links only "
+            "check one of them. TimeIQ checks all three before anyone books a time."
+        ),
+        "description": BW_DESC,
+        "link": BW_LANDING,
+    },
+    {
+        "name": "Q-three-calendars",
+        "image": CREATIVES_DIR / "ad-Q-three-calendars-1080.png",
+        "headline": "Three calendars. One link.",
+        "body": (
+            "Connect Google, Outlook and iCloud once. Your booking link only offers the times "
+            "you're free on every one of them."
+        ),
+        "description": BW_DESC,
+        "link": BW_LANDING,
+    },
+    {
+        "name": "R-book-themselves",
+        "image": CREATIVES_DIR / "ad-R-book-themselves-1080.png",
+        "headline": "Meetings that book themselves.",
+        "body": (
+            "Share one link that only shows when you're truly free, or just tell TimeIQ who you "
+            "need to meet and it sorts out the time."
+        ),
+        "description": BW_DESC,
+        "link": BW_LANDING,
+    },
+]
+BW_SET = ("P-one-calendar", "Q-three-calendars", "R-book-themselves")
+
 # The ads launch creates; the rest stay in CREATIVES for add-ad. $5/day carries three at most.
 LAUNCH_SET = ("A-price-shock", "B-timesheet", "F-founder-ai")
 FREE_SET = ("K-free-meetings", "L-all-calendars-free", "M-cc-timeiq-free", "N-forward-schedule-free")
 FREE_ADSET_NAME = "Free to start - sign-ups"
 
 TARGETING = {
-    "geo_locations": {"countries": ["US", "CA", "GB", "AU"]},
+    "geo_locations": {"countries": ["US", "CA", "GB"]},  # AU needs a verified advertiser and payer (Meta error 3858810)
     "age_min": 25,
     "age_max": 65,  # Advantage audience forbids a lower cap
     "flexible_spec": [
@@ -329,6 +372,7 @@ def upload_image(path: Path) -> str:
 
 def create_ad(adset_id: str, spec: dict, live: bool) -> str:
     image_hash = upload_image(spec["image"])
+    link = spec.get("link", LANDING)
     creative = call(
         "POST",
         f"{ACCOUNT}/adcreatives",
@@ -338,11 +382,11 @@ def create_ad(adset_id: str, spec: dict, live: bool) -> str:
                 "page_id": PAGE,
                 "link_data": {
                     "image_hash": image_hash,
-                    "link": LANDING,
+                    "link": link,
                     "message": spec["body"],
                     "name": spec["headline"],
                     "description": spec["description"],
-                    "call_to_action": {"type": "SIGN_UP", "value": {"link": LANDING}},
+                    "call_to_action": {"type": "SIGN_UP", "value": {"link": link}},
                 },
             }
         ),
@@ -436,6 +480,37 @@ def cmd_free(_: argparse.Namespace) -> None:
     for spec in (s for s in CREATIVES if s["name"] in FREE_SET):
         print("ad      ", create_ad(adset["id"], spec, False), spec["name"])
     print("Everything is PAUSED. To switch over: resume the new ad set and pause the old one.")
+
+
+def cmd_blockweek(_: argparse.Namespace) -> None:
+    """Add the Block week ad set with its ads live, then pause every other ad set so the campaign budget moves over."""
+    require_env()
+    c = find_campaign()
+    if not c:
+        die("no campaign yet; run launch first")
+    existing = call("GET", f"{c['id']}/adsets", fields="id,name,status").get("data", [])
+    if any(a["name"] == BW_ADSET_NAME for a in existing):
+        die(f"'{BW_ADSET_NAME}' already exists; use status/pause/resume")
+    adset = call(
+        "POST",
+        f"{ACCOUNT}/adsets",
+        name=BW_ADSET_NAME,
+        campaign_id=c["id"],
+        status="PAUSED",  # switched on only once every ad is in
+        billing_event="IMPRESSIONS",
+        optimization_goal="OFFSITE_CONVERSIONS",
+        promoted_object=json.dumps({"pixel_id": PIXEL, "custom_event_type": "COMPLETE_REGISTRATION"}),
+        targeting=json.dumps(TARGETING),
+    )
+    print("ad set  ", adset["id"], BW_ADSET_NAME)
+    for spec in (s for s in CREATIVES if s["name"] in BW_SET):
+        print("ad      ", create_ad(adset["id"], spec, True), spec["name"])
+    call("POST", adset["id"], status="ACTIVE")
+    for a in existing:
+        if a["status"] == "ACTIVE":
+            call("POST", a["id"], status="PAUSED")
+            print("paused  ", a["id"], a["name"])
+    print("live    ", adset["id"])
 
 
 def cmd_status(_: argparse.Namespace) -> None:
@@ -568,6 +643,7 @@ def main() -> None:
     p = sub.add_parser("launch"); p.add_argument("--budget", type=float, default=5.0); p.add_argument("--live", action="store_true"); p.set_defaults(fn=cmd_launch)
     sub.add_parser("status").set_defaults(fn=cmd_status)
     sub.add_parser("free").set_defaults(fn=cmd_free)
+    sub.add_parser("blockweek").set_defaults(fn=cmd_blockweek)
     p = sub.add_parser("report"); p.add_argument("--days", type=int, default=7); p.set_defaults(fn=cmd_report)
     p = sub.add_parser("pause"); p.add_argument("id"); p.set_defaults(fn=lambda a: cmd_toggle(a, "PAUSED"))
     p = sub.add_parser("resume"); p.add_argument("id"); p.set_defaults(fn=lambda a: cmd_toggle(a, "ACTIVE"))

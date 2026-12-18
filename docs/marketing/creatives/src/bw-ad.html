@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- Block week ads (2026-12-18). Rendered by render.py --bw: ?ad=P|Q|R&h=1080|1920 -->
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; }
+  #ad { width: 1080px; position: relative; overflow: hidden; background: #f9f9f9; font-family: Inter, sans-serif; color: #111318; display: flex; flex-direction: column; padding: 84px 80px 76px; }
+  .brand { display: flex; align-items: center; gap: 16px; font: 800 40px/1 "Bricolage Grotesque"; letter-spacing: -0.04em; }
+  .brand img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font: 800 104px/0.93 "Bricolage Grotesque"; letter-spacing: -0.055em; margin-top: 56px; }
+  h1 span { display: block; color: #6b7280; }
+  .sub { font-size: 34px; line-height: 1.35; color: #6b7280; margin-top: 30px; max-width: 860px; }
+  #ad > :not(.tray) { position: relative; z-index: 1; }
+  .tray { position: absolute; z-index: 0; right: -10px; width: 760px; }
+  .tray img { width: 100%; display: block; -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 72%, transparent 100%); }
+  .sq .tray { top: 455px; width: 680px; right: -30px; }
+  .sq .sub { max-width: 560px; font-size: 32px; }
+  .sq .chips { display: none; }
+  .story .tray { top: 640px; width: 1040px; right: 20px; }
+  .spacer { flex: 1; }
+  .chips { display: flex; gap: 14px; align-items: center; font: 700 30px/1 "Bricolage Grotesque"; }
+  .chip { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 14px 20px; box-shadow: inset 0 0 0 2px #e5e7eb, inset 0 -4px 0 #e5e7eb; }
+  .chip img { width: 34px; height: 34px; }
+  .cta { margin-top: 30px; display: inline-flex; align-self: flex-start; background: #f2690d; color: #111318; font: 800 38px/1 "Bricolage Grotesque"; letter-spacing: -0.02em; padding: 28px 44px; border-radius: 20px; box-shadow: inset 0 -6px 0 #c8500a; }
+  .fine { margin-top: 22px; font: 600 26px/1 "Bricolage Grotesque"; color: #6b7280; }
+</style></head>
+<body>
+<div id="ad">
+  <div class="brand"><img src="../../../../brand/logo/timeiq-app-icon.svg">TimeIQ</div>
+  <h1 id="h"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="tray"><img src="clay-tray.png"></div>
+  <div class="spacer"></div>
+  <div class="chips">
+    <span class="chip"><img src="../../../../frontend/public/bw/mark-google.webp">Google</span>
+    <span class="chip"><img src="../../../../frontend/public/bw/mark-outlook.webp">Outlook</span>
+    <span class="chip"><img src="../../../../frontend/public/bw/mark-icloud.webp">iCloud</span>
+  </div>
+  <div class="cta">Connect your calendars</div>
+  <div class="fine">7 meetings free · No credit card</div>
+</div>
+<script>
+  const ADS = {
+    P: ["Your booking link", "sees one calendar.", "On Google, Outlook and iCloud? TimeIQ checks all three before anyone books a time."],
+    Q: ["Three calendars.", "One link.", "People only see the times you’re free on every calendar you have."],
+    R: ["Meetings that", "book themselves.", "Share one link, or just tell TimeIQ who you need to meet."],
+  };
+  const q = new URLSearchParams(location.search);
+  const [lead, accent, sub] = ADS[q.get("ad") || "P"];
+  document.getElementById("h").innerHTML = `${lead}<span>${accent}</span>`;
+  document.getElementById("sub").textContent = sub;
+  const ad = document.getElementById("ad"), h = +(q.get("h") || 1080);
+  ad.style.height = h + "px";
+  ad.classList.add(h > 1080 ? "story" : "sq");
+</script>
+</body></html>
