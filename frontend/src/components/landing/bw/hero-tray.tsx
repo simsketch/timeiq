@@ -102,11 +102,11 @@ export function HeroTrayPhone() {
   return (
     <div aria-hidden className="bw-feather relative mx-auto w-full max-w-[460px] lg:hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative render below the copy */}
-      <img src="/bw/hero-tray-phone-empty.webp" alt="" width={888} height={720} fetchPriority="high" className={`w-full ${failed ? "hidden" : "block motion-reduce:hidden"}`} />
+      <img src="/bw/hero-tray-phone-empty.webp" alt="" width={888} height={824} fetchPriority="high" className={`w-full ${failed ? "hidden" : "block motion-reduce:hidden"}`} />
       {/* eslint-disable-next-line @next/next/no-img-element -- the filled tray for reduced motion or a failed clip */}
-      <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={720} loading="lazy" className={`w-full ${failed ? "block" : "hidden motion-reduce:block"}`} />
+      <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={824} loading="lazy" className={`w-full ${failed ? "block" : "hidden motion-reduce:block"}`} />
       {!failed && (
-        <video ref={ref} muted playsInline preload="none" width={888} height={720} onError={onError} className="absolute inset-0 h-full w-full motion-reduce:hidden" />
+        <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} className="absolute inset-0 h-full w-full motion-reduce:hidden" />
       )}
     </div>
   );
