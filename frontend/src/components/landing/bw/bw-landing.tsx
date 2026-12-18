@@ -119,8 +119,8 @@ export function BwLanding({ headline }: { headline: Headline }) {
         {/* 6:00 AM: the hero. Text first so it's the LCP; the clay tray sits behind it on the right. */}
         <section id="start" className="relative scroll-mt-4 overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
           <HeroTray />
-          <div aria-hidden className="absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg,#f8f8f8 0%,#f8f8f8 45%,rgba(248,248,248,0) 100%)" }} />
-          <div className="relative flex flex-col gap-7 px-6 py-12 sm:px-12 lg:min-h-[720px] lg:max-w-[700px] lg:justify-center lg:px-16">
+          <div aria-hidden className="bw-hero-fade absolute inset-0 hidden lg:block" />
+          <div className="bw-hero-copy relative flex flex-col gap-7 px-6 py-12 sm:px-12 lg:min-h-[720px] lg:max-w-[640px] lg:justify-center lg:pl-16 lg:pr-4">
             <Time h={6} />
             <h1 className="bw-h1">
               <span className="block">{headline.lead}</span>{" "}

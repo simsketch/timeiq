@@ -62,7 +62,8 @@ export function HeroTray() {
     };
   }, []);
 
-  const cls = "pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-none";
+  // Below 1280px the tray shrinks and slides right so it clears the copy.
+  const cls = "pointer-events-none absolute right-0 top-[15%] hidden h-[70%] w-auto max-w-none translate-x-[8%] [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] xl:top-0 xl:h-full xl:translate-x-[5%] xl:[mask-image:none]";
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}

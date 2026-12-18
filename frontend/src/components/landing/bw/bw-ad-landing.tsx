@@ -47,8 +47,8 @@ export function BwAdLanding({ headline }: { headline: Headline }) {
       <main className="bw-wrap flex flex-col gap-16 pb-16">
         <section className="relative overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
           <HeroTray />
-          <div aria-hidden className="absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg,#f8f8f8 0%,#f8f8f8 48%,rgba(248,248,248,0) 100%)" }} />
-          <div className="relative flex flex-col gap-6 px-6 py-12 sm:px-12 lg:min-h-[640px] lg:max-w-[680px] lg:justify-center lg:px-16">
+          <div aria-hidden className="bw-hero-fade absolute inset-0 hidden lg:block" />
+          <div className="bw-hero-copy relative flex flex-col gap-6 px-6 py-12 sm:px-12 lg:min-h-[640px] lg:max-w-[640px] lg:justify-center lg:pl-16 lg:pr-4">
             <h1 className="bw-h1">
               <span className="block">{headline.lead}</span>{" "}
               <span className="block text-[var(--bw-muted)]">{headline.accent}</span>
