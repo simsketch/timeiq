@@ -22,18 +22,6 @@ export function PricingCard({ compact = false }: { compact?: boolean }) {
   return <PricingCardView compact={compact} ready={isLoaded} checkoutUrl={checkoutUrl} />;
 }
 
-/** Free and paid side by side, for pages inside Clerk. */
-export function PricingCards({ variant }: { variant?: "bw" }) {
-  const { isLoaded, isSignedIn, getToken } = useAuth();
-  const checkoutUrl = async () => (isSignedIn ? startCheckout(await getToken()) : startGuestCheckout());
-  return (
-    <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto items-stretch">
-      <FreeCard signedIn={!!isSignedIn} bw={variant === "bw"} />
-      <PricingCardView compact={false} ready={isLoaded} checkoutUrl={checkoutUrl} secondary bw={variant === "bw"} />
-    </div>
-  );
-}
-
 /**
  * For public pages that skip Clerk. Signed-in visitors finish on
  * /billing/checkout, which has Clerk; everyone else goes straight to Stripe.
