@@ -76,8 +76,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="relative z-10 flex h-full min-h-0 flex-col py-7">
         <div className="px-6 mb-9">
           <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5 group">
-            <LogoIcon className="h-12 w-12 shrink-0" />
-            <span className="text-2xl font-semibold tracking-tight text-white">
+            <LogoIcon className="h-14 w-14 shrink-0 rounded-[24%] ring-1 ring-white/15" />
+            <span className="text-[26px] font-semibold tracking-tight text-white">
               TimeIQ
             </span>
           </Link>
