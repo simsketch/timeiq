@@ -68,7 +68,7 @@ def find_or_create_product() -> stripe.Product:
             return p
     return stripe.Product.create(
         name="TimeIQ",
-        description="Scheduling, time tracking, and invoicing in one calm workspace.",
+        description="One booking link that checks every calendar you use, plus an assistant that books meetings for you.",
         tax_code=TAX_CODE,
     )
 

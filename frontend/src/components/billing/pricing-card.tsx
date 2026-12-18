@@ -23,13 +23,13 @@ export function PricingCard({ compact = false }: { compact?: boolean }) {
 }
 
 /** Free and paid side by side, for pages inside Clerk. */
-export function PricingCards() {
+export function PricingCards({ variant }: { variant?: "bw" }) {
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const checkoutUrl = async () => (isSignedIn ? startCheckout(await getToken()) : startGuestCheckout());
   return (
     <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto items-stretch">
-      <FreeCard signedIn={!!isSignedIn} />
-      <PricingCardView compact={false} ready={isLoaded} checkoutUrl={checkoutUrl} secondary />
+      <FreeCard signedIn={!!isSignedIn} bw={variant === "bw"} />
+      <PricingCardView compact={false} ready={isLoaded} checkoutUrl={checkoutUrl} secondary bw={variant === "bw"} />
     </div>
   );
 }

@@ -300,6 +300,10 @@ def _settle_open_checkouts(user: User, customer_id: str) -> bool:
     return bool(known)
 
 
+# Shown under the Pay button, so the founder deal is restated where people pay.
+FOUNDER_CHECKOUT_TEXT = {"submit": {"message": "Founder price, locked in for life while you stay subscribed. Cancel anytime."}}
+
+
 async def create_checkout_session(user: User, db: AsyncSession) -> str:
     _init()
     # One checkout at a time per account: a second tab waits here, then finds
@@ -314,6 +318,7 @@ async def create_checkout_session(user: User, db: AsyncSession) -> str:
         # The seat is only held for FOUNDER_RESERVATION_TTL, so the session
         # must close before the hold lapses.
         extra["expires_at"] = int((datetime.now(timezone.utc) + CHECKOUT_TTL).timestamp())
+        extra["custom_text"] = FOUNDER_CHECKOUT_TEXT
     session = stripe.checkout.Session.create(
         mode="subscription",
         customer=customer_id,
@@ -352,6 +357,8 @@ async def create_guest_checkout_session(db: AsyncSession) -> str:
     # Guest sessions are anonymous, so they all close quickly; a founder one
     # must close before its seat hold lapses.
     extra: dict[str, Any] = {"expires_at": int((now + CHECKOUT_TTL).timestamp())}
+    if guest.plan == PLAN_FOUNDER:
+        extra["custom_text"] = FOUNDER_CHECKOUT_TEXT
     session = stripe.checkout.Session.create(
         mode="subscription",
         client_reference_id=f"{GUEST_REF_PREFIX}{guest.id}",

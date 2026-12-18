@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { LogoIcon } from "@/components/logo";
 import { PublicPricingCards } from "@/components/billing/pricing-card";
-import { HeaderAuthLinks } from "@/components/landing/header-auth-links";
 import type { Headline } from "@/components/landing/headlines";
 import { BwFooter } from "./bw-footer";
+import { BwHeader } from "./bw-header";
 import { BwMotion } from "./bw-motion";
 import { ClerkHashReturn } from "./clerk-hash-return";
 import { bwFonts } from "./fonts";
@@ -85,7 +85,6 @@ export function BwLanding({ headline }: { headline: Headline }) {
   const t = useTranslations("landing");
   const c = useTranslations("landing.clock");
   const ev = useTranslations("landing.demo.events");
-  const shell = useTranslations("shell");
   const fmt = useFmt();
 
   const strips = [
@@ -113,17 +112,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
       <BwMotion />
       <ClerkHashReturn />
 
-      <header className="bw-wrap flex items-center justify-between gap-3 py-5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <LogoIcon className="h-8 w-8" />
-          <span className="bw-d text-[22px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
-        </Link>
-        <nav className="flex items-center gap-1 sm:gap-6">
-          <Link href="/compare" className="bw-d hidden text-[15px] font-semibold md:inline">{shell("compare")}</Link>
-          <a href="#pricing" className="bw-d hidden text-[15px] font-semibold md:inline">{shell("pricing")}</a>
-          <HeaderAuthLinks variant="bw" />
-        </nav>
-      </header>
+      <BwHeader pricingHref="#pricing" />
 
       <main className="bw-wrap flex flex-col gap-24 pb-24 lg:gap-32">
         {/* 6:00 AM: the hero. Text first so it's the LCP; the clay tray sits behind it on the right. */}
