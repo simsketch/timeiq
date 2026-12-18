@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "カレンダーを接続",
-      "desc": "Google や任意の ICS フィードを接続すると、空いている時間にだけ予約が入ります。"
+      "desc": "Google、Outlook、または iCloud のリンク。予約は空いている時間にだけ入ります。"
     },
     "booking": {
       "title": "最初の予約を受ける",

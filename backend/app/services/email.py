@@ -920,8 +920,8 @@ def render_welcome(user: User) -> str:
         + t.p("TimeIQ puts every calendar behind one booking link and adds the schedules you forward it. Three quick steps and you're set.")
         + t.checklist(
             [
-                ("Share your booking link", f"Your page is live at {site}/book/{user.username}. Add an event type and send it to anyone.", f"{site}/event-types"),
-                ("Connect your calendar", "Google or any ICS feed, so you're never double booked.", f"{site}/calendars"),
+                ("Connect your calendar", "Google, Outlook or an iCloud link, so people only book times you're truly free.", f"{site}/calendars"),
+                ("Share your booking link", f"Your page is live at {site}/book/{user.username}. Send it to anyone, or put it in your email signature.", f"{site}/event-types"),
                 ("Forward a schedule", "Send TimeIQ the next practice schedule or team email and the events land on your calendar.", f"{site}/dashboard"),
             ]
         )

@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Conecta tu calendario",
-      "desc": "Google o cualquier feed ICS, para que las reservas solo caigan en horarios libres."
+      "desc": "Google, Outlook o un enlace de iCloud, para que las reservas solo caigan en huecos libres."
     },
     "booking": {
       "title": "Consigue tu primera reserva",

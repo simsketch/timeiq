@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Kalender verbinden",
-      "desc": "Google oder ein beliebiger ICS-Feed, damit Buchungen nur in freie Zeiten fallen."
+      "desc": "Google, Outlook oder ein iCloud-Link, damit Buchungen nur in freie Zeiten fallen."
     },
     "booking": {
       "title": "Erste Buchung erhalten",

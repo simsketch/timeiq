@@ -172,11 +172,6 @@ function PricingCardView({
         <div className="text-sm font-medium">
           {pricing ? (founderOpen ? t("founder") : t("standard")) : "TimeIQ"}
         </div>
-        {founderOpen && pricing && (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {t("spotsLeft", { left: pricing.founder_seats_left, total: pricing.founder_seats })}
-          </span>
-        )}
       </div>
 
       {pricing && price !== null ? (

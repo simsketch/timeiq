@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Koppel je agenda",
-      "desc": "Google of een ICS-feed, zodat boekingen alleen op vrije momenten vallen."
+      "desc": "Google, Outlook of een iCloud-link, zodat boekingen alleen in vrije tijd vallen."
     },
     "booking": {
       "title": "Ontvang je eerste boeking",

@@ -209,20 +209,6 @@ export function LandingPage({ headline: source, hero = "clock" }: { headline: He
               <p className="text-lg text-muted-foreground mt-6 text-pretty">
                 {t("pricing.body")}
               </p>
-              <p className="text-sm text-muted-foreground mt-3">
-                {t.rich("pricing.selfHost", {
-                  link: (chunks) => (
-                    <a
-                      href={GITHUB_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-foreground/85 underline-offset-4 hover:underline"
-                    >
-                      {chunks}
-                    </a>
-                  ),
-                })}
-              </p>
             </div>
             <PublicPricingCards headline={headline.id} />
           </div>

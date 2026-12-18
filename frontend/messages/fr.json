@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Connectez votre calendrier",
-      "desc": "Google ou n’importe quel flux ICS, pour que les réservations tombent uniquement sur vos créneaux libres."
+      "desc": "Google, Outlook ou un lien iCloud, pour que les réservations tombent seulement sur vos créneaux libres."
     },
     "booking": {
       "title": "Obtenez votre première réservation",

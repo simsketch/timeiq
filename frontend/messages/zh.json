@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "连接你的日历",
-      "desc": "Google 或任意 ICS 日历源，确保预约只落在空闲时段。"
+      "desc": "Google、Outlook 或 iCloud 链接，这样预约只会落在空闲时段。"
     },
     "booking": {
       "title": "获得第一个预约",

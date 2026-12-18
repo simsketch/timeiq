@@ -165,6 +165,8 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
         now=now.strftime("%A %B %-d, %Y, %-I:%M %p"),
         zone=zone.key,
     )
+    if not await _has_calendar(user):
+        system += NO_CALENDAR.format(name=user.name or user.username or "They")
     client = llm.client()
     messages = list(history)
     steps: list[dict[str, Any]] = []
@@ -290,6 +292,27 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
         else:
             return ""
     return "\n".join(lines)
+
+
+NO_CALENDAR = """
+
+{name} hasn't connected a calendar yet, so you can't see when they're busy. When a question \
+depends on their schedule (free time, clashes, what's on), say first: "Connect a calendar first \
+so I can see when you're free. Go to Calendars and connect Google, Outlook or an iCloud link." \
+Don't present times as free."""
+
+
+async def _has_calendar(user: User) -> bool:
+    from app.database import async_session
+    from app.models.calendar_source import CalendarSource
+
+    async with async_session() as db:
+        found = await db.scalar(
+            select(CalendarSource.id).where(
+                CalendarSource.user_id == user.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))
+            ).limit(1)
+        )
+    return found is not None
 
 
 async def _overlap(user: User, starts_at: Any, minutes: Any, exclude: uuid.UUID | None = None) -> str:

@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "캘린더 연결",
-      "desc": "Google 또는 ICS 피드를 연결하면 비어 있는 시간에만 예약이 들어와요."
+      "desc": "Google, Outlook 또는 iCloud 링크. 예약은 비어 있는 시간에만 잡힙니다."
     },
     "booking": {
       "title": "첫 예약 받기",

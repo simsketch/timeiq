@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Conecte seu calendário",
-      "desc": "Google ou qualquer feed ICS, para que os agendamentos caiam só em horários livres."
+      "desc": "Google, Outlook ou um link do iCloud, para que as reservas só caiam em horários livres."
     },
     "booking": {
       "title": "Receba seu primeiro agendamento",

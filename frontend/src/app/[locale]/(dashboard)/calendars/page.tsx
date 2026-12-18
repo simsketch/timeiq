@@ -412,6 +412,86 @@ export default function CalendarsPage() {
         )}
       </div>
 
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle>{t("addCalendar")}</CardTitle>
+            <div className="flex flex-wrap justify-end gap-2">
+{googleEnabled && (
+                            <Button size="sm" onClick={handleConnectGoogle} disabled={connectingGoogle}>
+                <CalendarDays className="h-4 w-4 mr-2" />
+                {connectingGoogle ? t("openingGoogle") : t("connectGoogle")}
+              </Button>
+              )}
+              {outlookEnabled && (
+                <Button size="sm" onClick={handleConnectOutlook} disabled={connectingOutlook}>
+                  <CalendarDays className="h-4 w-4 mr-2" />
+                  {connectingOutlook ? t("openingOutlook") : t("connectOutlook")}
+                </Button>
+              )}
+              {!showAddForm && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setShowAddForm(true)}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t("addIcs")}
+                </Button>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {showAddForm && (
+            <form onSubmit={handleAddCalendar} className="space-y-4">
+              <div>
+                <Label htmlFor="name">{t("calendarName")}</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  placeholder={t("calendarNamePlaceholder")}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="ics_url">{t("calendarLink")}</Label>
+                <Input
+                  id="ics_url"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="off"
+                  value={formData.ics_url}
+                  onChange={(e) =>
+                    setFormData({ ...formData, ics_url: e.target.value })
+                  }
+                  placeholder="https://calendar.google.com/calendar/ical/..."
+                  required
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button type="submit" disabled={adding}>
+                  {adding ? t("checkingLink") : t("addCalendar")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setShowAddForm(false);
+                    setFormData({ name: "", ics_url: "" });
+                  }}
+                >
+                  {tc("cancel")}
+                </Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+
       {/* Synced events: week calendar by default, list as an option */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -519,86 +599,6 @@ export default function CalendarsPage() {
           </Card>
         )}
       </div>
-
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle>{t("addCalendar")}</CardTitle>
-            <div className="flex flex-wrap justify-end gap-2">
-{googleEnabled && (
-                            <Button size="sm" onClick={handleConnectGoogle} disabled={connectingGoogle}>
-                <CalendarDays className="h-4 w-4 mr-2" />
-                {connectingGoogle ? t("openingGoogle") : t("connectGoogle")}
-              </Button>
-              )}
-              {outlookEnabled && (
-                <Button size="sm" onClick={handleConnectOutlook} disabled={connectingOutlook}>
-                  <CalendarDays className="h-4 w-4 mr-2" />
-                  {connectingOutlook ? t("openingOutlook") : t("connectOutlook")}
-                </Button>
-              )}
-              {!showAddForm && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowAddForm(true)}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t("addIcs")}
-                </Button>
-              )}
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {showAddForm && (
-            <form onSubmit={handleAddCalendar} className="space-y-4">
-              <div>
-                <Label htmlFor="name">{t("calendarName")}</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder={t("calendarNamePlaceholder")}
-                  required
-                />
-              </div>
-              <div>
-                <Label htmlFor="ics_url">{t("calendarLink")}</Label>
-                <Input
-                  id="ics_url"
-                  type="text"
-                  inputMode="url"
-                  autoComplete="off"
-                  value={formData.ics_url}
-                  onChange={(e) =>
-                    setFormData({ ...formData, ics_url: e.target.value })
-                  }
-                  placeholder="https://calendar.google.com/calendar/ical/..."
-                  required
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit" disabled={adding}>
-                  {adding ? t("checkingLink") : t("addCalendar")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setShowAddForm(false);
-                    setFormData({ name: "", ics_url: "" });
-                  }}
-                >
-                  {tc("cancel")}
-                </Button>
-              </div>
-            </form>
-          )}
-        </CardContent>
-      </Card>
 
       <EmailSchedules onChange={fetchAll} />
 

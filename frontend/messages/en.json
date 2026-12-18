@@ -677,7 +677,7 @@
     },
     "calendar": {
       "title": "Connect your calendar",
-      "desc": "Google or any ICS feed, so bookings only land in free slots."
+      "desc": "Google, Outlook or an iCloud link, so bookings only land in free slots."
     },
     "booking": {
       "title": "Get your first booking",

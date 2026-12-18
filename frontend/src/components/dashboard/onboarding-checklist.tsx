@@ -47,16 +47,16 @@ export function OnboardingChecklist() {
         setDismissed(wasDismissed);
         setSteps([
           {
-            key: "eventType",
-            href: "/event-types",
-            icon: Link2,
-            done: eventTypes.length > 0,
-          },
-          {
             key: "calendar",
             href: "/calendars",
             icon: CalendarDays,
             done: calendars.length > 0,
+          },
+          {
+            key: "eventType",
+            href: "/event-types",
+            icon: Link2,
+            done: eventTypes.length > 0,
           },
           {
             key: "booking",
@@ -71,7 +71,9 @@ export function OnboardingChecklist() {
     })();
   }, [getToken]);
 
-  if (!steps || dismissed) return null;
+  // Until a calendar is connected the card can't be dismissed: it's the step everything else needs.
+  const calendarDone = steps?.find((s) => s.key === "calendar")?.done ?? false;
+  if (!steps || (dismissed && calendarDone)) return null;
   const doneCount = steps.filter((s) => s.done).length;
   if (doneCount === steps.length) return null;
   const next = steps.find((s) => !s.done)!;
@@ -85,14 +87,14 @@ export function OnboardingChecklist() {
 
   return (
     <div className="glass glass-chroma rounded-[1.5rem] p-6 sm:p-7 relative">
-      <button
+      {calendarDone && <button
         type="button"
         aria-label={t("dismiss")}
         onClick={dismiss}
         className="absolute top-4 right-4 h-8 w-8 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-foreground/5"
       >
         <X className="h-4 w-4" />
-      </button>
+      </button>}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
           <div className="text-xs font-mono uppercase tracking-[0.2em] text-muted-foreground mb-2">
