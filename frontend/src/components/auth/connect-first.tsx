@@ -31,7 +31,7 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
     setBusy(true);
     setError(null);
     try {
-      await signUp.authenticateWithRedirect({ strategy: "oauth_google", redirectUrl: "/sign-up/sso-callback", redirectUrlComplete: returnTo ?? "/calendars?connect=google" });
+      await signUp.authenticateWithRedirect({ strategy: "oauth_google", redirectUrl: "/sign-up/callback", redirectUrlComplete: returnTo ?? "/calendars?connect=google" });
     } catch (e) {
       setBusy(false);
       setError(e instanceof Error ? e.message : t("failed"));
@@ -50,6 +50,14 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
   function viaEmail(choice: Next) {
     setNext(choice);
     document.getElementById("email-signup")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    // The form remounts for the new choice; put the cursor in its email field once it's there.
+    let tries = 0;
+    const focus = () => {
+      const input = document.querySelector<HTMLInputElement>("#email-signup input[name=emailAddress], #email-signup input[type=email]");
+      if (input) input.focus({ preventScroll: true });
+      else if (tries++ < 20) setTimeout(focus, 100);
+    };
+    setTimeout(focus, 150);
   }
 
   return (

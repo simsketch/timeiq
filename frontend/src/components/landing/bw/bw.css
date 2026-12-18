@@ -69,6 +69,7 @@
 .bw-btn--line { background: var(--bw-ground); color: var(--bw-ink); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
 .bw-btn:active, .bw-btn--free:active, .bw-btn--ink:active, .bw-btn--line:active { box-shadow: inset 0 0 0 1.5px transparent; }
 .bw-btn--line:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
+.bw-btn--line[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bw-ink), inset 0 -3px 0 var(--bw-ink); }
 .bw-btn--sm { min-height: 40px; padding: 9px 16px 12px; font-size: 14px; border-radius: var(--bw-r-chip); }
 .bw-btn[disabled] { opacity: 0.55; cursor: default; transform: none; }
 
