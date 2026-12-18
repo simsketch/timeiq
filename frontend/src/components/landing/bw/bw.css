@@ -130,3 +130,29 @@
 .bw-app .glass-hover:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px #d1d5db, inset 0 -4px 0 #d1d5db; }
 /* The sidebar is the ink panel from the homepage's night section. */
 .bw-app .aurora-bg-dark { background: var(--bw-ink); }
+
+/* App controls as blocks: a darker bottom edge that presses down, Bricolage labels, no glow or shimmer. */
+.bw-app [data-variant] { font-family: var(--bw-display); font-weight: 700; letter-spacing: -0.01em; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 120ms; }
+.bw-app [data-variant]::before, .bw-app [data-variant]::after { content: none; }
+.bw-app [data-variant]:hover { transform: none; }
+.bw-app [data-variant]:active { transform: translateY(2px); }
+.bw-app [data-variant="default"], .bw-app [data-variant="brandInk"] { background: var(--bw-ink); color: #fff; box-shadow: inset 0 -3px 0 #000; }
+.bw-app [data-variant="default"]:hover, .bw-app [data-variant="brandInk"]:hover { background: #23262e; }
+.bw-app [data-variant="brand"], .bw-app [data-variant="aurora"] { background: var(--bw-free); color: var(--bw-ink); box-shadow: inset 0 -4px 0 var(--bw-free-edge); }
+.bw-app [data-variant="outline"], .bw-app [data-variant="glass"], .bw-app [data-variant="secondary"] { background: var(--bw-ground); color: var(--bw-ink); border: 0; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -3px 0 var(--bw-line); }
+.bw-app [data-variant="outline"]:hover, .bw-app [data-variant="glass"]:hover, .bw-app [data-variant="secondary"]:hover { background: var(--bw-base); }
+.bw-app [data-variant="destructive"] { box-shadow: inset 0 -3px 0 #991b1b; }
+.bw-app [data-variant="ghost"]:hover { background: var(--bw-base); }
+.bw-app [data-variant]:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
+.bw-app [data-variant="ghost"]:active, .bw-app [data-variant="link"]:active { box-shadow: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .bw-app [data-variant]:active { transform: none; } }
+
+/* Fields: a clear line, ink focus ring. Tabs: a grey tray with the active tab as a white block. */
+.bw-app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), .bw-app textarea, .bw-app button[role="combobox"] { border: 1.5px solid var(--bw-line); border-radius: var(--bw-r-chip); background: var(--bw-ground); }
+.bw-app input:focus-visible, .bw-app textarea:focus-visible, .bw-app button[role="combobox"]:focus-visible { border-color: var(--bw-ink); --tw-ring-color: transparent; box-shadow: 0 0 0 3px rgb(17 19 24 / 0.08); }
+.bw-app [role="tablist"] { background: var(--bw-base); border-radius: var(--bw-r-chip); padding: 4px; }
+.bw-app [role="tab"] { border-radius: 9px; font-weight: 600; }
+.bw-app [role="tab"][data-state="active"] { background: var(--bw-ground); box-shadow: inset 0 0 0 1.5px var(--bw-line), inset 0 -2px 0 var(--bw-line); }
+.bw-app .glass { border-radius: var(--bw-r-card); }
+/* Switches are on/off for real things, so "on" is ink, never orange. */
+.bw-app button[role="switch"][data-state="checked"] { background: var(--bw-ink); }
