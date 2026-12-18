@@ -567,14 +567,6 @@
   @keyframes landing-nav-in { from { background-color: rgb(244 242 236 / 0.72); border-color: rgb(0 0 0 / 0.06); } to { background-color: rgb(5 5 5 / 0.7); } }
 }
 
-/* Orange call to action on the marketing shell. */
-.ch-cta {
-  display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px; border-radius: 12px;
-  background: #e8590c; color: #fff; font-size: 18px; font-weight: 600;
-  box-shadow: 0 14px 34px -10px rgb(232 89 12 / 0.7); transition: background-color 150ms, transform 150ms;
-}
-.ch-cta:hover { background: #d14f0a; transform: translateY(-1px); }
-.ch-cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 /* Thin, translucent scrollbar for the dark sidebar; the default light track clashed with it. */
 .sidebar-scroll {

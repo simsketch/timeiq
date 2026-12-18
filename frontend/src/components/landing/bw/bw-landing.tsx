@@ -116,7 +116,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
 
       <main className="bw-wrap flex flex-col gap-24 pb-24 lg:gap-32">
         {/* 6:00 AM: the hero. Text first so it's the LCP; the clay tray sits behind it on the right. */}
-        <section className="relative overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
+        <section id="start" className="relative scroll-mt-4 overflow-clip rounded-[var(--bw-r-tray)] bg-[#f8f8f8]">
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
           <img src="/bw/hero-tray.webp" alt="" width={1344} height={756} fetchPriority="low" className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto max-w-none lg:block" />
           <div aria-hidden className="absolute inset-0 hidden lg:block" style={{ background: "linear-gradient(90deg,#f8f8f8 0%,#f8f8f8 45%,rgba(248,248,248,0) 100%)" }} />

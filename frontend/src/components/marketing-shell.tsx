@@ -1,57 +1,30 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+/* eslint-disable @next/next/no-html-link-for-pages -- full page loads into the Clerk sign-up page are deliberate */
 import { useTranslations } from "next-intl";
-import { LogoIcon } from "@/components/logo";
-import { SiteFooter } from "@/components/site-footer";
-import { HeaderAuthLinks } from "@/components/landing/header-auth-links";
+import { BwFooter } from "@/components/landing/bw/bw-footer";
+import { BwHeader } from "@/components/landing/bw/bw-header";
+import { bwFonts } from "@/components/landing/bw/fonts";
+import "@/components/landing/bw/bw.css";
 
-/** Header, footer and background shared by the public pages (tools, blog, compare, assistants). */
+/** Header, footer and type shared by the public pages (tools, blog, compare, assistants), in the Block week look. */
 export function MarketingShell({ children }: { children: React.ReactNode }) {
-  const t = useTranslations("shell");
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* The homepage's clock still, faded into the page, so every page opens like the homepage. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[34rem] [mask-image:linear-gradient(to_bottom,black_35%,transparent)]">
-        <div className="h-full w-full bg-[url(/clock/poster.webp)] bg-cover bg-[70%_40%] opacity-70" />
-        <div className="absolute inset-0 bg-[radial-gradient(120%_100%_at_0%_100%,rgb(232_233_236/0.95),rgb(232_233_236/0.7)_45%,rgb(232_233_236/0.25))]" />
-      </div>
-      <header className="landing-nav relative z-10" style={{ color: "#141414" }}>
-        <div className="container mx-auto flex items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-10">
-          <Link href="/" className="flex items-center gap-2.5">
-            <LogoIcon />
-            <span className="text-lg font-semibold tracking-tight sm:text-xl">TimeIQ</span>
-          </Link>
-          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 whitespace-nowrap text-[15px] lg:flex">
-            <Link href="/compare" className="transition-opacity hover:opacity-70">{t("compare")}</Link>
-            <Link href="/#pricing" className="transition-opacity hover:opacity-70">{t("pricing")}</Link>
-            <Link href="/tools" className="hidden transition-opacity hover:opacity-70 xl:inline">{t("freeTools")}</Link>
-            <Link href="/blog" className="hidden transition-opacity hover:opacity-70 xl:inline">{t("blog")}</Link>
-          </nav>
-          <div className="flex items-center gap-1 sm:gap-2"><HeaderAuthLinks onDark /></div>
-        </div>
-      </header>
-      <main className="relative z-10">{children}</main>
-      <SiteFooter />
+    <div className={`bw ${bwFonts} min-h-screen`}>
+      <BwHeader />
+      <main className="relative">{children}</main>
+      <BwFooter />
     </div>
   );
 }
 
-/** The TimeIQ pitch at the bottom of every tool and post. */
+/** The TimeIQ pitch at the bottom of every tool and post: a tray with the one orange button. */
 export function TimeIQCta({ heading, body }: { heading?: string; body?: string }) {
   const t = useTranslations("shell.cta");
   return (
-    <div className="relative overflow-hidden rounded-[1.75rem] bg-[#141414] p-8 text-center sm:p-12">
-      <div className="relative mx-auto max-w-2xl">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-white sm:text-4xl text-balance">
-          {heading ?? t("heading")}
-        </h2>
-        <p className="mt-4 text-white/75 text-pretty">
-          {body ?? t("body")}
-        </p>
-        <Link href="/#start" className="ch-cta mt-7">
-          {t("button")}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
+    <div className="bw-tray p-8 text-center sm:p-12">
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-4">
+        <h2 className="bw-h3">{heading ?? t("heading")}</h2>
+        <p className="bw-sub">{body ?? t("body")}</p>
+        <a href="/sign-up" className="bw-btn bw-btn--free mt-3">{t("button")}</a>
       </div>
     </div>
   );
@@ -60,9 +33,9 @@ export function TimeIQCta({ heading, body }: { heading?: string; body?: string }
 export function PageIntro({ eyebrow, title, children }: { eyebrow: string; title: string; children?: React.ReactNode }) {
   return (
     <div className="mb-10 max-w-3xl">
-      <div className="mb-4 text-sm font-medium text-[#b34409]">{eyebrow}</div>
-      <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl text-balance">{title}</h1>
-      {children && <div className="mt-5 text-lg font-medium leading-relaxed text-[#3f3f46] text-pretty">{children}</div>}
+      <div className="bw-label mb-4 text-[var(--bw-muted)]">{eyebrow}</div>
+      <h1 className="bw-h1">{title}</h1>
+      {children && <div className="bw-sub mt-5 text-[18px] leading-7">{children}</div>}
     </div>
   );
 }
