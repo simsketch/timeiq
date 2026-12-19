@@ -69,6 +69,8 @@ const Mark = ({ src }: { src: string }) => (
   <img src={`/bw/mark-${src}.webp`} alt="" width={26} height={26} />
 );
 
+// The 8:15 lanes are drawn on a 536px grid and scaled as percentages so they fit any width.
+const pct = (px: number) => `${(px / 536) * 100}%`;
 const drop = (i: number): CSSProperties => ({ "--i": i }) as CSSProperties;
 
 function Copy({ time, title, body, accent, children, dark = false, small = false }: { time: [number, number]; title: string; body: string; accent?: "muted" | "free"; children?: ReactNode; dark?: boolean; small?: boolean }) {
@@ -151,30 +153,30 @@ export function BwLanding({ headline }: { headline: Headline }) {
         {/* 8:15 AM: three calendars, two orange gaps free in all of them */}
         <section className="grid items-center gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
           <Copy time={[8, 15]} title={c("b1.title")} body={c("b1.body")} />
-          <div className="bw-tray overflow-x-auto p-5 sm:p-7" data-reveal>
-            <div className="flex min-w-[700px] gap-3">
-              <div className="flex w-[136px] shrink-0 flex-col gap-2 pt-7">
+          <div className="bw-tray p-4 sm:p-7" data-reveal>
+            <div className="flex gap-3">
+              <div className="flex w-6 shrink-0 flex-col gap-2 pt-7 sm:w-[136px]">
                 {strips.map((s) => (
                   <div key={s.name} className="bw-d flex h-14 items-center gap-2 text-[14px] font-bold leading-[18px]">
                     <Mark src={s.mark} />
-                    <span>{s.name} <span className="font-medium text-[var(--bw-muted)]">{s.provider}</span></span>
+                    <span className="max-sm:sr-only">{s.name} <span className="font-medium text-[var(--bw-muted)]">{s.provider}</span></span>
                   </div>
                 ))}
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="bw-d flex pb-2 text-[14px] font-bold text-[var(--bw-muted)]"><span className="w-1/2">{fmt.day(1)}</span><span className="w-1/2">{fmt.day(2)}</span></div>
-                <div className="relative h-[236px] w-[536px]">
+                <div className="relative h-[236px] w-full">
                   {strips.map((s, row) => (
-                    <div key={s.name} className="absolute left-0 h-14 w-[536px] rounded-[14px] bg-white" style={{ top: row * 64 }} />
+                    <div key={s.name} className="absolute inset-x-0 h-14 rounded-[14px] bg-white" style={{ top: row * 64 }} />
                   ))}
-                  <div className="absolute left-[267px] top-[-6px] h-[196px] w-0.5 rounded bg-[var(--bw-line)]" />
+                  <div className="absolute left-1/2 top-[-6px] h-[196px] w-0.5 rounded bg-[var(--bw-line)]" />
                   {strips.flatMap((s, row) => s.blocks.map(([left, width, tone], i) => (
-                    <div key={`${row}-${i}`} data-drop className={`bw-b bw-${tone} absolute h-12`} style={{ ...drop(row * 2 + i), top: row * 64 + 4, left, width }} />
+                    <div key={`${row}-${i}`} data-drop className={`bw-b bw-${tone} absolute h-12`} style={{ ...drop(row * 2 + i), top: row * 64 + 4, left: pct(left), width: pct(width) }} />
                   )))}
                   {[[102, fmt.slot(1, 10)], [382, fmt.slot(2, 14, 30)]].map(([left, label], i) => (
                     <div key={i} data-drop="last" style={drop(i)}>
-                      <div className="bw-b bw-free absolute top-0.5 h-[180px] w-14 rounded-[14px]" style={{ left: left as number }} />
-                      <span className="bw-chip absolute top-[196px]" style={{ left: (left as number) - 30 }}>{label}</span>
+                      <div className="bw-b bw-free absolute top-0.5 h-[180px] rounded-[14px]" style={{ left: pct(left as number), width: pct(56) }} />
+                      <span className="bw-chip absolute top-[196px] -translate-x-1/2 whitespace-nowrap" style={{ left: pct((left as number) + 28) }}>{label}</span>
                     </div>
                   ))}
                 </div>
@@ -254,13 +256,13 @@ export function BwLanding({ headline }: { headline: Headline }) {
               <span className="bw-chip bw-personal" style={{ background: "var(--bw-personal)", boxShadow: "inset 0 -3px 0 var(--bw-personal-edge)" }}>{c("b5.added")}</span>
             </div>
           </Copy>
-          <div className="bw-tray flex flex-col gap-2.5 overflow-x-auto p-5" data-reveal>
-            <div className="flex min-w-[560px] gap-1.5">
-              {week.map((_, d) => <span key={d} className="bw-d flex-1 text-center text-[13px] font-bold text-[var(--bw-muted)]">{fmt.dayNum(d)}</span>)}
+          <div className="bw-tray flex flex-col gap-2.5 p-4 sm:p-5" data-reveal>
+            <div className="flex gap-1.5">
+              {week.map((_, d) => <span key={d} className={`${d > 3 ? "max-sm:hidden " : ""}bw-d flex-1 text-center text-[13px] font-bold text-[var(--bw-muted)]`}>{fmt.dayNum(d)}</span>)}
             </div>
-            <div className="flex min-w-[560px] gap-1.5">
+            <div className="flex gap-1.5">
               {week.map((events, d) => (
-                <div key={d} className="relative h-[250px] flex-1 rounded-[14px] bg-white">
+                <div key={d} className={`${d > 3 ? "max-sm:hidden " : ""}relative h-[250px] min-w-0 flex-1 rounded-[14px] bg-white`}>
                   {events.map((e) => (
                     <span key={e.name + e.top} data-drop={e.tone === "personal" ? "last" : ""} style={{ ...drop(d), top: e.top }} className={`bw-b bw-${e.tone} absolute inset-x-1 px-2 pb-3 pt-2`}>{e.name}</span>
                   ))}
