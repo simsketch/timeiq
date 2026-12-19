@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from "react-native";
+import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SetupChecklist } from "@/components/setup-checklist";
 import { ShareAvailability } from "@/components/share-availability";
 import { TipsPrompt } from "@/components/tips-prompt";
 import { maybeAskForReview } from "@/lib/review";
-import { Notice, useFold, useSplit } from "@/components/ui";
+import { block, Notice, useFold, useSplit } from "@/components/ui";
 import { type CalItem, WeekCalendar, bookingItems, confirmMove, syncedItems } from "@/components/week-calendar";
 import { ApiError, type BillingStatus, type Booking, type CachedEvent, type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
@@ -189,8 +190,8 @@ export default function Agenda() {
     router.push(q ? { pathname: "/assistant", params: { q } } : "/assistant");
   };
   const chat = (
-        <View style={[styles.ask, { borderColor: t.border, backgroundColor: t.card }]}>
-          <Ionicons name="sparkles-outline" size={18} color={t.primary} />
+        <View style={[styles.ask, block(t)]}>
+          <Ionicons name="sparkles-outline" size={18} color={t.muted} />
           <TextInput
             value={question}
             onChangeText={setQuestion}
@@ -276,11 +277,11 @@ export default function Agenda() {
         <SetupChecklist />
         {stats && (
           <View style={styles.stats}>
-            <Pressable accessibilityRole="button" onPress={() => router.push("/bookings")} style={[styles.stat, { borderColor: t.border, backgroundColor: t.card }]}>
+            <Pressable accessibilityRole="button" onPress={() => router.push("/bookings")} style={({ pressed }) => [styles.stat, block(t), pressed && styles.pressed]}>
               <Text style={[styles.statNum, { color: t.text }]}>{stats.upcoming_bookings}</Text>
               <Text style={{ color: t.muted, fontSize: 13 }}>Upcoming bookings</Text>
             </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => router.push("/event-types")} style={[styles.stat, { borderColor: t.border, backgroundColor: t.card }]}>
+            <Pressable accessibilityRole="button" onPress={() => router.push("/event-types")} style={({ pressed }) => [styles.stat, block(t), pressed && styles.pressed]}>
               <Text style={[styles.statNum, { color: t.text }]}>{stats.total_event_types}</Text>
               <Text style={{ color: t.muted, fontSize: 13 }}>Event types</Text>
             </Pressable>
@@ -289,7 +290,7 @@ export default function Agenda() {
         <ShareAvailability />
         {/* Status only, no plans link: App Store rule 3.1.1 forbids pointing to web purchases outside the US. */}
         {billing?.enabled && billing.free_meetings_left != null && (
-          <View style={[styles.free, { borderColor: t.border, backgroundColor: t.card }]}>
+          <View style={[styles.free, { backgroundColor: t.tray }]}>
             <Text style={{ color: t.text, fontSize: 14, flex: 1 }}>
               {billing.free_meetings_left > 0
                 ? `${billing.free_meetings_left} of ${billing.free_meetings} free meetings left`
@@ -298,7 +299,7 @@ export default function Agenda() {
           </View>
         )}
         {!error && items.length === 0 && (
-          <View style={styles.empty}>
+          <View style={[styles.empty, { backgroundColor: t.tray }]}>
             <Ionicons name="sunny-outline" size={36} color={t.muted} />
             <Text style={[styles.emptyText, { color: t.muted }]}>Nothing on this day. Tap + to book a meeting.</Text>
           </View>
@@ -309,8 +310,7 @@ export default function Agenda() {
             <View
               style={[
                 styles.row,
-                { backgroundColor: it.kind === "booking" ? t.card : "transparent", borderColor: t.border },
-                it.kind === "event" && { borderStyle: "dashed" },
+                it.kind === "booking" ? block(t) : { borderColor: t.edge, borderStyle: "dashed" },
               ]}
             >
               <View style={[styles.bar, { backgroundColor: it.kind === "booking" ? it.color : t.busy }]} />
@@ -375,9 +375,9 @@ export default function Agenda() {
           const start = key > today ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
           router.push(start ? { pathname: "/new-booking", params: { start: start.toISOString() } } : "/new-booking");
         }}
-        style={({ pressed }) => [styles.fab, { backgroundColor: t.primary, opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [styles.fab, { backgroundColor: t.brand, borderBottomColor: t.brandEdge }, pressed && { borderBottomWidth: 0, bottom: 20 }]}
       >
-        <Ionicons name="add" size={30} color={t.primaryText} />
+        <Ionicons name="add" size={30} color={t.brandText} />
       </Pressable>
     </SafeAreaView>
   );
@@ -390,7 +390,7 @@ function isoDay(key: string): string {
 }
 
 const styles = StyleSheet.create({
-  ask: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 10, paddingLeft: 14, paddingRight: 6, borderWidth: 1, borderRadius: 14 },
+  ask: { flexDirection: "row", alignItems: "center", gap: 10, marginHorizontal: 16, marginBottom: 10, paddingLeft: 14, paddingRight: 6, borderRadius: 16 },
   askSend: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
   calendar: { flex: 1, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 12, gap: 8 },
   calendarWide: { paddingHorizontal: 16, paddingTop: 12 },
@@ -398,14 +398,15 @@ const styles = StyleSheet.create({
   side: { width: 380, borderRightWidth: StyleSheet.hairlineWidth },
   viewToggle: { flexDirection: "row", borderWidth: 1, borderRadius: 999, padding: 2 },
   viewBtn: { width: 34, height: 32, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  free: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  free: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12 },
   header: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4 },
   month: { fontSize: 14, fontWeight: "600" },
   title: { fontSize: 30, fontWeight: "800", letterSpacing: -0.5 },
   banner: { paddingHorizontal: 16, paddingBottom: 8 },
   stats: { flexDirection: "row", gap: 10 },
-  stat: { flex: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 14, gap: 2 },
-  statNum: { fontSize: 26, fontWeight: "700" },
+  stat: { flex: 1, borderRadius: 16, padding: 14, gap: 2 },
+  pressed: { borderBottomWidth: 1.5, marginTop: 2.5 },
+  statNum: { fontSize: 28, fontWeight: "800", letterSpacing: -0.5 },
   pill: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7 },
   iconBtn: { borderWidth: 1, borderRadius: 999, width: 38, height: 38, alignItems: "center", justifyContent: "center" },
   week: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 10, paddingVertical: 10 },
@@ -414,14 +415,15 @@ const styles = StyleSheet.create({
   dom: { fontSize: 18, fontWeight: "700", marginTop: 2 },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 4 },
   list: { padding: 16, paddingBottom: 120, gap: 10 },
-  empty: { alignItems: "center", gap: 10, paddingVertical: 48 },
+  empty: { alignItems: "center", gap: 10, paddingVertical: 40, paddingHorizontal: 20, borderRadius: 18 },
   emptyText: { fontSize: 16, textAlign: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1.5, padding: 14, overflow: "hidden" },
   bar: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4 },
   when: { width: 72 },
   time: { fontSize: 15, fontWeight: "600" },
   timeEnd: { fontSize: 13, marginTop: 1 },
   rowTitle: { fontSize: 16, fontWeight: "600" },
   rowSub: { fontSize: 14, marginTop: 2 },
-  fab: { position: "absolute", right: 20, bottom: 24, width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 },
+  // The screen's one tangerine call to action, a block that sinks onto its edge when pressed.
+  fab: { position: "absolute", right: 20, bottom: 24, width: 60, height: 60, borderRadius: 18, borderBottomWidth: 4, alignItems: "center", justifyContent: "center" },
 });

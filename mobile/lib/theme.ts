@@ -7,9 +7,17 @@ const light = {
   text: "#111318",
   muted: "#62656b",
   border: "#e5e7eb",
+  /** The darker bottom edge that makes a card or button read as a block. */
+  edge: "#d9dce3",
+  /** Grey tray behind grouped content (segmented controls, empty states). */
+  tray: "#eaecf0",
   primary: "#111318",
   primaryText: "#ffffff",
+  primaryEdge: "#000000",
   brand: "#f2690d",
+  brandEdge: "#c8500a",
+  /** Label on a tangerine block: ink in both modes (white on #f2690d is too faint). */
+  brandText: "#111318",
   danger: "#dc2626",
   warnBg: "#fef3c7",
   warnText: "#78350f",
@@ -18,14 +26,19 @@ const light = {
 };
 
 const dark: typeof light = {
-  bg: "#0b0b0c",
-  card: "#17171a",
+  bg: "#0b0c0e",
+  card: "#18191d",
   text: "#f2f2f3",
   muted: "#9c9ea3",
-  border: "#2a2a2e",
-  primary: "#f4efe3",
-  primaryText: "#141414",
+  border: "#2a2c31",
+  edge: "#3a3d44",
+  tray: "#141519",
+  primary: "#f2f2f3",
+  primaryText: "#111318",
+  primaryEdge: "#b8bcc4",
   brand: "#f2690d",
+  brandEdge: "#c8500a",
+  brandText: "#111318",
   danger: "#f87171",
   warnBg: "#422006",
   warnText: "#fde68a",
@@ -34,6 +47,27 @@ const dark: typeof light = {
 };
 
 export type Theme = typeof light;
+
+/** Faces loaded in the root layout: Bricolage Grotesque for headings and buttons, Inter for body text. */
+export const FONTS = {
+  Inter_400Regular: require("@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf"),
+  Inter_500Medium: require("@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf"),
+  Inter_600SemiBold: require("@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"),
+  Inter_700Bold: require("@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"),
+  BricolageGrotesque_700Bold: require("@expo-google-fonts/bricolage-grotesque/700Bold/BricolageGrotesque_700Bold.ttf"),
+  BricolageGrotesque_800ExtraBold: require("@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf"),
+};
+
+/** Set once by the root layout before anything renders; stays false (system font) if the fonts failed or were slow. */
+export const fonts = { on: false, settled: false };
+
+/** The face for a weight, or undefined (system font) until the fonts have loaded. */
+export function face(weight: string | number | undefined, display = false): string | undefined {
+  if (!fonts.on) return undefined;
+  const w = weight === "bold" ? 700 : Number(weight) || 400;
+  if (display || w >= 800) return w >= 800 ? "BricolageGrotesque_800ExtraBold" : "BricolageGrotesque_700Bold";
+  return w >= 700 ? "Inter_700Bold" : w >= 600 ? "Inter_600SemiBold" : w >= 500 ? "Inter_500Medium" : "Inter_400Regular";
+}
 
 export function useTheme(): Theme {
   return useColorScheme() === "dark" ? dark : light;

@@ -2,8 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { Button, Card, FoldSplit, Notice, readable } from "@/components/ui";
+import { ActivityIndicator, Platform, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
+import { block, Button, Card, FoldSplit, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { type MeetingSummary, whenLabel } from "@/lib/group-meetings";
 import { useTheme } from "@/lib/theme";
@@ -41,10 +42,10 @@ export default function Meetings() {
 
   const badge = (m: MeetingSummary) =>
     m.status === "booked"
-      ? { text: "Booked", bg: "#d1fae5", fg: "#065f46" }
+      ? { text: "Booked", bg: t.tray, fg: t.text }
       : m.status === "cancelled"
-      ? { text: "Cancelled", bg: t.border, fg: t.muted }
-      : { text: `${m.responded_count} of ${m.participant_count} answered`, bg: "#e0e7ff", fg: "#3730a3" };
+      ? { text: "Cancelled", bg: t.tray, fg: t.muted }
+      : { text: `${m.responded_count} of ${m.participant_count} answered`, bg: t.tray, fg: t.muted };
 
   return (
     <>
@@ -99,7 +100,7 @@ export default function Meetings() {
             <Pressable
               key={m.id}
               onPress={() => router.push({ pathname: "/meeting/[id]", params: { id: m.id } })}
-              style={({ pressed }) => [styles.item, { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [styles.item, block(t), pressed && { borderBottomWidth: 1.5, marginTop: 2.5 }]}
             >
               <View style={{ flex: 1, gap: 3 }}>
                 <Text style={{ color: t.text, fontSize: 16, fontWeight: "600" }} numberOfLines={1}>{m.title}</Text>
@@ -126,7 +127,7 @@ export default function Meetings() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 12, paddingBottom: 48, ...readable },
-  item: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
+  item: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 14 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   copy: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 36 },
 });

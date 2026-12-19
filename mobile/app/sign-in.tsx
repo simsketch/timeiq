@@ -5,9 +5,11 @@ import { Ionicons } from "@expo/vector-icons";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, useColorScheme, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, StyleSheet, useColorScheme, View } from "react-native";
+import { Text } from "@/components/text";
+import { block } from "@/components/ui";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useTheme } from "@/lib/theme";
+import { face, useTheme } from "@/lib/theme";
 
 export default function SignIn() {
   const t = useTheme();
@@ -92,12 +94,12 @@ export default function SignIn() {
           accessibilityRole="button"
           onPress={google}
           disabled={!!busy}
-          style={({ pressed }) => [styles.secondary, styles.row, { borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [styles.secondary, styles.row, block(t), pressed && styles.pressed]}
         >
           {busy === "google" ? <ActivityIndicator color={t.text} /> : (
             <>
               <Ionicons name="logo-google" size={18} color={t.text} />
-              <Text style={[styles.secondaryText, { color: t.text }]}>Continue with Google</Text>
+              <Text style={[styles.secondaryText, { color: t.text, fontFamily: face(700, true) }]}>Continue with Google</Text>
             </>
           )}
         </Pressable>
@@ -105,17 +107,17 @@ export default function SignIn() {
           accessibilityRole="button"
           onPress={() => go("sign-in")}
           disabled={!!busy}
-          style={({ pressed }) => [styles.primary, { backgroundColor: t.primary, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [styles.primary, { backgroundColor: t.brand, borderColor: t.brand, borderBottomColor: t.brandEdge }, pressed && styles.pressed]}
         >
-          {busy === "sign-in" ? <ActivityIndicator color={t.primaryText} /> : <Text style={[styles.primaryText, { color: t.primaryText }]}>Sign in</Text>}
+          {busy === "sign-in" ? <ActivityIndicator color={t.brandText} /> : <Text style={[styles.primaryText, { color: t.brandText, fontFamily: face(700, true) }]}>Sign in</Text>}
         </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => go("sign-up")}
           disabled={!!busy}
-          style={({ pressed }) => [styles.secondary, { borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.85 : 1 }]}
+          style={({ pressed }) => [styles.secondary, block(t), pressed && styles.pressed]}
         >
-          {busy === "sign-up" ? <ActivityIndicator color={t.text} /> : <Text style={[styles.secondaryText, { color: t.text }]}>Create an account</Text>}
+          {busy === "sign-up" ? <ActivityIndicator color={t.text} /> : <Text style={[styles.secondaryText, { color: t.text, fontFamily: face(700, true) }]}>Create an account</Text>}
         </Pressable>
         {error && <Text style={[styles.error, { color: t.danger }]}>{error}</Text>}
       </View>
@@ -131,10 +133,11 @@ const styles = StyleSheet.create({
   tagline: { fontSize: 17, textAlign: "center", maxWidth: 300, lineHeight: 24 },
   actions: { gap: 12, paddingBottom: 12 },
   apple: { width: "100%", height: 54 },
-  primary: { height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  primaryText: { fontSize: 17, fontWeight: "600" },
+  primary: { height: 54, borderRadius: 16, borderWidth: 1.5, borderBottomWidth: 4, alignItems: "center", justifyContent: "center" },
+  primaryText: { fontSize: 17, fontWeight: "700" },
+  pressed: { borderBottomWidth: 1.5, marginTop: 2.5 },
   row: { flexDirection: "row", gap: 10 },
-  secondary: { height: 54, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  secondaryText: { fontSize: 17, fontWeight: "600" },
+  secondary: { height: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  secondaryText: { fontSize: 17, fontWeight: "700" },
   error: { textAlign: "center", fontSize: 14 },
 });

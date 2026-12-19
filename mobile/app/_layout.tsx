@@ -4,11 +4,12 @@ import { Stack } from "expo-router";
 import { ShareIntentProvider } from "expo-share-intent";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useFonts } from "expo-font";
+import { useEffect, useState } from "react";
 import { LogBox } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
-import { useTheme } from "@/lib/theme";
+import { FONTS, face, fonts, useTheme } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();
@@ -31,7 +32,7 @@ function Routes() {
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
           headerTintColor: t.primary,
-          headerTitleStyle: { color: t.text },
+          headerTitleStyle: { color: t.text, fontFamily: face(700, true) },
           contentStyle: { backgroundColor: t.bg, paddingLeft: insets.left, paddingRight: insets.right },
           headerShadowVisible: false,
         }}
@@ -63,6 +64,16 @@ function Routes() {
 }
 
 export default function RootLayout() {
+  // Wait up to 3s for the faces; on failure or a slow load the app carries on in the system font.
+  const [loaded, error] = useFonts(FONTS);
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setLate(true), 3000);
+    return () => clearTimeout(id);
+  }, []);
+  if (!loaded && !error && !late) return null;
+  // Decided once, so a load that lands after the timeout doesn't switch faces mid-session.
+  if (!fonts.settled) Object.assign(fonts, { on: loaded, settled: true });
   return (
     <ShareIntentProvider>
       <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>

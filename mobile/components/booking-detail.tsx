@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
 import { DateTimeField } from "@/components/date-time-field";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
 import { ApiError, type Booking, type EventType, useApi } from "@/lib/api";

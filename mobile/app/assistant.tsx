@@ -3,9 +3,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { Text } from "@/components/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { HINGE, readable, useFold, useWide } from "@/components/ui";
+import { block, HINGE, readable, useFold, useWide } from "@/components/ui";
 import { confirmAiConsent } from "@/lib/ai-consent";
 import { useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
@@ -287,7 +288,7 @@ export default function Assistant() {
           key={s}
           accessibilityRole="button"
           onPress={() => (s.startsWith("Add a schedule") ? (setDraft("Add this schedule to my calendar:\n"), input.current?.focus()) : send(s))}
-          style={({ pressed }) => [styles.chip, { borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [styles.chip, block(t), { borderBottomWidth: 3 }, pressed && { borderBottomWidth: 1.5, marginTop: 1.5 }]}
         >
           <Text style={{ color: t.text, fontSize: 14 }}>{s}</Text>
         </Pressable>
@@ -351,7 +352,7 @@ export default function Assistant() {
                   </View>
                 )}
                 {held && i === turns.length - 1 ? (
-                  <View style={[styles.card, { borderColor: t.border, backgroundColor: t.card }]}>
+                  <View style={[styles.card, block(t)]}>
                     <Reply text={turn.text} t={t} />
                     {naming.map((b) => (
                       <View key={String(b.id)} style={{ gap: 4 }}>
@@ -425,7 +426,7 @@ export default function Assistant() {
             accessibilityRole="button"
             accessibilityLabel={listening ? "Stop listening" : "Speak your question"}
             accessibilityState={{ selected: listening }}
-            style={[styles.send, { backgroundColor: listening ? "#F2690D" : "transparent", opacity: busy ? 0.35 : 1 }]}
+            style={[styles.send, { backgroundColor: listening ? t.brand : "transparent", opacity: busy ? 0.35 : 1 }]}
           >
             <Ionicons name={listening ? "stop" : "mic-outline"} size={20} color={listening ? "#ffffff" : t.muted} />
           </Pressable>
@@ -453,11 +454,11 @@ const styles = StyleSheet.create({
   column: { flexDirection: "column", alignItems: "flex-start" },
   title: { fontSize: 24, fontWeight: "700", letterSpacing: -0.3 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 9 },
+  chip: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
   step: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   bubble: { alignSelf: "flex-end", maxWidth: "85%", borderRadius: 18, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 10 },
   reply: { fontSize: 16, lineHeight: 23 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 14, gap: 14 },
+  card: { borderRadius: 18, padding: 14, gap: 14 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   action: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   composer: { paddingHorizontal: 12, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },

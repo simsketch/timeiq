@@ -4,7 +4,8 @@ import * as Clipboard from "expo-clipboard";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
 import { getPref, setPref } from "@/lib/prefs";
 import { useApi } from "@/lib/api";
@@ -215,7 +216,7 @@ export default function InvoiceDetail() {
             ? "The invoice PDF goes out again with a past-due note."
             : "Recipients get the PDF and a link to view it online. Everyone you choose is on one email, so they can reply-all."}
         </Text>
-        <Card style={{ gap: 8, borderColor: t.primary, borderWidth: 1 }}>
+        <Card style={{ gap: 8, borderColor: t.primary, borderBottomColor: t.primary }}>
           <Text style={{ color: t.text, fontSize: 15, fontWeight: "600" }}>Sending as</Text>
           <TextInput
             value={from}

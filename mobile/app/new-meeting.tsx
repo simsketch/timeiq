@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
 import { DateField } from "@/components/date-time-field";
 import { Button, Chips, Input, Label, ToggleRow, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";

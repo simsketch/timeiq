@@ -1,18 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  type GestureResponderEvent,
-  Pressable,
-  type RefreshControlProps,
-  ScrollView,
-  type ScrollViewInstance,
-  StyleSheet,
-  Switch,
-  Text,
-  View,
-} from "react-native";
-import { Segmented, useWide } from "@/components/ui";
+import { Alert, type GestureResponderEvent, Pressable, type RefreshControlProps, ScrollView, type ScrollViewInstance, StyleSheet, Switch, View } from "react-native";
+import { Text } from "@/components/text";
+import { block, Segmented, useWide } from "@/components/ui";
 import { ZonePicker, zoneLabel } from "@/components/zone-picker";
 import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
@@ -624,7 +614,7 @@ export function WeekCalendar({
 
       {!!hint && !timed.length && !hasAllDay && <Text style={[styles.hint, { color: t.muted }]}>{hint}</Text>}
 
-      <View style={[styles.frame, { borderColor: t.border, backgroundColor: t.card }, gridHeight == null ? { flex: 1 } : { height: gridHeight }]}>
+      <View style={[styles.frame, block(t), gridHeight == null ? { flex: 1 } : { height: gridHeight }]}>
         {/* Day headers: in 3-day and week views, a day opens on its own. */}
         <View style={[styles.headRow, { borderColor: t.border }]}>
           <View style={{ width: GUTTER }} />
@@ -818,7 +808,7 @@ const styles = StyleSheet.create({
   zone: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   switch: { transform: [{ scale: 0.85 }] },
   hint: { fontSize: 13 },
-  frame: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, overflow: "hidden" },
+  frame: { borderRadius: 16, overflow: "hidden" },
   headRow: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },
   headCell: { flex: 1, alignItems: "center", gap: 2 },
   dow: { fontSize: 11, fontWeight: "600" },

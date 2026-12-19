@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable, useFold, useSplit } from "@/components/ui";
 import { ConnectCalendar, type Provider, useCalendarConnect } from "@/components/connect-calendar";
 import { WeekCalendar, bookingItems, syncedItems } from "@/components/week-calendar";

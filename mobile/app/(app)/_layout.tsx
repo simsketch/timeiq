@@ -7,7 +7,7 @@ import { Platform } from "react-native";
 import { useFold } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { pushToken } from "@/lib/push";
-import { useTheme } from "@/lib/theme";
+import { face, useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
 
 export default function AppLayout() {
@@ -60,7 +60,7 @@ export default function AppLayout() {
         tabBarPosition: rail ? "right" : "bottom",
         tabBarVariant: rail ? "material" : "uikit",
         tabBarLabelPosition: "below-icon",
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", fontFamily: face(600) },
         // The page's grey, so the bar runs on under the Duo's side status bar without a seam.
         tabBarStyle: {
           backgroundColor: t.bg,
@@ -68,7 +68,7 @@ export default function AppLayout() {
           ...(rail && { borderLeftColor: t.border, paddingHorizontal: 8 }),
         },
         headerStyle: { backgroundColor: t.bg },
-        headerTitleStyle: { color: t.text },
+        headerTitleStyle: { color: t.text, fontFamily: face(700, true) },
         headerShadowVisible: false,
         sceneStyle: { backgroundColor: t.bg },
       })}

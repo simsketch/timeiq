@@ -2,8 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
-import { Button, Card, Input, Label, Notice, readable } from "@/components/ui";
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
+import { block, Button, Card, Input, Label, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { type MeetingDetail, personLabel, whenLabel } from "@/lib/group-meetings";
 import { useTheme } from "@/lib/theme";
@@ -115,7 +116,7 @@ export default function Meeting() {
         </Text>
 
         {m.status === "booked" && m.starts_at && (
-          <Card style={{ gap: 4, borderColor: "#6ee7b7" }}>
+          <Card style={{ gap: 4 }}>
             <Text style={{ color: t.text, fontSize: 17, fontWeight: "600" }}>{whenLabel(m.starts_at, m.duration_minutes, zone)}</Text>
             <Text style={{ color: t.muted, fontSize: 14, lineHeight: 20 }}>
               {m.source === "accepted"
@@ -142,7 +143,9 @@ export default function Meeting() {
                   disabled={busy}
                   style={({ pressed }) => [
                     styles.slot,
-                    { backgroundColor: t.card, borderColor: everyone ? "#34d399" : t.border, opacity: pressed ? 0.7 : 1 },
+                    block(t),
+                    everyone && { borderColor: t.brand, borderBottomColor: t.brandEdge },
+                    pressed && { borderBottomWidth: 1.5, marginTop: 2.5 },
                   ]}
                 >
                   <View style={{ flex: 1, gap: 2 }}>
@@ -260,7 +263,7 @@ export default function Meeting() {
 
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 14, paddingBottom: 48, ...readable },
-  slot: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
+  slot: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 14 },
   answers: { flexDirection: "row", gap: 4, marginTop: 4, flexWrap: "wrap" },
   person: { flexDirection: "row", alignItems: "center", gap: 12 },
   add: { flexDirection: "row", gap: 8, paddingTop: 4 },

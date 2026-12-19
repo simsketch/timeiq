@@ -1,6 +1,7 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Text } from "@/components/text";
 import { ShareAvailability } from "@/components/share-availability";
 import { Button, Card, Notice, readable, useFold, useSplit } from "@/components/ui";
 import { type AvailabilityRule, useApi } from "@/lib/api";

@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
 import { BookingDetail } from "@/components/booking-detail";
-import { Notice, Segmented, readable, useFold, useSplit } from "@/components/ui";
+import { block, Notice, Segmented, readable, useFold, useSplit } from "@/components/ui";
 import { type Booking, type EventType, useApi } from "@/lib/api";
 import { colorFor, useTheme } from "@/lib/theme";
 import { dayKey, fmt, timeOf } from "@/lib/time";
@@ -140,8 +141,9 @@ export default function Bookings() {
                   onPress={() => (wide ? setPicked(b.id) : router.push({ pathname: "/booking/[id]", params: { id: b.id } }))}
                   style={({ pressed }) => [
                     styles.item,
-                    { backgroundColor: t.card, borderColor: t.border, opacity: pressed ? 0.7 : 1 },
-                    b.id === selectedId && { borderColor: t.primary, borderWidth: 2, padding: 13 },
+                    block(t),
+                    b.id === selectedId && { borderColor: t.primary, borderBottomColor: t.primary },
+                    pressed && { borderBottomWidth: 1.5, marginTop: 2.5 },
                   ]}
                 >
                   <View style={[styles.bar, { backgroundColor: colorFor(b.event_type_id) }]} />
@@ -170,6 +172,6 @@ const styles = StyleSheet.create({
   split: { flex: 1, flexDirection: "row" },
   side: { width: 400, borderRightWidth: StyleSheet.hairlineWidth },
   day: { fontSize: 13, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4 },
-  item: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
+  item: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, padding: 14 },
   bar: { width: 4, alignSelf: "stretch", borderRadius: 2 },
 });

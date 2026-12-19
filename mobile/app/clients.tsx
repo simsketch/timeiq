@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { type Client, errorText, fmtHours, fmtMoney, looksLikeEmail, splitEmails } from "@/lib/invoicing";
@@ -249,8 +250,8 @@ export default function Clients() {
                 Unbilled {fmtHours(c.unbilled_hours)} · {fmtMoney(c.unbilled_amount, c.currency)}
               </Text>
               {c.auto_invoice_monthly && (
-                <View style={[styles.badge, { backgroundColor: t.primary + "22" }]}>
-                  <Text style={{ color: t.primary, fontSize: 12, fontWeight: "600" }}>Auto-invoices monthly</Text>
+                <View style={[styles.badge, { backgroundColor: t.tray }]}>
+                  <Text style={{ color: t.text, fontSize: 12, fontWeight: "600" }}>Auto-invoices monthly</Text>
                 </View>
               )}
             </Card>

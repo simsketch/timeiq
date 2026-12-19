@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@clerk/expo": "^4.14.5",
+    "@expo-google-fonts/bricolage-grotesque": "^0.4.2",
+    "@expo-google-fonts/inter": "^0.4.3",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-community/datetimepicker": "9.2.1",
     "expo": "~58.1.0",

@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
+import { Text } from "@/components/text";
 import { Button, Card } from "@/components/ui";
 import { type Me, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";

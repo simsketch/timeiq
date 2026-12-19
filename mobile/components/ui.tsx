@@ -1,11 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Pressable, ScrollView, type ScrollViewProps, StyleSheet, Switch, Text, TextInput, View, type ViewStyle, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, type ScrollViewProps, StyleSheet, Switch, TextInput, View, type ViewStyle, useWindowDimensions } from "react-native";
+import { Text } from "@/components/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useTheme } from "@/lib/theme";
+import { face, type Theme, useTheme } from "@/lib/theme";
+
+/** Block week's block: white face, a thin line, a thicker darker bottom edge in place of a shadow. */
+export function block(t: Theme): ViewStyle {
+  return { backgroundColor: t.card, borderColor: t.border, borderBottomColor: t.edge, borderWidth: 1.5, borderBottomWidth: 4 };
+}
 
 export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   const t = useTheme();
-  return <View style={[styles.card, { backgroundColor: t.card, borderColor: t.border }, style]}>{children}</View>;
+  return <View style={[styles.card, block(t), style]}>{children}</View>;
 }
 
 export function Button({
@@ -18,14 +24,17 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  kind?: "primary" | "secondary" | "danger";
+  /** cta: the one tangerine call to action on a screen; primary: ink; secondary and danger: white blocks. */
+  kind?: "cta" | "primary" | "secondary" | "danger";
   busy?: boolean;
   disabled?: boolean;
   icon?: React.ReactNode;
 }) {
   const t = useTheme();
-  const bg = kind === "primary" ? t.primary : t.card;
-  const fg = kind === "primary" ? t.primaryText : kind === "danger" ? t.danger : t.text;
+  const [bg, fg, line, edge] =
+    kind === "cta" ? [t.brand, t.brandText, t.brand, t.brandEdge]
+    : kind === "primary" ? [t.primary, t.primaryText, t.primary, t.primaryEdge]
+    : [t.card, kind === "danger" ? t.danger : t.text, t.border, t.edge];
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,7 +42,9 @@ export function Button({
       disabled={disabled || busy}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: bg, borderColor: kind === "primary" ? bg : t.border, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
+        { backgroundColor: bg, borderColor: line, borderBottomColor: edge, opacity: disabled ? 0.5 : 1 },
+        // Pressed, the block sinks onto its edge; the margin keeps the layout from moving.
+        pressed && { borderBottomWidth: 1.5, marginTop: 2.5 },
       ]}
     >
       {busy ? (
@@ -41,7 +52,7 @@ export function Button({
       ) : (
         <View style={styles.buttonInner}>
           {icon}
-          <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+          <Text style={[styles.buttonText, { color: fg, fontFamily: face(700, true) }]}>{title}</Text>
         </View>
       )}
     </Pressable>
@@ -55,21 +66,21 @@ export function Label({ children }: { children: React.ReactNode }) {
 
 export function Notice({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "warn" | "error" }) {
   const t = useTheme();
-  const colors = tone === "warn" ? { bg: t.warnBg, fg: t.warnText } : tone === "error" ? { bg: t.warnBg, fg: t.danger } : { bg: t.card, fg: t.muted };
+  const colors = tone === "warn" ? { bg: t.warnBg, fg: t.warnText } : tone === "error" ? { bg: t.warnBg, fg: t.danger } : { bg: t.tray, fg: t.muted };
   return (
-    <View style={[styles.notice, { backgroundColor: colors.bg, borderColor: t.border }]}>
+    <View style={[styles.notice, { backgroundColor: colors.bg }]}>
       <Text style={{ color: colors.fg, fontSize: 15, lineHeight: 21 }}>{children}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, padding: 16 },
-  button: { minHeight: 50, borderRadius: 13, alignItems: "center", justifyContent: "center", borderWidth: 1, paddingHorizontal: 16 },
+  card: { borderRadius: 18, padding: 16 },
+  button: { minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderBottomWidth: 4, paddingHorizontal: 18 },
   buttonInner: { flexDirection: "row", alignItems: "center", gap: 8 },
-  buttonText: { fontSize: 16, fontWeight: "600" },
-  label: { fontSize: 13, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 6 },
-  notice: { borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, padding: 14 },
+  buttonText: { fontSize: 16, fontWeight: "700", letterSpacing: -0.2 },
+  label: { fontSize: 13, fontWeight: "600", marginBottom: 6 },
+  notice: { borderRadius: 14, padding: 14 },
 });
 
 /** A tappable settings-style row with an icon, title, optional detail and a chevron. */
@@ -77,7 +88,7 @@ export function Row({ icon, title, detail, onPress }: { icon: React.ComponentPro
   const t = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [rowStyles.row, { opacity: pressed ? 0.6 : 1 }]}>
-      <Ionicons name={icon} size={22} color={t.primary} />
+      <Ionicons name={icon} size={22} color={t.text} />
       <View style={{ flex: 1 }}>
         <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }}>{title}</Text>
         {detail ? <Text style={{ color: t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={1}>{detail}</Text> : null}
@@ -98,7 +109,7 @@ export function Input(props: React.ComponentProps<typeof TextInput>) {
     <TextInput
       placeholderTextColor={t.muted}
       {...props}
-      style={[inputStyles.input, props.multiline && { minHeight: 88, textAlignVertical: "top" }, { color: t.text, borderColor: t.border, backgroundColor: t.card }, props.style]}
+      style={[inputStyles.input, props.multiline && { minHeight: 88, textAlignVertical: "top" }, { color: t.text, borderColor: t.border, backgroundColor: t.card, fontFamily: face(400) }, props.style]}
     />
   );
 }
@@ -107,7 +118,7 @@ export function Input(props: React.ComponentProps<typeof TextInput>) {
 export function Segmented<T extends string | number>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   const t = useTheme();
   return (
-    <View style={[inputStyles.segments, { backgroundColor: t.border }]}>
+    <View style={[inputStyles.segments, { backgroundColor: t.tray }]}>
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -116,7 +127,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={[inputStyles.segment, on && { backgroundColor: t.card }]}
+            style={[inputStyles.segment, on && { ...block(t), borderBottomWidth: 2.5 }]}
           >
             <Text style={{ color: on ? t.text : t.muted, fontWeight: "600", fontSize: 14 }} numberOfLines={1}>{o.label}</Text>
           </Pressable>
@@ -139,7 +150,7 @@ export function Chips<T extends string | number>({ options, value, onChange }: {
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={[inputStyles.chip, { borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primary : t.card }]}
+            style={[inputStyles.chip, on ? { backgroundColor: t.primary, borderColor: t.primary, borderBottomColor: t.primaryEdge } : block(t), { borderBottomWidth: 3 }]}
           >
             <Text style={{ color: on ? t.primaryText : t.text, fontWeight: "600" }}>{o.label}</Text>
           </Pressable>
@@ -226,9 +237,9 @@ export function FoldSplit({ first, second, ...props }: ScrollViewProps & { first
 }
 
 const inputStyles = StyleSheet.create({
-  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-  segments: { flexDirection: "row", borderRadius: 11, padding: 3, gap: 3 },
-  segment: { flex: 1, minHeight: 34, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  input: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
+  segments: { flexDirection: "row", borderRadius: 12, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 34, borderRadius: 9, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  chip: { borderWidth: 1.5, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 9 },
 });
