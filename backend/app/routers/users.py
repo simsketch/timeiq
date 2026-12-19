@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, computed_field, field_validator
 
 from app.schemas.booking import validate_iana_timezone
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 
@@ -251,10 +252,19 @@ async def sync_current_user(
         image_url=image_url,
         **({"timezone": zone} if zone else {}),
     )
-    db.add(user)
-    await db.flush()
-    db.add_all(starter_event_types(user.id))
-    await db.flush()
+    try:
+        async with db.begin_nested():
+            db.add(user)
+            await db.flush()
+            db.add_all(starter_event_types(user.id))
+            await db.flush()
+    except IntegrityError:
+        # A parallel sync or the Clerk webhook created this account a moment ago: use theirs.
+        existing = (await db.execute(select(User).where(User.clerk_id == clerk_id))).scalar_one_or_none()
+        if existing is None:
+            raise
+        logger.info("User %r was created concurrently (clerk_id=%r)", existing.username, clerk_id)
+        return existing
     await db.refresh(user)
     logger.info("Synced user %r (clerk_id=%r)", username, clerk_id)
     send_welcome(user)

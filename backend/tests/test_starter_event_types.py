@@ -55,3 +55,24 @@ async def test_sync_takes_the_device_zone_for_a_new_account_only(env, monkeypatc
             await db.commit()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_parallel_first_syncs_both_succeed_with_one_account(env, monkeypatch):
+    """A new user's first page load fires several requests that each sync; none may 500."""
+    import asyncio
+
+    clerk_id = f"race_{uuid.uuid4().hex[:10]}"
+    clerk(monkeypatch, email=f"{clerk_id}@example.com")
+    app.dependency_overrides[get_current_user_clerk_id] = lambda: clerk_id
+    try:
+        rs = await asyncio.gather(*(env.client.post("/api/me/sync") for _ in range(4)))
+        assert [r.status_code for r in rs] == [200] * 4, [r.text for r in rs]
+        assert len({r.json()["id"] for r in rs}) == 1
+        async with async_session() as db:
+            users = (await db.execute(select(User).where(User.clerk_id == clerk_id))).scalars().all()
+            assert len(users) == 1
+            await db.execute(delete(User).where(User.clerk_id == clerk_id))
+            await db.commit()
+    finally:
+        app.dependency_overrides.clear()

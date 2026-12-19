@@ -6,6 +6,7 @@ import re
 
 from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.config import settings
 from app.database import async_session
@@ -130,9 +131,14 @@ async def _handle_user_created(data: dict) -> None:
             image_url=image_url,
         )
         db.add(user)
-        await db.flush()
-        db.add_all(starter_event_types(user.id))
-        await db.commit()
+        try:
+            await db.flush()
+            db.add_all(starter_event_types(user.id))
+            await db.commit()
+        except IntegrityError:
+            # The app's /api/me/sync created the account first.
+            logger.info(f"User with clerk_id {clerk_id} was created concurrently, skipping")
+            return
         logger.info(f"Created user {username} (clerk_id={clerk_id})")
     send_welcome(user)
 

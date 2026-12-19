@@ -24,8 +24,8 @@ export default function CheckoutRedirectPage() {
           return;
         }
         const token = await getToken();
-        // Already subscribed (or complimentary): nothing to buy.
-        if ((await fetchBillingStatus(token)).entitled) {
+        // Already subscribed (or complimentary): nothing to buy. Not `entitled`, which is also true during the free meetings.
+        if ((await fetchBillingStatus(token)).subscribed) {
           window.location.replace("/dashboard");
           return;
         }
