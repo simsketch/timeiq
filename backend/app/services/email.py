@@ -755,7 +755,7 @@ def render_overdue_digest(user: User, invoices: list, today: date) -> str:
             (
                 inv.number,
                 f'{html_escape(inv.client_name)} · {html_escape(fmt_money(inv.subtotal, inv.currency))} · '
-                f'<span style="color:#e11d48;">{days} day{"s" if days != 1 else ""} overdue</span> · '
+                f'<span style="color:{t.INK};font-weight:700;">{days} day{"s" if days != 1 else ""} overdue</span> · '
                 f'<a href="{_site()}/invoices/{inv.id}" style="color:{t.ACCENT};">Open</a>',
             )
         )
