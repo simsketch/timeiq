@@ -80,6 +80,7 @@ def _money(v: float) -> str:
 def report_email(to: str, m: MeetingCostInputs, lead_id: uuid.UUID) -> dict:
     c = meeting_cost(m)
     site = settings.FRONTEND_URL.rstrip("/")
+    cta = f"{site}/?utm_source=lead&utm_campaign=meeting-cost#start"
     unsub = f"{settings.BACKEND_URL.rstrip('/')}/api/leads/unsubscribe?token={unsubscribe_token(lead_id)}"
     body = (
         tpl.h1("Your meeting cost report")
@@ -92,17 +93,18 @@ def report_email(to: str, m: MeetingCostInputs, lead_id: uuid.UUID) -> dict:
         ])
         + tpl.h1("Five ways to cut the bill")
         + tpl.checklist([
-            ("1", "Default to 25 or 50 minutes", "Calendar apps can shorten meetings by default; the gap pays for the next one's prep."),
-            ("2", "Invite deciders, send notes to everyone else", "Every extra attendee multiplies the cost above."),
-            ("3", "Replace status meetings with a written update", "Most status syncs are a document that wanted to be read."),
-            ("4", "Let people book one-on-ones when they need them", "A booking link beats a standing slot nobody uses."),
-            ("5", "Stop the scheduling back-and-forth", "Each “what time works?” thread costs more time than the meeting it books."),
+            ("Default to 25 or 50 minutes", "Calendar apps can shorten meetings by default; the gap pays for the next one's prep.", cta),
+            ("Invite deciders, send notes to everyone else", "Every extra attendee multiplies the cost above.", cta),
+            ("Replace status meetings with a written update", "Most status syncs are a document that wanted to be read.", cta),
+            ("Let people book one-on-ones when they need them", "A booking link beats a standing slot nobody uses.", cta),
+            ("Stop the scheduling back-and-forth", "Each “what time works?” thread costs more time than the meeting it books.", cta),
         ])
-        + tpl.buttons(tpl.button("Book meetings in one sentence, free", f"{site}/?utm_source=lead&utm_campaign=meeting-cost#start"))
+        + tpl.buttons(tpl.button("Book meetings in one sentence, free", cta))
     )
     html = tpl.layout("schedule", f"Your meeting costs {_money(c['yearly'])} a year.", body,
                       footer_note="You asked for this report on timeiq.app. We'll send the occasional scheduling tip; unsubscribe any time.")
-    html = html.replace("</body>", f'<p style="text-align:center;font-size:12px;"><a href="{escape(unsub, quote=True)}">Unsubscribe</a></p></body>')
+    html = html.replace("</body>", f'<p style="margin:0 0 28px;text-align:center;font-family:{tpl.FONT};font-size:12px;line-height:18px;color:{tpl.MUTED};">'
+                        f'<a href="{escape(unsub, quote=True)}" style="color:{tpl.MUTED};">Unsubscribe</a></p></body>')
     return {
         "from": FROM_EMAIL,
         "to": [to],

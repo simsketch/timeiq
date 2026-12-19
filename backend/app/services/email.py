@@ -1180,8 +1180,9 @@ def _time_buttons(participant, suggested: list[datetime], tz: str) -> str:
     """Each suggested time as its own one-tap link (a short list, Luna-style)."""
     rows = "".join(
         f'<tr><td style="padding:4px 0;"><a href="{html_escape(_pick_url(participant, s), quote=True)}" '
-        f'style="display:inline-block;min-width:240px;padding:11px 16px;border:1px solid {t.CARD_BORDER};border-radius:12px;'
-        f'font-family:{t.FONT};font-size:15px;font-weight:600;color:{t.INK};text-decoration:none;background:#ffffff;">'
+        f'style="display:inline-block;min-width:240px;padding:11px 16px 10px;border:1px solid {t.FREE_TINT_EDGE};'
+        f'border-bottom:3px solid {t.FREE_TINT_EDGE};border-radius:12px;'
+        f'font-family:{t.HEAD};font-size:15px;font-weight:700;color:{t.INK};text-decoration:none;background:{t.FREE_TINT};">'
         f"{html_escape(_local(s, tz))}</a></td></tr>"
         for s in suggested
     )

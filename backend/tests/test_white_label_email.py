@@ -57,7 +57,7 @@ def test_guest_from_variants():
 
 def test_layout_with_brand_drops_timeiq():
     html = t.layout("confirmed", "pre", t.h1("Hi"), brand=t.Brand("Dana Lee"))
-    assert "TimeIQ" not in html and "hero-" not in html and "<img" not in html
+    assert "TimeIQ" not in html and "Booking confirmed" not in html and "<img" not in html
     assert "<title>Dana Lee</title>" in html and "Dana Lee</div>" in html
     logo = t.layout("confirmed", "pre", "", brand=t.Brand("D", "https://cdn.example/l.png"))
     assert 'src="https://cdn.example/l.png"' in logo
@@ -65,7 +65,7 @@ def test_layout_with_brand_drops_timeiq():
 
 def test_layout_without_brand_unchanged():
     html = t.layout("confirmed", "pre", t.h1("Hi"))
-    assert "hero-confirmed.png" in html and "<title>TimeIQ</title>" in html
+    assert "Booking confirmed" in html and "/apple-touch-icon.png" in html and "<title>TimeIQ</title>" in html
     assert "Forward any schedule. Find a time with anyone." in html and "/privacy" in html
 
 
@@ -86,9 +86,9 @@ async def test_confirmation_and_cancellation(sent, wl):
     assert len(guest_mail) == 2 and len(host_mail) == 2
     for m in guest_mail:
         assert m["from"] == E.guest_from(h)
-        assert ("TimeIQ" not in m["html"]) is wl and ("hero-" not in m["html"]) is wl
+        assert ("TimeIQ" not in m["html"]) is wl and ("/apple-touch-icon.png" not in m["html"]) is wl
     for m in host_mail:
-        assert m["from"] == E.FROM_EMAIL and "hero-" in m["html"]
+        assert m["from"] == E.FROM_EMAIL and "/apple-touch-icon.png" in m["html"]
     confirm = guest_mail[0]["html"]
     if wl:
         assert "Reply to this email to reschedule or cancel." in confirm
@@ -103,7 +103,7 @@ async def test_reminder(sent, wl):
     await E.send_booking_reminder(booking, et, h, 60, "guest")
     await E.send_booking_reminder(booking, et, h, 60, "host")
     assert sent[0]["from"] == E.guest_from(h) and ("TimeIQ" not in sent[0]["html"]) is wl
-    assert sent[1]["from"] == E.FROM_EMAIL and "hero-reminder.png" in sent[1]["html"]
+    assert sent[1]["from"] == E.FROM_EMAIL and "Meeting reminder" in sent[1]["html"]
 
 
 @pytest.mark.parametrize("wl", [False, True])
@@ -114,9 +114,9 @@ def test_invoice(sent, wl, reminder):
     E.send_invoice_copy(_invoice(), b"%PDF", h, "https://x.test/i")
     client, copy = sent
     assert client["from"] == E.guest_from(h) and ("TimeIQ" not in client["html"]) is wl
-    assert copy["from"] == E.FROM_EMAIL and "hero-invoice.png" in copy["html"]  # sender's own copy
+    assert copy["from"] == E.FROM_EMAIL and "Invoice enclosed" in copy["html"]  # sender's own copy
 
 
 def test_account_mail_unchanged(sent):
     E.send_welcome(host(True))
-    assert sent[0]["from"] != E.guest_from(host(True)) and "hero-welcome.png" in sent[0]["html"]
+    assert sent[0]["from"] != E.guest_from(host(True)) and "Welcome to TimeIQ" in sent[0]["html"]

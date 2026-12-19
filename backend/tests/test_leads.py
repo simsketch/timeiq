@@ -47,3 +47,11 @@ def test_inputs_are_bounded():
         leads.MeetingCostInputs(people=0, salary=1, minutes=30, per_week=1, overhead=0)
     with pytest.raises(ValueError):
         leads.LeadRequest(email="a@example.com", source="Bad Source!", meeting=M)
+
+
+def test_report_tips_link_to_the_site():
+    from app.routers import leads as L
+    import uuid as _uuid
+    m = L.MeetingCostInputs(people=6, minutes=60, per_week=1, salary=120000, overhead=30)
+    html = L.report_email("x@example.com", m, _uuid.uuid4())["html"]
+    assert "Default to 25 or 50 minutes" in html and 'href="Calendar apps' not in html

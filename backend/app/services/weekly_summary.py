@@ -151,7 +151,8 @@ async def build_content(db, user, now) -> dict:
 
 def render_content(user, content, unsubscribe_url) -> str:
     def heading(text):
-        return f'<h2 style="font-size:18px;margin:24px 0 12px;">{escape(text)}</h2>'
+        return (f'<h2 style="margin:26px 0 12px;font-family:{t.HEAD};font-size:19px;line-height:24px;font-weight:800;'
+                f'letter-spacing:-0.02em;color:{t.INK};">{escape(text)}</h2>')
 
     tz = host_zone(user)
     body = t.h1("Your week") + t.p(f"Week of {content['start'].astimezone(tz).strftime('%B %-d')}", muted=True)
@@ -176,7 +177,8 @@ def render_content(user, content, unsubscribe_url) -> str:
         body += heading("Invoices") + t.p(f"Overdue invoices: {content['overdue']}")
     body += t.buttons(t.button("Open TimeIQ", f"{settings.FRONTEND_URL.rstrip('/')}/bookings"))
     body += t.p("Open time uses your saved availability and latest calendar sync.", muted=True)
-    body += f'<p style="font-size:12px;"><a href="{escape(unsubscribe_url, quote=True)}">Unsubscribe from Your week</a></p>'
+    body += (f'<p style="margin:8px 0 0;font-family:{t.FONT};font-size:12px;line-height:18px;color:{t.MUTED};">'
+             f'<a href="{escape(unsubscribe_url, quote=True)}" style="color:{t.MUTED};">Unsubscribe from Your week</a></p>')
     return t.layout("week", "Your bookings, open time and billing for the week.", body)
 
 
