@@ -99,6 +99,15 @@
   .bw-btn:active { transform: none; }
 }
 @keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }
+/* Figures are toys: blocks lift under the pointer and squish when pressed (translate, so it stacks on the drop keyframes) */
+.bw[data-motion] [data-reveal] { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .bw[data-motion] [data-reveal] [data-drop] { transition: translate 140ms var(--bw-spring), scale 90ms ease-out; }
+  .bw[data-motion] [data-reveal] [data-drop]:active { scale: 0.96; translate: 0 2px; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bw[data-motion] [data-reveal] [data-drop]:hover { translate: 0 -3px; }
+}
 
 /* The signed-in app in Block week: the same tokens re-skin the shared theme, so every page follows. */
 body:has(.bw-app) {
