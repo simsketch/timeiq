@@ -137,7 +137,7 @@ export const post: Post = {
         any calendar with an iCal link, including iCloud and shared family calendars. It has buffers, minimum notice,
         daily limits and a booking window like Google&apos;s, plus paid bookings through Stripe and an assistant that
         books for you when you type or say something like &ldquo;coffee with Priya next Tuesday.&rdquo; Like Google, it
-        doesn&apos;t create video links on its own, so you paste your own Zoom or Meet link. The first 7 meetings are
+        doesn&apos;t create video links on its own, so you paste your own Zoom or Meet link. The first 3 meetings are
         free, then it&apos;s $19 a year for founding members.
       </p>
 

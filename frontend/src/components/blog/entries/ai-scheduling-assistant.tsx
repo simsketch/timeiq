@@ -134,7 +134,7 @@ export const post: Post = {
         It reads Google, Outlook and Microsoft 365, plus any calendar with an iCal link, with no limit on how many.
         You can also use it from Claude or ChatGPT through MCP. It doesn&apos;t do team round robin, routing forms or
         SMS reminders; if you need those, a team scheduling platform such as Calendly is a better fit (see{" "}
-        <Link href="/compare/calendly">TimeIQ vs Calendly</Link>). The first seven meetings are free, then it costs $19
+        <Link href="/compare/calendly">TimeIQ vs Calendly</Link>). The first three meetings are free, then it costs $19
         a year for founding members.
       </p>
 

@@ -11,7 +11,7 @@ import "../globals.css";
 
 const SITE = "https://timeiq.app";
 const DESCRIPTION =
-  "TimeIQ is the AI for scheduling. Say “lunch with Sam Friday” and it’s booked, invites sent. One booking link checks Google, Outlook and iCloud, so you’re never double-booked. Your first 7 meetings are free, then $19 a year.";
+  "TimeIQ is the AI for scheduling. Say “lunch with Sam Friday” and it’s booked, invites sent. One booking link checks Google, Outlook and iCloud, so you’re never double-booked. Your first 3 meetings are free, then $19 a year.";
 
 // Geist Mono only sets small labels below the fold, so it isn't preloaded: the hero image gets the bandwidth first.
 const GeistMono = localFont({

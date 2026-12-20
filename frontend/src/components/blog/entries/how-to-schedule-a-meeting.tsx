@@ -137,7 +137,7 @@ export const post: Post = {
         books it and sends the invites. On email, CC agent@timeiq.app and it replies with times that work for everyone.
         It checks every calendar you connect, including iCloud and shared calendars, so it won&apos;t offer a slot that
         clashes with something personal. It doesn&apos;t create video links, so you add your usual Zoom or Meet link.
-        Your first 7 meetings are free.
+        Your first 3 meetings are free.
       </p>
 
       <h2>Frequently asked questions</h2>

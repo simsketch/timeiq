@@ -88,7 +88,7 @@ export const GROUPS = [
 export type FeatureId = (typeof GROUPS)[number]["features"][number][0];
 export const FEATURES: FeatureId[] = GROUPS.flatMap((g) => g.features.map((f) => f[0]));
 
-export const TIMEIQ_PRICE = "First 7 meetings free, then $19 a year for the first 100 founding members, then $29 a year";
+export const TIMEIQ_PRICE = "First 3 meetings free, then $19 a year for the first 100 founding members, then $29 a year";
 
 /** TimeIQ's own column: what a new account gets today. */
 export const US: Record<FeatureId, Cell> = {
@@ -121,7 +121,7 @@ export const US: Record<FeatureId, Cell> = {
   roundRobin: { mark: "no", note: "" },
   routing: { mark: "no", note: "" },
   teams: { mark: "no", note: "Built for one person's schedule" },
-  freePlan: { mark: "partial", note: "First 7 meetings free with every feature, no card" },
+  freePlan: { mark: "partial", note: "First 3 meetings free with every feature, no card" },
   publicPrices: { mark: "yes", note: "" },
   iosApp: { mark: "yes", note: "" },
   androidApp: { mark: "yes", note: "" },
@@ -131,7 +131,7 @@ export const US: Record<FeatureId, Cell> = {
 };
 
 export const US_GLANCE = {
-  pricing: "First 7 meetings free; $19 a year for founding members, then $29 a year",
+  pricing: "First 3 meetings free; $19 a year for founding members, then $29 a year",
   bestFor: "One busy person with several calendars who wants an assistant to do the booking",
   calendars: "Google, Outlook, iCloud, any iCal link, and schedules you forward by email; unlimited",
   ai: "Ask TimeIQ by typing or speaking, CC it on email, or use it from Claude and ChatGPT",

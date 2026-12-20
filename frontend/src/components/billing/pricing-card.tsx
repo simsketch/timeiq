@@ -50,7 +50,7 @@ const FREE_INCLUDED = ["everything", "link", "forward", "group"] as const;
 function FreeCard({ signedIn, headline, bw = false }: { signedIn: boolean; headline?: string; bw?: boolean }) {
   const t = useTranslations("pricing.cards");
   const locale = useLocale();
-  const [freeMeetings, setFreeMeetings] = useState(7);
+  const [freeMeetings, setFreeMeetings] = useState(3);
   useEffect(() => {
     fetchPricing().then((p) => p.free_meetings && setFreeMeetings(p.free_meetings)).catch(() => null);
   }, []);

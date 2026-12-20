@@ -142,7 +142,7 @@ export const post: Post = {
       <p>
         This is the problem TimeIQ was built for. It reads Google, Outlook and any calendar with an{" "}
         <code>.ics</code> link, including iCloud, shared and family calendars, and gives you one booking link that
-        only offers times when you&apos;re free across all of them. It also has an iPhone app, and the first 7
+        only offers times when you&apos;re free across all of them. It also has an iPhone app, and the first 3
         meetings are free with no card.
       </p>
 

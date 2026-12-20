@@ -130,7 +130,7 @@ export const post: Post = {
         assistant to &ldquo;book a call with Dana Thursday&rdquo; by typing or speaking, or CC it on an email thread.
       </p>
       <p>
-        <strong>Price:</strong> first 7 meetings free with no card, then $19/year for the first 100 founding members
+        <strong>Price:</strong> first 3 meetings free with no card, then $19/year for the first 100 founding members
         and $29/year after.
       </p>
       <p>

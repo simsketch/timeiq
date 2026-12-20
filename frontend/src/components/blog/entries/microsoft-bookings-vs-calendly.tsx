@@ -142,7 +142,7 @@ export const post: Post = {
       <p>
         <Link href="/#start">TimeIQ</Link> was built for that situation. One booking link checks Google, Outlook and
         any calendar with an iCal (.ics) link, including iCloud and family calendars, with no limit on how many you
-        connect. It costs $19 a year for the first 100 founding members after 7 free meetings. It&apos;s a solo tool,
+        connect. It costs $19 a year for the first 100 founding members after 3 free meetings. It&apos;s a solo tool,
         so it has no round robin, team accounts or SMS reminders, and you paste in your own Teams or Zoom link. If
         those matter, Bookings or Calendly will serve you better.
       </p>

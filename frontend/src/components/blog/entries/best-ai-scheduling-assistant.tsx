@@ -115,7 +115,7 @@ export const post: Post = {
         Ask TimeIQ is a built-in assistant you can type or speak to (voice works in the web app in Chrome, Edge and
         Safari). Say &ldquo;lunch with Sam Friday&rdquo; and it checks your calendars, finds a time, books it and sends
         the invite. You can also CC agent@timeiq.app on an email thread and it replies with times that work for
-        everyone, and it connects to Claude and ChatGPT through MCP. All of this is on the one plan: 7 meetings free,
+        everyone, and it connects to Claude and ChatGPT through MCP. All of this is on the one plan: 3 meetings free,
         then $19 a year for the first 100 founding members.
       </p>
       <p>

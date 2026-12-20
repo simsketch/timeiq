@@ -195,7 +195,7 @@
     "downloadPdf": "PDF downloaden",
     "loading": "Factuur laden",
     "unavailable": "Deze factuur is niet beschikbaar. Misschien is hij ongeldig gemaakt of klopt de link niet.",
-    "poweredBy": "Gefactureerd met <timeiq>TimeIQ</timeiq>. Plan meetings, registreer uren, verstuur facturen. Je eerste 7 meetings zijn gratis.",
+    "poweredBy": "Gefactureerd met <timeiq>TimeIQ</timeiq>. Plan meetings, registreer uren, verstuur facturen. Je eerste 3 meetings zijn gratis.",
     "status": {
       "draft": "Concept",
       "sent": "Verzonden",
@@ -1527,12 +1527,12 @@
     "pricing": {
       "title": "Gratis om te beginnen.",
       "accent": "Belachelijk goedkoop daarna.",
-      "body": "Je eerste 7 meetings zijn gratis. Daarna betalen de eerste 100 abonnees voor altijd $19 per jaar, en iedereen daarna $29.",
+      "body": "Je eerste 3 meetings zijn gratis. Daarna betalen de eerste 100 abonnees voor altijd $19 per jaar, en iedereen daarna $29.",
       "selfHost": "Draai je het liever zelf? <link>De code staat op GitHub</link>."
     },
     "cta": {
       "title": "Probeer vibe scheduling.",
-      "accent": "De eerste 7 meetings zijn van ons.",
+      "accent": "De eerste 3 meetings zijn van ons.",
       "body": "Koppel je agenda’s, deel je link en stuur het volgende schema door dat in je inbox belandt. Geen creditcard nodig om te beginnen."
     },
     "footer": {
@@ -1540,7 +1540,7 @@
     },
     "clock": {
       "intro": "Koppel Google, Outlook en iCloud één keer. Deel één link die alleen laat zien wanneer je echt vrij bent, of vertel TimeIQ gewoon met wie je moet afspreken. Het vindt de tijd, boekt die en verstuurt de uitnodigingen.",
-      "offer": "Eerste 7 meetings gratis, geen creditcard. Daarna $19 per jaar.",
+      "offer": "Eerste 3 meetings gratis, geen creditcard. Daarna $19 per jaar.",
       "tryDemo": "Probeer de demo",
       "startFree": "Gratis beginnen",
       "b1": {
@@ -1604,7 +1604,7 @@
       },
       "cta": {
         "title": "Je hele dag op de automatische piloot.",
-        "body": "Begin met 7 gratis meetings, geen creditcard. Daarna is het $19 per jaar.",
+        "body": "Begin met 3 gratis meetings, geen creditcard. Daarna is het $19 per jaar.",
         "start": "Gratis beginnen",
         "plans": "Abonnementen bekijken"
       },
@@ -1612,7 +1612,7 @@
         "emailLabel": "Zakelijk e-mailadres",
         "emailPlaceholder": "jij@bedrijf.nl",
         "title": "Boek elke meeting in één zin",
-        "offer": "7 meetings gratis · Geen creditcard · In 2 minuten ingesteld",
+        "offer": "3 meetings gratis · Geen creditcard · In 2 minuten ingesteld",
         "why1": "Al je agenda’s, bewaakt",
         "why2": "Elke week uren terug",
         "why3": "Zeg het. Het staat in je agenda.",
@@ -1843,13 +1843,13 @@
       "connectOnce": "Koppel <google>Google</google>, <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
       "sub": "Deel één link die alleen laat zien wanneer je echt vrij bent, of vertel TimeIQ gewoon wie je moet spreken.",
       "connectCalendars": "Koppel je agenda’s",
-      "free7": "7 afspraken gratis",
+      "free7": "3 afspraken gratis",
       "noCard": "Geen creditcard",
       "readOnly": "Agenda alleen-lezen",
       "close1": "Vibe scheduling.",
       "close2": "Zeg het.",
       "close3": "Het staat gepland.",
-      "closeCta": "Gratis beginnen: 7 afspraken van ons"
+      "closeCta": "Gratis beginnen: 3 afspraken van ons"
     },
     "ad": {
       "oneSub": "Gebruik je Google, Outlook en iCloud? TimeIQ checkt ze alle drie voordat een klant boekt.",
@@ -1860,7 +1860,7 @@
       "b2Body": "Hij toont alleen tijden waarop je echt vrij bent, binnen je werktijden en buffers.",
       "b3Title": "Of zeg wie je wilt spreken",
       "b3Body": "Zet agent@timeiq.app in de cc van de mail in plaats van een link te sturen.",
-      "closeTitle": "De eerste 7 afspraken gratis.",
+      "closeTitle": "De eerste 3 afspraken gratis.",
       "closeBody": "Geen creditcard. Daarna $19 per jaar voor de eerste 100, daarna $29."
     }
   },
@@ -1882,7 +1882,7 @@
       "accent": "Nooit upsells."
     },
     "free-meetings": {
-      "lead": "Je eerste 7 meetings",
+      "lead": "Je eerste 3 meetings",
       "accent": "zijn van ons."
     },
     "cc-timeiq": {
@@ -1921,22 +1921,22 @@
     "cta": {
       "heading": "Al je agenda’s. Eén boekingslink.",
       "body": "TimeIQ voegt Google, Outlook en iCloud samen, zodat mensen alleen boeken als je echt vrij bent. Mail het een schema en het zet de afspraken in je agenda. Deel je open tijden met één klik, in elke tijdzone.",
-      "button": "Gratis beginnen: 7 meetings van ons"
+      "button": "Gratis beginnen: 3 meetings van ons"
     }
   },
   "pricing": {
     "meta": {
       "title": "Prijzen | TimeIQ",
-      "description": "Gratis voor je eerste 7 meetings, daarna plannen voor $19 per jaar voor de eerste 100 founding members."
+      "description": "Gratis voor je eerste 3 meetings, daarna plannen voor $19 per jaar voor de eerste 100 founding members."
     },
     "home": "Home",
     "title": "Gratis om te beginnen.",
     "accent": "Belachelijk goedkoop daarna.",
-    "intro": "Je eerste 7 meetings zijn gratis, zonder creditcard. Daarna kost het minder dan een kop koffie per jaar, zolang er foundersplekken zijn.",
+    "intro": "Je eerste 3 meetings zijn gratis, zonder creditcard. Daarna kost het minder dan een kop koffie per jaar, zolang er foundersplekken zijn.",
     "faq": {
       "free": {
         "q": "Wat is gratis?",
-        "a": "Heel TimeIQ, tot er 7 meetings met je zijn geboekt, zonder creditcard. Daarna wordt je boekingslink gepauzeerd voor nieuwe boekingen tot je een abonnement kiest, en elke meeting die al geboekt is, blijft gewoon staan."
+        "a": "Heel TimeIQ, tot er 3 meetings met je zijn geboekt, zonder creditcard. Daarna wordt je boekingslink gepauzeerd voor nieuwe boekingen tot je een abonnement kiest, en elke meeting die al geboekt is, blijft gewoon staan."
       },
       "get": {
         "q": "Wat krijg ik?",
@@ -2003,7 +2003,7 @@
       "default": "Je planning, geregeld.",
       "all-calendars": "Al je agenda’s, geregeld.",
       "no-upsells": "Eén duidelijke prijs.",
-      "free-meetings": "Je eerste 7 meetings gratis.",
+      "free-meetings": "Je eerste 3 meetings gratis.",
       "cc-timeiq": "Zet het gewoon in cc.",
       "forward-schedule": "Stuur het door. Het staat gepland."
     },
@@ -2011,15 +2011,15 @@
     "signIn": {
       "jump": "Naar inloggen ↓",
       "label": "Inloggen bij TimeIQ",
-      "newHere": "Nieuw bij TimeIQ? Je kunt elke functie gratis proberen voor je eerste 7 meetings. Geen creditcard nodig.",
+      "newHere": "Nieuw bij TimeIQ? Je kunt elke functie gratis proberen voor je eerste 3 meetings. Geen creditcard nodig.",
       "welcome": "Welkom terug."
     },
     "signUp": {
       "meta": {
         "title": "Gratis beginnen | TimeIQ",
-        "description": "Je AI-agent vindt tijden voor meetings, stemt af via e-mail en importeert schema’s. Deel een boekingspagina met je eigen logo. Eerste 7 meetings gratis, geen creditcard nodig."
+        "description": "Je AI-agent vindt tijden voor meetings, stemt af via e-mail en importeert schema’s. Deel een boekingspagina met je eigen logo. Eerste 3 meetings gratis, geen creditcard nodig."
       },
-      "free": "7 meetings gratis · Geen creditcard",
+      "free": "3 meetings gratis · Geen creditcard",
       "createAccount": "Maak je gratis TimeIQ-account aan",
       "tryEverything": "Probeer elke functie gratis",
       "stepsTitle": "Een rustigere week begint met drie stappen",

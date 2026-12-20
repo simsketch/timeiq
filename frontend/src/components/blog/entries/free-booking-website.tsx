@@ -135,7 +135,7 @@ export const post: Post = {
         tool&apos;s branding on your page, or no reminders and payments. Those matter more as bookings grow.
       </p>
       <p>
-        TimeIQ isn&apos;t free forever, but it&apos;s close: your first 7 meetings are free with no card, then it&apos;s
+        TimeIQ isn&apos;t free forever, but it&apos;s close: your first 3 meetings are free with no card, then it&apos;s
         $19 a year for the first 100 founding members and $29 a year after. That covers one booking link that checks
         every calendar you connect (Google, Outlook, iCloud and any iCal link), buffers, minimum notice, daily limits,
         email reminders, Stripe payments, a website embed and your own name and logo on the page. It doesn&apos;t send

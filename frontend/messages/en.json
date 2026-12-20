@@ -195,7 +195,7 @@
     "downloadPdf": "Download PDF",
     "loading": "Loading invoice",
     "unavailable": "This invoice is unavailable. It may have been voided or the link is incorrect.",
-    "poweredBy": "Invoiced with <timeiq>TimeIQ</timeiq>. Book meetings, log hours, send invoices. Your first 7 meetings are free.",
+    "poweredBy": "Invoiced with <timeiq>TimeIQ</timeiq>. Book meetings, log hours, send invoices. Your first 3 meetings are free.",
     "status": {
       "draft": "Draft",
       "sent": "Sent",
@@ -1527,12 +1527,12 @@
     "pricing": {
       "title": "Free to start.",
       "accent": "Stupid cheap after.",
-      "body": "Your first 7 meetings are free. After that, the first 100 subscribers lock in $19 a year for life, and everyone after pays $29.",
+      "body": "Your first 3 meetings are free. After that, the first 100 subscribers lock in $19 a year for life, and everyone after pays $29.",
       "selfHost": "Prefer to run it yourself? <link>The code is on GitHub</link>."
     },
     "cta": {
       "title": "Try vibe scheduling.",
-      "accent": "The first 7 meetings are on us.",
+      "accent": "The first 3 meetings are on us.",
       "body": "Connect your calendars, share your link and forward the next schedule that lands in your inbox. No card needed to start."
     },
     "footer": {
@@ -1540,7 +1540,7 @@
     },
     "clock": {
       "intro": "Connect Google, Outlook and iCloud once. Share one link that only shows when you’re truly free, or just tell TimeIQ who you need to meet. It finds the time, books it and sends the invites.",
-      "offer": "First 7 meetings free, no card. Then $19 a year.",
+      "offer": "First 3 meetings free, no card. Then $19 a year.",
       "tryDemo": "Try the demo",
       "startFree": "Start free",
       "b1": {
@@ -1604,7 +1604,7 @@
       },
       "cta": {
         "title": "Your whole day, on autopilot.",
-        "body": "Start with 7 free meetings, no card. After that it's $19 a year.",
+        "body": "Start with 3 free meetings, no card. After that it's $19 a year.",
         "start": "Start free",
         "plans": "See plans"
       },
@@ -1612,7 +1612,7 @@
         "emailLabel": "Work email",
         "emailPlaceholder": "you@company.com",
         "title": "Book any meeting in one sentence",
-        "offer": "7 meetings free · No credit card · 2-minute setup",
+        "offer": "3 meetings free · No credit card · 2-minute setup",
         "why1": "Every calendar, guarded",
         "why2": "Hours back every week",
         "why3": "Say it. It’s on the calendar.",
@@ -1843,13 +1843,13 @@
       "connectOnce": "Connect <google>Google</google> <outlook>Outlook</outlook> and <icloud>iCloud</icloud> once.",
       "sub": "Share one link that only shows when you’re truly free, or just tell TimeIQ who you need to meet.",
       "connectCalendars": "Connect your calendars",
-      "free7": "7 meetings free",
+      "free7": "3 meetings free",
       "noCard": "No credit card",
       "readOnly": "Read-only calendar access",
       "close1": "Vibe scheduling.",
       "close2": "Say it.",
       "close3": "It’s scheduled.",
-      "closeCta": "Start free: 7 meetings on us"
+      "closeCta": "Start free: 3 meetings on us"
     },
     "ad": {
       "oneSub": "Run Google, Outlook and iCloud? TimeIQ checks all three before a client books.",
@@ -1860,7 +1860,7 @@
       "b2Body": "It only shows times you’re truly free, inside your working hours and buffers.",
       "b3Title": "Or just say who to meet",
       "b3Body": "CC agent@timeiq.app on the email thread instead of sending a link.",
-      "closeTitle": "First 7 meetings free.",
+      "closeTitle": "First 3 meetings free.",
       "closeBody": "No credit card. After that, $19 a year for the first 100 people, then $29."
     }
   },
@@ -1882,7 +1882,7 @@
       "accent": "No upsells, ever."
     },
     "free-meetings": {
-      "lead": "Your first 7 meetings",
+      "lead": "Your first 3 meetings",
       "accent": "are on us."
     },
     "cc-timeiq": {
@@ -1921,22 +1921,22 @@
     "cta": {
       "heading": "All your calendars. One booking link.",
       "body": "TimeIQ merges Google, Outlook and iCloud so people only book when you’re really free. Email it a schedule and it adds the events. Share your open times in any time zone in one click.",
-      "button": "Start free: 7 meetings on us"
+      "button": "Start free: 3 meetings on us"
     }
   },
   "pricing": {
     "meta": {
       "title": "Pricing | TimeIQ",
-      "description": "Free for your first 7 meetings, then scheduling for $19 a year for the first 100 founding members."
+      "description": "Free for your first 3 meetings, then scheduling for $19 a year for the first 100 founding members."
     },
     "home": "Home",
     "title": "Free to start.",
     "accent": "Stupid cheap after.",
-    "intro": "Your first 7 meetings are free, with no card. After that, it costs less than a coffee a year while founder spots last.",
+    "intro": "Your first 3 meetings are free, with no card. After that, it costs less than a coffee a year while founder spots last.",
     "faq": {
       "free": {
         "q": "What’s free?",
-        "a": "All of TimeIQ until 7 meetings are booked with you, with no card. After that your booking link pauses for new bookings until you pick a plan, and every meeting already booked stays put."
+        "a": "All of TimeIQ until 3 meetings are booked with you, with no card. After that your booking link pauses for new bookings until you pick a plan, and every meeting already booked stays put."
       },
       "get": {
         "q": "What do I get?",
@@ -2003,7 +2003,7 @@
       "default": "Your schedule, handled.",
       "all-calendars": "Every calendar, handled.",
       "no-upsells": "One clear price.",
-      "free-meetings": "Your first 7 meetings free.",
+      "free-meetings": "Your first 3 meetings free.",
       "cc-timeiq": "Just Cc it.",
       "forward-schedule": "Forward it. It’s scheduled."
     },
@@ -2011,15 +2011,15 @@
     "signIn": {
       "jump": "Go to sign in ↓",
       "label": "Sign in to TimeIQ",
-      "newHere": "New to TimeIQ? Every feature is free to try for your first 7 meetings. No card needed.",
+      "newHere": "New to TimeIQ? Every feature is free to try for your first 3 meetings. No card needed.",
       "welcome": "Welcome back."
     },
     "signUp": {
       "meta": {
         "title": "Start free | TimeIQ",
-        "description": "Your AI agent finds meeting times, coordinates by email, and imports schedules. Share a booking page with your own logo. First 7 meetings free, no card needed."
+        "description": "Your AI agent finds meeting times, coordinates by email, and imports schedules. Share a booking page with your own logo. First 3 meetings free, no card needed."
       },
-      "free": "7 meetings free · No credit card",
+      "free": "3 meetings free · No credit card",
       "createAccount": "Create your free TimeIQ account",
       "tryEverything": "Try every feature free",
       "stepsTitle": "A simpler week starts with three steps",

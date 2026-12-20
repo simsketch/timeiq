@@ -195,7 +195,7 @@
     "downloadPdf": "PDF herunterladen",
     "loading": "Rechnung wird geladen",
     "unavailable": "Diese Rechnung ist nicht verfügbar. Sie wurde eventuell storniert oder der Link ist falsch.",
-    "poweredBy": "Abgerechnet mit <timeiq>TimeIQ</timeiq>. Termine buchen, Stunden erfassen, Rechnungen senden. Deine ersten 7 Termine sind kostenlos.",
+    "poweredBy": "Abgerechnet mit <timeiq>TimeIQ</timeiq>. Termine buchen, Stunden erfassen, Rechnungen senden. Deine ersten 3 Termine sind kostenlos.",
     "status": {
       "draft": "Entwurf",
       "sent": "Gesendet",
@@ -1527,12 +1527,12 @@
     "pricing": {
       "title": "Kostenlos starten.",
       "accent": "Danach spottbillig.",
-      "body": "Deine ersten 7 Termine sind kostenlos. Danach sichern sich die ersten 100 Abonnenten 19 $ pro Jahr auf Lebenszeit, alle danach zahlen 29 $.",
+      "body": "Deine ersten 3 Termine sind kostenlos. Danach sichern sich die ersten 100 Abonnenten 19 $ pro Jahr auf Lebenszeit, alle danach zahlen 29 $.",
       "selfHost": "Lieber selbst betreiben? <link>Der Code liegt auf GitHub</link>."
     },
     "cta": {
       "title": "Termine einfach ansagen.",
-      "accent": "Die ersten 7 Termine gehen auf uns.",
+      "accent": "Die ersten 3 Termine gehen auf uns.",
       "body": "Verbinde deine Kalender, teil deinen Link und leite den nächsten Plan weiter, der in deinem Postfach landet. Zum Start brauchst du keine Karte."
     },
     "footer": {
@@ -1540,7 +1540,7 @@
     },
     "clock": {
       "intro": "Verbinde Google, Outlook und iCloud einmal. Teile einen Link, der nur deine wirklich freie Zeit zeigt, oder sag TimeIQ einfach, wen du treffen willst. Es findet die Zeit, bucht sie und verschickt die Einladungen.",
-      "offer": "Die ersten 7 Termine kostenlos, ohne Karte. Danach 19 $ pro Jahr.",
+      "offer": "Die ersten 3 Termine kostenlos, ohne Karte. Danach 19 $ pro Jahr.",
       "tryDemo": "Demo ausprobieren",
       "startFree": "Kostenlos starten",
       "b1": {
@@ -1604,7 +1604,7 @@
       },
       "cta": {
         "title": "Dein ganzer Tag auf Autopilot.",
-        "body": "Starte mit 7 kostenlosen Terminen, ohne Karte. Danach 19 $ pro Jahr.",
+        "body": "Starte mit 3 kostenlosen Terminen, ohne Karte. Danach 19 $ pro Jahr.",
         "start": "Kostenlos starten",
         "plans": "Tarife ansehen"
       },
@@ -1612,7 +1612,7 @@
         "emailLabel": "Geschäftliche E-Mail",
         "emailPlaceholder": "du@firma.de",
         "title": "Jeden Termin mit einem Satz buchen",
-        "offer": "7 Termine gratis · Keine Karte · In 2 Minuten startklar",
+        "offer": "3 Termine gratis · Keine Karte · In 2 Minuten startklar",
         "why1": "Jeder Kalender, geschützt",
         "why2": "Jede Woche Stunden zurück",
         "why3": "Sag es. Es steht im Kalender.",
@@ -1843,13 +1843,13 @@
       "connectOnce": "Verbinde <google>Google</google>, <outlook>Outlook</outlook> und <icloud>iCloud</icloud> einmal.",
       "sub": "Teile einen Link, der nur zeigt, wann du wirklich frei bist, oder sag TimeIQ einfach, wen du treffen musst.",
       "connectCalendars": "Kalender verbinden",
-      "free7": "7 Termine gratis",
+      "free7": "3 Termine gratis",
       "noCard": "Keine Kreditkarte",
       "readOnly": "Kalender nur lesend",
       "close1": "Vibe Scheduling.",
       "close2": "Sag es.",
       "close3": "Es steht im Kalender.",
-      "closeCta": "Gratis starten: 7 Termine geschenkt"
+      "closeCta": "Gratis starten: 3 Termine geschenkt"
     },
     "ad": {
       "oneSub": "Du nutzt Google, Outlook und iCloud? TimeIQ prüft alle drei, bevor ein Kunde bucht.",
@@ -1860,7 +1860,7 @@
       "b2Body": "Er zeigt nur Zeiten, in denen du wirklich frei bist, innerhalb deiner Arbeitszeiten und Puffer.",
       "b3Title": "Oder sag einfach, wen du treffen willst",
       "b3Body": "Setz agent@timeiq.app in CC, statt einen Link zu schicken.",
-      "closeTitle": "Die ersten 7 Termine gratis.",
+      "closeTitle": "Die ersten 3 Termine gratis.",
       "closeBody": "Keine Kreditkarte. Danach 19 $ im Jahr für die ersten 100, dann 29 $."
     }
   },
@@ -1882,7 +1882,7 @@
       "accent": "Keine Upsells, niemals."
     },
     "free-meetings": {
-      "lead": "Deine ersten 7 Termine",
+      "lead": "Deine ersten 3 Termine",
       "accent": "gehen auf uns."
     },
     "cc-timeiq": {
@@ -1921,22 +1921,22 @@
     "cta": {
       "heading": "Alle deine Kalender. Ein Buchungslink.",
       "body": "TimeIQ führt Google, Outlook und iCloud zusammen, damit nur gebucht wird, wenn du wirklich frei bist. Schick ihm einen Plan per E-Mail, und es trägt die Termine ein. Teil deine freien Zeiten in jeder Zeitzone mit einem Klick.",
-      "button": "Kostenlos starten: 7 Termine gratis"
+      "button": "Kostenlos starten: 3 Termine gratis"
     }
   },
   "pricing": {
     "meta": {
       "title": "Preise | TimeIQ",
-      "description": "Kostenlos für deine ersten 7 Termine, danach Terminplanung für 19 $ im Jahr für die ersten 100 Gründungsmitglieder."
+      "description": "Kostenlos für deine ersten 3 Termine, danach Terminplanung für 19 $ im Jahr für die ersten 100 Gründungsmitglieder."
     },
     "home": "Startseite",
     "title": "Kostenlos starten.",
     "accent": "Danach spottbillig.",
-    "intro": "Deine ersten 7 Termine sind kostenlos, ohne Karte. Danach kostet es weniger als ein Kaffee im Jahr, solange es Gründerplätze gibt.",
+    "intro": "Deine ersten 3 Termine sind kostenlos, ohne Karte. Danach kostet es weniger als ein Kaffee im Jahr, solange es Gründerplätze gibt.",
     "faq": {
       "free": {
         "q": "Was ist kostenlos?",
-        "a": "Ganz TimeIQ, bis 7 Termine bei dir gebucht wurden, ohne Karte. Danach nimmt dein Buchungslink keine neuen Buchungen an, bis du einen Tarif wählst, und alle bereits gebuchten Termine bleiben bestehen."
+        "a": "Ganz TimeIQ, bis 3 Termine bei dir gebucht wurden, ohne Karte. Danach nimmt dein Buchungslink keine neuen Buchungen an, bis du einen Tarif wählst, und alle bereits gebuchten Termine bleiben bestehen."
       },
       "get": {
         "q": "Was bekomme ich?",
@@ -2003,7 +2003,7 @@
       "default": "Dein Kalender, erledigt.",
       "all-calendars": "Jeder Kalender, erledigt.",
       "no-upsells": "Ein klarer Preis.",
-      "free-meetings": "Deine ersten 7 Termine gratis.",
+      "free-meetings": "Deine ersten 3 Termine gratis.",
       "cc-timeiq": "Einfach in Cc setzen.",
       "forward-schedule": "Weiterleiten. Geplant."
     },
@@ -2011,15 +2011,15 @@
     "signIn": {
       "jump": "Zur Anmeldung ↓",
       "label": "Bei TimeIQ anmelden",
-      "newHere": "Neu bei TimeIQ? Alle Funktionen sind für deine ersten 7 Termine kostenlos. Keine Karte nötig.",
+      "newHere": "Neu bei TimeIQ? Alle Funktionen sind für deine ersten 3 Termine kostenlos. Keine Karte nötig.",
       "welcome": "Willkommen zurück."
     },
     "signUp": {
       "meta": {
         "title": "Kostenlos starten | TimeIQ",
-        "description": "Dein KI-Agent findet Termine, stimmt sich per E-Mail ab und importiert Pläne. Teil eine Buchungsseite mit deinem eigenen Logo. Die ersten 7 Termine kostenlos, ohne Karte."
+        "description": "Dein KI-Agent findet Termine, stimmt sich per E-Mail ab und importiert Pläne. Teil eine Buchungsseite mit deinem eigenen Logo. Die ersten 3 Termine kostenlos, ohne Karte."
       },
-      "free": "7 Termine gratis · Keine Kreditkarte",
+      "free": "3 Termine gratis · Keine Kreditkarte",
       "createAccount": "Erstell dein kostenloses TimeIQ-Konto",
       "tryEverything": "Alle Funktionen gratis testen",
       "stepsTitle": "Eine einfachere Woche in drei Schritten",

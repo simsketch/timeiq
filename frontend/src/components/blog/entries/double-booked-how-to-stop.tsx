@@ -129,7 +129,7 @@ export const post: Post = {
       <p>
         It helps with the email side too. CC <code>agent@timeiq.app</code> on a thread and it replies with times that
         work, using the same calendars your booking link checks. Or ask the in-app assistant something like
-        &ldquo;lunch with Sam Friday&rdquo; and it finds a free time and sends the invite. The first 7 meetings are
+        &ldquo;lunch with Sam Friday&rdquo; and it finds a free time and sends the invite. The first 3 meetings are
         free, no card needed.
       </p>
       <p>

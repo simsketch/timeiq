@@ -195,7 +195,7 @@
     "downloadPdf": "Scarica PDF",
     "loading": "Caricamento della fattura",
     "unavailable": "Questa fattura non è disponibile. Potrebbe essere stata annullata o il link non è corretto.",
-    "poweredBy": "Fatturato con <timeiq>TimeIQ</timeiq>. Prenota riunioni, registra le ore, invia fatture. Le prime 7 riunioni sono gratis.",
+    "poweredBy": "Fatturato con <timeiq>TimeIQ</timeiq>. Prenota riunioni, registra le ore, invia fatture. Le prime 3 riunioni sono gratis.",
     "status": {
       "draft": "Bozza",
       "sent": "Inviata",
@@ -1527,12 +1527,12 @@
     "pricing": {
       "title": "Gratis per iniziare.",
       "accent": "Ridicolmente economico dopo.",
-      "body": "Le prime 7 riunioni sono gratis. Dopodiché, i primi 100 abbonati bloccano $19 all’anno per sempre, e tutti gli altri pagano $29.",
+      "body": "Le prime 3 riunioni sono gratis. Dopodiché, i primi 100 abbonati bloccano $19 all’anno per sempre, e tutti gli altri pagano $29.",
       "selfHost": "Preferisci gestirlo in proprio? <link>Il codice è su GitHub</link>."
     },
     "cta": {
       "title": "Prova la pianificazione senza pensieri.",
-      "accent": "Le prime 7 riunioni le offriamo noi.",
+      "accent": "Le prime 3 riunioni le offriamo noi.",
       "body": "Collega i tuoi calendari, condividi il tuo link e inoltra il prossimo programma che arriva nella tua casella. Nessuna carta per iniziare."
     },
     "footer": {
@@ -1540,7 +1540,7 @@
     },
     "clock": {
       "intro": "Collega Google, Outlook e iCloud una volta sola. Condividi un link che mostra solo quando sei davvero libero, oppure di’ semplicemente a TimeIQ chi devi incontrare. Trova l’orario, lo prenota e manda gli inviti.",
-      "offer": "Prime 7 riunioni gratis, senza carta. Poi $19 all’anno.",
+      "offer": "Prime 3 riunioni gratis, senza carta. Poi $19 all’anno.",
       "tryDemo": "Prova la demo",
       "startFree": "Inizia gratis",
       "b1": {
@@ -1604,7 +1604,7 @@
       },
       "cta": {
         "title": "Tutta la tua giornata, con il pilota automatico.",
-        "body": "Inizia con 7 riunioni gratis, senza carta. Dopo costa $19 all’anno.",
+        "body": "Inizia con 3 riunioni gratis, senza carta. Dopo costa $19 all’anno.",
         "start": "Inizia gratis",
         "plans": "Vedi i piani"
       },
@@ -1612,7 +1612,7 @@
         "emailLabel": "Email di lavoro",
         "emailPlaceholder": "tu@azienda.com",
         "title": "Prenota qualsiasi riunione con una frase",
-        "offer": "7 riunioni gratis · Nessuna carta di credito · Pronto in 2 minuti",
+        "offer": "3 riunioni gratis · Nessuna carta di credito · Pronto in 2 minuti",
         "why1": "Tutti i calendari, sotto controllo",
         "why2": "Ore recuperate ogni settimana",
         "why3": "Dillo. È in calendario.",
@@ -1843,13 +1843,13 @@
       "connectOnce": "Collega <google>Google</google>, <outlook>Outlook</outlook> e <icloud>iCloud</icloud> una volta.",
       "sub": "Condividi un link che mostra solo quando sei davvero libero, o di’ a TimeIQ chi devi incontrare.",
       "connectCalendars": "Collega i tuoi calendari",
-      "free7": "7 riunioni gratis",
+      "free7": "3 riunioni gratis",
       "noCard": "Nessuna carta",
       "readOnly": "Accesso in sola lettura",
       "close1": "Vibe scheduling.",
       "close2": "Dillo.",
       "close3": "È in calendario.",
-      "closeCta": "Inizia gratis: 7 riunioni offerte da noi"
+      "closeCta": "Inizia gratis: 3 riunioni offerte da noi"
     },
     "ad": {
       "oneSub": "Usi Google, Outlook e iCloud? TimeIQ li controlla tutti e tre prima che un cliente prenoti.",
@@ -1860,7 +1860,7 @@
       "b2Body": "Mostra solo gli orari in cui sei davvero libero, nel tuo orario e con i margini.",
       "b3Title": "Oppure di’ chi incontrare",
       "b3Body": "Metti agent@timeiq.app in copia nel thread invece di mandare un link.",
-      "closeTitle": "Le prime 7 riunioni gratis.",
+      "closeTitle": "Le prime 3 riunioni gratis.",
       "closeBody": "Nessuna carta. Poi 19 $ l’anno per le prime 100 persone, poi 29 $."
     }
   },
@@ -1882,7 +1882,7 @@
       "accent": "Mai costi extra."
     },
     "free-meetings": {
-      "lead": "Le prime 7 riunioni",
+      "lead": "Le prime 3 riunioni",
       "accent": "le offriamo noi."
     },
     "cc-timeiq": {
@@ -1921,22 +1921,22 @@
     "cta": {
       "heading": "Tutti i tuoi calendari. Un solo link di prenotazione.",
       "body": "TimeIQ riunisce Google, Outlook e iCloud, così le persone prenotano solo quando sei davvero libero. Mandagli un programma via email e aggiunge gli eventi. Condividi i tuoi orari liberi in qualsiasi fuso orario con un clic.",
-      "button": "Inizia gratis: 7 riunioni offerte da noi"
+      "button": "Inizia gratis: 3 riunioni offerte da noi"
     }
   },
   "pricing": {
     "meta": {
       "title": "Prezzi | TimeIQ",
-      "description": "Gratis per le prime 7 riunioni, poi pianificazione a $19 all’anno per i primi 100 membri fondatori."
+      "description": "Gratis per le prime 3 riunioni, poi pianificazione a $19 all’anno per i primi 100 membri fondatori."
     },
     "home": "Home",
     "title": "Gratis per iniziare.",
     "accent": "Ridicolmente economico dopo.",
-    "intro": "Le prime 7 riunioni sono gratis, senza carta. Dopodiché costa meno di un caffè all’anno, finché ci sono posti da fondatore.",
+    "intro": "Le prime 3 riunioni sono gratis, senza carta. Dopodiché costa meno di un caffè all’anno, finché ci sono posti da fondatore.",
     "faq": {
       "free": {
         "q": "Cosa è gratis?",
-        "a": "Tutto TimeIQ, finché non vengono prenotate 7 riunioni con te, senza carta. Dopodiché il tuo link di prenotazione va in pausa per le nuove prenotazioni finché non scegli un piano, e tutte le riunioni già prenotate restano dove sono."
+        "a": "Tutto TimeIQ, finché non vengono prenotate 3 riunioni con te, senza carta. Dopodiché il tuo link di prenotazione va in pausa per le nuove prenotazioni finché non scegli un piano, e tutte le riunioni già prenotate restano dove sono."
       },
       "get": {
         "q": "Cosa ottengo?",
@@ -2003,7 +2003,7 @@
       "default": "La tua agenda, sotto controllo.",
       "all-calendars": "Tutti i calendari, sotto controllo.",
       "no-upsells": "Un prezzo chiaro.",
-      "free-meetings": "Le prime 7 riunioni sono gratis.",
+      "free-meetings": "Le prime 3 riunioni sono gratis.",
       "cc-timeiq": "Mettilo in Cc e basta.",
       "forward-schedule": "Inoltralo. È in agenda."
     },
@@ -2011,15 +2011,15 @@
     "signIn": {
       "jump": "Vai all’accesso ↓",
       "label": "Accedi a TimeIQ",
-      "newHere": "Nuovo su TimeIQ? Puoi provare gratis tutte le funzionalità per le prime 7 riunioni. Nessuna carta richiesta.",
+      "newHere": "Nuovo su TimeIQ? Puoi provare gratis tutte le funzionalità per le prime 3 riunioni. Nessuna carta richiesta.",
       "welcome": "Bentornato."
     },
     "signUp": {
       "meta": {
         "title": "Inizia gratis | TimeIQ",
-        "description": "Il tuo agente AI trova orari per le riunioni, si coordina via email e importa i programmi. Condividi una pagina di prenotazione con il tuo logo. Prime 7 riunioni gratis, nessuna carta richiesta."
+        "description": "Il tuo agente AI trova orari per le riunioni, si coordina via email e importa i programmi. Condividi una pagina di prenotazione con il tuo logo. Prime 3 riunioni gratis, nessuna carta richiesta."
       },
-      "free": "7 riunioni gratis · Nessuna carta di credito",
+      "free": "3 riunioni gratis · Nessuna carta di credito",
       "createAccount": "Crea il tuo account TimeIQ gratuito",
       "tryEverything": "Prova gratis tutte le funzionalità",
       "stepsTitle": "Una settimana più semplice inizia con tre passi",

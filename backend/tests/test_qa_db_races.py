@@ -222,22 +222,22 @@ async def test_first_meetings_are_free_then_the_paywall(env):
                            ends_at=start + timedelta(hours=i, minutes=30), timezone="UTC", status=status,
                            cancel_token=uuid.uuid4().hex)
         # A cancelled booking gives its meeting back.
-        db.add_all([booking(i) for i in range(5)] + [booking(9, "cancelled")])
+        db.add_all([booking(i) for i in range(2)] + [booking(9, "cancelled")])
         await db.commit()
 
     env.as_user(host)
     status = (await env.client.get("/api/billing/status")).json()
     assert status["entitled"] is True and status["subscribed"] is False
-    assert (status["free_meetings"], status["free_meetings_left"]) == (billing.FREE_MEETINGS, 2)
+    assert (status["free_meetings"], status["free_meetings_left"]) == (billing.FREE_MEETINGS, 1)
     assert (await env.client.get("/api/event-types")).status_code == 200
 
     async with async_session() as db:
         stored = await db.get(User, host.id)
-        await billing.note_meeting_booked(db, stored)  # 2 left: heads-up
-        db.add_all([booking(5), booking(6)])
+        await billing.note_meeting_booked(db, stored)  # 1 left: heads-up
+        db.add_all([booking(5)])
         await db.commit()
         await billing.note_meeting_booked(db, stored)  # none left: link paused
-    assert [m["subject"] for m in env.mail] == ["2 free TimeIQ meetings left", "Your booking link is paused"]
+    assert [m["subject"] for m in env.mail] == ["1 free TimeIQ meeting left", "Your booking link is paused"]
 
     status = (await env.client.get("/api/billing/status")).json()
     assert status["entitled"] is False and status["free_meetings_left"] == 0

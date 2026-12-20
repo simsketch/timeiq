@@ -135,7 +135,7 @@ export const post: Post = {
         TimeIQ solves this by reading both. It connects to Google directly and reads iCloud, shared and family
         calendars through their <code>.ics</code> links, then gives you one booking link that only shows times
         you&apos;re free in all of them. You can also ask it in plain English, like &ldquo;coffee with Priya next
-        week&rdquo;, and it finds a time and sends the invite. It has apps for iPhone and Android, and your first 7
+        week&rdquo;, and it finds a time and sends the invite. It has apps for iPhone and Android, and your first 3
         meetings are free.
       </p>
 

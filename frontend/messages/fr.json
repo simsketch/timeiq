@@ -195,7 +195,7 @@
     "downloadPdf": "Télécharger le PDF",
     "loading": "Chargement de la facture",
     "unavailable": "Cette facture n’est pas disponible. Elle a peut-être été annulée, ou le lien est incorrect.",
-    "poweredBy": "Facturé avec <timeiq>TimeIQ</timeiq>. Planifiez des rendez-vous, saisissez vos heures, envoyez vos factures. Vos 7 premiers rendez-vous sont offerts.",
+    "poweredBy": "Facturé avec <timeiq>TimeIQ</timeiq>. Planifiez des rendez-vous, saisissez vos heures, envoyez vos factures. Vos 3 premiers rendez-vous sont offerts.",
     "status": {
       "draft": "Brouillon",
       "sent": "Envoyée",
@@ -1527,12 +1527,12 @@
     "pricing": {
       "title": "Gratuit pour commencer.",
       "accent": "Ridiculement bon marché ensuite.",
-      "body": "Vos 7 premiers rendez-vous sont gratuits. Ensuite, les 100 premiers abonnés bloquent 19 $ US par an à vie, et tous les suivants paient 29 $ US.",
+      "body": "Vos 3 premiers rendez-vous sont gratuits. Ensuite, les 100 premiers abonnés bloquent 19 $ US par an à vie, et tous les suivants paient 29 $ US.",
       "selfHost": "Vous préférez l’héberger vous-même ? <link>Le code est sur GitHub</link>."
     },
     "cta": {
       "title": "Essayez la planification à la voix.",
-      "accent": "Les 7 premiers rendez-vous sont offerts.",
+      "accent": "Les 3 premiers rendez-vous sont offerts.",
       "body": "Connectez vos calendriers, partagez votre lien et transférez le prochain planning qui arrive dans votre boîte de réception. Aucune carte requise pour commencer."
     },
     "footer": {
@@ -1540,7 +1540,7 @@
     },
     "clock": {
       "intro": "Connectez Google, Outlook et iCloud une fois. Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir. Il trouve le créneau, le réserve et envoie les invitations.",
-      "offer": "7 premiers rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
+      "offer": "3 premiers rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
       "tryDemo": "Essayer la démo",
       "startFree": "Commencer gratuitement",
       "b1": {
@@ -1604,7 +1604,7 @@
       },
       "cta": {
         "title": "Toute votre journée en pilote automatique.",
-        "body": "Commencez avec 7 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
+        "body": "Commencez avec 3 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
         "start": "Commencer gratuitement",
         "plans": "Voir les offres"
       },
@@ -1612,7 +1612,7 @@
         "emailLabel": "E-mail professionnel",
         "emailPlaceholder": "vous@entreprise.com",
         "title": "Réservez n’importe quel rendez-vous en une phrase",
-        "offer": "7 rendez-vous gratuits · Sans carte · Prêt en 2 minutes",
+        "offer": "3 rendez-vous gratuits · Sans carte · Prêt en 2 minutes",
         "why1": "Tous vos agendas, protégés",
         "why2": "Des heures gagnées chaque semaine",
         "why3": "Dites-le. C’est dans l’agenda.",
@@ -1843,13 +1843,13 @@
       "connectOnce": "Connectez <google>Google</google>, <outlook>Outlook</outlook> et <icloud>iCloud</icloud> une fois.",
       "sub": "Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir.",
       "connectCalendars": "Connecter vos calendriers",
-      "free7": "7 rendez-vous offerts",
+      "free7": "3 rendez-vous offerts",
       "noCard": "Sans carte bancaire",
       "readOnly": "Accès en lecture seule",
       "close1": "Le planning au feeling.",
       "close2": "Dites-le.",
       "close3": "C’est planifié.",
-      "closeCta": "Commencez gratuitement : 7 rendez-vous offerts"
+      "closeCta": "Commencez gratuitement : 3 rendez-vous offerts"
     },
     "ad": {
       "oneSub": "Vous jonglez entre Google, Outlook et iCloud ? TimeIQ vérifie les trois avant qu’un client réserve.",
@@ -1860,7 +1860,7 @@
       "b2Body": "Il ne montre que vos vrais créneaux libres, dans vos horaires et vos marges.",
       "b3Title": "Ou dites qui voir",
       "b3Body": "Mettez agent@timeiq.app en copie du fil au lieu d’envoyer un lien.",
-      "closeTitle": "Les 7 premiers rendez-vous offerts.",
+      "closeTitle": "Les 3 premiers rendez-vous offerts.",
       "closeBody": "Sans carte. Ensuite, 19 $ par an pour les 100 premiers, puis 29 $."
     }
   },
@@ -1882,7 +1882,7 @@
       "accent": "Sans supplément, jamais."
     },
     "free-meetings": {
-      "lead": "Vos 7 premiers rendez-vous",
+      "lead": "Vos 3 premiers rendez-vous",
       "accent": "sont offerts."
     },
     "cc-timeiq": {
@@ -1921,22 +1921,22 @@
     "cta": {
       "heading": "Tous vos calendriers. Un seul lien de réservation.",
       "body": "TimeIQ réunit Google, Outlook et iCloud pour qu’on ne réserve que lorsque vous êtes vraiment libre. Envoyez-lui un planning par e-mail et il ajoute les événements. Partagez vos créneaux libres dans n’importe quel fuseau horaire en un clic.",
-      "button": "Commencer gratuitement : 7 rendez-vous offerts"
+      "button": "Commencer gratuitement : 3 rendez-vous offerts"
     }
   },
   "pricing": {
     "meta": {
       "title": "Tarifs | TimeIQ",
-      "description": "Gratuit pour vos 7 premiers rendez-vous, puis la planification pour 19 $ US par an pour les 100 premiers membres fondateurs."
+      "description": "Gratuit pour vos 3 premiers rendez-vous, puis la planification pour 19 $ US par an pour les 100 premiers membres fondateurs."
     },
     "home": "Accueil",
     "title": "Gratuit pour commencer.",
     "accent": "Ridiculement bon marché ensuite.",
-    "intro": "Vos 7 premiers rendez-vous sont gratuits, sans carte. Ensuite, c’est moins cher qu’un café par an, tant qu’il reste des places de fondateur.",
+    "intro": "Vos 3 premiers rendez-vous sont gratuits, sans carte. Ensuite, c’est moins cher qu’un café par an, tant qu’il reste des places de fondateur.",
     "faq": {
       "free": {
         "q": "Qu’est-ce qui est gratuit ?",
-        "a": "Tout TimeIQ, jusqu’à ce que 7 rendez-vous soient réservés avec vous, sans carte. Ensuite, votre lien n’accepte plus de nouvelles réservations tant que vous n’avez pas choisi d’offre, et tous les rendez-vous déjà réservés sont conservés."
+        "a": "Tout TimeIQ, jusqu’à ce que 3 rendez-vous soient réservés avec vous, sans carte. Ensuite, votre lien n’accepte plus de nouvelles réservations tant que vous n’avez pas choisi d’offre, et tous les rendez-vous déjà réservés sont conservés."
       },
       "get": {
         "q": "Qu’est-ce qui est inclus ?",
@@ -2003,7 +2003,7 @@
       "default": "Votre agenda, géré.",
       "all-calendars": "Tous vos calendriers, gérés.",
       "no-upsells": "Un prix clair.",
-      "free-meetings": "Vos 7 premiers rendez-vous offerts.",
+      "free-meetings": "Vos 3 premiers rendez-vous offerts.",
       "cc-timeiq": "Mettez-le en copie.",
       "forward-schedule": "Transférez. C’est planifié."
     },
@@ -2011,15 +2011,15 @@
     "signIn": {
       "jump": "Aller à la connexion ↓",
       "label": "Se connecter à TimeIQ",
-      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 7 premiers rendez-vous. Aucune carte requise.",
+      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 3 premiers rendez-vous. Aucune carte requise.",
       "welcome": "Bon retour."
     },
     "signUp": {
       "meta": {
         "title": "Commencer gratuitement | TimeIQ",
-        "description": "Votre agent IA trouve des créneaux pour vos rendez-vous, coordonne par e-mail et importe vos plannings. Partagez une page de réservation à votre logo. 7 premiers rendez-vous gratuits, sans carte."
+        "description": "Votre agent IA trouve des créneaux pour vos rendez-vous, coordonne par e-mail et importe vos plannings. Partagez une page de réservation à votre logo. 3 premiers rendez-vous gratuits, sans carte."
       },
-      "free": "7 rendez-vous gratuits · Sans carte bancaire",
+      "free": "3 rendez-vous gratuits · Sans carte bancaire",
       "createAccount": "Créez votre compte TimeIQ gratuit",
       "tryEverything": "Essayez tout gratuitement",
       "stepsTitle": "Une semaine plus simple en trois étapes",

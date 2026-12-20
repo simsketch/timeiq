@@ -134,7 +134,7 @@ export const post: Post = {
       </p>
       <p>
         That&apos;s where <Link href="/#start">TimeIQ</Link> fits. To be clear, it isn&apos;t free forever: your first
-        7 meetings are free with no card, then it&apos;s $19 a year for the first 100 founding members ($29 a year
+        3 meetings are free with no card, then it&apos;s $19 a year for the first 100 founding members ($29 a year
         after that). For that you get one booking link that checks unlimited calendars, including Google, Outlook and
         any iCloud, family or school calendar with an .ics link, plus buffers, daily limits, email reminders, Stripe
         payments and your own logo on the page. It also has an AI assistant you can ask to &ldquo;book lunch with Sam

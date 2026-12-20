@@ -122,7 +122,7 @@ export const post: Post = {
       <p>
         TimeIQ reads iCal links directly, alongside Google and Outlook accounts, so your booking link checks the source
         calendars rather than a copy inside Google. You can connect as many as you need, and it also gives you one
-        private combined feed you can subscribe to in Google if you want to see everything in one place. The first 7
+        private combined feed you can subscribe to in Google if you want to see everything in one place. The first 3
         meetings are free. Read more about{" "}
         <Link href="/blog/double-booked-how-to-stop">how to stop getting double booked</Link>.
       </p>

@@ -96,7 +96,7 @@ export function SubscriptionGate({
           <span className="text-muted-foreground">
             {t.rich("left", {
               left,
-              total: status !== "error" && status !== null ? status.free_meetings : 7,
+              total: status !== "error" && status !== null ? status.free_meetings : 3,
               strong: (chunks) => <span className="font-medium text-foreground tabular-nums">{chunks}</span>,
             })}
           </span>

@@ -158,7 +158,7 @@ export const post: Post = {
         TimeIQ connects to Outlook and Microsoft 365, Google, and any calendar with an <code>.ics</code> link, so it
         sees your whole week. Send people your booking link, or CC <code>agent@timeiq.app</code> on the email thread
         and it replies with times that work for everyone. It doesn&apos;t create Teams links for you, so paste your
-        own meeting link into the event type. Your first 7 meetings are free.
+        own meeting link into the event type. Your first 3 meetings are free.
       </p>
 
       <h2>Frequently asked questions</h2>

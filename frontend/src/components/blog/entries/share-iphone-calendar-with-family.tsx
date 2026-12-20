@@ -143,7 +143,7 @@ export const post: Post = {
       <p>
         That&apos;s the gap <Link href="/#start">TimeIQ</Link> fills. Connect your work calendar and add your iCloud
         family calendar&apos;s link, and your booking link only offers times that are free on both. When a family event
-        lands on the shared calendar, that slot quietly disappears from your booking page. The first 7 meetings are
+        lands on the shared calendar, that slot quietly disappears from your booking page. The first 3 meetings are
         free and you don&apos;t need a card.
       </p>
 

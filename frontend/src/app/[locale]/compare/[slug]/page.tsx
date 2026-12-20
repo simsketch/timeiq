@@ -267,7 +267,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
 
-        <div className="mt-16"><TimeIQCta heading={`Moving from ${c.name}?`} body="Connect your calendars, copy your meeting types and swap your link. Your first 7 meetings are free." /></div>
+        <div className="mt-16"><TimeIQCta heading={`Moving from ${c.name}?`} body="Connect your calendars, copy your meeting types and swap your link. Your first 3 meetings are free." /></div>
 
         <section aria-labelledby="sources" className="mt-16 max-w-3xl space-y-3 text-sm text-muted-foreground">
           <p>

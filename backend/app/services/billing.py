@@ -46,7 +46,7 @@ GUEST_REF_PREFIX = "guest:"
 # confirmed row; a cancelled one gives its meeting back). Checkout charges
 # straight away; no Stripe trials. The trial_will_end handler below stays for
 # subscriptions that started on the old 7-day trial.
-FREE_MEETINGS = 7
+FREE_MEETINGS = 3  # was 7 until 2026-12-19
 
 
 def _d(obj: Any) -> Any:
@@ -89,7 +89,7 @@ async def free_meetings_left(db: AsyncSession, user: User) -> int | None:
 
 
 # Free meetings left at which the host hears about it.
-FREE_MEETING_NOTICES = (2, 0)
+FREE_MEETING_NOTICES = (1, 0)
 
 
 async def note_meeting_booked(db: AsyncSession, host: User) -> None:

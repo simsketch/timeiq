@@ -101,7 +101,7 @@ export const post: Post = {
       <p>
         You can also skip the link entirely. Type or say &ldquo;lunch with Sam Friday&rdquo; and the assistant finds a
         time, books it and sends the invite, or CC agent@timeiq.app on an email thread and it replies with times that
-        work. There are buffers, daily limits, Stripe payments, website embeds and iPhone and Android apps. The first 7
+        work. There are buffers, daily limits, Stripe payments, website embeds and iPhone and Android apps. The first 3
         meetings are free, then $19 a year for the first 100 founding members and $29 a year after that.
       </p>
       <p>

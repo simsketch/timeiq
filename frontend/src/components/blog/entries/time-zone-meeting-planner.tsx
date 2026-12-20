@@ -141,7 +141,7 @@ export const post: Post = {
         TimeIQ works this way. Your booking link checks every calendar you connect, from Google and Outlook to iCloud
         and other <code>.ics</code> calendars, and you can set a minimum notice and booking horizon so late-night
         bookings don&apos;t sneak in. If the meeting started in email, CC <code>agent@timeiq.app</code> and it replies
-        with times that work for everyone on the thread. The first 7 meetings are free.
+        with times that work for everyone on the thread. The first 3 meetings are free.
       </p>
 
       <h2>Frequently asked questions</h2>

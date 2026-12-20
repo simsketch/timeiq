@@ -125,7 +125,7 @@ export const post: Post = {
         TimeIQ fixes this by checking every calendar you connect before it offers a time, including iCloud and shared
         calendars through their iCal link, alongside Google and Outlook. You get one booking link that respects the
         school run, and an assistant you can ask in plain words, like &ldquo;find an hour for the dentist next
-        week.&rdquo; The first 7 meetings are free, no card needed.
+        week.&rdquo; The first 3 meetings are free, no card needed.
       </p>
 
       <h2>Frequently asked questions</h2>

@@ -124,7 +124,7 @@ export const post: Post = {
         you connect: Google, Outlook and Microsoft 365, and anything with an <code>.ics</code> link, including iCloud,
         shared and family calendars, with no cap on how many. You can also ask its assistant in plain English or by
         voice, like &ldquo;lunch with Sam Friday&rdquo;, or CC <code>agent@timeiq.app</code> on an email and it replies
-        with times that work. It supports Stripe payments, embeds and your own logo. Pricing: the first 7 meetings
+        with times that work. It supports Stripe payments, embeds and your own logo. Pricing: the first 3 meetings
         are free with no card, then $19 a year for the first 100 founding members and $29 a year after that.
       </p>
       <p>
@@ -165,7 +165,7 @@ export const post: Post = {
       <h3>Is there a free Calendly alternative?</h3>
       <p>
         Yes. Cal.com is free for individuals, and Doodle and Reclaim.ai have free plans. TimeIQ lets you book your
-        first 7 meetings free before you pay.
+        first 3 meetings free before you pay.
       </p>
       <h3>Which Calendly alternative works with iCloud Calendar?</h3>
       <p>

@@ -997,14 +997,15 @@ async def send_connect_nudges(now: datetime | None = None) -> dict[str, int]:
 
 def render_free_meetings(user: User, left: int, free: int) -> str:
     site = _site()
+    used = free - left
     if left:
-        title = f"{left} free meetings left"
+        title = f"{left} free meeting{'s' if left != 1 else ''} left"
         lead = (
-            f"People have booked {free - left} meetings with you through TimeIQ. "
-            f"After {left} more, your booking link stops taking new bookings until you pick a plan."
+            f"People have booked {used} meeting{'s' if used != 1 else ''} with you through TimeIQ. "
+            f"After {'one more' if left == 1 else f'{left} more'}, your booking link stops taking new bookings until you pick a plan."
         )
     else:
-        title = f"That was your {free}th free meeting"
+        title = "You've used your free meetings"
         lead = (
             f"People have booked {free} meetings with you through TimeIQ. Your booking link is paused "
             "for new bookings until you pick a plan. Every meeting already booked stays on the calendar."
@@ -1028,7 +1029,7 @@ async def send_free_meetings_notice(user: User, left: int, free: int, key: str) 
             "from": f"{MAKER_NAME} at TimeIQ <bookings@timeiq.app>",
             "to": [user.email],
             "reply_to": MAKER_EMAIL,
-            "subject": f"{left} free TimeIQ meetings left" if left else "Your booking link is paused",
+            "subject": f"{left} free TimeIQ meeting{'s' if left != 1 else ''} left" if left else "Your booking link is paused",
             "html": render_free_meetings(user, left, free),
         },
         "free meetings notice",

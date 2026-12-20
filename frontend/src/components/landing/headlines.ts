@@ -6,7 +6,7 @@ export const HEADLINES = {
   default: { id: "calendars-say-it", lead: "Meetings that book themselves.", accent: "Just say the word." },
   "all-calendars": { id: "all-calendars", lead: "All your calendars.", accent: "One booking link." },
   "no-upsells": { id: "no-upsells", lead: "Scheduling for $19 a year.", accent: "No upsells, ever." },
-  "free-meetings": { id: "free-meetings", lead: "Your first 7 meetings", accent: "are on us." },
+  "free-meetings": { id: "free-meetings", lead: "Your first 3 meetings", accent: "are on us." },
   "cc-timeiq": { id: "cc-timeiq", lead: "Cc TimeIQ.", accent: "It finds the time." },
   "forward-schedule": { id: "forward-schedule", lead: "Forward any schedule.", accent: "It’s on your calendar." },
   // Funnel ad concepts: each gets its own page with no nav (see AD_PAGES).

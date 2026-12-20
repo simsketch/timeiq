@@ -25,4 +25,4 @@ AND THE REST
 - Time tracking, clients and invoices for freelancers
 - Export all your data whenever you like
 
-Sign in with Apple, Google or email. Your first 7 meetings are free.
+Sign in with Apple, Google or email. Your first 3 meetings are free.

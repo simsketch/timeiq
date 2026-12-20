@@ -183,7 +183,7 @@ export const post: Post = {
       </p>
       <p>
         Want every calendar you subscribe to counted when people book you? <Link href="/#start">Start free</Link> with
-        your first seven meetings on us.
+        your first three meetings on us.
       </p>
     </>
   ),

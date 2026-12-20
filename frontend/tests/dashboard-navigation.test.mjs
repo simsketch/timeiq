@@ -630,7 +630,7 @@ test("signup leads with connecting a calendar, keeps recognized ad angles, and r
     const tree = await page({ searchParams: Promise.resolve({ ...query, redirect_url: "/meet/invite-token" }) });
     assert.equal(visibleText(find(tree, (node) => node.type === "h1")).replace(/\s+/g, " ").trim(), expected);
     assert.equal(visibleText(tree).includes("untrusted ad copy"), false);
-    assert.ok(visibleText(tree).replace(/\s+/g, " ").includes("7 meetings free · No credit card"));
+    assert.ok(visibleText(tree).replace(/\s+/g, " ").includes("3 meetings free · No credit card"));
     assert.ok(find(tree, (node) => node.type === "AuthFeatureShowcase"));
     const connect = find(tree, (node) => node.type === "ConnectFirst");
     assert.equal(connect.props.returnTo, "/meet/invite-token", "an invitee goes back to the invite after signing up");
@@ -672,7 +672,7 @@ test("signup offer uses live founder availability and safely falls back when pri
         fetchPricing: async () => {
           if (scenario.fail) throw new Error("Pricing unavailable");
           return { enabled: true, founder_price_cents: scenario.founder, standard_price_cents: 2900,
-            founder_seats: 100, founder_seats_left: scenario.seats, currency: "USD", free_meetings: 7 };
+            founder_seats: 100, founder_seats_left: scenario.seats, currency: "USD", free_meetings: 3 };
         },
       } },
     });
@@ -687,7 +687,7 @@ test("signup offer uses live founder availability and safely falls back when pri
       assert.ok(text.includes("See current pricing"));
       assert.equal(/\$\d/.test(text), false);
     } else {
-      assert.ok(text.includes(`Your first 7 meetings are free. Then ${scenario.amount}/year + tax.`));
+      assert.ok(text.includes(`Your first 3 meetings are free. Then ${scenario.amount}/year + tax.`));
       assert.equal(text.includes("Founder price"), scenario.founderCopy);
       if (!scenario.founderCopy) assert.equal(text.includes("$19"), false);
     }
