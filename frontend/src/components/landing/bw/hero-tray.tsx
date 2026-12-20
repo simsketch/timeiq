@@ -53,8 +53,12 @@ export function HeroTray() {
   const cls = "pointer-events-none absolute right-0 top-[15%] hidden h-[70%] w-auto max-w-none translate-x-[8%] [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] xl:top-0 xl:h-full xl:translate-x-[5%] xl:[mask-image:none]";
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
-      <img src="/bw/hero-tray.webp" alt="" width={1920} height={1080} loading="lazy" className={`${cls} lg:block`} />
+      {/* Eager on desktop so the hero never paints an empty tray first; the media source keeps phones from downloading it. */}
+      <picture>
+        <source media="(min-width: 1024px)" srcSet="/bw/hero-tray.webp" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
+        <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width={1920} height={1080} className={`${cls} lg:block`} />
+      </picture>
       {!failed && (
         <video
           ref={ref}
