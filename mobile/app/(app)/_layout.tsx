@@ -5,7 +5,7 @@ import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useFold, useSideColumn } from "@/components/ui";
+import { useSideColumn } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { pushToken } from "@/lib/push";
 import { face, useTheme } from "@/lib/theme";
@@ -16,7 +16,6 @@ export default function AppLayout() {
   const api = useApi();
   const router = useRouter();
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
-  const fold = useFold();
 
   // Register this phone for booking notifications.
   useEffect(() => {
@@ -49,10 +48,9 @@ export default function AppLayout() {
     resetShareIntent();
   }, [hasShareIntent, shareIntent, resetShareIntent, router]);
 
-  // On an iPhone Duo the tabs float in the side column under the clock, like the system apps, so pages run full height.
+  // On an iPhone Duo, folded or open, the tabs float in a side column (under the clock when iOS gives one), like the
+  // system apps, so pages run full height and nothing sits across the fold.
   const col = useSideColumn();
-  // Held like a book without that column, the bottom bar would sit across both halves; a side rail keeps it off the fold.
-  const rail = !col && !!fold?.x;
   return (
     <Tabs
       tabBar={col ? (props) => <ColumnTabs {...props} width={col.width} /> : undefined}
@@ -61,16 +59,11 @@ export default function AppLayout() {
       screenOptions={() => ({
         tabBarActiveTintColor: t.text,
         tabBarInactiveTintColor: t.muted,
-        tabBarPosition: col ? col.side : rail ? "right" : "bottom",
-        tabBarVariant: rail ? "material" : "uikit",
+        tabBarPosition: col ? col.side : "bottom",
         tabBarLabelPosition: "below-icon",
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600", fontFamily: face(600) },
         // The page's grey, so the bar runs on under the Duo's side status bar without a seam.
-        tabBarStyle: {
-          backgroundColor: t.bg,
-          borderTopColor: t.border,
-          ...(rail && { borderLeftColor: t.border, paddingHorizontal: 8 }),
-        },
+        tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.border },
         headerStyle: { backgroundColor: t.bg },
         headerTitleStyle: { color: t.text, fontFamily: face(700, true) },
         headerShadowVisible: false,

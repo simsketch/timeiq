@@ -213,14 +213,18 @@ export function useFold(): { x: number; below?: undefined } | { below: number; x
 }
 
 /**
- * The side column an iPhone Duo gives its status bar (clock, battery), or null.
- * Only the Duo insets one side: a notched iPhone in landscape insets both, so it never matches.
+ * Where an iPhone Duo's tab capsule goes, or null for the standard bottom bar.
+ * Folded, iOS gives the status bar (clock, battery) a column on one side: 84pt of right inset on the 466 x 678pt
+ * cover display, and the capsule sits in that column on whichever side it is. Only the Duo insets one side well
+ * past the other; a notched iPhone in landscape insets both alike, so it never matches. Unfolded without that
+ * column, the capsule runs down the right edge, clear of the fold.
  */
 export function useSideColumn(): { side: "left" | "right"; width: number } | null {
   const { left, right } = useSafeAreaInsets();
-  if (right >= 40 && left === 0) return { side: "right", width: right };
-  if (left >= 40 && right === 0) return { side: "left", width: left };
-  return null;
+  const fold = useFold();
+  if (right >= 40 && right - left >= 40) return { side: "right", width: right };
+  if (left >= 40 && left - right >= 40) return { side: "left", width: left };
+  return fold ? { side: "right", width: 84 } : null;
 }
 
 /**
