@@ -1,23 +1,26 @@
 <!doctype html>
-<!-- TimeIQ share image (frontend/public/og.png, 1200x630). Rendered by render.py --og. -->
-<html><head><meta charset="utf-8"><style>
-  @font-face { font-family: "Geist"; src: url("../../../../frontend/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2"); font-weight: 100 900; }
+<!-- TimeIQ share image (frontend/public/og.png, 1200x630), Block week look (2026-12-19). Rendered by render.py --og. -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  #og { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: "Geist", sans-serif; color: #141414;
-    background: linear-gradient(90deg, #e6e7ea 0%, #e6e7ea 40%, rgba(230,231,234,.85) 48%, rgba(230,231,234,0) 62%),
-                url("../../../../frontend/public/clock/poster-2880.webp") 310px 46% / auto 118% no-repeat, #e6e7ea; padding: 64px 72px; }
-  .brand { display: flex; align-items: center; gap: 16px; font-weight: 700; font-size: 30px; letter-spacing: -0.02em; }
-  .brand img { width: 56px; height: 56px; }
-  h1 { margin-top: 62px; font-size: 68px; font-weight: 700; line-height: 1.02; letter-spacing: -0.045em; }
-  h1 span { display: block; color: #c2410c; }
-  p { margin-top: 26px; font-size: 27px; color: #3f3f46; letter-spacing: -0.01em; }
-  .pill { position: absolute; left: 72px; bottom: 64px; background: #141414; color: #fff; font-weight: 700; font-size: 25px; padding: 18px 30px; border-radius: 999px; }
-  .pill b { color: #F2690D; }
+  #og { position: relative; width: 1200px; height: 630px; overflow: hidden; font-family: Inter, sans-serif; color: #111318; background: #f9f9f9; padding: 60px 68px; }
+  .tray { position: absolute; z-index: 0; left: 250px; top: 30px; width: 1000px; -webkit-mask-image: radial-gradient(ellipse 34% 44% at 70% 56%, #000 75%, transparent 100%); }
+  #og > :not(.tray) { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 14px; font: 800 32px/1 "Bricolage Grotesque"; letter-spacing: -0.04em; }
+  .brand img { width: 52px; height: 52px; border-radius: 13px; }
+  h1 { margin-top: 54px; font: 800 74px/0.95 "Bricolage Grotesque"; letter-spacing: -0.055em; }
+  h1 span { display: block; color: #6b7280; }
+  p { margin-top: 24px; font-size: 25px; line-height: 1.4; color: #4b5563; max-width: 520px; }
+  .row { margin-top: 34px; display: flex; gap: 14px; align-items: center; }
+  .cta { background: #f2690d; color: #111318; font: 800 27px/1 "Bricolage Grotesque"; letter-spacing: -0.02em; padding: 21px 30px; border-radius: 16px; box-shadow: inset 0 -5px 0 #c8500a; }
+  .fine { font: 600 21px/1 "Bricolage Grotesque"; color: #4b5563; }
 </style></head><body>
 <div id="og">
-  <div class="brand"><img src="../../../../frontend/public/favicon.svg">TimeIQ</div>
+  <img class="tray" src="../../../../frontend/public/bw/hero-tray.webp">
+  <div class="brand"><img src="../../../../brand/logo/timeiq-app-icon.svg">TimeIQ</div>
   <h1>Meetings that<br>book themselves.<span>Just say the word.</span></h1>
-  <p>Every calendar. One link. Booked in one sentence.</p>
-  <div class="pill"><b>Free</b> for your first 7 meetings</div>
+  <p>Google, Outlook and iCloud in one link that only shows when you’re free.</p>
+  <div class="row"><div class="cta">Connect your calendars</div><div class="fine">7 meetings free · No card</div></div>
 </div>
 </body></html>

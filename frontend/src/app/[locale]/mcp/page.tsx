@@ -26,9 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "TimeIQ",
       title,
       description,
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: t("ogAlt") }],
+      images: [{ url: "/og.png?v=2", width: 1200, height: 630, alt: t("ogAlt") }],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.png?v=2"] },
   };
 }
 

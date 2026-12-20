@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${t("title")} | TimeIQ`,
     description: t("description"),
     alternates: { canonical: url },
-    openGraph: { title: t("title"), description: t("description"), url, images: ["/og.png"] },
+    openGraph: { title: t("title"), description: t("description"), url, images: ["/og.png?v=2"] },
   };
 }
 
