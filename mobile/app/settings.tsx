@@ -8,11 +8,11 @@ import * as Sharing from "expo-sharing";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
-import { Button, Card, FoldSplit, Input, Label, readable, Row, ToggleRow } from "@/components/ui";
+import { Button, Card, FoldSplit, Input, Label, readable, Row, Segmented, ToggleRow } from "@/components/ui";
 import { ZonePicker } from "@/components/zone-picker";
 import { type BillingStatus, type Me, useApi } from "@/lib/api";
 import { API_URL, SITE_URL } from "@/lib/config";
-import { useTheme } from "@/lib/theme";
+import { type AppearancePref, appearance, setAppearance, useTheme } from "@/lib/theme";
 import { rememberMe, useMe } from "@/lib/use-me";
 
 const SCENES: { id: string; name: string; still?: string }[] = [
@@ -48,6 +48,7 @@ export default function Settings() {
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(false);
   const { getToken } = useAuth();
+  const [scheme, setScheme] = useState<AppearancePref>(appearance.current);
 
   useFocusEffect(
     useCallback(() => {
@@ -172,6 +173,16 @@ export default function Settings() {
         {dirty && <Button title="Save" busy={saving} onPress={saveProfile} />}
         <Row icon="globe-outline" title="Time zone" detail={me.timezone.replace(/_/g, " ")} onPress={() => setZonePicker(true)} />
       </Card>
+
+      <Label>Appearance</Label>
+      <Segmented
+        options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "system", label: "System" }]}
+        value={scheme}
+        onChange={(a) => {
+          setScheme(a);
+          setAppearance(a);
+        }}
+      />
 
       <Label>Email and notifications</Label>
       <Card style={{ paddingVertical: 6 }}>

@@ -6,11 +6,11 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
-import { LogBox } from "react-native";
+import { LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSideColumn } from "@/components/ui";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
-import { FONTS, face, fonts, useTheme } from "@/lib/theme";
+import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();
@@ -23,13 +23,15 @@ function Routes() {
   // Side insets are zero on phones and iPad; an unfolded iPhone Duo in landscape puts the status bar on the right.
   const insets = useSafeAreaInsets();
   const col = useSideColumn();
+  const bar = useColorScheme() === "dark" ? "light" : "dark";
   useEffect(() => {
     if (isLoaded) SplashScreen.hideAsync().catch(() => undefined);
   }, [isLoaded]);
   if (!isLoaded) return null;
   return (
     <>
-      <StatusBar style="auto" />
+      {/* Explicit, and set per screen too: "auto" left white text over light screens, and a pushed screen kept the old style after an Appearance change. */}
+      <StatusBar style={bar} />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: t.bg },
@@ -37,6 +39,7 @@ function Routes() {
           headerTitleStyle: { color: t.text, fontFamily: face(700, true) },
           contentStyle: { backgroundColor: t.bg, paddingLeft: insets.left, paddingRight: insets.right },
           headerShadowVisible: false,
+          statusBarStyle: bar,
         }}
       >
         <Stack.Protected guard={!isSignedIn}>
@@ -70,11 +73,16 @@ export default function RootLayout() {
   // Wait up to 3s for the faces; on failure or a slow load the app carries on in the system font.
   const [loaded, error] = useFonts(FONTS);
   const [late, setLate] = useState(false);
+  // The saved Appearance choice is applied before the first screen, so a dark-mode user never sees a light flash.
+  const [schemeReady, setSchemeReady] = useState(false);
+  useEffect(() => {
+    appearanceReady.finally(() => setSchemeReady(true));
+  }, []);
   useEffect(() => {
     const id = setTimeout(() => setLate(true), 3000);
     return () => clearTimeout(id);
   }, []);
-  if (!loaded && !error && !late) return null;
+  if (((!loaded && !error) || !schemeReady) && !late) return null;
   // Decided once, so a load that lands after the timeout doesn't switch faces mid-session.
   if (!fonts.settled) Object.assign(fonts, { on: loaded, settled: true });
   return (

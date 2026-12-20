@@ -1,4 +1,5 @@
-import { useColorScheme } from "react-native";
+import { Appearance, useColorScheme } from "react-native";
+import { getPref, setPref } from "@/lib/prefs";
 
 const light = {
   // Block week (the website's palette): grey base, white blocks, ink text and actions, one tangerine accent.
@@ -68,6 +69,21 @@ export function face(weight: string | number | undefined, display = false): stri
   if (display || w >= 800) return w >= 800 ? "BricolageGrotesque_800ExtraBold" : "BricolageGrotesque_700Bold";
   return w >= 700 ? "Inter_700Bold" : w >= 600 ? "Inter_600SemiBold" : w >= 500 ? "Inter_500Medium" : "Inter_400Regular";
 }
+
+export type AppearancePref = "light" | "dark" | "system";
+
+/** Apply the Settings choice app-wide (RN theme, status bar, native headers and pickers). Light unless chosen otherwise. */
+export const appearance: { current: AppearancePref } = { current: "light" };
+export function setAppearance(a: AppearancePref, save = true) {
+  appearance.current = a;
+  Appearance.setColorScheme(a === "system" ? "unspecified" : a);
+  if (save) setPref("appearance", a);
+}
+setAppearance("light", false);
+export const appearanceReady = getPref("appearance").then((v) => {
+  const a: AppearancePref = v === "dark" || v === "system" ? v : "light";
+  if (a !== "light") setAppearance(a, false);
+});
 
 export function useTheme(): Theme {
   return useColorScheme() === "dark" ? dark : light;
