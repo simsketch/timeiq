@@ -84,11 +84,11 @@ function Reply({ text }: { text: string }) {
   );
 }
 
-function saved(): { id: string; history: Message[]; steps: Step[][] } {
-  // Kept for this tab, so a reload or a trip to Calendars doesn't lose the conversation.
+function saved(userId: string | null | undefined): { id: string; history: Message[]; steps: Step[][] } {
+  // Kept for this tab, so a reload or a trip to Calendars doesn't lose the conversation; only for the account that had it.
   try {
     const s = JSON.parse(sessionStorage.getItem(STORE) || "null");
-    if (Array.isArray(s?.history)) return { id: s.id || newId(), history: s.history, steps: Array.isArray(s.steps) ? s.steps : [] };
+    if (userId && s?.userId === userId && Array.isArray(s?.history)) return { id: s.id || newId(), history: s.history, steps: Array.isArray(s.steps) ? s.steps : [] };
   } catch { /* storage blocked: start fresh */ }
   return { id: newId(), history: [], steps: [] };
 }
@@ -112,9 +112,9 @@ function storeChats(userId: string | null | undefined, chats: Chat[]) {
 export function AssistantChat({ firstName }: { firstName?: string | null }) {
   const t = useTranslations("assistant");
   const { getToken, userId } = useAuth();
-  const [chatId, setChatId] = useState(() => saved().id);
-  const [history, setHistory] = useState<Message[]>(() => saved().history);
-  const [steps, setSteps] = useState<Step[][]>(() => saved().steps);
+  const [chatId, setChatId] = useState(() => saved(userId).id);
+  const [history, setHistory] = useState<Message[]>(() => saved(userId).history);
+  const [steps, setSteps] = useState<Step[][]>(() => saved(userId).steps);
   const [showHistory, setShowHistory] = useState(false);
   const [chats, setChats] = useState<Chat[]>([]);
   const historyPanel = useRef<HTMLDivElement>(null);
@@ -129,7 +129,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { sessionStorage.setItem(STORE, JSON.stringify({ id: chatId, history, steps })); } catch { /* ignore */ }
+    if (userId) try { sessionStorage.setItem(STORE, JSON.stringify({ userId, id: chatId, history, steps })); } catch { /* ignore */ }
     if (history.length) bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     // Every finished turn updates this chat in the history, newest first.
     const first = history.find((m) => m.role === "user" && typeof m.content === "string");
