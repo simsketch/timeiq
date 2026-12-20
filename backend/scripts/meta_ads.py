@@ -13,6 +13,7 @@ Commands (run from backend/ with .venv/bin/python):
     scripts/meta_ads.py status                      list campaign/ad set/ad statuses
     scripts/meta_ads.py free                        add the free-to-start sign-up ad set + ads (PAUSED)
     scripts/meta_ads.py blockweek                   add the Block week ad set (P, Q, R) live and pause the older ad sets
+    scripts/meta_ads.py blockweek-refresh --snapshot path   swap the live Block week ads onto rebuilt image + copy
     scripts/meta_ads.py report [--days 7]           per-ad spend, clicks, CTR, CPC, purchases, cost per purchase
     scripts/meta_ads.py pause <ad_id> | resume <ad_id>
     scripts/meta_ads.py add-ad --image path --name N --headline H --body B [--live]
@@ -140,15 +141,15 @@ CREATIVES = [
         ),
         "description": "Everything included. $19/year founder price.",
     },
-    # Free-to-start set (2026-11-04). Accounts start free with 7 meetings, so these
+    # Free-to-start set (2026-11-04). Accounts start free with 3 meetings, so these
     # run in their own ad set that optimises for sign-ups (CompleteRegistration).
     {
         "name": "K-free-meetings",
         "image": CREATIVES_DIR / "ad-K-free-meetings-1080.png",
-        "headline": "Your first 7 meetings are on us.",
+        "headline": "Your first 3 meetings are on us.",
         "body": (
             "One booking link that checks every calendar you have, so people only ever pick a time "
-            "you're actually free. Start free, no card. Your first 7 meetings cost nothing, "
+            "you're actually free. Start free, no card. Your first 3 meetings cost nothing, "
             "and after that it's $19 a year."
         ),
         "description": "Free to start. No card needed.",
@@ -160,7 +161,7 @@ CREATIVES = [
         "body": (
             "Personal on Google, work on Outlook, family on iCloud? TimeIQ reads every one of them "
             "and gives you a single booking link that only offers the times you are actually free.\n\n"
-            "Free to start. Your first 7 meetings are on us."
+            "Free to start. Your first 3 meetings are on us."
         ),
         "description": "Free to start. No card needed.",
     },
@@ -171,7 +172,7 @@ CREATIVES = [
         "body": (
             "Someone asks for a meeting by email? Add TimeIQ to the thread. It replies with times "
             "you're free, and when they pick one, the invite goes out to both of you. "
-            "No more back-and-forth.\n\nFree to start. Your first 7 meetings are on us."
+            "No more back-and-forth.\n\nFree to start. Your first 3 meetings are on us."
         ),
         "description": "Free to start. No card needed.",
     },
@@ -192,7 +193,7 @@ CREATIVES = [
 # homepage middleware maps to /lp/one-calendar or /lp/three-calendars (R has no variant: homepage).
 BW_LANDING = "https://timeiq.app/?utm_source=facebook&utm_medium=paid&utm_campaign=blockweek&utm_content={{ad.name}}"
 BW_ADSET_NAME = "Block week - connect"
-BW_DESC = "7 meetings free. No credit card."
+BW_DESC = "3 meetings free. No credit card."
 CREATIVES += [
     {
         "name": "P-one-calendar",
@@ -370,10 +371,10 @@ def upload_image(path: Path) -> str:
     return next(iter(images.values()))["hash"]
 
 
-def create_ad(adset_id: str, spec: dict, live: bool) -> str:
+def create_creative(spec: dict) -> dict:
     image_hash = upload_image(spec["image"])
     link = spec.get("link", LANDING)
-    creative = call(
+    return call(
         "POST",
         f"{ACCOUNT}/adcreatives",
         name=f"TimeIQ {spec['name']}",
@@ -396,6 +397,10 @@ def create_ad(adset_id: str, spec: dict, live: bool) -> str:
             "enhance_cta": {"enroll_status": "OPT_OUT"},
         }}),
     )
+
+
+def create_ad(adset_id: str, spec: dict, live: bool) -> str:
+    creative = create_creative(spec)
     ad = call(
         "POST",
         f"{ACCOUNT}/ads",
@@ -511,6 +516,35 @@ def cmd_blockweek(_: argparse.Namespace) -> None:
             call("POST", a["id"], status="PAUSED")
             print("paused  ", a["id"], a["name"])
     print("live    ", adset["id"])
+
+
+def cmd_blockweek_refresh(args: argparse.Namespace) -> None:
+    """Swap the live Block week ads onto creatives rebuilt from CREATIVES (new image and copy), keeping each ad,
+    its status and the ad set as they are. Writes a rollback snapshot first."""
+    require_env()
+    c = find_campaign()
+    adsets = [a for a in call("GET", f"{c['id']}/adsets", fields="id,name,status,daily_budget,targeting").get("data", []) if a["name"] == BW_ADSET_NAME]
+    if len(adsets) != 1:
+        die(f"expected one '{BW_ADSET_NAME}' ad set; nothing changed")
+    adset = adsets[0]
+    ads = {a["name"]: a for a in call("GET", f"{adset['id']}/ads", fields="id,name,status,creative{id}").get("data", [])}
+    if set(ads) != set(BW_SET):
+        die(f"ad set holds {sorted(ads)}, expected {sorted(BW_SET)}; nothing changed")
+    with Path(args.snapshot).open("x") as f:  # never overwrite a rollback snapshot
+        json.dump({"campaign": c, "adset": adset, "ads": ads}, f, indent=2)
+    print("Snapshot:", args.snapshot)
+    for spec in (s for s in CREATIVES if s["name"] in BW_SET):
+        ad = ads[spec["name"]]
+        created = create_creative(spec)
+        call("POST", ad["id"], creative=json.dumps({"creative_id": created["id"]}))
+        after = call("GET", ad["id"], fields="status,creative{id}")
+        if after["creative"]["id"] != created["id"] or after["status"] != ad["status"]:
+            die(f"verification mismatch for {ad['id']}; restore creative {ad['creative']['id']} from the snapshot")
+        print("swapped ", ad["id"], spec["name"], ad["creative"]["id"], "->", created["id"])
+    final = call("GET", adset["id"], fields="id,name,status,daily_budget,targeting")
+    if final != adset:
+        die("ad set changed during the swap; review the snapshot")
+    print("Verified: ad set status, budget and targeting unchanged.")
 
 
 def cmd_status(_: argparse.Namespace) -> None:
@@ -644,6 +678,7 @@ def main() -> None:
     sub.add_parser("status").set_defaults(fn=cmd_status)
     sub.add_parser("free").set_defaults(fn=cmd_free)
     sub.add_parser("blockweek").set_defaults(fn=cmd_blockweek)
+    p = sub.add_parser("blockweek-refresh"); p.add_argument("--snapshot", required=True); p.set_defaults(fn=cmd_blockweek_refresh)
     p = sub.add_parser("report"); p.add_argument("--days", type=int, default=7); p.set_defaults(fn=cmd_report)
     p = sub.add_parser("pause"); p.add_argument("id"); p.set_defaults(fn=lambda a: cmd_toggle(a, "PAUSED"))
     p = sub.add_parser("resume"); p.add_argument("id"); p.set_defaults(fn=lambda a: cmd_toggle(a, "ACTIVE"))
