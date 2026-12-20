@@ -181,7 +181,10 @@ export function PictureGrid({ label, tap, booked, days }: { label: string; tap: 
   const [pick, setPick] = useState<string | null>(null);
   return (
     <div className="bw-card flex w-full max-w-[420px] flex-col gap-4 p-5">
-      <p className="bw-d text-[17px] font-bold" aria-live="polite">{pick ? booked.replace("{time}", pick) : label}</p>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="bw-d text-[17px] font-bold" aria-live="polite">{pick ? booked.replace("{time}", pick) : label}</p>
+        <span aria-hidden className="text-[13px] text-[var(--bw-muted)]">{tap}</span>
+      </div>
       <div className="flex gap-2" role="group" aria-label={tap}>
         {days.map((col, d) => (
           <div key={d} className="flex flex-1 flex-col gap-1.5">
