@@ -213,6 +213,17 @@ export function useFold(): { x: number; below?: undefined } | { below: number; x
 }
 
 /**
+ * The side column an iPhone Duo gives its status bar (clock, battery), or null.
+ * Only the Duo insets one side: a notched iPhone in landscape insets both, so it never matches.
+ */
+export function useSideColumn(): { side: "left" | "right"; width: number } | null {
+  const { left, right } = useSafeAreaInsets();
+  if (right >= 40 && left === 0) return { side: "right", width: right };
+  if (left >= 40 && right === 0) return { side: "left", width: left };
+  return null;
+}
+
+/**
  * A scrolling page whose content splits into two panes at an unfolded Duo's fold (held like a book).
  * Everywhere else it is one ScrollView with `first` then `second`, exactly as before.
  */
