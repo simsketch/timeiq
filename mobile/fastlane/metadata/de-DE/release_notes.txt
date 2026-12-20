@@ -1,5 +1,7 @@
-TimeIQ läuft jetzt auf iPad und iPhone Duo, mit Layouts für größere Bildschirme. Auf dem Duo liegt nichts auf dem Falz.
+Neuer Look: TimeIQ ist im Stil der Website neu gestaltet, mit klaren Blöcken, kräftigerer Schrift und einem einzigen Tangerine-Akzent.
 
-Sprich mit Ask TimeIQ: Tippe auf den neuen Mikrofon-Button und sag, was du brauchst, etwa „Finde eine Stunde mit Sam nächste Woche“.
+Der helle Modus ist jetzt Standard. Lieber dunkel? Öffne Account > Settings > Appearance und wähle Light, Dark oder System.
+
+Gemacht für das iPhone Duo: Zugeklappt zeigt der Außenbildschirm die Statusspalte und eine schwebende Tab-Leiste am Rand, abseits deiner Inhalte.
 
 Flüssigere Kalender und kleine Verbesserungen.

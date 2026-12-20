@@ -139,7 +139,7 @@ export default function Agenda() {
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.month, { color: t.muted }]}>{fmt(selected, zone, { month: "long", year: "numeric" })}</Text>
-          <Text style={[styles.title, { color: t.text }]}>
+          <Text style={[styles.title, { color: t.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {!wide && view === "calendar" ? "Calendar" : key === today ? "Today" : fmt(selected, zone, { weekday: "long", month: "short", day: "numeric" })}
           </Text>
         </View>

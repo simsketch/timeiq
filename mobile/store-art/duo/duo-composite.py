@@ -2,6 +2,10 @@
 """Frame the TimeIQ iPhone Duo captures in Apple's own bezels (Apple Design Resources, iPhone Duo,
 Night Sky; licence in apple-bezels/). Adapted from kidcash/store-screenshots/tools/duo-composite.py.
 
+The store set shows the Duo folded: the outer (cover) screen from ../captures-duo-outer/ (simctl
+--display=1, 1398x2034) in Apple's Outer Closed Portrait bezel, side status column and tab capsule included.
+The inner-screen poses below (book, laptop, land) are kept for other art.
+
 Each capture in ../captures-duo/ is exactly its display's pixel size, so it drops into the bezel's
 screen opening unscaled. Apple ships only flat poses, so the folds are built here: book (Inner Open
 Landscape bent at its vertical fold) and laptop (Inner Open Portrait bent at its horizontal fold).
@@ -18,13 +22,15 @@ CAP = os.path.join(HERE, "..", "captures-duo", "{}.png")
 OUT = os.path.join(HERE, "framed")
 BZ = os.path.join(HERE, "apple-bezels", "iPhone Duo - Night Sky - {}.png")
 # Top-left of each bezel's screen opening (2853x2007 / 2007x2853).
-CUT = {"Inner Open Landscape": (120, 120), "Inner Open Portrait": (120, 120)}
+CUT = {"Inner Open Landscape": (120, 120), "Inner Open Portrait": (120, 120), "Outer Closed Portrait": (88, 80)}
+OUTER = os.path.join(HERE, "..", "captures-duo-outer", "{}.png")
 SHADOW = (8, 6, 4, 255)  # graphite floor shadow
 
 
 def compose_img(sc, pose):
     bz = Image.open(BZ.format(pose)).convert("RGBA")
-    assert sc.size == (bz.size[0] - 240, bz.size[1] - 240), (pose, sc.size)  # captures must be display-exact
+    x, y = CUT[pose]
+    assert sc.size == (bz.size[0] - 2 * x, bz.size[1] - 2 * y), (pose, sc.size)  # captures must be display-exact
     canvas = Image.new("RGBA", bz.size, (0, 0, 0, 0))
     canvas.paste(sc, CUT[pose])
     out = Image.alpha_composite(canvas, bz)
@@ -126,13 +132,21 @@ def land(cap):
     return compose_img(Image.open(CAP.format(cap)).convert("RGBA"), "Inner Open Landscape")
 
 
+def cover(cap):
+    return compose_img(Image.open(OUTER.format(cap)).convert("RGBA"), "Outer Closed Portrait")
+
+
 if __name__ == "__main__":
+    import sys
     os.makedirs(OUT, exist_ok=True)
-    jobs = {f"land-{c}": (land, f"{c}-land") for c in ["01_agenda", "02_assistant", "03_availability", "04_calendars", "05_event_types", "06_import"]}
-    # The app splits its panes at the fold (useFold), so these read cleanly bent like a book.
-    jobs.update({f"book-{c}": (book, f"{c}-land") for c in ["01_agenda", "02_assistant", "03_availability"]})
-    # Ask TimeIQ held like a laptop: messages above the fold, starters and composer below it.
-    jobs["laptop-02_assistant"] = (laptop, "02_assistant-port")
+    # Default: the folded store set. --inner: the older unfolded poses.
+    jobs = {f"cover-{c}": (cover, c) for c in ["01_agenda", "02_assistant", "03_availability", "05_event_types", "06_import", "07_calendar"]}
+    if "--inner" in sys.argv:
+        jobs = {f"land-{c}": (land, f"{c}-land") for c in ["01_agenda", "02_assistant", "03_availability", "04_calendars", "05_event_types", "06_import"]}
+        # The app splits its panes at the fold (useFold), so these read cleanly bent like a book.
+        jobs.update({f"book-{c}": (book, f"{c}-land") for c in ["01_agenda", "02_assistant", "03_availability"]})
+        # Ask TimeIQ held like a laptop: messages above the fold, starters and composer below it.
+        jobs["laptop-02_assistant"] = (laptop, "02_assistant-port")
     for name, (fn, cap) in jobs.items():
         fn(cap).save(os.path.join(OUT, f"{name}.png"))
         print("framed", name)

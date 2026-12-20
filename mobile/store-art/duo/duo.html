@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- TimeIQ iPhone Duo (APP_IPHONE_DUO) screenshots in the approved iPhone/iPad treatment.
-     duo.html?id=<shots.tsv id>&kind=land|book|laptop&dev=<framed/ name>
+     duo.html?id=<shots.tsv id>&kind=cover|land|book|laptop&dev=<framed/ name>
      Copy comes from ../shots.tsv (exact spelling); devices from framed/ (duo-composite.py).
      The lockup is NOT drawn here: render.cjs stamps lockup.png afterwards, like make.sh. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,6 +52,17 @@
   .k-book .device { width: 1830px; right: 50px; top: 260px; }
   .k-land .props, .k-book .props { right: 90px; bottom: 120px; }
 
+  /* landscape 2853x2007, folded: the cover screen in Apple's closed bezel, turned a little toward the text */
+  .k-cover { width: 2853px; height: 2007px; --gx: 68%; --gy: 55%; }
+  .k-cover .text { left: 150px; top: 330px; width: 1080px; }
+  .k-cover .headline { font-size: 150px; }
+  .k-cover .sub { font-size: 56px; }
+  .k-cover .device { height: 1600px; left: 1480px; top: 210px;
+    transform: perspective(5200px) rotateY(-12deg) rotateZ(-2deg); transform-origin: 50% 50%;
+    filter: drop-shadow(-40px 70px 70px rgba(0,0,0,.65)) drop-shadow(0 0 2px rgba(0,0,0,.6)); }
+  .k-cover .props { left: 150px; right: auto; bottom: 150px; align-items: flex-start; }
+  .k-cover .note { margin-right: 0; margin-left: 30px; flex-direction: row-reverse; }
+
   /* portrait 2007x2853 (laptop): text on top, device below */
   .k-laptop { width: 2007px; height: 2853px; --gx: 50%; --gy: 72%; }
   .k-laptop .text { left: 150px; right: 150px; top: 320px; }
@@ -93,7 +104,7 @@
     // Shrink the headline until the text block fits its column and stays clear of the device (portrait).
     const fit = () => {
       const t = document.querySelector('.text'), hd = t.querySelector('.headline');
-      const limit = kind === 'laptop' ? 1110 : 2007 - 110;
+      const limit = kind === 'laptop' ? 1110 : 2007 - 110;  // cover: same as land
       let fs = parseFloat(getComputedStyle(hd).fontSize);
       for (let k = 0; k < 60 && (t.getBoundingClientRect().bottom > limit || hd.scrollWidth > t.clientWidth + 2); k++) { fs *= 0.96; hd.style.fontSize = fs + 'px'; }
     };

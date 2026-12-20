@@ -1,5 +1,7 @@
-TimeIQ now runs on iPad and iPhone Duo, with layouts made for the bigger screens. On the Duo, nothing sits on the fold.
+A fresh look: TimeIQ is redesigned to match the website, with clear blocks, bolder type and a single tangerine accent.
 
-Talk to Ask TimeIQ: tap the new microphone button and say what you need, like "find an hour with Sam next week."
+Light mode is now the default. Prefer dark? Open Account > Settings > Appearance and pick Light, Dark or System.
+
+Made for iPhone Duo: folded, the outer screen keeps the status column and a floating tab bar at the side, clear of your content.
 
 Smoother calendars and small fixes throughout.

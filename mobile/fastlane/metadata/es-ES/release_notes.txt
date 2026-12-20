@@ -1,5 +1,7 @@
-TimeIQ ya funciona en iPad y iPhone Duo, con diseños pensados para pantallas más grandes. En el Duo, nada queda sobre el pliegue.
+Un nuevo aspecto: TimeIQ se ha rediseñado al estilo del sitio web, con bloques claros, tipografía más marcada y un solo acento mandarina.
 
-Habla con Ask TimeIQ: toca el nuevo botón del micrófono y di lo que necesitas, como "busca una hora con Sam la próxima semana".
+El modo claro es ahora el predeterminado. ¿Prefieres el oscuro? Abre Account > Settings > Appearance y elige Light, Dark o System.
+
+Hecho para el iPhone Duo: plegado, la pantalla exterior muestra la columna de estado y una barra de pestañas flotante al costado, junto a tu contenido.
 
 Calendarios más fluidos y pequeñas mejoras.
