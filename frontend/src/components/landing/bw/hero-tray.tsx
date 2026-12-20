@@ -2,12 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Hero render. With motion allowed, a small clay clip (64 KB desktop, 42 KB phone) fills the empty tray after the page
-// has loaded, holds the filled tray for a few seconds, then plays again; it pauses while offscreen or in a background tab.
-// It ends on the same frame as the still, so reduced motion and any failure (iOS Low Power Mode blocks autoplay) just
-// show the still.
-const HOLD_MS = 4000;
-
+// Hero render. With motion allowed, a small clay clip plays after the page has loaded: the blocks drop into the empty
+// tray, the full tray holds, then the same footage runs backwards to empty, so it loops without a jump. It pauses while
+// offscreen or in a background tab. Reduced motion and any failure (iOS Low Power Mode blocks autoplay) show the still.
 function useLoopAfterLoad(media: string, src: string, poster: string) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -16,53 +13,31 @@ function useLoopAfterLoad(media: string, src: string, poster: string) {
     const v = ref.current;
     if (!v || !matchMedia(`${media} and (prefers-reduced-motion: no-preference)`).matches) return;
     let visible = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const canPlay = () => visible && !document.hidden;
-    const play = () => {
-      // AbortError just means a pause (offscreen, hidden tab) beat the play; anything else (Low Power Mode) shows the still.
-      if (canPlay()) v.play().catch((e: DOMException) => e.name !== "AbortError" && setFailed(true));
-    };
-    const replay = () => {
-      timer = setTimeout(() => {
-        v.currentTime = 0;
-        play();
-      }, HOLD_MS);
-    };
     const update = () => {
       if (!v.src) return;
-      if (!canPlay()) v.pause();
-      else if (v.paused && !v.ended) play();
-      else if (v.ended && !timer) replay(); // came back during the hold
+      if (!visible || document.hidden) v.pause();
+      // AbortError just means a pause (offscreen, hidden tab) beat the play; anything else (Low Power Mode) shows the still.
+      else if (v.paused) v.play().catch((e: DOMException) => e.name !== "AbortError" && setFailed(true));
     };
     const start = () => {
       v.poster = poster; // set here, not in markup, so the big still never competes with the copy for first paint
+      v.loop = true;
       v.src = src;
       v.load(); // iOS Safari won't start a preload="none" video from play() alone
-      play();
-    };
-    const onEnded = () => {
-      timer = undefined;
-      if (canPlay()) replay();
+      update();
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (!visible) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
       update();
     });
     io.observe(v);
-    v.addEventListener("ended", onEnded);
     document.addEventListener("visibilitychange", update);
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
       window.removeEventListener("load", start);
-      v.removeEventListener("ended", onEnded);
       document.removeEventListener("visibilitychange", update);
       io.disconnect();
-      clearTimeout(timer);
     };
   }, [media, src, poster]);
 
