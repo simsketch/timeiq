@@ -7,5 +7,5 @@ const CLERK_LOCALIZATIONS: Record<string, typeof esES> = { es: esES, fr: frFR, d
 
 /** ClerkProvider with sign-in, sign-up and the user menu in the visitor's language. */
 export async function LocalizedClerkProvider({ children }: { children: React.ReactNode }) {
-  return <ClerkProvider localization={CLERK_LOCALIZATIONS[await getLocale()]}>{children}</ClerkProvider>;
+  return <ClerkProvider localization={CLERK_LOCALIZATIONS[await getLocale()]} afterSignOutUrl="/sign-in">{children}</ClerkProvider>;
 }

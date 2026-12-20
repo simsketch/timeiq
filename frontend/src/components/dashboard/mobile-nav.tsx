@@ -42,7 +42,7 @@ export function MobileNav() {
           <span className="text-xl font-semibold tracking-tight">TimeIQ</span>
         </Link>
         <div className="flex items-center gap-3">
-          <UserButton afterSignOutUrl="/" />
+          <UserButton />
           <button
             type="button"
             aria-label={t("openNavigation")}
@@ -83,7 +83,7 @@ export function MobileNav() {
             <X className="h-5 w-5" />
           </button>
           <div className="absolute bottom-7 left-7 z-20">
-            <UserButton afterSignOutUrl="/" />
+            <UserButton />
           </div>
         </div>
       </aside>

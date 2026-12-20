@@ -91,8 +91,7 @@ export default function SettingsPage() {
     try {
       const token = await getToken();
       await apiFetch("/api/me", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
-      await signOut();
-      router.push("/");
+      await signOut({ redirectUrl: "/" });
     } catch (error: any) {
       toast({ title: t("deleteFailed"), description: error.message, variant: "destructive" });
       setDeleting(false);

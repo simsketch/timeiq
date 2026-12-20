@@ -37,7 +37,7 @@ export default async function DashboardLayout({
           <aside className="hidden md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 z-30 p-3">
             <Sidebar />
             <div className="absolute bottom-7 left-7 z-40">
-              <UserButton afterSignOutUrl="/" />
+              <UserButton />
             </div>
           </aside>
 
