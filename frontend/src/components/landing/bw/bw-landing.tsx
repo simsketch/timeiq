@@ -9,6 +9,7 @@ import { BwFooter } from "./bw-footer";
 import { BwHeader } from "./bw-header";
 import { HeroTray, HeroTrayPhone } from "./hero-tray";
 import { BwMotion } from "./bw-motion";
+import { AskAi, BookLanes, CcThread, EveningSwitch, ForwardSchedule, NightBookings, PictureGrid } from "./bw-figures";
 import { ClerkHashReturn } from "./clerk-hash-return";
 import { bwFonts } from "./fonts";
 import "./bw.css";
@@ -88,6 +89,8 @@ export function BwLanding({ headline }: { headline: Headline }) {
   const t = useTranslations("landing");
   const c = useTranslations("landing.clock");
   const ev = useTranslations("landing.demo.events");
+  const play = useTranslations("landing.clock.play");
+  const raw = (k: "book" | "booked") => play(k, { time: "{time}" });
   const fmt = useFmt();
 
   const strips = [
@@ -173,12 +176,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
                   {strips.flatMap((s, row) => s.blocks.map(([left, width, tone], i) => (
                     <div key={`${row}-${i}`} data-drop className={`bw-b bw-${tone} absolute h-12`} style={{ ...drop(row * 2 + i), top: row * 64 + 4, left: pct(left), width: pct(width) }} />
                   )))}
-                  {[[102, fmt.slot(1, 10)], [382, fmt.slot(2, 14, 30)]].map(([left, label], i) => (
-                    <div key={i} data-drop="last" style={drop(i)}>
-                      <div className="bw-b bw-free absolute top-0.5 h-[180px] rounded-[14px]" style={{ left: pct(left as number), width: pct(56) }} />
-                      <span className="bw-chip absolute top-[196px] -translate-x-1/2 whitespace-nowrap" style={{ left: pct((left as number) + 28) }}>{label}</span>
-                    </div>
-                  ))}
+                  <BookLanes book={raw("book")} booked={raw("booked")} slots={[[102, fmt.slot(1, 10)] as const, [382, fmt.slot(2, 14, 30)] as const].map(([left, label]) => ({ left: pct(left), mid: pct(left + 28), label }))} />
                 </div>
               </div>
             </div>
@@ -188,24 +186,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
         {/* 10:30 AM: cc the assistant on a thread */}
         <section className="grid items-center gap-10 lg:grid-cols-[1fr_380px] lg:gap-16">
           <div className="bw-tray order-2 flex min-h-[420px] items-center justify-center p-5 sm:p-10 lg:order-1" data-reveal>
-            <div className="bw-card flex w-full max-w-[500px] flex-col gap-5 p-6">
-              <div className="flex flex-col gap-2.5">
-                <p className="bw-d text-[17px] font-bold">{c("b2.label")}</p>
-                <p className="flex items-center gap-2 text-[14px] text-[var(--bw-muted)]">
-                  CC:
-                  <span data-drop style={drop(0)} className="bw-d rounded-[9px] bg-[var(--bw-ink)] px-2.5 pb-1.5 pt-1 text-[14px] font-semibold text-white shadow-[inset_0_-2px_0_#000]">agent@timeiq.app</span>
-                </p>
-              </div>
-              <p className="text-[16px] leading-6">{c("b2.ask")}</p>
-              <div data-drop style={drop(2)} className="flex flex-col gap-3.5 rounded-[18px] bg-[var(--bw-base)] p-4">
-                <p className="bw-d flex items-center gap-2.5 text-[15px] font-semibold"><LogoIcon className="h-[26px] w-[26px]" />{c("b2.replyLead")}</p>
-                <div className="flex gap-2.5">
-                  {[fmt.slot(1, 10), fmt.slot(2, 14, 30)].map((s, i) => (
-                    <span key={s} data-drop="last" style={drop(i)} className="bw-b bw-free bw-d flex-1 px-4 pb-4 pt-3 text-center text-[16px] font-bold">{s}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <CcThread label={c("b2.label")} ask={c("b2.ask")} replyLead={c("b2.replyLead")} slots={[fmt.slot(1, 10), fmt.slot(2, 14, 30)]} logo={<LogoIcon className="h-[26px] w-[26px]" />} sent={play("sent")} replay={play("replay")} />
           </div>
           <div className="order-1 lg:order-2"><Copy time={[10, 30]} title={c("b2.title")} body={c("b2.body")} /></div>
         </section>
@@ -214,35 +195,13 @@ export function BwLanding({ headline }: { headline: Headline }) {
         <section className="grid gap-12 lg:grid-cols-2 lg:gap-6">
           <div className="flex flex-col gap-7">
             <div className="bw-tray flex min-h-[360px] items-center justify-center p-5" data-reveal>
-              <div className="bw-card flex w-full max-w-[440px] flex-col gap-3.5 p-5">
-                <div className="flex gap-2">
-                  <span className="bw-chip"><Mark src="claude" />Claude</span>
-                  <span className="bw-chip"><Mark src="chatgpt" />ChatGPT</span>
-                </div>
-                <p data-drop style={drop(0)} className="rounded-[14px] bg-[var(--bw-ink)] px-4 pb-3.5 pt-3 text-[15px] leading-5 text-white shadow-[inset_0_-3px_0_#000]">{c("b3.prompt")}</p>
-                <div data-drop style={drop(3)} className="flex items-center justify-between gap-3 rounded-[14px] bg-[var(--bw-base)] px-4 py-3">
-                  <span className="text-[15px] leading-5">{c("b3.booked")}</span>
-                  <span data-drop="last" style={drop(4)} className="bw-b bw-work bw-d shrink-0 rounded-[10px] px-2.5 pb-2 pt-1.5 text-[13px] font-bold">{fmt.slot(1, 9)}</span>
-                </div>
-              </div>
+              <AskAi apps={[{ name: "Claude", mark: <Mark src="claude" /> }, { name: "ChatGPT", mark: <Mark src="chatgpt" /> }]} prompt={c("b3.prompt")} booked={c("b3.booked")} slot={fmt.slot(1, 9)} />
             </div>
             <Copy time={[12, 30]} title={c("b3.title")} body={c("b3.body")} small />
           </div>
           <div className="flex flex-col gap-7">
             <div className="bw-tray flex min-h-[360px] items-center justify-center p-5" data-reveal>
-              <div className="bw-card flex w-full max-w-[420px] flex-col gap-4 p-5">
-                <p className="bw-d text-[17px] font-bold">{c("b4.label")}</p>
-                <div className="flex gap-2">
-                  {picture.map((col, d) => (
-                    <div key={d} className="flex flex-1 flex-col gap-1.5">
-                      <span className="bw-d text-center text-[13px] font-semibold text-[var(--bw-muted)]">{fmt.day(d)}</span>
-                      {col.map((cell, i) => cell === "open"
-                        ? <span key={i} className="h-[30px] rounded-[9px] bg-[var(--bw-base)]" />
-                        : <span key={i} data-drop={cell === "free" ? "last" : ""} style={drop(d)} className={`bw-b bw-${cell} h-[30px] rounded-[9px]`} />)}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <PictureGrid label={c("b4.label")} tap={c("b4.tap")} booked={raw("booked")} days={picture.map((col, d) => ({ name: fmt.day(d), cells: col.map((tone, i) => ({ tone, slot: tone === "free" ? fmt.slot(d, [10, 13, 15][i], i === 2 ? 30 : 0) : undefined })) }))} />
             </div>
             <Copy time={[15, 0]} title={c("b4.title")} body={c("b4.body")} small />
           </div>
@@ -250,26 +209,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
 
         {/* 5:30 PM: a forwarded schedule lands on the week */}
         <section className="grid items-center gap-10 lg:grid-cols-[420px_1fr] lg:gap-16">
-          <Copy time={[17, 30]} title={c("b5.title")} body={c("b5.body")} accent="free">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bw-chip font-semibold">{c("b5.subject")}</span>
-              <span className="bw-chip bw-personal" style={{ background: "var(--bw-personal)", boxShadow: "inset 0 -3px 0 var(--bw-personal-edge)" }}>{c("b5.added")}</span>
-            </div>
-          </Copy>
-          <div className="bw-tray flex flex-col gap-2.5 p-4 sm:p-5" data-reveal>
-            <div className="flex gap-1.5">
-              {week.map((_, d) => <span key={d} className={`${d > 3 ? "max-sm:hidden " : ""}bw-d flex-1 text-center text-[13px] font-bold text-[var(--bw-muted)]`}>{fmt.dayNum(d)}</span>)}
-            </div>
-            <div className="flex gap-1.5">
-              {week.map((events, d) => (
-                <div key={d} className={`${d > 3 ? "max-sm:hidden " : ""}relative h-[250px] min-w-0 flex-1 rounded-[14px] bg-white`}>
-                  {events.map((e) => (
-                    <span key={e.name + e.top} data-drop={e.tone === "personal" ? "last" : ""} style={{ ...drop(d), top: e.top }} className={`bw-b bw-${e.tone} absolute inset-x-1 px-2 pb-3 pt-2`}>{e.name}</span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
+          <ForwardSchedule copy={<Copy time={[17, 30]} title={c("b5.title")} body={c("b5.body")} accent="free" />} subject={c("b5.subject")} added={c("b5.added")} forward={play("forward")} days={week.map((_, d) => fmt.dayNum(d))} week={week} />
         </section>
 
         {/* 8:00 PM + 11:45 PM: evenings protected, bookings arrive overnight */}
@@ -285,7 +225,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
                 {[[17, 15], [33.5, 15], [50, 16]].map(([l, w], i) => (
                   <span key={i} data-drop style={{ ...drop(i), left: `${l}%`, width: `${w}%` }} className="bw-b bw-work absolute inset-y-1 rounded-[11px]" />
                 ))}
-                <span data-drop="last" style={{ ...drop(3), left: "67.5%" }} className="bw-b bw-personal bw-d absolute inset-y-1 right-1 flex items-center rounded-[11px] px-3 text-[13px] font-bold">{c("b6.evening")}</span>
+                <EveningSwitch evening={c("b6.evening")} meeting={c("b7.card")} />
               </div>
               <div className="bw-d relative h-4 text-[12px] font-semibold text-[var(--bw-muted)]">
                 {[[0, 6], [33.3, 12], [66.7, 18]].map(([l, h]) => <span key={h} className="absolute" style={{ left: `${l}%` }}>{fmt.hour(h)}</span>)}
@@ -293,16 +233,9 @@ export function BwLanding({ headline }: { headline: Headline }) {
               <span className="bw-b bw-busy bw-d self-start rounded-[10px] px-3 pb-2.5 pt-1.5 text-[13px]">{c("b6.buffer")}</span>
             </div>
           </div>
-          <div className="flex flex-col gap-5 rounded-[var(--bw-r-tray)] bg-[var(--bw-ink)] p-7 text-white sm:p-9" data-reveal>
+          <div className="bw-night flex flex-col gap-5 rounded-[var(--bw-r-tray)] bg-[var(--bw-ink)] p-7 text-white sm:p-9" data-reveal>
             <Copy time={[23, 45]} title={c("b7.title")} body={c("b7.body")} small dark />
-            <div data-drop style={drop(2)} className="bw-b bw-work mt-auto flex items-center gap-3.5 rounded-[var(--bw-r-card)] p-4 shadow-[inset_0_-5px_0_var(--bw-work-edge)]">
-              <span className="bw-d grid h-10 w-10 place-items-center rounded-xl bg-white text-[16px] font-extrabold shadow-[inset_0_-3px_0_var(--bw-line)]">A</span>
-              <span className="flex flex-1 flex-col gap-0.5">
-                <span className="bw-d text-[13px] font-semibold opacity-70">{c("b7.label")}</span>
-                <span className="bw-d text-[16px] font-bold">{c("b7.card")} · Aghil</span>
-              </span>
-              <span className="bw-d text-[15px] font-bold">{fmt.slot(1, 9)}</span>
-            </div>
+            <NightBookings label={c("b7.label")} replay={play("replay")} cards={[["M", "Maya", fmt.slot(2, 11)], ["J", "Jonas", fmt.slot(3, 14, 30)], ["A", "Aghil", fmt.slot(1, 9)]].map(([initial, name, slot]) => ({ initial, title: `${c("b7.card")} · ${name}`, slot }))} />
           </div>
         </section>
 

@@ -1595,6 +1595,13 @@
         "label": "Nouvelle réservation",
         "card": "Appel découverte"
       },
+      "play": {
+        "book": "Réserver {time}",
+        "booked": "Réservé : {time}",
+        "sent": "Réservé. Invitation envoyée.",
+        "forward": "Transférer à TimeIQ",
+        "replay": "Rejouer"
+      },
       "cta": {
         "title": "Toute votre journée en pilote automatique.",
         "body": "Commencez avec 7 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",

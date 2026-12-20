@@ -1595,6 +1595,13 @@
         "label": "Nieuwe boeking",
         "card": "Kennismakingsgesprek"
       },
+      "play": {
+        "book": "{time} boeken",
+        "booked": "Geboekt: {time}",
+        "sent": "Geboekt. Uitnodiging verstuurd.",
+        "forward": "Doorsturen naar TimeIQ",
+        "replay": "Opnieuw afspelen"
+      },
       "cta": {
         "title": "Je hele dag op de automatische piloot.",
         "body": "Begin met 7 gratis meetings, geen creditcard. Daarna is het $19 per jaar.",

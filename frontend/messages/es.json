@@ -1595,6 +1595,13 @@
         "label": "Nueva reserva",
         "card": "Llamada de presentación"
       },
+      "play": {
+        "book": "Reservar {time}",
+        "booked": "Reservado: {time}",
+        "sent": "Reservado. Invitación enviada.",
+        "forward": "Reenviar a TimeIQ",
+        "replay": "Ver de nuevo"
+      },
       "cta": {
         "title": "Tu día entero, en piloto automático.",
         "body": "Empieza con 7 reuniones gratis, sin tarjeta. Después, 19 US$ al año.",

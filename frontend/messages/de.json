@@ -1595,6 +1595,13 @@
         "label": "Neue Buchung",
         "card": "Kennenlerngespräch"
       },
+      "play": {
+        "book": "{time} buchen",
+        "booked": "Gebucht: {time}",
+        "sent": "Gebucht. Einladung gesendet.",
+        "forward": "An TimeIQ weiterleiten",
+        "replay": "Nochmal abspielen"
+      },
       "cta": {
         "title": "Dein ganzer Tag auf Autopilot.",
         "body": "Starte mit 7 kostenlosen Terminen, ohne Karte. Danach 19 $ pro Jahr.",

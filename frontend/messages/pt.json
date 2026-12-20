@@ -1595,6 +1595,13 @@
         "label": "Novo agendamento",
         "card": "Conversa inicial"
       },
+      "play": {
+        "book": "Agendar {time}",
+        "booked": "Agendado: {time}",
+        "sent": "Agendado. Convite enviado.",
+        "forward": "Encaminhar para o TimeIQ",
+        "replay": "Ver de novo"
+      },
       "cta": {
         "title": "Seu dia inteiro no piloto automático.",
         "body": "Comece com 7 reuniões grátis, sem cartão. Depois, são $19 por ano.",

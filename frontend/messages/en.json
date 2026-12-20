@@ -1595,6 +1595,13 @@
         "label": "New booking",
         "card": "Intro call"
       },
+      "play": {
+        "book": "Book {time}",
+        "booked": "Booked {time}",
+        "sent": "Booked. Invite sent.",
+        "forward": "Forward to TimeIQ",
+        "replay": "Play again"
+      },
       "cta": {
         "title": "Your whole day, on autopilot.",
         "body": "Start with 7 free meetings, no card. After that it's $19 a year.",

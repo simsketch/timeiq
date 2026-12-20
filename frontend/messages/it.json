@@ -1595,6 +1595,13 @@
         "label": "Nuova prenotazione",
         "card": "Call introduttiva"
       },
+      "play": {
+        "book": "Prenota {time}",
+        "booked": "Prenotato: {time}",
+        "sent": "Prenotato. Invito inviato.",
+        "forward": "Inoltra a TimeIQ",
+        "replay": "Riproduci di nuovo"
+      },
       "cta": {
         "title": "Tutta la tua giornata, con il pilota automatico.",
         "body": "Inizia con 7 riunioni gratis, senza carta. Dopo costa $19 all’anno.",

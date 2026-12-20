@@ -88,25 +88,50 @@
 .bw-check { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; background: var(--bw-personal); box-shadow: inset 0 -2px 0 var(--bw-personal-edge); flex-shrink: 0; }
 .bw-check svg { width: 12px; height: 12px; }
 
-/* Motion: blocks drop into place on a spring; orange lands last. Only below-the-fold figures animate. */
+/* Motion: blocks drop into place on a spring; orange lands last. Only below-the-fold figures animate.
+ * Fill is backwards, so once landed a block is free for its figure's own state styles (opacity, transform). */
 .bw[data-motion] [data-reveal]:not([data-in]) [data-drop] { opacity: 0; transform: translateY(-16px); }
-.bw[data-motion] [data-reveal][data-in] [data-drop] { animation: bw-drop 320ms var(--bw-spring) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.bw[data-motion] [data-reveal][data-in] [data-drop] { animation: bw-drop 320ms var(--bw-spring) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
 .bw[data-motion] [data-reveal][data-in] [data-drop="last"] { animation-delay: calc(var(--i, 0) * 45ms + 260ms); }
+.bw-pop { animation: bw-drop 320ms var(--bw-spring) backwards; }
+.bw-send { animation: bw-send 460ms ease-in-out backwards; }
 @keyframes bw-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  .bw[data-motion] [data-reveal][data-in] [data-drop] { animation: bw-fade 150ms linear both; animation-delay: 0ms; }
-  .bw[data-motion] [data-reveal]:not([data-in]) [data-drop] { transform: none; }
-  .bw-btn:active { transform: none; }
-}
+@keyframes bw-send { 0% { transform: none; } 45% { transform: translate(56px, -8px) scale(0.86); opacity: 0; } 46% { transform: translateY(8px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes bw-fade { from { opacity: 0; } to { opacity: 1; } }
-/* Figures are toys: blocks lift under the pointer and squish when pressed (translate, so it stacks on the drop keyframes) */
-.bw[data-motion] [data-reveal] { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+@keyframes bw-dot { 0%, 60%, 100% { transform: none; opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+@keyframes bw-blink { 50% { opacity: 0; } }
+
+/* Figures are toys: the parts you can play with are buttons that lift under the pointer and squish when pressed
+ * (translate and scale, so they stack on the drop keyframes). */
+.bw-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; transition: translate 140ms var(--bw-spring), scale 90ms ease-out, opacity 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out; }
+.bw button:focus-visible { outline: 2px solid var(--bw-ink); outline-offset: 3px; }
+.bw-night button:focus-visible { outline-color: #fff; }
+.bw-chip.bw-tap[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bw-ink), inset 0 -3px 0 var(--bw-ink); }
+.bw-chip--booked { background: var(--bw-work); box-shadow: inset 0 -3px 0 var(--bw-work-edge); }
+.bw-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--bw-muted); animation: bw-dot 900ms ease-in-out infinite; }
+.bw-dots i:nth-of-type(2) { animation-delay: 150ms; }
+.bw-dots i:nth-of-type(3) { animation-delay: 300ms; }
+.bw-caret { display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: currentColor; animation: bw-blink 700ms steps(1) infinite; }
+/* 8:00 switch: the meeting slides in from the right when protection is off and gets bumped back out when it's on. */
+.bw-swap { transition: opacity 220ms ease-out, translate 320ms var(--bw-spring); }
+.bw-swap--out { opacity: 0; translate: 0 10px; }
+.bw-swap--bumped { opacity: 0; translate: 40% 0; }
+/* 11:45: older notifications sink behind the newest one. */
+.bw-stack { translate: 0 calc(var(--depth, 0) * -11px); scale: calc(1 - var(--depth, 0) * 0.05); filter: brightness(calc(1 - var(--depth, 0) * 0.22)); transition: translate 320ms var(--bw-spring), scale 320ms var(--bw-spring), filter 320ms ease-out; }
 @media (prefers-reduced-motion: no-preference) {
-  .bw[data-motion] [data-reveal] [data-drop] { transition: translate 140ms var(--bw-spring), scale 90ms ease-out; }
-  .bw[data-motion] [data-reveal] [data-drop]:active { scale: 0.96; translate: 0 2px; }
+  .bw-tap:active { scale: 0.96; translate: 0 2px; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .bw[data-motion] [data-reveal] [data-drop]:hover { translate: 0 -3px; }
+  .bw-tap:hover { translate: 0 -3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw[data-motion] [data-reveal][data-in] [data-drop], .bw-pop { animation: bw-fade 150ms linear backwards; animation-delay: 0ms; }
+  .bw[data-motion] [data-reveal]:not([data-in]) [data-drop] { transform: none; }
+  .bw-btn:active { transform: none; }
+  .bw-send, .bw-caret, .bw-dots i { animation: none; }
+  .bw-tap, .bw-swap, .bw-stack { transition-property: opacity, background-color, box-shadow, filter; }
+  .bw-stack { translate: none; scale: none; }
+  .bw-swap--out, .bw-swap--bumped { translate: none; }
 }
 
 /* The signed-in app in Block week: the same tokens re-skin the shared theme, so every page follows. */
