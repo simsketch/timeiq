@@ -539,6 +539,7 @@
     "openingOutlook": "Abrindo o Outlook…",
     "connectOutlook": "Conectar Outlook",
     "addIcs": "Adicionar calendário ICS",
+    "icloudHint": "No iPhone, abra o Calendário, toque em Calendários e depois no ⓘ ao lado do calendário. Ative Calendário Público, toque em Compartilhar Link, copie e cole abaixo.",
     "calendarName": "Nome do calendário",
     "calendarNamePlaceholder": "Meu calendário",
     "calendarLink": "Link do calendário (ICS ou webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Dispensar a lista de configuração",
     "progress": "Configuração · {done} de {total}",
-    "heading": "Três passos para seu primeiro agendamento.",
+    "heading": "Dois passos para seu primeiro agendamento.",
     "eventType": {
       "title": "Crie um tipo de evento",
       "desc": "Uma conversa inicial de 30 minutos é uma boa primeira opção. Seu link de agendamento fica ativo com ele."

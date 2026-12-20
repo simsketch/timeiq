@@ -539,6 +539,7 @@
     "openingOutlook": "Outlook openen…",
     "connectOutlook": "Outlook koppelen",
     "addIcs": "ICS-agenda toevoegen",
+    "icloudHint": "Open op je iPhone Agenda, tik op Agenda's en dan op de ⓘ naast de agenda. Zet Openbare agenda aan, tik op Deel link, kopieer hem en plak hem hieronder.",
     "calendarName": "Naam van agenda",
     "calendarNamePlaceholder": "Mijn agenda",
     "calendarLink": "Agendalink (ICS of webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Checklist voor instellen sluiten",
     "progress": "Aan de slag · {done} van {total}",
-    "heading": "Drie stappen naar je eerste boeking.",
+    "heading": "Twee stappen naar je eerste boeking.",
     "eventType": {
       "title": "Maak een afspraaktype aan",
       "desc": "Een kennismakingsgesprek van 30 minuten is een goede eerste. Daarmee gaat je boekingslink live."

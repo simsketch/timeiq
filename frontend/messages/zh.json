@@ -539,6 +539,7 @@
     "openingOutlook": "正在打开 Outlook…",
     "connectOutlook": "连接 Outlook",
     "addIcs": "添加 ICS 日历",
+    "icloudHint": "在 iPhone 上打开“日历”，轻点“日历”，再轻点该日历旁边的 ⓘ。打开“公开日历”，轻点“共享链接”，复制后粘贴到下方。",
     "calendarName": "日历名称",
     "calendarNamePlaceholder": "我的日历",
     "calendarLink": "日历链接（ICS 或 webcal）",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "关闭设置清单",
     "progress": "设置进度 · {done}/{total}",
-    "heading": "三步迎来第一个预约。",
+    "heading": "两步迎来第一个预约。",
     "eventType": {
       "title": "创建活动类型",
       "desc": "30 分钟的初次沟通是个不错的开始。创建后你的预约链接即可上线。"

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
-import { ArrowRight, CalendarDays, Check, Link2, Users, X } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
@@ -12,14 +12,14 @@ import { cn } from "@/lib/utils";
 const DISMISS_KEY = "timeiq.onboarding.dismissed";
 
 interface Step {
-  key: "eventType" | "calendar" | "booking";
+  key: "calendar" | "booking";
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   done: boolean;
 }
 
 /**
- * Three-step setup card for new accounts. Reads completion from the same
+ * Two-step setup card for new accounts. Reads completion from the same
  * endpoints the pages use and hides itself once everything is done or the
  * user dismisses it.
  */
@@ -38,8 +38,8 @@ export function OnboardingChecklist() {
       try {
         const token = await getToken();
         const headers = { Authorization: `Bearer ${token}` };
-        const [eventTypes, calendars, bookings] = await Promise.all([
-          apiFetch<unknown[]>("/api/event-types", { headers }),
+        // Every account starts with a ready-made event type, so that step is never shown.
+        const [calendars, bookings] = await Promise.all([
           apiFetch<unknown[]>("/api/calendars", { headers }),
           apiFetch<unknown[]>("/api/bookings", { headers }),
         ]);
@@ -51,12 +51,6 @@ export function OnboardingChecklist() {
             href: "/calendars",
             icon: CalendarDays,
             done: calendars.length > 0,
-          },
-          {
-            key: "eventType",
-            href: "/event-types",
-            icon: Link2,
-            done: eventTypes.length > 0,
           },
           {
             key: "booking",

@@ -539,6 +539,7 @@
     "openingOutlook": "Outlook wird geöffnet…",
     "connectOutlook": "Outlook verbinden",
     "addIcs": "ICS-Kalender hinzufügen",
+    "icloudHint": "Öffne auf dem iPhone die Kalender-App, tippe auf „Kalender“ und dann auf das ⓘ neben dem Kalender. Aktiviere „Öffentlicher Kalender“, tippe auf „Link teilen“, kopiere ihn und füge ihn unten ein.",
     "calendarName": "Kalendername",
     "calendarNamePlaceholder": "Mein Kalender",
     "calendarLink": "Kalenderlink (ICS oder webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Einrichtungsliste ausblenden",
     "progress": "Einrichtung · {done} von {total}",
-    "heading": "Drei Schritte bis zu deiner ersten Buchung.",
+    "heading": "Zwei Schritte bis zu deiner ersten Buchung.",
     "eventType": {
       "title": "Terminart erstellen",
       "desc": "Ein 30-minütiges Kennenlerngespräch ist ein guter Anfang. Damit geht dein Buchungslink online."

@@ -539,6 +539,7 @@
     "openingOutlook": "Outlook 여는 중…",
     "connectOutlook": "Outlook 연결",
     "addIcs": "ICS 캘린더 추가",
+    "icloudHint": "iPhone에서 캘린더를 열고 '캘린더'를 탭한 뒤 해당 캘린더 옆의 ⓘ를 탭하세요. '공개 캘린더'를 켜고 '링크 공유'를 탭해 복사한 다음 아래에 붙여 넣으세요.",
     "calendarName": "캘린더 이름",
     "calendarNamePlaceholder": "내 캘린더",
     "calendarLink": "캘린더 링크 (ICS 또는 webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "설정 체크리스트 닫기",
     "progress": "설정 중 · {total}개 중 {done}개 완료",
-    "heading": "세 단계면 첫 예약을 받을 수 있어요.",
+    "heading": "두 단계면 첫 예약을 받을 수 있어요.",
     "eventType": {
       "title": "이벤트 유형 만들기",
       "desc": "처음에는 30분 소개 통화가 좋아요. 만들면 예약 링크가 바로 열려요."

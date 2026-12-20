@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // Hero render. With motion allowed, a small clay clip plays after the page has loaded: the full tray (the same frame as
 // the still) runs backwards to empty, then the blocks drop back in and the full tray holds, so it loops without a jump. It pauses while
 // offscreen or in a background tab. Reduced motion and any failure (iOS Low Power Mode blocks autoplay) show the still.
-function useLoopAfterLoad(media: string, src: string, poster: string) {
+function useLoopAfterLoad(media: string, src: string) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -20,7 +20,6 @@ function useLoopAfterLoad(media: string, src: string, poster: string) {
       else if (v.paused) v.play().catch((e: DOMException) => e.name !== "AbortError" && setFailed(true));
     };
     const start = () => {
-      v.poster = poster; // set here, not in markup, so the big still never competes with the copy for first paint
       v.loop = true;
       v.src = src;
       v.load(); // iOS Safari won't start a preload="none" video from play() alone
@@ -39,20 +38,23 @@ function useLoopAfterLoad(media: string, src: string, poster: string) {
       document.removeEventListener("visibilitychange", update);
       io.disconnect();
     };
-  }, [media, src, poster]);
+  }, [media, src]);
 
-  return { ref, failed, onError: () => setFailed(true) };
+  // The still always sits underneath and the clip fades in over it once frames are playing: no hard swap, so the small
+  // tone difference between how browsers paint video and images never shows as a jump.
+  const [playing, setPlaying] = useState(false);
+  return { ref, failed, onError: () => setFailed(true), onPlaying: () => setPlaying(true), fade: `transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}` };
 }
 
 export function HeroTray() {
-  const { ref, failed, onError } = useLoopAfterLoad("(min-width: 1024px)", "/bw/hero-fill.mp4", "/bw/hero-tray.webp");
+  const { ref, failed, onError, onPlaying, fade } = useLoopAfterLoad("(min-width: 1024px)", "/bw/hero-fill.mp4");
 
   // Below 1280px the tray shrinks and slides right so it clears the copy.
   const cls = "pointer-events-none absolute right-0 top-[15%] hidden h-[70%] w-auto max-w-none translate-x-[8%] [mask-image:linear-gradient(transparent,#000_18%,#000_82%,transparent)] xl:top-0 xl:h-full xl:translate-x-[5%] xl:[mask-image:none]";
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
-      <img src="/bw/hero-tray.webp" alt="" width={1920} height={1080} loading="lazy" className={`${cls} ${failed ? "lg:block" : "lg:motion-reduce:block"}`} />
+      <img src="/bw/hero-tray.webp" alt="" width={1920} height={1080} loading="lazy" className={`${cls} lg:block`} />
       {!failed && (
         <video
           ref={ref}
@@ -63,7 +65,8 @@ export function HeroTray() {
           width={1920}
           height={1080}
           onError={onError}
-          className={`${cls} lg:motion-safe:block`}
+          onPlaying={onPlaying}
+          className={`${cls} ${fade} lg:motion-safe:block`}
         />
       )}
     </>
@@ -73,13 +76,13 @@ export function HeroTray() {
 /** Phone and tablet: the tray below the copy, its edges feathered into the section grey. The 16 KB filled-tray still is
  *  in the first HTML (it can be the page's largest paint), and the clip plays over it once the page has loaded. */
 export function HeroTrayPhone() {
-  const { ref, failed, onError } = useLoopAfterLoad("(max-width: 1023px)", "/bw/hero-fill-phone.mp4", "/bw/hero-tray-phone.webp");
+  const { ref, failed, onError, onPlaying, fade } = useLoopAfterLoad("(max-width: 1023px)", "/bw/hero-fill-phone.mp4");
   return (
     <div aria-hidden className="bw-feather relative mx-auto w-full max-w-[460px] lg:hidden">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative render below the copy; the clip starts on this exact frame */}
       <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={824} fetchPriority="high" className="block w-full" />
       {!failed && (
-        <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} className="absolute inset-0 h-full w-full motion-reduce:hidden" />
+        <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full motion-reduce:hidden ${fade}`} />
       )}
     </div>
   );

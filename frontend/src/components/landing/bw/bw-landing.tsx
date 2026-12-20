@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { LogoIcon } from "@/components/logo";
-import { PublicPricingCards } from "@/components/billing/pricing-card";
+import { PublicPricing } from "@/components/billing/public-pricing";
 import type { Headline } from "@/components/landing/headlines";
 import { BwFooter } from "./bw-footer";
 import { BwHeader } from "./bw-header";
@@ -248,7 +248,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
             </h2>
             <p className="bw-sub max-w-[600px] text-[18px] leading-7">{t("pricing.body")}</p>
           </div>
-          <div className="w-full max-w-[920px]"><PublicPricingCards headline={headline.id} variant="bw" /></div>
+          <div className="w-full max-w-[920px]"><PublicPricing headline={headline.id} variant="bw" /></div>
         </section>
 
         {/* Close */}

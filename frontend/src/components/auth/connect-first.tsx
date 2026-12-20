@@ -97,8 +97,8 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
             variables: { colorPrimary: "#111318", borderRadius: "12px", fontSize: "15px" },
             elements: {
               rootBox: { width: "100%" },
-              cardBox: { width: "100%", maxWidth: "none", boxShadow: "none" },
-              card: { width: "100%", border: "none", background: "transparent", padding: "2px", boxShadow: "none" },
+              cardBox: { width: "100%", maxWidth: "none", boxShadow: "none", overflow: "visible" },
+              card: { width: "100%", border: "none", background: "transparent", padding: "4px", boxShadow: "none", overflow: "visible" },
               header: { display: "none" },
               // Google is the button above; the form here is email only.
               socialButtonsRoot: { display: "none" },

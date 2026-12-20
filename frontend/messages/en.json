@@ -539,6 +539,7 @@
     "openingOutlook": "Opening Outlook…",
     "connectOutlook": "Connect Outlook",
     "addIcs": "Add ICS calendar",
+    "icloudHint": "On your iPhone, open Calendar, tap Calendars, then the ⓘ next to the calendar. Turn on Public Calendar, tap Share Link, copy it and paste it below.",
     "calendarName": "Calendar name",
     "calendarNamePlaceholder": "My calendar",
     "calendarLink": "Calendar link (ICS or webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Dismiss setup checklist",
     "progress": "Getting set up · {done} of {total}",
-    "heading": "Three steps to your first booking.",
+    "heading": "Two steps to your first booking.",
     "eventType": {
       "title": "Create an event type",
       "desc": "A 30-minute intro call is a good first one. Your booking link goes live with it."

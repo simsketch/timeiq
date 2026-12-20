@@ -539,6 +539,7 @@
     "openingOutlook": "Apertura di Outlook…",
     "connectOutlook": "Collega Outlook",
     "addIcs": "Aggiungi calendario ICS",
+    "icloudHint": "Sull’iPhone apri Calendario, tocca Calendari e poi la ⓘ accanto al calendario. Attiva Calendario pubblico, tocca Condividi link, copialo e incollalo qui sotto.",
     "calendarName": "Nome del calendario",
     "calendarNamePlaceholder": "Il mio calendario",
     "calendarLink": "Link del calendario (ICS o webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Chiudi la checklist di configurazione",
     "progress": "Configurazione · {done} su {total}",
-    "heading": "Tre passi per la tua prima prenotazione.",
+    "heading": "Due passi per la tua prima prenotazione.",
     "eventType": {
       "title": "Crea un tipo di evento",
       "desc": "Una call introduttiva di 30 minuti è un buon inizio. Con questa il tuo link di prenotazione va online."

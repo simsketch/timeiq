@@ -46,6 +46,7 @@ interface CachedEvent {
 
 export default function CalendarsPage() {
   const t = useTranslations("calendars");
+  const [icloud, setIcloud] = useState(false);
   const tc = useTranslations("common");
   const locale = useLocale();
   const { getToken } = useAuth();
@@ -433,37 +434,22 @@ export default function CalendarsPage() {
 
       <Card>
         <CardHeader>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>{t("addCalendar")}</CardTitle>
-            <div className="flex flex-wrap justify-end gap-2">
-{googleEnabled && (
-                            <Button size="sm" onClick={handleConnectGoogle} disabled={connectingGoogle}>
-                <CalendarDays className="h-4 w-4 mr-2" />
-                {connectingGoogle ? t("openingGoogle") : t("connectGoogle")}
-              </Button>
-              )}
-              {outlookEnabled && (
-                <Button size="sm" onClick={handleConnectOutlook} disabled={connectingOutlook}>
-                  <CalendarDays className="h-4 w-4 mr-2" />
-                  {connectingOutlook ? t("openingOutlook") : t("connectOutlook")}
-                </Button>
-              )}
-              {!showAddForm && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShowAddForm(true)}
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  {t("addIcs")}
-                </Button>
-              )}
-            </div>
-          </div>
+          <CardTitle>{t("addCalendar")}</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {googleEnabled && (
+              <AddTile mark="google" label={connectingGoogle ? t("openingGoogle") : "Google"} onClick={handleConnectGoogle} disabled={connectingGoogle} />
+            )}
+            {outlookEnabled && (
+              <AddTile mark="outlook" label={connectingOutlook ? t("openingOutlook") : "Outlook"} onClick={handleConnectOutlook} disabled={connectingOutlook} />
+            )}
+            <AddTile mark="icloud" label="iCloud" pressed={showAddForm && icloud} onClick={() => { setIcloud(true); setShowAddForm(true); setFormData((f) => ({ ...f, name: f.name || "iCloud" })); }} />
+            <AddTile label={t("addIcs")} pressed={showAddForm && !icloud} onClick={() => { setIcloud(false); setShowAddForm(true); }} />
+          </div>
           {showAddForm && (
             <form onSubmit={handleAddCalendar} className="space-y-4">
+              {icloud && <p className="rounded-xl bg-[var(--bw-base,#f4f5f7)] px-4 py-3 text-sm leading-relaxed text-muted-foreground">{t("icloudHint")}</p>}
               <div>
                 <Label htmlFor="name">{t("calendarName")}</Label>
                 <Input
@@ -487,7 +473,7 @@ export default function CalendarsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, ics_url: e.target.value })
                   }
-                  placeholder="https://calendar.google.com/calendar/ical/..."
+                  placeholder={icloud ? "webcal://p00-caldav.icloud.com/published/2/..." : "https://calendar.google.com/calendar/ical/..."}
                   required
                 />
               </div>
@@ -772,5 +758,26 @@ export default function CalendarsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+/** One way to add a calendar: a block with the provider's mark. */
+function AddTile({ mark, label, onClick, disabled, pressed }: { mark?: "google" | "outlook" | "icloud"; label: string; onClick: () => void; disabled?: boolean; pressed?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={pressed}
+      className={`flex min-h-[64px] items-center gap-3 rounded-[14px] px-4 py-3 text-left text-[15px] font-semibold transition active:translate-y-px disabled:opacity-60 ${pressed ? "bg-[var(--bw-base,#f4f5f7)] shadow-[inset_0_0_0_2px_var(--bw-ink,#111318)]" : "bg-white shadow-[inset_0_0_0_1.5px_var(--bw-line,#e5e7eb),inset_0_-3px_0_var(--bw-line,#e5e7eb)] hover:bg-[var(--bw-base,#f4f5f7)]"}`}
+    >
+      {mark ? (
+        // eslint-disable-next-line @next/next/no-img-element -- 2 KB provider marks
+        <img src={`/bw/mark-${mark}.webp`} alt="" width={28} height={28} className="h-7 w-7 shrink-0" />
+      ) : (
+        <Link2 className="h-6 w-6 shrink-0 text-muted-foreground" />
+      )}
+      <span className="min-w-0">{label}</span>
+    </button>
   );
 }

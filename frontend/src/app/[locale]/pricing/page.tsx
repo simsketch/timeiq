@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { PublicPricingCards } from "@/components/billing/pricing-card";
+import { PublicPricing } from "@/components/billing/public-pricing";
 import { BwFooter } from "@/components/landing/bw/bw-footer";
 import { BwHeader } from "@/components/landing/bw/bw-header";
 import { bwFonts } from "@/components/landing/bw/fonts";
@@ -28,7 +28,7 @@ export default function PricingPage() {
             </h1>
             <p className="bw-sub max-w-[560px] text-[18px] leading-7">{t("intro")}</p>
           </div>
-          <div className="w-full max-w-[920px]"><PublicPricingCards variant="bw" /></div>
+          <div className="w-full max-w-[920px]"><PublicPricing variant="bw" /></div>
         </section>
         <section className="grid gap-4 sm:grid-cols-2">
           {FAQ.map((key) => (

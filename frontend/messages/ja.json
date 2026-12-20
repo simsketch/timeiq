@@ -539,6 +539,7 @@
     "openingOutlook": "Outlook を開いています…",
     "connectOutlook": "Outlook を接続",
     "addIcs": "ICS カレンダーを追加",
+    "icloudHint": "iPhoneでカレンダーを開き、「カレンダー」をタップして、対象のカレンダーの横の ⓘ をタップします。「公開カレンダー」をオンにして「リンクを共有」をタップし、コピーして下に貼り付けてください。",
     "calendarName": "カレンダー名",
     "calendarNamePlaceholder": "マイカレンダー",
     "calendarLink": "カレンダーのリンク（ICS または webcal）",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "セットアップのチェックリストを閉じる",
     "progress": "セットアップ中 · {total}件中{done}件完了",
-    "heading": "最初の予約まで、あと3ステップ。",
+    "heading": "最初の予約まで、あと2ステップ。",
     "eventType": {
       "title": "イベントタイプを作成",
       "desc": "まずは30分の顔合わせミーティングがおすすめです。作成すると予約リンクが公開されます。"

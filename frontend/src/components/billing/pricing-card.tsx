@@ -26,13 +26,13 @@ export function PricingCard({ compact = false }: { compact?: boolean }) {
  * For public pages that skip Clerk. Signed-in visitors finish on
  * /billing/checkout, which has Clerk; everyone else goes straight to Stripe.
  */
-export function PublicPricingCards({ headline, variant }: { headline?: string; variant?: "bw" }) {
+export function PublicPricingCards({ headline, variant, initial = null }: { headline?: string; variant?: "bw"; initial?: PricingInfo | null }) {
   const signedIn = useSyncExternalStore(noSubscribe, hasSessionCookie, () => false);
   const checkoutUrl = async () => (hasSessionCookie() ? "/billing/checkout" : startGuestCheckout());
   return (
     <div className="grid md:grid-cols-2 gap-5 max-w-4xl mx-auto items-stretch">
-      <FreeCard signedIn={signedIn} headline={headline} bw={variant === "bw"} />
-      <PricingCardView compact={false} ready checkoutUrl={checkoutUrl} headline={headline} secondary bw={variant === "bw"} />
+      <FreeCard signedIn={signedIn} headline={headline} bw={variant === "bw"} initialFree={initial?.free_meetings} />
+      <PricingCardView compact={false} ready checkoutUrl={checkoutUrl} headline={headline} secondary bw={variant === "bw"} initial={initial} />
     </div>
   );
 }
@@ -47,10 +47,10 @@ const BW = {
 const FREE_INCLUDED = ["everything", "link", "forward", "group"] as const;
 
 /** Free to start: the first meetings are on us, no card. */
-function FreeCard({ signedIn, headline, bw = false }: { signedIn: boolean; headline?: string; bw?: boolean }) {
+function FreeCard({ signedIn, headline, bw = false, initialFree }: { signedIn: boolean; headline?: string; bw?: boolean; initialFree?: number }) {
   const t = useTranslations("pricing.cards");
   const locale = useLocale();
-  const [freeMeetings, setFreeMeetings] = useState(3);
+  const [freeMeetings, setFreeMeetings] = useState(initialFree || 3);
   useEffect(() => {
     fetchPricing().then((p) => p.free_meetings && setFreeMeetings(p.free_meetings)).catch(() => null);
   }, []);
@@ -109,6 +109,7 @@ function PricingCardView({
   headline,
   secondary = false,
   bw = false,
+  initial = null,
 }: {
   compact: boolean;
   ready: boolean;
@@ -117,11 +118,12 @@ function PricingCardView({
   secondary?: boolean;
   headline?: string;
   bw?: boolean;
+  initial?: PricingInfo | null;
 }) {
   const { toast } = useToast();
   const t = useTranslations("pricing.cards");
   const locale = useLocale();
-  const [pricing, setPricing] = useState<PricingInfo | null>(null);
+  const [pricing, setPricing] = useState<PricingInfo | null>(initial);
   const [pricingError, setPricingError] = useState(false);
   const [busy, setBusy] = useState(false);
 

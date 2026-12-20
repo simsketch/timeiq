@@ -539,6 +539,7 @@
     "openingOutlook": "Ouverture d’Outlook…",
     "connectOutlook": "Connecter Outlook",
     "addIcs": "Ajouter un calendrier ICS",
+    "icloudHint": "Sur votre iPhone, ouvrez Calendrier, touchez Calendriers, puis le ⓘ à côté du calendrier. Activez Calendrier public, touchez Partager le lien, copiez-le et collez-le ci-dessous.",
     "calendarName": "Nom du calendrier",
     "calendarNamePlaceholder": "Mon calendrier",
     "calendarLink": "Lien du calendrier (ICS ou webcal)",
@@ -670,7 +671,7 @@
   "onboarding": {
     "dismiss": "Masquer la liste de configuration",
     "progress": "Configuration · {done} sur {total}",
-    "heading": "Trois étapes avant votre première réservation.",
+    "heading": "Deux étapes avant votre première réservation.",
     "eventType": {
       "title": "Créez un type de rendez-vous",
       "desc": "Un appel de présentation de 30 minutes est un bon début. Votre lien de réservation devient actif avec lui."
