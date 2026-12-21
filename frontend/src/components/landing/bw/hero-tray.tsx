@@ -101,7 +101,7 @@ export function HeroTrayPhone() {
 export function FeatureClip({ name }: { name: string }) {
   const { ref, failed, onError, onPlaying, fade } = useLoopAfterLoad("all", `/bw/${name}.mp4`);
   return (
-    <div aria-hidden className="relative aspect-video w-full max-w-[26rem] overflow-hidden rounded-[18px] bg-[#f1f1f0]">
+    <div aria-hidden className="bw-feather relative aspect-video w-full max-w-[26rem]">
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative still, the clip's first frame */}
       <img src={`/bw/${name}.webp`} alt="" width={960} height={540} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
       {!failed && (
