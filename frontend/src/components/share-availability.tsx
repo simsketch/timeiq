@@ -297,32 +297,16 @@ export function ShareAvailability() {
             </div>
           ) : (
             <>
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm font-medium">{t("asText")}</p>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Switch checked={skipWeekends} onCheckedChange={setSkipWeekends} />
-                      {t("excludeWeekends")}
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Switch checked={includeEmpty} onCheckedChange={setIncludeEmpty} />
-                      {t("showEmpty")}
-                    </label>
-                  </div>
-                </div>
-                <textarea
-                  readOnly
-                  value={text}
-                  rows={Math.min(14, text.split("\n").length + 1)}
-                  className="w-full rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-3 font-mono text-xs leading-relaxed"
-                />
-                <Button size="sm" onClick={copyText}>
-                  {copied === "text" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                  {copied === "text" ? tc("copied") : t("copyText")}
-                </Button>
+              <div className="flex flex-wrap items-center gap-4">
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Switch checked={skipWeekends} onCheckedChange={setSkipWeekends} />
+                  {t("excludeWeekends")}
+                </label>
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Switch checked={includeEmpty} onCheckedChange={setIncludeEmpty} />
+                  {t("showEmpty")}
+                </label>
               </div>
-
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-medium">{t("asImage")}</p>
@@ -346,6 +330,19 @@ export function ShareAvailability() {
                   ))}
                 </fieldset>
                 <canvas ref={canvasRef} aria-label={t("imageLabel", { theme: themeLabel(imageTheme) })} className="w-full rounded-md border" />
+              </div>
+              <div className="space-y-2">
+                <p className="text-sm font-medium">{t("asText")}</p>
+                <textarea
+                  readOnly
+                  value={text}
+                  rows={Math.min(14, text.split("\n").length + 1)}
+                  className="w-full rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-3 font-mono text-xs leading-relaxed"
+                />
+                <Button size="sm" onClick={copyText}>
+                  {copied === "text" ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                  {copied === "text" ? tc("copied") : t("copyText")}
+                </Button>
               </div>
             </>
           )}
