@@ -61,7 +61,7 @@ export function HeroTray() {
       {/* Eager on desktop so the hero never paints an empty tray first; the media source keeps phones from downloading it. */}
       <picture>
         <source media="(min-width: 1024px)" srcSet="/bw/hero-tray.webp" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- decorative render behind the copy */}
+        { }
         <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width={1920} height={1080} className={`${cls} lg:block`} />
       </picture>
       {!failed && (
@@ -92,20 +92,6 @@ export function HeroTrayPhone() {
       <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={824} fetchPriority="high" className="block w-full" />
       {!failed && (
         <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full motion-reduce:hidden ${fade}`} />
-      )}
-    </div>
-  );
-}
-
-/** A small clay clip under a feature's copy. Nothing downloads until it scrolls near; the still is its first frame. */
-export function FeatureClip({ name }: { name: string }) {
-  const { ref, failed, onError, onPlaying, fade } = useLoopAfterLoad("all", `/bw/${name}.mp4`);
-  return (
-    <div aria-hidden className="bw-feather relative aspect-video w-full max-w-[26rem]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative still, the clip's first frame */}
-      <img src={`/bw/${name}.webp`} alt="" width={960} height={540} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      {!failed && (
-        <video ref={ref} muted playsInline preload="none" width={960} height={540} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full object-cover motion-reduce:hidden ${fade}`} />
       )}
     </div>
   );

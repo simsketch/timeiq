@@ -179,8 +179,13 @@ export function AskAi({ apps, prompt, booked, slot }: { apps: { name: string; ma
 /* 3:00: the picture a guest gets. Tap an orange time and it's booked. */
 export function PictureGrid({ label, tap, booked, days }: { label: string; tap: string; booked: string; days: { name: string; cells: { tone: "busy" | "free" | "open"; slot?: string }[] }[] }) {
   const [pick, setPick] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const { after } = useTimers();
+  const first = days.flatMap((d) => d.cells).find((c) => c.tone === "free")?.slot ?? null;
+  // A guest books the first free time once the grid has landed.
+  useScrollIn(ref, () => after(reduced() ? 0 : 1300, () => setPick((p) => p ?? first)));
   return (
-    <div className="bw-card flex w-full max-w-[420px] flex-col gap-4 p-5">
+    <div ref={ref} className="bw-card flex w-full max-w-[420px] flex-col gap-4 p-5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="bw-d text-[17px] font-bold" aria-live="polite">{pick ? booked.replace("{time}", pick) : label}</p>
         <span aria-hidden className="text-[13px] text-[var(--bw-muted)]">{tap}</span>
@@ -214,6 +219,8 @@ export function ForwardSchedule({ copy, subject, added, forward, days, week }: {
   const order = week.flatMap((evs, d) => evs.filter((e) => e.tone === "personal").map((e) => `${d}-${e.top}`));
   const seq = useSequence([...order.map((_, i) => 380 + i * 170), 380 + order.length * 170 + 120]);
   const last = order.length + 1;
+  const tray = useRef<HTMLDivElement>(null);
+  useScrollIn(tray, seq.play);
   return (
     <>
       <div className="flex flex-col gap-5">
@@ -224,7 +231,7 @@ export function ForwardSchedule({ copy, subject, added, forward, days, week }: {
           <span className="sr-only" aria-live="polite">{seq.run && seq.step >= last ? added : ""}</span>
         </div>
       </div>
-      <div className="bw-tray flex flex-col gap-2.5 p-4 sm:p-5" data-reveal>
+      <div ref={tray} className="bw-tray flex flex-col gap-2.5 p-4 sm:p-5" data-reveal>
         <div className="flex gap-1.5">
           {days.map((name, d) => <span key={d} className={`${d > 3 ? "max-sm:hidden " : ""}bw-d flex-1 text-center text-[13px] font-bold text-[var(--bw-muted)]`}>{name}</span>)}
         </div>
@@ -248,8 +255,12 @@ export function ForwardSchedule({ copy, subject, added, forward, days, week }: {
 /* 8:00: the evening block is a switch. Off lets a meeting land at dinner; on bumps it back out. */
 export function EveningSwitch({ evening, meeting }: { evening: string; meeting: string }) {
   const [on, setOn] = useState(true);
+  const ref = useRef<HTMLButtonElement>(null);
+  const { after } = useTimers();
+  // A meeting tries to land at dinner, then gets bumped back out.
+  useScrollIn(ref, () => { if (reduced()) return; after(1100, () => setOn(false)); after(2500, () => setOn(true)); });
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={evening} onClick={() => setOn(!on)} data-drop="last" style={{ ...drop(3), left: "67.5%" }} className="bw-tap absolute inset-y-1 right-1 rounded-[11px]">
+    <button ref={ref} type="button" role="switch" aria-checked={on} aria-label={evening} onClick={() => setOn(!on)} data-drop="last" style={{ ...drop(3), left: "67.5%" }} className="bw-tap absolute inset-y-1 right-1 rounded-[11px]">
       <span className={`bw-swap bw-b bw-personal bw-d absolute inset-0 flex items-center rounded-[11px] px-3 text-left text-[13px] font-bold ${on ? "" : "bw-swap--out"}`}>{evening}</span>
       <span className={`bw-swap bw-b bw-work bw-d absolute inset-0 flex items-center rounded-[11px] px-3 text-left text-[13px] font-bold ${on ? "bw-swap--bumped" : ""}`} aria-hidden>{meeting}</span>
     </button>
