@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Hero render. With motion allowed, a small clay clip plays after the page has loaded: the full tray (the same frame as
-// the still) runs backwards to empty, then the blocks drop back in and the full tray holds, so it loops without a jump. It pauses while
-// offscreen or in a background tab. Reduced motion and any failure (iOS Low Power Mode blocks autoplay) show the still.
+// Clay clips (hero and feature sections). With motion allowed, a clip loads once the page has loaded and it is near the
+// screen, then loops; it starts on the same frame as its still, which sits underneath. It pauses while offscreen or in a
+// background tab. Reduced motion and any failure (iOS Low Power Mode blocks autoplay) show the still.
 function useLoopAfterLoad(media: string, src: string) {
   const ref = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
@@ -12,23 +12,28 @@ function useLoopAfterLoad(media: string, src: string) {
   useEffect(() => {
     const v = ref.current;
     if (!v || !matchMedia(`${media} and (prefers-reduced-motion: no-preference)`).matches) return;
-    let visible = true;
+    let ready = false;
+    let visible = false;
     const update = () => {
-      if (!v.src) return;
+      if (!ready) return;
+      if (!v.src) {
+        if (!visible || document.hidden) return; // offscreen clips don't download until they come near
+        v.loop = true;
+        v.src = src;
+        v.load(); // iOS Safari won't start a preload="none" video from play() alone
+      }
       if (!visible || document.hidden) v.pause();
       // AbortError just means a pause (offscreen, hidden tab) beat the play; anything else (Low Power Mode) shows the still.
       else if (v.paused) v.play().catch((e: DOMException) => e.name !== "AbortError" && setFailed(true));
     };
     const start = () => {
-      v.loop = true;
-      v.src = src;
-      v.load(); // iOS Safari won't start a preload="none" video from play() alone
+      ready = true;
       update();
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       update();
-    });
+    }, { rootMargin: "200px" });
     io.observe(v);
     document.addEventListener("visibilitychange", update);
     if (document.readyState === "complete") start();
@@ -87,6 +92,20 @@ export function HeroTrayPhone() {
       <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={824} fetchPriority="high" className="block w-full" />
       {!failed && (
         <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full motion-reduce:hidden ${fade}`} />
+      )}
+    </div>
+  );
+}
+
+/** A small clay clip under a feature's copy. Nothing downloads until it scrolls near; the still is its first frame. */
+export function FeatureClip({ name }: { name: string }) {
+  const { ref, failed, onError, onPlaying, fade } = useLoopAfterLoad("all", `/bw/${name}.mp4`);
+  return (
+    <div aria-hidden className="relative aspect-video w-full max-w-[26rem] overflow-hidden rounded-[18px] bg-[#f1f1f0]">
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative still, the clip's first frame */}
+      <img src={`/bw/${name}.webp`} alt="" width={960} height={540} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      {!failed && (
+        <video ref={ref} muted playsInline preload="none" width={960} height={540} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full object-cover motion-reduce:hidden ${fade}`} />
       )}
     </div>
   );

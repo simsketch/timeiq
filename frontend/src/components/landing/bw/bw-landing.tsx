@@ -7,7 +7,7 @@ import { PublicPricing } from "@/components/billing/public-pricing";
 import type { Headline } from "@/components/landing/headlines";
 import { BwFooter } from "./bw-footer";
 import { BwHeader } from "./bw-header";
-import { HeroTray, HeroTrayPhone } from "./hero-tray";
+import { FeatureClip, HeroTray, HeroTrayPhone } from "./hero-tray";
 import { BwMotion } from "./bw-motion";
 import { AskAi, BookLanes, CcThread, EveningSwitch, ForwardSchedule, NightBookings, PictureGrid } from "./bw-figures";
 import { ClerkHashReturn } from "./clerk-hash-return";
@@ -155,7 +155,7 @@ export function BwLanding({ headline }: { headline: Headline }) {
 
         {/* 8:15 AM: three calendars, two orange gaps free in all of them */}
         <section className="grid items-center gap-10 lg:grid-cols-[360px_1fr] lg:gap-16">
-          <Copy time={[8, 15]} title={c("b1.title")} body={c("b1.body")} />
+          <Copy time={[8, 15]} title={c("b1.title")} body={c("b1.body")}><FeatureClip name="feat-calendars" /></Copy>
           <div className="bw-tray p-4 sm:p-7" data-reveal>
             <div className="flex gap-3">
               <div className="flex w-6 shrink-0 flex-col gap-2 pt-7 sm:w-[136px]">
@@ -203,19 +203,19 @@ export function BwLanding({ headline }: { headline: Headline }) {
             <div className="bw-tray flex min-h-[360px] items-center justify-center p-5" data-reveal>
               <PictureGrid label={c("b4.label")} tap={c("b4.tap")} booked={raw("booked")} days={picture.map((col, d) => ({ name: fmt.day(d), cells: col.map((tone, i) => ({ tone, slot: tone === "free" ? fmt.slot(d, [10, 13, 15][i], i === 2 ? 30 : 0) : undefined })) }))} />
             </div>
-            <Copy time={[15, 0]} title={c("b4.title")} body={c("b4.body")} small />
+            <Copy time={[15, 0]} title={c("b4.title")} body={c("b4.body")} small><FeatureClip name="feat-book" /></Copy>
           </div>
         </section>
 
         {/* 5:30 PM: a forwarded schedule lands on the week */}
         <section className="grid items-center gap-10 lg:grid-cols-[420px_1fr] lg:gap-16">
-          <ForwardSchedule copy={<Copy time={[17, 30]} title={c("b5.title")} body={c("b5.body")} accent="free" />} subject={c("b5.subject")} added={c("b5.added")} forward={play("forward")} days={week.map((_, d) => fmt.dayNum(d))} week={week} />
+          <ForwardSchedule copy={<Copy time={[17, 30]} title={c("b5.title")} body={c("b5.body")} accent="free"><FeatureClip name="feat-schedule" /></Copy>} subject={c("b5.subject")} added={c("b5.added")} forward={play("forward")} days={week.map((_, d) => fmt.dayNum(d))} week={week} />
         </section>
 
         {/* 8:00 PM + 11:45 PM: evenings protected, bookings arrive overnight */}
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="bw-tray flex flex-col gap-5 p-7 sm:p-9" data-reveal>
-            <Copy time={[20, 0]} title={c("b6.title")} body={c("b6.body")} accent="free" small />
+            <Copy time={[20, 0]} title={c("b6.title")} body={c("b6.body")} accent="free" small><FeatureClip name="feat-evenings" /></Copy>
             <div className="bw-card flex flex-col gap-3 p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="bw-d text-[15px] font-bold">{c("b6.label")}</span>
