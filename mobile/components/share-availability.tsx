@@ -4,7 +4,7 @@ import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { WebView } from "react-native-webview";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DateField } from "@/components/date-time-field";
@@ -146,7 +146,9 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   const [picking, setPicking] = useState(false);
   const [copied, setCopied] = useState(false);
   const [imageTheme, setImageTheme] = useState("classic");
-  const [drawing, setDrawing] = useState(false);
+  // The preview is drawn whenever its inputs change; `for` says which inputs the shown PNG was drawn from.
+  const [image, setImage] = useState<{ for: string; data: string; ratio: number } | null>(null);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !validRange) return;
@@ -184,9 +186,19 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
     [summary, zones, includeEmpty]
   );
 
-  async function shareImage(data: string) {
-    setDrawing(false);
-    if (!data.startsWith("data:image/png;base64,")) return Alert.alert("Couldn't make the image", data.replace(/^error:/, ""));
+  const imageJob = summary && zones.length ? JSON.stringify({ summary, zones, bookingUrl: `${SITE_URL}/book/${summary.username}`, theme: imageTheme }) : "";
+  const imageReady = image?.for === imageJob;
+
+  function receiveImage(job: string, data: string) {
+    if (!data.startsWith("data:image/png;base64,")) return setImageError(data.replace(/^error:/, "") || "Couldn't draw the image.");
+    setImageError(null);
+    // Keep the old ratio until the new PNG reports its size, so the preview doesn't jump.
+    setImage((prev) => ({ for: job, data, ratio: prev?.ratio ?? 1.6 }));
+  }
+
+  async function shareImage() {
+    if (!image) return;
+    const data = image.data;
     try {
       const file = new File(Paths.cache, "timeiq-availability.png");
       if (file.exists) file.delete();
@@ -283,43 +295,62 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
               <ActivityIndicator style={{ marginVertical: 32 }} />
             ) : (
               <>
-                {drawing && summary && (
-                  // Off screen: the page draws the website's image from what's injected and posts back a PNG.
+                {imageJob !== "" && !imageReady && (
+                  // Off screen: the page draws the website's image from what's injected and posts back a PNG. A new key reloads it for new inputs.
                   <WebView
+                    key={imageJob}
                     style={styles.hidden}
                     source={{ uri: `${SITE_URL}/share-image` }}
-                    injectedJavaScriptBeforeContentLoaded={`window.__TIQ_SHARE = ${JSON.stringify({ summary, zones, bookingUrl: `${SITE_URL}/book/${summary.username}`, theme: imageTheme })}; true;`}
-                    onMessage={(e) => shareImage(e.nativeEvent.data)}
-                    onError={() => { setDrawing(false); Alert.alert("Couldn't make the image", "Check your connection and try again."); }}
+                    injectedJavaScriptBeforeContentLoaded={`window.__TIQ_SHARE = ${imageJob}; true;`}
+                    onMessage={(e) => receiveImage(imageJob, e.nativeEvent.data)}
+                    onError={() => setImageError("Check your connection and try again.")}
                   />
                 )}
                 <Card style={{ paddingVertical: 4 }}>
                   <ToggleRow title="Skip weekends" value={skipWeekends} onChange={setSkipWeekends} />
                   <ToggleRow title="Show days with no openings" value={includeEmpty} onChange={setIncludeEmpty} />
                 </Card>
-                <Card>
-                  <Text selectable style={{ color: t.text, fontSize: 13, lineHeight: 20, fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }) }}>
-                    {text}
-                  </Text>
-                </Card>
-                <View style={styles.actions}>
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      title={copied ? "Copied" : "Copy text"}
-                      kind="secondary"
-                      icon={<Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={t.text} />}
-                      onPress={copyText}
-                    />
-                  </View>
-                  <View style={{ flex: 1 }}>
-                    <Button title="Share" icon={<Ionicons name="share-outline" size={18} color={t.primaryText} />} onPress={() => Share.share({ message: text })} />
-                  </View>
-                </View>
-                <View>
+                <View style={{ gap: 10 }}>
                   <Label>Image</Label>
                   <Chips options={IMAGE_THEMES} value={imageTheme} onChange={setImageTheme} />
+                  {image ? (
+                    <Image
+                      source={{ uri: image.data }}
+                      accessibilityLabel="Your availability as an image"
+                      onLoad={(e) => {
+                        const { width, height } = e.nativeEvent.source;
+                        if (width && height) setImage((prev) => (prev && prev.data === image.data ? { ...prev, ratio: width / height } : prev));
+                      }}
+                      style={{ width: "100%", aspectRatio: image.ratio, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border, opacity: imageReady ? 1 : 0.5 }}
+                    />
+                  ) : imageError ? (
+                    <Notice tone="error">{imageError}</Notice>
+                  ) : (
+                    <ActivityIndicator style={{ marginVertical: 32 }} />
+                  )}
+                  <Button title="Share image" kind="secondary" disabled={!imageReady} icon={<Ionicons name="image-outline" size={18} color={t.text} />} onPress={shareImage} />
                 </View>
-                <Button title="Share as image" kind="secondary" busy={drawing} icon={<Ionicons name="image-outline" size={18} color={t.text} />} onPress={() => setDrawing(true)} />
+                <View style={{ gap: 10 }}>
+                  <Label>Text</Label>
+                  <Card>
+                    <Text selectable style={{ color: t.text, fontSize: 13, lineHeight: 20, fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }) }}>
+                      {text}
+                    </Text>
+                  </Card>
+                  <View style={styles.actions}>
+                    <View style={{ flex: 1 }}>
+                      <Button
+                        title={copied ? "Copied" : "Copy text"}
+                        kind="secondary"
+                        icon={<Ionicons name={copied ? "checkmark" : "copy-outline"} size={18} color={t.text} />}
+                        onPress={copyText}
+                      />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Button title="Share text" icon={<Ionicons name="share-outline" size={18} color={t.primaryText} />} onPress={() => Share.share({ message: text })} />
+                    </View>
+                  </View>
+                </View>
               </>
             )}
           </>
