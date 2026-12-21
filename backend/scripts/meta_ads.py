@@ -28,6 +28,7 @@ from copy import deepcopy
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -230,6 +231,19 @@ CREATIVES += [
     },
 ]
 BW_SET = ("P-one-calendar", "Q-three-calendars", "R-book-themselves")
+
+# Block week video set (2026-12-20): clay clips. Each ad shows the square video in feeds and the vertical one in Stories and
+# Reels. The names carry the landing variant through utm_content (V1 lands on /lp/three-calendars, the rest on the homepage).
+BW_VIDEOS = [
+    {"name": "V1-three-calendars", "headline": "Three calendars. One link.",
+     "body": "Connect Google, Outlook and iCloud once. Your booking link only offers the times you're free on every one of them."},
+    {"name": "V2-book-a-gap", "headline": "Share one link. They book a gap.",
+     "body": "People pick a time you're truly free, and it lands on every calendar you have. No back and forth."},
+    {"name": "V3-forward-schedule", "headline": "Forward the schedule. It fills your week.",
+     "body": "Send TimeIQ the soccer PDF, a screenshot or an email. Every practice and game lands on your calendar."},
+    {"name": "V4-evenings", "headline": "Your evenings stay yours.",
+     "body": "Working hours and buffers keep meetings away from dinner, on every calendar at once."},
+]
 
 # The ads launch creates; the rest stay in CREATIVES for add-ad. $5/day carries three at most.
 LAUNCH_SET = ("A-price-shock", "B-timesheet", "F-founder-ai")
@@ -547,6 +561,82 @@ def cmd_blockweek_refresh(args: argparse.Namespace) -> None:
     print("Verified: ad set status, budget and targeting unchanged.")
 
 
+def upload_video(path: Path) -> str:
+    with open(path, "rb") as f:
+        vid = call("POST", f"{ACCOUNT}/advideos", _files={"source": (path.name, f, "video/mp4")}, name=path.stem)["id"]
+    for _ in range(60):  # Meta processes uploads before a creative can use them
+        status = call("GET", vid, fields="status")["status"]["video_status"]
+        if status == "ready":
+            return vid
+        if status == "error":
+            die(f"video {path.name} failed processing")
+        time.sleep(5)
+    die(f"video {path.name} still processing after 5 minutes")
+
+
+def video_creative(spec: dict, instagram_user_id: str) -> dict:
+    stem = CREATIVES_DIR / f"ad-{spec['name']}"
+    square, story = upload_video(Path(f"{stem}-1080.mp4")), upload_video(Path(f"{stem}-1080x1920.mp4"))
+    thumbs = {k: upload_image(Path(f"{stem}-{k}.png")) for k in ("1080", "1080x1920")}
+    feeds = {"publisher_platforms": ["facebook", "instagram"], "facebook_positions": ["feed", "video_feeds", "marketplace", "search"],
+             "instagram_positions": ["stream", "explore", "explore_home"]}
+    vertical = {"publisher_platforms": ["facebook", "instagram"], "facebook_positions": ["story", "facebook_reels"],
+                "instagram_positions": ["story", "reels"]}
+    return call(
+        "POST",
+        f"{ACCOUNT}/adcreatives",
+        name=f"TimeIQ {spec['name']}",
+        object_story_spec=json.dumps({"page_id": PAGE, "instagram_user_id": instagram_user_id}),
+        asset_feed_spec=json.dumps({
+            "videos": [{"video_id": square, "thumbnail_hash": thumbs["1080"], "adlabels": [{"name": "square"}]},
+                       {"video_id": story, "thumbnail_hash": thumbs["1080x1920"], "adlabels": [{"name": "vertical"}]}],
+            "titles": [{"text": spec["headline"]}],
+            "bodies": [{"text": spec["body"]}],
+            "descriptions": [{"text": BW_DESC}],
+            "link_urls": [{"website_url": BW_LANDING}],
+            "call_to_action_types": ["SIGN_UP"],
+            "ad_formats": ["SINGLE_VIDEO"],
+            "optimization_type": "PLACEMENT",
+            "asset_customization_rules": [
+                {"customization_spec": feeds, "video_label": {"name": "square"}, "priority": 1},
+                {"customization_spec": vertical, "video_label": {"name": "vertical"}, "priority": 2},
+            ],
+        }),
+        degrees_of_freedom_spec=json.dumps({"creative_features_spec": {
+            "text_optimizations": {"enroll_status": "OPT_OUT"},
+            "enhance_cta": {"enroll_status": "OPT_OUT"},
+        }}),
+    )
+
+
+def cmd_blockweek_video(args: argparse.Namespace) -> None:
+    """Add the four clay video ads, live, to the Block week ad set. Writes a rollback snapshot first and leaves the ad set
+    (budget, targeting, status) and its existing ads as they are."""
+    require_env()
+    c = find_campaign()
+    adsets = [a for a in call("GET", f"{c['id']}/adsets", fields="id,name,status,daily_budget,targeting").get("data", []) if a["name"] == BW_ADSET_NAME]
+    if len(adsets) != 1:
+        die(f"expected one '{BW_ADSET_NAME}' ad set; nothing changed")
+    adset = adsets[0]
+    ads = {a["name"]: a for a in call("GET", f"{adset['id']}/ads", fields="id,name,status,creative{id}").get("data", [])}
+    todo = [v for v in BW_VIDEOS if v["name"] not in ads]
+    # Asset-feed creatives need the Instagram identity spelled out; reuse the one Meta gave the live image ads.
+    ig = call("GET", ads[BW_SET[0]]["creative"]["id"], fields="instagram_user_id").get("instagram_user_id") or die("no Instagram identity on the image ads")
+    with Path(args.snapshot).open("x") as f:  # never overwrite a rollback snapshot
+        json.dump({"campaign": c, "adset": adset, "ads": ads}, f, indent=2)
+    print("Snapshot:", args.snapshot)
+    for spec in todo:
+        creative = video_creative(spec, ig)
+        ad = call("POST", f"{ACCOUNT}/ads", name=spec["name"], adset_id=adset["id"],
+                  creative=json.dumps({"creative_id": creative["id"]}), status="ACTIVE")
+        print("ad      ", ad["id"], spec["name"], flush=True)
+    final = call("GET", adset["id"], fields="id,name,status,daily_budget,targeting")
+    after = {a["name"]: a for a in call("GET", f"{adset['id']}/ads", fields="id,name,status,creative{id}").get("data", [])}
+    if final != adset or any(after.get(n) != a for n, a in ads.items()):
+        die("ad set or an existing ad changed; review the snapshot")
+    print("Verified: ad set budget, targeting and status, and the existing ads, unchanged.")
+
+
 def cmd_status(_: argparse.Namespace) -> None:
     require_env()
     c = find_campaign()
@@ -678,6 +768,7 @@ def main() -> None:
     sub.add_parser("status").set_defaults(fn=cmd_status)
     sub.add_parser("free").set_defaults(fn=cmd_free)
     sub.add_parser("blockweek").set_defaults(fn=cmd_blockweek)
+    p = sub.add_parser("blockweek-video"); p.add_argument("--snapshot", required=True); p.set_defaults(fn=cmd_blockweek_video)
     p = sub.add_parser("blockweek-refresh"); p.add_argument("--snapshot", required=True); p.set_defaults(fn=cmd_blockweek_refresh)
     p = sub.add_parser("report"); p.add_argument("--days", type=int, default=7); p.set_defaults(fn=cmd_report)
     p = sub.add_parser("pause"); p.add_argument("id"); p.set_defaults(fn=lambda a: cmd_toggle(a, "PAUSED"))

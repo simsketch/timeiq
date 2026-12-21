@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Block week video ads (2026-12-20). Rendered by bw-video.py: ?ad=1..4&h=1080|1920[&card=1]. The #clip box is where the clay clip is composited. -->
+<html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; }
+  #ad { width: 1080px; position: relative; overflow: hidden; background: #f9f9f9; font-family: Inter, sans-serif; color: #111318; display: flex; flex-direction: column; padding: 72px 80px; }
+  .brand { display: flex; align-items: center; gap: 16px; font: 800 40px/1 "Bricolage Grotesque"; letter-spacing: -0.04em; }
+  .brand img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font: 800 88px/0.95 "Bricolage Grotesque"; letter-spacing: -0.055em; margin-top: 44px; }
+  h1 span { display: block; color: #6b7280; }
+  .sub { font-size: 32px; line-height: 1.35; color: #6b7280; margin-top: 26px; max-width: 880px; }
+  #clip { margin-top: 40px; width: 920px; height: 518px; border-radius: 32px; background: #f1f1f0; }
+  .sq .sub { display: none; }
+  .sq #clip { width: 920px; height: 518px; margin-top: 44px; }
+  .story { padding-top: 260px; }
+  .story h1 { font-size: 112px; }
+  .story #clip { margin-top: 64px; }
+  .spacer { flex: 1; }
+  .cta { display: inline-flex; align-self: flex-start; background: #f2690d; color: #111318; font: 800 38px/1 "Bricolage Grotesque"; letter-spacing: -0.02em; padding: 28px 44px; border-radius: 20px; box-shadow: inset 0 -6px 0 #c8500a; }
+  .fine { margin-top: 22px; font: 600 26px/1 "Bricolage Grotesque"; color: #6b7280; }
+  .sq .tail .cta { display: none; }
+  .sq .fine { margin-top: 0; font-size: 30px; }
+  .story .tail { margin-bottom: 330px; }
+  /* End card */
+  .card { align-items: center; justify-content: center; text-align: center; }
+  .card > :not(.end) { display: none; }
+  .end { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+  .end img { width: 180px; height: 180px; border-radius: 44px; }
+  .end b { font: 800 110px/1 "Bricolage Grotesque"; letter-spacing: -0.05em; }
+  .end .cta { align-self: center; }
+  .end p { font: 600 34px/1.2 "Bricolage Grotesque"; color: #6b7280; }
+  #ad:not(.card) .end { display: none; }
+</style></head>
+<body>
+<div id="ad">
+  <div class="brand"><img src="../../../../brand/logo/timeiq-app-icon.svg">TimeIQ</div>
+  <h1 id="h"></h1>
+  <p class="sub" id="sub"></p>
+  <div id="clip"></div>
+  <div class="spacer"></div>
+  <div class="tail">
+    <div class="cta">Connect your calendars</div>
+    <div class="fine">3 meetings free · No credit card</div>
+  </div>
+  <div class="end">
+    <img src="../../../../brand/logo/timeiq-app-icon.svg">
+    <b>TimeIQ</b>
+    <div class="cta">Connect your calendars</div>
+    <p>3 meetings free · No credit card</p>
+  </div>
+</div>
+<script>
+  const ADS = {
+    1: ["Three calendars.", "One link.", "Google, Outlook and iCloud, checked live before anyone books a time."],
+    2: ["Share one link.", "They book a gap.", "Only the times you’re free on every calendar show up."],
+    3: ["Forward the schedule.", "It fills your week.", "A PDF, a screenshot or an email. Every practice lands on your calendar."],
+    4: ["Your evenings", "stay yours.", "Working hours and buffers keep meetings away from dinner."],
+  };
+  const q = new URLSearchParams(location.search);
+  const [lead, accent, sub] = ADS[q.get("ad") || "1"];
+  document.getElementById("h").innerHTML = `${lead}<span>${accent}</span>`;
+  document.getElementById("sub").textContent = sub;
+  const ad = document.getElementById("ad"), h = +(q.get("h") || 1080);
+  ad.style.height = h + "px";
+  ad.classList.add(h > 1080 ? "story" : "sq");
+  if (q.get("card")) ad.classList.add("card");
+</script>
+</body></html>
