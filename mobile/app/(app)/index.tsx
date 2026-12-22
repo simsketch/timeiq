@@ -10,10 +10,10 @@ import { TipsPrompt } from "@/components/tips-prompt";
 import { maybeAskForReview } from "@/lib/review";
 import { block, Notice, useFold, useSplit } from "@/components/ui";
 import { type CalItem, WeekCalendar, bookingItems, confirmMove, syncedItems } from "@/components/week-calendar";
-import { ApiError, type BillingStatus, type Booking, type CachedEvent, type EventType, useApi } from "@/lib/api";
+import { type BillingStatus, type Booking, type CachedEvent, type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
-import { dayKey, fmt, nextHalfHour, timeOf, zoneDayStart } from "@/lib/time";
+import { dayKey, fmt, isoDate, nextHalfHour, timeOf, zoneDayStart } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 type Item =
@@ -90,11 +90,7 @@ export default function Agenda() {
       setTypes(Object.fromEntries(eventTypes.map((e) => [String(e.id), e.name])));
       setError(null);
     } catch (e) {
-      setError(
-        e instanceof ApiError && e.status === 402
-          ? "You've used your free meetings, so your booking link is paused. Your bookings and calendars are safe."
-          : e instanceof Error ? e.message : "Couldn't load your agenda."
-      );
+      setError(e instanceof Error ? e.message : "Couldn't load your agenda.");
     }
   }, [api, weekDays, zone, calendarShown, calRange]);
 
@@ -107,7 +103,7 @@ export default function Agenda() {
   const key = dayKey(selected, zone);
   const items: Item[] = [
     ...events
-      .filter((e) => (e.is_all_day ? e.starts_at.slice(0, 10) <= isoDay(key) && e.ends_at.slice(0, 10) > isoDay(key) : dayKey(new Date(e.starts_at), zone) === key))
+      .filter((e) => (e.is_all_day ? isoDate(new Date(e.starts_at), zone) <= isoDay(key) && isoDate(new Date(e.ends_at), zone) > isoDay(key) : dayKey(new Date(e.starts_at), zone) === key))
       .map((e): Item => ({
         kind: "event",
         id: e.id,
@@ -374,7 +370,7 @@ export default function Agenda() {
           accessibilityLabel="New booking"
           onPress={() => {
             // Default to 9 AM on a future selected day, or the next half hour today.
-            const start = key > today ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
+            const start = selected >= zoneDayStart(new Date(), zone, 1) ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
             router.push(start ? { pathname: "/new-booking", params: { start: start.toISOString() } } : "/new-booking");
           }}
           style={({ pressed }) => [styles.fab, { backgroundColor: t.brand, borderBottomColor: t.brandEdge }, pressed && { borderBottomWidth: 0, bottom: 20 }]}

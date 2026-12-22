@@ -190,7 +190,7 @@ export default function Calendars() {
   );
 
   const controls = (
-    <ScrollView
+    <ScrollView automaticallyAdjustKeyboardInsets
       style={wide && [styles.side, { borderColor: t.border }, fold?.x ? { width: fold.x } : null]}
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"

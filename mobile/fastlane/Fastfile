@@ -18,6 +18,8 @@ platform :ios do
   # reads CURRENT_PROJECT_VERSION from xcargs; prebuild writes a literal "1" into the
   # app's Info.plist, so that one is set directly.
   def build_timeiq
+    # Sample data and the sign-in bypass are inlined when this is "1"; never let a store build inherit it from the shell.
+    ENV["EXPO_PUBLIC_SCREENSHOT_MODE"] = ""
     build_num = Time.now.strftime('%Y%m%d%H%M')
     set_info_plist_value(path: "ios/TimeIQ/Info.plist", key: "CFBundleVersion", value: build_num)
     build_app(

@@ -217,7 +217,7 @@ export default function EventTypes() {
       );
     };
     return (
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Label>Name</Label>
         <Input value={draft.name} onChangeText={(name) => set({ name })} placeholder="Intro call" />
         <Label>Length</Label>
@@ -303,7 +303,7 @@ export default function EventTypes() {
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.page, wide && styles.pageWide]}>
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={[styles.page, wide && styles.pageWide]}>
       {error && <Notice tone="error">{error}</Notice>}
       {!types && !error && <ActivityIndicator style={{ marginTop: 24 }} />}
       {types?.length === 0 && <Notice>No event types yet. Add one, like a 30-minute intro call, and share its link.</Notice>}

@@ -34,6 +34,7 @@ export async function apiRequest<T>(token: string | null, path: string, init: Re
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
+  if (res.status === 402) throw new ApiError(402, "You've used your free meetings, so your booking link is paused. Your bookings and calendars are safe.");
   if (!res.ok) throw new ApiError(res.status, detailOf(body, `Request failed (${res.status})`));
   return body as T;
 }
@@ -54,8 +55,11 @@ export function useApi() {
     async <T,>(path: string, init?: RequestInit): Promise<T> => {
       const token = await getTokenRef.current();
       if (token && userId && synced !== userId) {
-        await apiRequest(token, `/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, { method: "POST" }).catch(() => undefined);
-        synced = userId;
+        await apiRequest(token, `/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`, { method: "POST" }).then(
+          // A failed sync is retried on the next request; otherwise a new account is never created this session.
+          () => { synced = userId; },
+          () => undefined
+        );
       }
       return apiRequest<T>(token, path, init);
     },

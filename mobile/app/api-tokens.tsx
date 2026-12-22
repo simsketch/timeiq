@@ -83,7 +83,7 @@ export default function ApiTokens() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Text style={{ color: t.muted, fontSize: 15, lineHeight: 21 }}>
         Connect TimeIQ to Claude, ChatGPT, Cursor or any MCP client, then ask things like &ldquo;when am I free Thursday?&rdquo;
       </Text>

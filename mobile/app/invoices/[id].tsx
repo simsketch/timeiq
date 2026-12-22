@@ -206,7 +206,7 @@ export default function InvoiceDetail() {
 
   if (sending) {
     return (
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page}>
         <Stack.Screen options={{ title: inv.number }} />
         <Text style={[styles.h2, { color: t.text }]}>
           {sending === "remind" ? `Send a past-due reminder for ${inv.number}?` : `${isDraft ? "Send" : "Resend"} ${inv.number}?`}
@@ -270,7 +270,7 @@ export default function InvoiceDetail() {
 
   const statusColor = overdue ? t.danger : STATUS_COLOR[inv.status];
   return (
-    <ScrollView
+    <ScrollView automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}

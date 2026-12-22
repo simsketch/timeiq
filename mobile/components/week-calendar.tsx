@@ -7,7 +7,7 @@ import { ZonePicker, zoneLabel } from "@/components/zone-picker";
 import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
-import { dayKey, fmt, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
+import { dayKey, fmt, isoDate, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
 
 /** One block on the calendar: a booking, or an event synced from a connected calendar. */
 export interface CalItem {
@@ -167,10 +167,6 @@ interface Press {
 }
 
 const hourLabel = (h: number) => (h === 0 || h === 24 ? "12 AM" : h < 12 ? `${h} AM` : h === 12 ? "12 PM" : `${h - 12} PM`);
-const isoDate = (d: Date, zone: string) => {
-  const p = wallParts(d, zone);
-  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
-};
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** A scrolling Day / 3-day / Week time grid in any IANA zone. Tap an empty half hour
@@ -354,12 +350,12 @@ export function WeekCalendar({
     const list = items.filter((i) => i.allDay);
     return isos.map((iso) =>
       list.filter((i) => {
-        const s = i.start.toISOString().slice(0, 10);
-        const e = i.end.toISOString().slice(0, 10);
+        const s = isoDate(i.start, zone);
+        const e = isoDate(i.end, zone);
         return s <= iso && (e > iso || (e === s && s === iso));
       })
     );
-  }, [items, days, viewZone]);
+  }, [items, days, viewZone, zone]);
   const hasAllDay = allDayFor.some((l) => l.length);
 
   // Scroll to the current time (or the top of the range) when the view changes.
@@ -399,7 +395,7 @@ export function WeekCalendar({
 
   function showSynced(it: CalItem) {
     const when = it.allDay
-      ? `${new Date(it.start.toISOString().slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })} · all day`
+      ? `${fmt(it.start, zone, { weekday: "long", month: "long", day: "numeric" })} · all day`
       : `${fmt(it.start, viewZone, { weekday: "long", month: "long", day: "numeric" })} · ${timeOf(it.start, viewZone)} – ${timeOf(it.end, viewZone)}`;
     const travel = it.travelMinutes ?? 0;
     const body = `${when}\n${it.label ?? "Your calendar"}${travel ? `\nTravel time: ${travel} min before and after` : ""}`;

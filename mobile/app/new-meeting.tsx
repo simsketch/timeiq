@@ -55,7 +55,7 @@ export default function NewMeeting() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <View>
         <Label>What&apos;s it for?</Label>
         <Input value={title} onChangeText={setTitle} placeholder="Project kickoff" />

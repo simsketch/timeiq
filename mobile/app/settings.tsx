@@ -140,7 +140,7 @@ export default function Settings() {
   const scene = me.booking_scene ?? "soft-watches";
 
   return (
-    <FoldSplit
+    <FoldSplit automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
       first={<>

@@ -351,7 +351,7 @@ export default function Timesheet() {
 
   if (pending) {
     return (
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page}>
         {header}
         <PendingCard pending={pending} busy={busy} onCancel={() => setPending(null)} onEdit={applyRowEdit} onDelete={applyRowDelete} />
       </ScrollView>
@@ -370,7 +370,7 @@ export default function Timesheet() {
   if (form && form.kind !== "import" && clients) {
     const taken = new Set(rows.filter((r) => r.client_id === form.client_id && r.key !== form.row?.key).map((r) => r.description.trim().toLowerCase()));
     return (
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {header}
         <Text style={{ color: t.muted, fontSize: 15, lineHeight: 21 }}>
           {form.kind === "add" ? "A row is a client plus a task. It stays on your timesheet every week." : "Renaming changes this task's entries too."}
@@ -405,7 +405,7 @@ export default function Timesheet() {
   const isThisWeek = weekStart === weekStartOf(today);
   const sameMonth = weekStart.slice(0, 7) === weekEnd.slice(0, 7);
   return (
-    <ScrollView
+    <ScrollView automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
@@ -691,7 +691,7 @@ function ImportForm({ clients, start: start0, end: end0, onClose, onImported }: 
   const update = (i: number, patch: Partial<Found>) => setFound((f) => f && { ...f, rows: f.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Text style={{ color: t.muted, fontSize: 15, lineHeight: 21 }}>Finds synced calendar events whose title matches the client&apos;s keywords.</Text>
       <Label>Client</Label>
       <ClientChips clients={clients} value={clientId} onChange={setClientId} />

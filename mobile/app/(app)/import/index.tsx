@@ -107,7 +107,10 @@ export default function Import() {
     setError(null);
     setUndone(false);
     try {
-      setResult(await api<ImportResult>("/api/email-imports/text", { method: "POST", body: JSON.stringify({ text }) }));
+      const done = await api<ImportResult>("/api/email-imports/text", { method: "POST", body: JSON.stringify({ text }) });
+      // Nothing found: keep what they pasted so they can fix it and try again.
+      if (!done.events.length) return setError("No dates found in that text. Check it includes days and times, then try again.");
+      setResult(done);
       setText("");
       loadInbox();
     } catch (e) {
@@ -167,7 +170,7 @@ export default function Import() {
                 <View key={i} style={{ opacity: undone ? 0.4 : 1 }}>
                   <Text style={{ color: t.text, fontSize: 16, fontWeight: "600" }}>{e.title}</Text>
                   <Text style={{ color: t.muted, fontSize: 14 }}>
-                    {fmt(s, e.is_all_day ? "UTC" : zone, { weekday: "short", month: "short", day: "numeric" })}
+                    {fmt(s, zone, { weekday: "short", month: "short", day: "numeric" })}
                     {e.is_all_day ? " · all day" : ` · ${timeOf(s, zone)}`}
                   </Text>
                 </View>

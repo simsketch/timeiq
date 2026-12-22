@@ -138,7 +138,7 @@ export default function Clients() {
     const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
     const emails = splitEmails(draft.billing_email);
     return (
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         {header}
         <Text style={{ color: t.muted, fontSize: 15 }}>Billing details appear on invoices.</Text>
         <Label>Company name</Label>
@@ -225,7 +225,7 @@ export default function Clients() {
   }
 
   return (
-    <ScrollView
+    <ScrollView automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.page}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
     >

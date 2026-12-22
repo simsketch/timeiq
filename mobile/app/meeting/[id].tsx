@@ -108,7 +108,7 @@ export default function Meeting() {
   return (
     <>
       <Stack.Screen options={{ title: m.title }} />
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Text style={{ color: t.muted, fontSize: 15 }}>
           {m.duration_minutes} min · {total + 1} people{m.location ? ` · ${m.location}` : ""}
           {m.source === "email" ? " · started from an email thread" : ""}

@@ -18,6 +18,12 @@ export function fmt(date: Date, zone: string, opts: Intl.DateTimeFormatOptions):
 export const timeOf = (d: Date, zone: string) => fmt(d, zone, { hour: "numeric", minute: "2-digit" });
 export const dayKey = (d: Date, zone: string) => fmt(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" });
 
+/** "2026-12-25" for the calendar day in `zone`. All-day events are stored as the account zone's midnight, so read their dates in that zone, never in UTC. */
+export function isoDate(d: Date, zone: string): string {
+  const p = wallParts(d, zone);
+  return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
+}
+
 const WALL: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
 
 /** The wall clock in `zone` at an instant. */

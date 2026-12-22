@@ -51,7 +51,7 @@ export default function EmailAddresses() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <Text style={{ color: t.muted, fontSize: 15, lineHeight: 21 }}>
         TimeIQ acts on schedules you forward, and on threads you cc it on, only from {me?.email ?? "your account email"} and the addresses you
         link and confirm here.
