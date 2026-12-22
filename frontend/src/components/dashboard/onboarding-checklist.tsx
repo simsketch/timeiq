@@ -109,7 +109,7 @@ export function OnboardingChecklist() {
           style={{ width: `${(doneCount / steps.length) * 100}%` }}
         />
       </div>
-      <ol className="grid gap-3 sm:grid-cols-3">
+      <ol className="grid gap-3 sm:grid-cols-2">
         {steps.map((s, i) => (
           <li key={s.key}>
             <Link
