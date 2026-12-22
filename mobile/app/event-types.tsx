@@ -9,6 +9,7 @@ import { BookingBrandingCard } from "@/components/booking-branding-card";
 import { Button, Card, Chips, HINGE, Input, Label, Notice, ToggleRow, readable, useFold, useWide } from "@/components/ui";
 import { type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
+import { dotDecimal } from "@/lib/invoicing";
 import { colorFor, type Theme, useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
 
@@ -157,7 +158,7 @@ export default function EventTypes() {
     const name = draft.name.trim();
     if (!name) return Alert.alert("Add a name", "For example: Intro call.");
     const priced = draft.price.trim();
-    const cents = priced ? Math.round(Number(priced) * 100) : null;
+    const cents = priced ? Math.round(Number(dotDecimal(priced)) * 100) : null;
     if (cents !== null && (!Number.isFinite(cents) || cents < 50)) return Alert.alert("Check the price", "Use at least 0.50, or leave it empty for a free meeting.");
     const was = types?.find((x) => String(x.id) === draft.id);
     const priceChanged = !was || (was.price_cents ?? null) !== cents || (was.currency ?? "usd") !== draft.currency;

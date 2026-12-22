@@ -3,7 +3,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Switch, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
@@ -18,6 +18,7 @@ import {
   addDays,
   dateToDay,
   dayToDate,
+  dotDecimal,
   errorText,
   fmtDay,
   fmtMoney,
@@ -49,6 +50,7 @@ export default function InvoiceDetail() {
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState<InvoicePreview | null>(null);
   const [fields, setFields] = useState({ issue_date: "", due_date: "", notes: "" });
+  const savedFields = useRef(fields);
   const [expense, setExpense] = useState({ description: "", amount: "" });
   const [sending, setSending] = useState<"send" | "remind" | null>(null);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -68,7 +70,11 @@ export default function InvoiceDetail() {
   const show = useCallback(
     (inv: Invoice) => {
       setInvoice(inv);
-      setFields({ issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" });
+      // Every action reloads the invoice (adding an expense, the hours grid switch): keep details typed but not saved yet.
+      const next = { issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" };
+      const was = savedFields.current;
+      savedFields.current = next;
+      setFields((f) => (f.issue_date === was.issue_date && f.due_date === was.due_date && f.notes === was.notes ? next : f));
       setPaidOn(inv.paid_at ? inv.paid_at.slice(0, 10) : todayIn(zone));
       // A draft can miss hours logged after it was made; surface them.
       if (inv.status === "draft") {
@@ -193,8 +199,9 @@ export default function InvoiceDetail() {
 
   async function addExpense() {
     const description = expense.description.trim();
-    if (!description || !(parseFloat(expense.amount) > 0)) return Alert.alert("Add a description and an amount above 0");
-    if (await act(`${base}/lines`, "POST", { description, amount: parseFloat(expense.amount).toFixed(2) })) setExpense({ description: "", amount: "" });
+    const amount = Number(dotDecimal(expense.amount));
+    if (!description || !(amount > 0)) return Alert.alert("Add a description and an amount above 0");
+    if (await act(`${base}/lines`, "POST", { description, amount: amount.toFixed(2) })) setExpense({ description: "", amount: "" });
   }
 
   function saveFields() {
@@ -229,7 +236,7 @@ export default function InvoiceDetail() {
           {from.trim() !== "" && from.trim() !== senderName && (
             <View style={styles.switchRow}>
               <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>Use this name for every invoice to {inv.client_name}</Text>
-              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.primary }} />
+              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.primary }} accessibilityLabel={`Use this name for every invoice to ${inv.client_name}`} />
             </View>
           )}
         </Card>
@@ -242,6 +249,7 @@ export default function InvoiceDetail() {
                 value={chosen.includes(email)}
                 onValueChange={(on) => setChosen((c) => (on ? [...c, email] : c.filter((e) => e !== email)))}
                 trackColor={{ true: t.primary }}
+                accessibilityLabel={`Send to ${email}`}
               />
             </View>
           ))}
@@ -251,7 +259,7 @@ export default function InvoiceDetail() {
             <Text style={{ color: t.text, fontSize: 16 }}>Send me a copy</Text>
             {me?.email && <Text style={{ color: t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={1}>BCC to {me.email}</Text>}
           </View>
-          <Switch value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.primary }} />
+          <Switch value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.primary }} accessibilityLabel="Send me a copy" />
         </Card>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" disabled={busy} onPress={() => setSending(null)} /></View>
@@ -397,6 +405,7 @@ export default function InvoiceDetail() {
             value={inv.show_weekly_breakdown}
             disabled={busy}
             trackColor={{ true: t.primary }}
+            accessibilityLabel="Show daily hours grid"
             onValueChange={(v) => {
               act(base, "PATCH", { show_weekly_breakdown: v });
             }}

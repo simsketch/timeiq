@@ -8,6 +8,7 @@ import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
 import { dayKey, fmt, isoDate, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
+import { onForget } from "@/lib/use-me";
 
 /** One block on the calendar: a booking, or an event synced from a connected calendar. */
 export interface CalItem {
@@ -44,6 +45,11 @@ const MODES: { value: CalMode; label: string }[] = [
 // mode stays null until picked, so it follows the window: a week when wide, 3 days on a phone.
 const prefs: { mode: CalMode | null; fullDay: boolean; zone: string | null } = { mode: null, fullDay: false, zone: null };
 const hiddenCalendars = new Set<string>();
+// The next account to sign in starts in its own zone with every calendar shown.
+onForget(() => {
+  prefs.zone = null;
+  hiddenCalendars.clear();
+});
 
 const HOUR_PX = 48;
 /** Taps and drags on the grid pick half hours (slotPx); a dragged booking moves in quarter hours. */

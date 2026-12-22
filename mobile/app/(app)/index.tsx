@@ -13,7 +13,7 @@ import { type CalItem, WeekCalendar, bookingItems, confirmMove, syncedItems } fr
 import { type BillingStatus, type Booking, type CachedEvent, type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
-import { dayKey, fmt, isoDate, nextHalfHour, timeOf, zoneDayStart } from "@/lib/time";
+import { dayKey, fmt, isoDate, nextHalfHour, timeOf, zoneDayStart, zoneTime } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 type Item =
@@ -374,7 +374,7 @@ export default function Agenda() {
           accessibilityLabel="New booking"
           onPress={() => {
             // Default to 9 AM on a future selected day, or the next half hour today.
-            const start = selected >= zoneDayStart(new Date(), zone, 1) ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
+            const start = selected >= zoneDayStart(new Date(), zone, 1) ? zoneTime(selected, zone, 0, 9 * 60) : undefined; // wall-clock 9, also on a clock-change day
             router.push(start ? { pathname: "/new-booking", params: { start: start.toISOString() } } : "/new-booking");
           }}
           style={({ pressed }) => [styles.fab, { backgroundColor: t.brand, borderBottomColor: t.brandEdge }, pressed && { borderBottomWidth: 0, bottom: 20 }]}

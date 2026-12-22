@@ -5,7 +5,7 @@ import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleS
 import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
-import { type Client, errorText, fmtHours, fmtMoney, looksLikeEmail, splitEmails } from "@/lib/invoicing";
+import { type Client, dotDecimal, errorText, fmtHours, fmtMoney, looksLikeEmail, splitEmails } from "@/lib/invoicing";
 import { useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
 
@@ -67,7 +67,8 @@ export default function Clients() {
   async function save() {
     if (!draft) return;
     if (!draft.name.trim()) return Alert.alert("Add the company name", "It goes on every invoice.");
-    if (!draft.hourly_rate.trim() || !(parseFloat(draft.hourly_rate) >= 0)) return Alert.alert("Add an hourly rate", "For example: 150.");
+    const rate = dotDecimal(draft.hourly_rate);
+    if (!rate || !(Number(rate) >= 0)) return Alert.alert("Add an hourly rate", "For example: 150.");
     if (!/^[A-Za-z]{3}$/.test(draft.currency.trim())) return Alert.alert("Check the currency", "Use a three-letter code, like USD or EUR.");
     setSaving(true);
     const body = JSON.stringify({
@@ -75,7 +76,7 @@ export default function Clients() {
       contact_name: draft.contact_name.trim() || null,
       billing_email: splitEmails(draft.billing_email).join(", ") || null,
       address: draft.address.trim() || null,
-      hourly_rate: draft.hourly_rate.trim(),
+      hourly_rate: rate,
       currency: draft.currency.trim().toUpperCase(),
       payment_terms_days: Number(draft.payment_terms_days) || 0,
       match_keywords: draft.match_keywords.trim() || null,
@@ -213,7 +214,7 @@ export default function Clients() {
             <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }}>Auto-draft monthly invoice</Text>
             <Text style={[styles.hint, { color: t.muted, marginTop: 2 }]}>On the 1st, last month&apos;s unbilled hours become a draft invoice for you to review and send.</Text>
           </View>
-          <Switch value={draft.auto_invoice_monthly} onValueChange={(auto_invoice_monthly) => set({ auto_invoice_monthly })} trackColor={{ true: t.primary }} />
+          <Switch value={draft.auto_invoice_monthly} onValueChange={(auto_invoice_monthly) => set({ auto_invoice_monthly })} trackColor={{ true: t.primary }} accessibilityLabel="Auto-draft monthly invoice" />
         </Card>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" onPress={() => setDraft(null)} /></View>

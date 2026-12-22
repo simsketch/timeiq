@@ -10,6 +10,7 @@ import { LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
+import { forgetMe } from "@/lib/use-me";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();
@@ -25,6 +26,10 @@ function Routes() {
   useEffect(() => {
     if (isLoaded) SplashScreen.hideAsync().catch(() => undefined);
   }, [isLoaded]);
+  // A session can end without the Sign out button (expired, or ended from another device): the next account must not get this one's profile.
+  useEffect(() => {
+    if (!SCREENSHOT_MODE && auth.isLoaded && !auth.isSignedIn) forgetMe();
+  }, [auth.isLoaded, auth.isSignedIn]);
   if (!isLoaded) return null;
   return (
     <>

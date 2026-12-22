@@ -9,6 +9,9 @@ import { pushToken } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
 
+// The system keeps the last tapped notification for the whole run, so signing out and in again would open it a second time.
+let openedNotification: string | null = null;
+
 export default function AppLayout() {
   const t = useTheme();
   const api = useApi();
@@ -25,7 +28,9 @@ export default function AppLayout() {
   // Tapping a notification opens its booking, or the screen a tip is about.
   useEffect(() => {
     const open = (r: Notifications.NotificationResponse | null) => {
-      const data = r?.notification.request.content.data;
+      if (!r || r.notification.request.identifier === openedNotification) return;
+      openedNotification = r.notification.request.identifier;
+      const data = r.notification.request.content.data;
       const id = data?.booking_id;
       if (typeof id === "string") router.push({ pathname: "/booking/[id]", params: { id } });
       else if (typeof data?.path === "string" && data.path.startsWith("/")) router.navigate(data.path as Href);
@@ -38,7 +43,8 @@ export default function AppLayout() {
   // Text shared from another app ("Share → TimeIQ") goes to Import.
   useEffect(() => {
     if (!hasShareIntent) return;
-    const text = [shareIntent.text, shareIntent.webUrl].filter(Boolean).join("\n").trim();
+    // `text` already holds the link: the library only copies it out into webUrl.
+    const text = (shareIntent.text || shareIntent.webUrl || "").trim();
     if (text) {
       setSharedText(text);
       router.navigate("/import");

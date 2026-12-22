@@ -57,7 +57,7 @@ export default function Import() {
   const fold = useFold();
   const [text, setText] = useState("");
   const [address, setAddress] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"add" | "undo" | null>(null);
   const [result, setResult] = useState<ImportResult | null>(SCREENSHOT_MODE ? screenshotImport : null);
   const [error, setError] = useState<string | null>(null);
   const [undone, setUndone] = useState(false);
@@ -103,7 +103,7 @@ export default function Import() {
 
   async function run() {
     if (!(await confirmAiConsent())) return;
-    setBusy(true);
+    setBusy("add");
     setError(null);
     setUndone(false);
     try {
@@ -116,13 +116,13 @@ export default function Import() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "The import didn't work. Try again.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
   async function undo() {
     if (!result) return;
-    setBusy(true);
+    setBusy("undo");
     try {
       await api(`/api/email-imports/${result.id}/undo`, { method: "POST" });
       setUndone(true);
@@ -130,7 +130,7 @@ export default function Import() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Undo didn't work.");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -157,7 +157,7 @@ export default function Import() {
             <Button title="Paste" kind="secondary" onPress={async () => setText(await Clipboard.getStringAsync())} />
           </View>
           <View style={{ flex: 2 }}>
-            <Button title="Add to my calendar" onPress={run} busy={busy && !result} disabled={!text.trim()} />
+            <Button title="Add to my calendar" onPress={run} busy={busy === "add"} disabled={!text.trim() || !!busy} />
           </View>
         </View>
         {error && <Notice tone="error">{error}</Notice>}
@@ -177,7 +177,7 @@ export default function Import() {
               );
             })}
             {result.events.length > 12 && <Text style={{ color: t.muted }}>and {result.events.length - 12} more</Text>}
-            {!undone && result.events.length > 0 && <Button title="Undo" kind="secondary" onPress={undo} busy={busy} />}
+            {!undone && result.events.length > 0 && <Button title="Undo" kind="secondary" onPress={undo} busy={busy === "undo"} disabled={!!busy} />}
           </Card>
         )}
         </View>

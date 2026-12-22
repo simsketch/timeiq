@@ -136,17 +136,22 @@ export const fmtHours = (hours: string | number) => `${num(hours).toFixed(2)}h`;
 
 /** 4.5 -> "4h 30m", 2 -> "2h", 0 -> "" */
 export function fmtHm(hours: number): string {
-  if (!hours) return "";
-  const h = Math.floor(hours);
-  const m = Math.round((hours - h) * 60);
+  // Whole minutes first: a sum like 0.05 + 2.05 + 0.9 lands a hair under 3 and would read "2h 60m".
+  const minutes = Math.round(hours * 60);
+  if (!minutes) return "";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   if (m === 0) return `${h}h`;
   if (h === 0) return `${m}m`;
   return `${h}h ${m}m`;
 }
 
-/** Accepts "2", "2.5", "2h", "2h 30m", "30m", "1:30". Null when unreadable. */
+/** "12,50" -> "12.50". The decimal pad types "," in many regions; left alone, parseFloat cuts it to 12 and the server refuses it. */
+export const dotDecimal = (raw: string) => raw.trim().replace(/^(\d*),(\d{1,2})$/, "$1.$2");
+
+/** Accepts "2", "2.5", "2,5", "2h", "2h 30m", "30m", "1:30". Null when unreadable. */
 export function parseHours(raw: string): number | null {
-  const s = raw.trim().toLowerCase();
+  const s = dotDecimal(raw).toLowerCase();
   if (!s) return 0;
   if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
   const colon = s.match(/^(\d+):(\d{1,2})$/);

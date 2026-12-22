@@ -12,7 +12,7 @@ import { useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
 import { screenshotAssistant } from "@/lib/screenshot-fixtures";
 import { useTheme, type Theme } from "@/lib/theme";
-import { useMe } from "@/lib/use-me";
+import { onForget, useMe } from "@/lib/use-me";
 
 // Anthropic-format history, kept as the server returns it so tool results carry over between turns.
 type Block = { type: string; text?: string; [k: string]: unknown };
@@ -51,6 +51,8 @@ const STEP_LABEL: Record<string, string> = {
 // Kept for the app session, so leaving the screen doesn't lose the conversation (the web keeps it per tab).
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const kept: { id: string; history: Message[]; steps: Step[][] } = { id: newId(), ...(SCREENSHOT_MODE ? screenshotAssistant : { history: [], steps: [] }) };
+// Signing out ends it: the next account must not open, or save, this one's conversation.
+onForget(() => Object.assign(kept, { id: newId(), history: [], steps: [] }));
 
 // Past chats, kept on this device per account like the website keeps them per browser.
 const MAX_CHATS = 20;
@@ -217,7 +219,8 @@ export default function Assistant() {
     const message = text.trim();
     if (!message || busy) return;
     if (listening) ExpoSpeechRecognitionModule.stop();
-    if (!(await confirmAiConsent())) return;
+    // A question handed over from the home screen isn't in the box yet: leave it there rather than lose it.
+    if (!(await confirmAiConsent())) return setDraft((d) => d || message);
     const next: Message[] = [...retitled(history, titles), { role: "user", content: message }];
     setHistory(next);
     setDraft("");

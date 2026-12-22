@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable, useFold, useSplit } from "@/components/ui";
@@ -54,8 +54,11 @@ export default function Calendars() {
     (start: Date, end: Date) => setRange((cur) => (cur && cur.start === start.getTime() && cur.end === end.getTime() ? cur : { start: start.getTime(), end: end.getTime() })),
     []
   );
+  const eventsSeq = useRef(0);
   const loadEvents = useCallback(async () => {
     if (!range) return;
+    // Only the newest request counts: a slow answer for another week must not replace this one.
+    const mine = ++eventsSeq.current;
     const q = `start=${encodeURIComponent(new Date(range.start).toISOString())}&end=${encodeURIComponent(new Date(range.end).toISOString())}`;
     try {
       const [cached, confirmed, pending, eventTypes] = await Promise.all([
@@ -64,11 +67,12 @@ export default function Calendars() {
         api<Booking[]>("/api/bookings?status=pending_payment"),
         api<EventType[]>("/api/event-types"),
       ]);
+      if (mine !== eventsSeq.current) return;
       setEvents(cached);
       setBookings([...confirmed, ...pending]);
       setTypes(Object.fromEntries(eventTypes.map((e) => [String(e.id), e.name])));
     } catch {
-      setEvents([]);
+      if (mine === eventsSeq.current) setEvents([]);
     }
   }, [api, range]);
   useEffect(() => {
@@ -163,7 +167,7 @@ export default function Calendars() {
       setAdding(false);
       setName("");
       setUrl("");
-      await load();
+      await Promise.all([load(), loadEvents()]); // the new calendar synced as it was added
     } catch (e) {
       Alert.alert("Not added", e instanceof Error ? e.message : "Try again.");
     } finally {

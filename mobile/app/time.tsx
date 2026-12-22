@@ -16,6 +16,7 @@ import {
   addDays,
   dateToDay,
   dayToDate,
+  dotDecimal,
   errorText,
   fmtDay,
   fmtHm,
@@ -548,6 +549,12 @@ export default function Timesheet() {
 function HourCell({ value, saving, label, onCommit }: { value: number; saving: boolean; label: string; onCommit: (raw: string) => void }) {
   const t = useTheme();
   const [draft, setDraft] = useState<string | null>(null);
+  // Tapping another day (or a row, or back) removes the field while it still has focus, and no blur arrives: save what was typed.
+  const unsaved = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    unsaved.current = draft === null ? null : () => onCommit(draft);
+  });
+  useEffect(() => () => unsaved.current?.(), []);
   // Single-line inputs blur on submit, which commits through onBlur.
   return (
     <TextInput
@@ -561,6 +568,7 @@ function HourCell({ value, saving, label, onCommit }: { value: number; saving: b
       onFocus={() => setDraft(value ? String(Math.round(value * 100) / 100) : "")}
       onChangeText={setDraft}
       onBlur={() => {
+        unsaved.current = null;
         if (draft !== null) onCommit(draft);
         setDraft(null);
       }}
@@ -686,12 +694,12 @@ function ImportForm({ clients, start: start0, end: end0, onClose, onImported }: 
   async function importChecked() {
     const picked = (rows ?? []).filter((r) => r.checked);
     if (!picked.length) return;
-    if (picked.some((r) => !(parseFloat(r.hours) > 0) || !r.description.trim())) return Alert.alert("Check the rows", "Each row needs a description and hours above 0.");
+    if (picked.some((r) => !(Number(dotDecimal(r.hours)) > 0) || !r.description.trim())) return Alert.alert("Check the rows", "Each row needs a description and hours above 0.");
     setBusy(true);
     try {
       await api("/api/time-entries/bulk", {
         method: "POST",
-        body: JSON.stringify({ entries: picked.map((r) => ({ client_id: clientId, entry_date: r.entry_date, hours: r.hours, description: r.description.trim() })) }),
+        body: JSON.stringify({ entries: picked.map((r) => ({ client_id: clientId, entry_date: r.entry_date, hours: dotDecimal(r.hours), description: r.description.trim() })) }),
       });
       Alert.alert(`Imported ${plural(picked.length, "entry", "entries")}`);
       onImported();

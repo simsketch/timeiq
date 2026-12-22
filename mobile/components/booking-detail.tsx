@@ -132,7 +132,7 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
         {booking.visitor_phone && <Detail label="Phone" value={booking.visitor_phone} onPress={() => Linking.openURL(`tel:${booking.visitor_phone}`)} />}
         {booking.visitor_company && <Detail label="Company" value={booking.visitor_company} />}
         {booking.visitor_notes && <Detail label="Note" value={booking.visitor_notes} />}
-        {booking.price_cents != null && <Detail label="Paid" value={`${booking.currency.toUpperCase()} ${(booking.price_cents / 100).toFixed(2)}`} />}
+        {booking.price_cents != null && <Detail label={booking.status === "pending_payment" ? "Price" : "Paid"} value={`${booking.currency.toUpperCase()} ${(booking.price_cents / 100).toFixed(2)}`} />}
       </Card>
 
       {upcoming && booking.status === "confirmed" && (

@@ -56,9 +56,14 @@ export function rememberMe(me: Me) {
   emit();
 }
 
+// Other things kept in memory for the signed-in account (the open chat, calendar choices) are dropped with the profile.
+const forgetters = new Set<() => void>();
+export const onForget = (f: () => void) => void forgetters.add(f);
+
 export function forgetMe() {
   cached = null;
   failed = false;
   loading = false;
   session++;
+  forgetters.forEach((f) => f());
 }
