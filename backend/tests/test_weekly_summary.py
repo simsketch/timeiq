@@ -222,3 +222,15 @@ async def test_settings_can_disable_and_reenable_weekly_summary(user):
     assert not user.weekly_summary_enabled
     await update_me(UserUpdate(weekly_summary_enabled=True), user, db)
     assert user.weekly_summary_enabled
+
+
+async def test_summary_uses_the_meetings_own_title_and_trims_hours(user, monkeypatch):
+    start, _ = summary.week_bounds(user, NOW)
+    booking = NS(starts_at=start + timedelta(hours=14), visitor_name="Sam", title="Teamadoo")
+    db = NS(execute=AsyncMock(side_effect=[Result([(booking, "30 minutes")]), Result([]),
+         Result([(Decimal("8.00"), Decimal("100"), "USD")])]),
+         scalar=AsyncMock(side_effect=[uuid.uuid4(), 0]))
+    monkeypatch.setattr(summary, "free_windows", AsyncMock(return_value=[]))
+    html = summary.render_content(user, await summary.build_content(db, user, NOW), "https://api.test/u")
+    assert "Teamadoo with Sam" in html and "30 minutes with Sam" not in html
+    assert "8 hours" in html and "8.00 hours" not in html

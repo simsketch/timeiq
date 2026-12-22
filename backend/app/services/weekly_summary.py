@@ -119,7 +119,7 @@ async def build_content(db, user, now) -> dict:
     days = {}
     for booking, title in bookings:
         local = booking.starts_at.astimezone(tz)
-        days.setdefault(local.date(), []).append((booking.starts_at, f"{title} with {booking.visitor_name}"))
+        days.setdefault(local.date(), []).append((booking.starts_at, f"{getattr(booking, 'title', None) or title} with {booking.visitor_name}"))
     for meeting in meetings:
         local = meeting.starts_at.astimezone(tz)
         days.setdefault(local.date(), []).append((meeting.starts_at, meeting.title))
@@ -171,7 +171,7 @@ def render_content(user, content, unsubscribe_url) -> str:
     else:
         body += t.p("There are no open blocks of an hour or more in your saved availability this week.")
     if content["tracking"] and user.invoicing_enabled:
-        body += heading("Unbilled time") + t.p(f"{content['hours']:g} hours")
+        body += heading("Unbilled time") + t.p(f"{float(content['hours']):g} hours")  # :g leaves a Decimal's trailing zeros ("8.00")
         body += t.p(", ".join(f"{currency} {amount:,.2f}" for currency, amount in sorted(content["amounts"].items())) or "No unbilled amount")
     if user.invoicing_enabled:
         body += heading("Invoices") + t.p(f"Overdue invoices: {content['overdue']}")

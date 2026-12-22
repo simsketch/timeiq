@@ -17,7 +17,7 @@ from app.models.booking import Booking
 from app.models.cached_event import CachedEvent
 from app.models.event_type import EventType
 from app.models.user import User
-from app.services.availability import BOOKING_HORIZON_DAYS, host_zone
+from app.services.availability import BOOKING_HORIZON_DAYS, host_zone, not_own_invite
 
 # Windows are snapped inward to this grid so nobody is offered 10:07.
 SNAP_MINUTES = 15
@@ -80,7 +80,8 @@ async def free_windows(
     events = (
         await db.execute(
             select(CachedEvent.starts_at, CachedEvent.ends_at, CachedEvent.travel_minutes).where(
-                and_(CachedEvent.user_id == host.id, CachedEvent.starts_at < span_end, CachedEvent.ends_at > span_start)
+                and_(CachedEvent.user_id == host.id, CachedEvent.starts_at < span_end, CachedEvent.ends_at > span_start,
+                     not_own_invite(host.id))
             )
         )
     ).all()

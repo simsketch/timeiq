@@ -195,3 +195,45 @@ def test_thinning_spreads_and_stays_put():
     # Losing one open time doesn't reshuffle the others, so earlier answers still match.
     assert set(gm._thin([s for s in slots if s != kept[5]], tz)) == set(kept) - {kept[5]}
     assert gm._thin(slots[:10], tz) == slots[:10]
+
+
+async def set_zone(user, zone: str) -> None:
+    from app.models import User
+
+    async with async_session() as db:
+        (await db.get(User, user.id)).timezone = zone
+        await db.commit()
+
+
+async def share_calendar(env, m) -> dict:
+    """The friend shares their TimeIQ calendar; returns their participant row."""
+    fran = next(p for p in m["participants"] if p["email"] == env["friend"].email)
+    env["who"]["clerk"] = env["friend"].clerk_id
+    r = await env["client"].post(f"/api/meet/{token(fran['link'])}/use-calendar")
+    assert r.status_code == 200, r.text
+    env["who"]["clerk"] = env["org"].clerk_id
+    return fran
+
+
+async def test_participant_ahead_of_the_organizer_is_free_on_the_last_day(env, synced):
+    # Tue 4 PM in New York is Wed 10 AM in Auckland: past the window's last
+    # date on the participant's calendar, but inside the organizer's window.
+    await set_zone(env["friend"], "Pacific/Auckland")
+    m = await create(env, send_invites=False)
+    fran = await share_calendar(env, m)
+    tue_4pm = "2026-11-03T21:00:00Z"
+    d = (await env["client"].get(f"/api/group-meetings/{m['id']}")).json()
+    assert {s["start"]: s for s in d["slots"]}[tue_4pm]["answers"][fran["id"]] is True
+    r = await env["client"].post(f"/api/group-meetings/{m['id']}/book", json={"starts_at": tue_4pm})
+    assert r.status_code == 200, r.text
+
+
+async def test_participant_behind_the_organizer_is_free_on_the_first_day(env, synced):
+    # Tue 9 AM in Auckland is Mon noon in Los Angeles: before the window's
+    # first date on the participant's calendar.
+    await set_zone(env["org"], "Pacific/Auckland")
+    m = await create(env, send_invites=False, window_start="2026-11-03", window_end="2026-11-03")
+    fran = await share_calendar(env, m)
+    tue_9am = "2026-11-02T20:00:00Z"
+    d = (await env["client"].get(f"/api/group-meetings/{m['id']}")).json()
+    assert {s["start"]: s for s in d["slots"]}[tue_9am]["answers"][fran["id"]] is True

@@ -178,23 +178,27 @@ class CalendarAccessNotGranted(HTTPException):
 async def connect_google(db: AsyncSession, user: User, code: str) -> CalendarSource:
     """Exchange a sign-in code for tokens and add (or refresh) the user's Google calendar."""
     # Exchange authorization code for tokens
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.post(
-            GOOGLE_TOKEN_URL,
-            data={
-                "client_id": settings.GOOGLE_CLIENT_ID,
-                "client_secret": settings.GOOGLE_CLIENT_SECRET,
-                "code": code,
-                "grant_type": "authorization_code",
-                "redirect_uri": settings.GOOGLE_REDIRECT_URI,
-            },
-        )
-        if resp.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Failed to exchange authorization code for tokens",
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                GOOGLE_TOKEN_URL,
+                data={
+                    "client_id": settings.GOOGLE_CLIENT_ID,
+                    "client_secret": settings.GOOGLE_CLIENT_SECRET,
+                    "code": code,
+                    "grant_type": "authorization_code",
+                    "redirect_uri": settings.GOOGLE_REDIRECT_URI,
+                },
             )
-        token_data = resp.json()
+        token_data = resp.json() if resp.status_code == 200 else None
+    except (httpx.TransportError, ValueError):
+        # Google unreachable or an unreadable answer: a failed connect, like a refused code.
+        token_data = None
+    if not isinstance(token_data, dict):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Failed to exchange authorization code for tokens",
+        )
 
     if CALENDAR_SCOPE not in (token_data.get("scope") or "").split():
         raise CalendarAccessNotGranted()
@@ -204,15 +208,18 @@ async def connect_google(db: AsyncSession, user: User, code: str) -> CalendarSou
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=expires_in)
 
     # The primary calendar's id is the account's email address.
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        info_resp = await client.get(
-            "https://openidconnect.googleapis.com/v1/userinfo",
-            headers={"Authorization": f"Bearer {access_token}"},
-        )
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            info_resp = await client.get(
+                "https://openidconnect.googleapis.com/v1/userinfo",
+                headers={"Authorization": f"Bearer {access_token}"},
+            )
+        email = info_resp.json().get("email") if info_resp.status_code == 200 else None
+    except (httpx.TransportError, ValueError, AttributeError):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Google didn't answer; try connecting again") from None
 
     calendar_name = "Google Calendar"
     calendar_id = "primary"
-    email = info_resp.json().get("email") if info_resp.status_code == 200 else None
     if email:
         calendar_name = calendar_id = email
 

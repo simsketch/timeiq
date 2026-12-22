@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 
 CENTS = Decimal("0.01")
@@ -10,6 +10,15 @@ QUARTER = Decimal("0.25")
 def line_amount(hours: Decimal, rate: Decimal) -> Decimal:
     """Hours times rate, rounded half-up to cents."""
     return (Decimal(hours) * Decimal(rate)).quantize(CENTS, rounding=ROUND_HALF_UP)
+
+
+def local_today(user, now: datetime | None = None) -> date:
+    """Today's date where the user is. Issue dates, due dates and days past due are
+    the user's calendar days; in UTC they are a day off every evening west of it
+    (and every morning east of it)."""
+    from app.services.calendar_sync import host_zone
+
+    return (now or datetime.now(timezone.utc)).astimezone(host_zone(getattr(user, "timezone", None))).date()
 
 
 def format_invoice_number(n: int) -> str:

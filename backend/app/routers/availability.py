@@ -19,6 +19,7 @@ from app.schemas.availability import (
     AvailableSlot,
 )
 from app.services import billing
+from app.services.booking_lock import lock_host_bookings
 from app.services.availability import BOOKING_HORIZON_DAYS, get_available_slots, host_zone
 from app.services.free_time import free_windows
 from app.tasks import freshen_user_calendars
@@ -72,6 +73,10 @@ async def bulk_update_availability_rules(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"start_time must be before end_time for day {rule.day_of_week}",
             )
+
+    # One save at a time per user: two overlapping replaces would both insert
+    # the same days and one would fail on the unique constraint.
+    await lock_host_bookings(db, user.id)
 
     # Delete existing rules
     await db.execute(
@@ -151,7 +156,8 @@ async def get_reschedule_slots(
     target_date = _parse_date(date_str)
     await expire_holds(db, host.id)
     slots = await get_available_slots(
-        db, host, event_type, target_date, exclude_booking_id=booking.id
+        db, host, event_type, target_date, exclude_booking_id=booking.id,
+        length=booking.ends_at - booking.starts_at,
     )
     return [AvailableSlot(start=s) for s in slots]
 

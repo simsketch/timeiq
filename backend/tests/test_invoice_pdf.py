@@ -104,3 +104,12 @@ def test_weekly_summary_defaults_on_when_attribute_missing():
     if hasattr(inv, "show_weekly_breakdown"):
         del inv.show_weekly_breakdown
     assert build_invoice_pdf(inv, "Elon", "e@x.com")[:5] == b"%PDF-"
+
+
+def test_a_very_long_description_still_makes_a_pdf():
+    # Pasted meeting notes as a time entry's description: taller than a page.
+    inv = _invoice()
+    inv.lines = [_line(date(2026, 8, 3), "Reviewed the migration plan with the client. " * 120, "2", "300")]
+    assert build_invoice_pdf(inv, "Elon", "e@x.com")[:5] == b"%PDF-"
+    inv.lines = [_line(date(2026, 8, 3), "Printer paper and toner for the office. " * 150, "0", "80", kind="expense")]
+    assert build_invoice_pdf(inv, "Elon", "e@x.com")[:5] == b"%PDF-"

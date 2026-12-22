@@ -13,7 +13,7 @@ from sqlalchemy.orm import selectinload
 from app.auth import get_current_user
 from app.database import get_db
 from app.models.cached_event import CachedEvent
-from app.models.calendar_source import CalendarSource
+from app.models.calendar_source import LOCAL_SOURCE_TYPES, CalendarSource
 from app.models.user import User
 from app.schemas.calendar import (
     CachedEventResponse,
@@ -265,6 +265,8 @@ async def sync_all_calendars(
         select(CalendarSource.id).where(
             CalendarSource.user_id == user.id,
             CalendarSource.is_active.is_(True),
+            # "From email" and "Meetings" have no feed; counting them inflated "synced".
+            CalendarSource.type.notin_(LOCAL_SOURCE_TYPES),
         )
     )
     outcomes = [await sync_source(sid, force=True) for sid in result.scalars().all()]

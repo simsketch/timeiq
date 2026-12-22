@@ -13,6 +13,7 @@ from app.database import get_db
 from app.models.booking import Booking
 from app.models.event_type import EventType
 from app.models.user import User
+from app.services.booking_lock import lock_host_bookings
 from app.services.booking_payments import require_pricing_ready
 from app.schemas.event_type import (
     INTAKE_FIELDS,
@@ -57,6 +58,8 @@ async def create_event_type(
     """Create a new event type. Slug is auto-generated from the name."""
     if payload.price_cents is not None or payload.currency != "usd":
         await require_pricing_ready(user)
+    # One create at a time per user, so a double submit gets the next free slug instead of a 500.
+    await lock_host_bookings(db, user.id)
     base_slug = _slugify(payload.name)
     slug = base_slug
 
@@ -148,8 +151,9 @@ async def _do_update_event_type(
     if currency_changed or paid_price_changed:
         await require_pricing_ready(user)
 
-    # If name is being updated but slug is not, regenerate slug
-    if "name" in update_data and "slug" not in update_data:
+    # A rename without a slug regenerates the slug. The edit form sends the
+    # name on every save, so an unchanged name must leave the link alone.
+    if "name" in update_data and "slug" not in update_data and update_data["name"] != event_type.name:
         base_slug = _slugify(update_data["name"])
         slug = base_slug
         suffix = 0

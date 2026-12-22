@@ -300,6 +300,12 @@ def meeting_url(*texts: str | None, link: str | None = None) -> str | None:
 
 def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end: datetime) -> list[dict]:
     """Busy intervals in the window, with at most MAX_OCCURRENCES expanded."""
+    # An event with no readable start (a game "TBD") makes the expansion raise;
+    # drop it so the rest of the calendar still syncs.
+    cal.subcomponents = [
+        c for c in cal.subcomponents
+        if c.name != "VEVENT" or isinstance(getattr(c.get("dtstart"), "dt", None), date)
+    ]
     query = recurring_ical_events.of(cal)
     start, stop = query.to_datetime(window_start), query.to_datetime(window_end)
     rows: list[dict] = []
@@ -352,13 +358,19 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
                     ),
                 )
             )
-    return rows
+    return [_no_nul(r) for r in rows]
+
+
+def _no_nul(row: dict) -> dict:
+    """Postgres refuses text with a NUL character, and one such title would fail the whole sync."""
+    return {k: v.replace("\x00", "") if isinstance(v, str) else v for k, v in row.items()}
 
 
 async def _replace_cached_events(db: AsyncSession, source: CalendarSource, rows: list[dict]) -> int:
     """Swap the source's cache for rows. Callers build every row first, so a
     failed fetch or parse leaves the previous cache in place. Travel times carry over,
     and an unchanged event keeps its id so an open page can still refer to it."""
+    rows = [_no_nul(r) for r in rows]
     old = (await db.execute(
         select(CachedEvent.id, CachedEvent.external_id, CachedEvent.ical_uid, CachedEvent.starts_at, CachedEvent.travel_minutes)
         .where(CachedEvent.calendar_source_id == source.id)
@@ -437,6 +449,15 @@ def _google_rows(items: list[dict], tz: ZoneInfo) -> list[dict]:
     return rows
 
 
+def _google_rate_limited(resp: httpx.Response) -> bool:
+    """Google also answers 403 for usage limits (rateLimitExceeded, quotaExceeded), which pass on their own."""
+    try:
+        errors = resp.json()["error"]["errors"]
+        return any(e.get("domain") == "usageLimits" or "LimitExceeded" in (e.get("reason") or "") for e in errors)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 async def sync_google_source(db: AsyncSession, source: CalendarSource) -> int:
     """
     Fetch every page of events from the Google Calendar API, then replace the
@@ -477,6 +498,8 @@ async def sync_google_source(db: AsyncSession, source: CalendarSource) -> int:
                     refreshed = True
                     continue
                 break
+            if resp.status_code == 403 and _google_rate_limited(resp):
+                raise CalendarSyncError("Google is limiting requests right now. TimeIQ will retry.", permanent=False)
             if resp.status_code == 403:
                 # With OAuth, 403 means calendar access wasn't granted (an unticked consent box), not a private link.
                 raise CalendarSyncError(

@@ -18,6 +18,13 @@ def validate_iana_timezone(value: str) -> str:
     return value
 
 
+def validate_start(value: datetime) -> datetime:
+    """Reject years no meeting is in: near year 1 or 9999 the UTC conversion overflows (a 500)."""
+    if not 2000 <= value.year <= 2100:
+        raise ValueError("Choose a date between 2000 and 2100.")
+    return value
+
+
 class BookingCreate(BaseModel):
     visitor_name: str = Field(..., min_length=1, max_length=255)
     visitor_email: EmailStr
@@ -32,6 +39,11 @@ class BookingCreate(BaseModel):
     @classmethod
     def check_timezone(cls, value: str) -> str:
         return validate_iana_timezone(value)
+
+    @field_validator("starts_at")
+    @classmethod
+    def check_start(cls, value: datetime) -> datetime:
+        return validate_start(value)
 
 
 class HostBookingCreate(BaseModel):
@@ -56,6 +68,11 @@ class HostBookingCreate(BaseModel):
     def check_timezone(cls, value: str) -> str:
         return validate_iana_timezone(value)
 
+    @field_validator("starts_at")
+    @classmethod
+    def check_start(cls, value: datetime) -> datetime:
+        return validate_start(value)
+
 
 class HostSeriesCreate(HostBookingCreate):
     """A weekly meeting booked by the host: `weeks` is the number of meetings, one every `interval_weeks`."""
@@ -67,6 +84,11 @@ class HostReschedule(BaseModel):
     """The host moving a booking, e.g. by dragging it on the calendar."""
     starts_at: datetime
     allow_conflict: bool = False
+
+    @field_validator("starts_at")
+    @classmethod
+    def check_start(cls, value: datetime) -> datetime:
+        return validate_start(value)
 
 
 class BookingResponse(BaseModel):

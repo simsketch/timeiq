@@ -67,6 +67,7 @@ async def get_available_slots(
     *,
     debug: bool = False,
     exclude_booking_id: uuid.UUID | None = None,
+    length: timedelta | None = None,
 ) -> list[str] | dict:
     """
     Compute available time slots for a given host, event type, and date.
@@ -75,8 +76,15 @@ async def get_available_slots(
     available slot start times.
     If debug=True, returns a dict with full diagnostic information.
     exclude_booking_id ignores one booking, so a reschedule can reuse its own time.
+    length is how long the meeting runs when it differs from the event type's
+    duration (moving a booking of another length); start times keep the usual grid.
     """
     debug_info: dict = {}
+
+    # Nothing is bookable outside the horizon, and a date near year 1 or 9999
+    # would overflow the UTC conversions below.
+    if not -2 <= (target_date - datetime.now(timezone.utc).date()).days <= BOOKING_HORIZON_DAYS + 2:
+        return {"error": "Date is outside the booking window"} if debug else []
 
     # Determine the day of week for the target date (Monday=0, Sunday=6)
     day_of_week = target_date.weekday()
@@ -106,13 +114,14 @@ async def get_available_slots(
     rule_end = datetime.combine(target_date, rule.end_time, tzinfo=host_tz)
     rule_start_utc = rule_start.astimezone(timezone.utc)
     rule_end_utc = rule_end.astimezone(timezone.utc)
-    duration = timedelta(minutes=event_type.duration_minutes)
+    step = timedelta(minutes=event_type.duration_minutes)
+    duration = length or step
     buffer = timedelta(minutes=event_type.buffer_minutes)
 
     if debug:
         debug_info["rule_start"] = rule_start.isoformat()
         debug_info["rule_end"] = rule_end.isoformat()
-        debug_info["duration_minutes"] = event_type.duration_minutes
+        debug_info["duration_minutes"] = int(duration.total_seconds() // 60)
         debug_info["buffer_minutes"] = event_type.buffer_minutes
         debug_info["host_timezone"] = str(host_tz)
 
@@ -120,7 +129,7 @@ async def get_available_slots(
     current = rule_start_utc
     while current + duration <= rule_end_utc:
         candidates.append(current)
-        current += duration
+        current += step
 
     if debug:
         debug_info["total_candidates"] = len(candidates)
@@ -299,6 +308,7 @@ async def is_bookable(
     *,
     exclude_booking_id: uuid.UUID | None = None,
     freshen: bool = True,
+    length: timedelta | None = None,
 ) -> bool:
     """Whether starts_at is one of the slots the booking page would offer.
 
@@ -317,6 +327,7 @@ async def is_bookable(
         event_type,
         starts_at.astimezone(host_tz).date(),
         exclude_booking_id=exclude_booking_id,
+        length=length,
     )
     return any(datetime.fromisoformat(slot) == starts_at for slot in slots)
 

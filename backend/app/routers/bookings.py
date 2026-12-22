@@ -28,7 +28,7 @@ from app.services.availability import (
 )
 from app.services.email import send_booking_confirmation, send_cancellation_notice
 from app.services.ics_generator import ical_uid_for
-from app.services.booking_series import drop_week, live_starts, week_starts
+from app.services.booking_series import drop_week, live_starts, lock_series, week_starts
 from app.services import billing
 from app.services import booking_payments as payments
 from app.services import push
@@ -386,6 +386,7 @@ async def reschedule_booking_as_host(
 
     old.status = "rescheduled" if old.price_cents is not None else "cancelled"
     old.cancelled_at = datetime.now(timezone.utc)
+    await lock_series(db, old)
     drop_week(old)
 
     from app.services.booking_agent import confirmation_id
@@ -458,6 +459,7 @@ async def cancel_booking_as_host(
 
     was_confirmed = booking.status == "confirmed"
     await payments.cancel_payment(booking, as_host=True)
+    await lock_series(db, booking)
     _cancel(booking)
     await db.flush()
     await db.refresh(booking)
@@ -620,7 +622,7 @@ async def get_booking_for_reschedule(
         "event_slug": event_type.slug if event_type else None,
         "username": host.username if host else None,
         "event_type_name": event_type.name if event_type else None,
-        "duration_minutes": event_type.duration_minutes if event_type else None,
+        "duration_minutes": int((booking.ends_at - booking.starts_at).total_seconds() // 60),
         "price_cents": booking.price_cents,
         "currency": booking.currency,
         "refund_status": booking.refund_status,
@@ -720,8 +722,12 @@ async def reschedule_booking(
             detail="This booking has already started and can't be rescheduled",
         )
 
+    # The meeting keeps its length, which a host booking or a series may have
+    # set apart from the event type's, and all of it has to be free.
+    length = old_booking.ends_at - old_booking.starts_at
+    ends_at = starts_at + length
     if not await is_bookable(
-        db, host, event_type, starts_at, exclude_booking_id=old_booking.id, freshen=False
+        db, host, event_type, starts_at, exclude_booking_id=old_booking.id, freshen=False, length=length
     ):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -732,6 +738,7 @@ async def reschedule_booking(
     # REQUEST carries the same UID and replaces the event.
     old_booking.status = "rescheduled" if old_booking.price_cents is not None else "cancelled"
     old_booking.cancelled_at = datetime.now(timezone.utc)
+    await lock_series(db, old_booking)
     drop_week(old_booking)
 
     from app.services.booking_agent import confirmation_id
@@ -810,6 +817,7 @@ async def cancel_booking_by_visitor(
 
     was_confirmed = booking.status == "confirmed"
     await payments.cancel_payment(booking, as_host=False)
+    await lock_series(db, booking)
     _cancel(booking)
     await db.flush()
     await db.refresh(booking)

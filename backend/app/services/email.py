@@ -745,6 +745,16 @@ def send_invoice_copy(invoice, pdf_bytes: bytes, sender: User, hosted_url: str) 
         raise RuntimeError("Failed to send your copy") from exc
 
 
+def _totals(invoices: list) -> str:
+    """Currencies can't be added together: one total per currency."""
+    from app.services.invoice_pdf import fmt_money
+
+    totals: dict[str, Decimal] = {}
+    for inv in invoices:
+        totals[inv.currency] = totals.get(inv.currency, Decimal("0")) + Decimal(inv.subtotal or 0)
+    return " + ".join(fmt_money(amount, currency) for currency, amount in totals.items()) or fmt_money(Decimal("0"), "USD")
+
+
 def render_overdue_digest(user: User, invoices: list, today: date) -> str:
     from app.services.invoice_pdf import fmt_money
 
@@ -759,16 +769,15 @@ def render_overdue_digest(user: User, invoices: list, today: date) -> str:
                 f'<a href="{_site()}/invoices/{inv.id}" style="color:{t.ACCENT};">Open</a>',
             )
         )
-    total = sum((inv.subtotal for inv in invoices), 0)
-    currency = invoices[0].currency if invoices else "USD"
+    total = _totals(invoices)
     body = (
         t.h1(f"{len(invoices)} invoice{'s' if len(invoices) != 1 else ''} past due")
         + t.p("These were sent but haven't been marked paid. Open one to send a reminder or mark it paid.", muted=True)
-        + t.big_number(fmt_money(total, currency), "outstanding")
+        + t.big_number(total, "outstanding")
         + t.details(rows, rows_html=True)
         + t.buttons(t.button("View invoices", f"{_site()}/invoices"))
     )
-    return t.layout("overdue", f"{len(invoices)} overdue invoice(s), {fmt_money(total, currency)} outstanding", body)
+    return t.layout("overdue", f"{len(invoices)} overdue invoice(s), {total} outstanding", body)
 
 
 def send_overdue_digest(user: User, invoices: list, today: date) -> None:
@@ -792,6 +801,10 @@ FIX_STEPS = {
     "google": (
         "Google access to this calendar expired. In Google Calendar open Settings, your calendar, Integrate calendar, "
         "copy the secret address in iCal format, and add it in TimeIQ as a new calendar."
+    ),
+    "microsoft": (
+        "Outlook access to this calendar expired or was withdrawn. Open Calendars in TimeIQ and connect Outlook again "
+        "with the same account; that repairs this calendar."
     ),
     "ics_url": (
         "Get a fresh link and paste it into TimeIQ with Replace link. "
@@ -848,11 +861,12 @@ def _event_line(row: dict, tz_name: str) -> tuple[str, str]:
     tz = _zone(tz_name)
     start = row["starts_at"].astimezone(tz)
     day = start.strftime("%a %b %-d")
+    title = row["title"] or "Busy"  # an .ics event without a SUMMARY; calendars show it as Busy too
     if row.get("is_all_day"):
-        return day, f"{row['title']} (all day)"
+        return day, f"{title} (all day)"
     end = row["ends_at"].astimezone(tz)
     span = f"{start.strftime('%-I:%M %p')}–{end.strftime('%-I:%M %p')}".replace(":00 ", " ")
-    return day, f"{row['title']}, {span}"
+    return day, f"{title}, {span}"
 
 
 def render_schedule_import(user: User, record, rows: list[dict], schedule_name: str | None) -> tuple[str, str]:
@@ -1100,13 +1114,7 @@ def render_monthly_drafts_digest(user: User, invoices: list, start: date, end: d
         (inv.number, f'{html_escape(inv.client_name)} · {html_escape(fmt_money(inv.subtotal, inv.currency))} · <a href="{_site()}/invoices/{inv.id}" style="color:{t.ACCENT};">Review and send</a>')
         for inv in invoices
     ]
-    # Currencies can't be added together: one total per currency.
-    totals: dict[str, Decimal] = {}
-    for inv in invoices:
-        totals[inv.currency] = totals.get(inv.currency, Decimal("0")) + Decimal(inv.subtotal or 0)
-    total = " + ".join(
-        fmt_money(amount, currency) for currency, amount in totals.items()
-    ) or fmt_money(Decimal("0"), "USD")
+    total = _totals(invoices)
     n = len(invoices)
     body = (
         t.h1(f"{n} draft invoice{'s' if n != 1 else ''} ready for {start.strftime('%B')}")
@@ -1364,7 +1372,12 @@ def _agent_from(meeting) -> str:
     from app.services.email_import import address_for
 
     address = getattr(meeting, "inbound_address", None) or address_for(meeting.organizer)
-    return f"{_first_name(meeting.organizer)} via TimeIQ <{address}>"
+    # Same display-name rules as guest_from: a comma or quote in the name must not split the header.
+    name = " ".join(re.sub(r'[\r\n<>"\\]', " ", _first_name(meeting.organizer)).split()) or "TimeIQ"
+    name = f"{name} via TimeIQ"
+    if re.search(r'[()<>\[\]:;@,.]', name):
+        name = f'"{name}"'
+    return f"{name} <{address}>"
 
 
 def _re(subject: str | None) -> str:

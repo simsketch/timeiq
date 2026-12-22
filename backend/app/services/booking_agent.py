@@ -179,7 +179,7 @@ async def open_times(db, owner, booking, event_type, action, now):
     slots = []
     for offset in range((last_host_day - first_host_day).days + 1):
         day = first_host_day + timedelta(days=offset)
-        for value in await get_available_slots(db, owner, event_type, day, exclude_booking_id=booking.id):
+        for value in await get_available_slots(db, owner, event_type, day, exclude_booking_id=booking.id, length=booking.ends_at - booking.starts_at):
             slot = datetime.fromisoformat(value)
             local = slot.astimezone(constraint_zone)
             at = local.hour * 60 + local.minute

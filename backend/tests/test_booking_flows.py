@@ -650,3 +650,112 @@ async def test_travel_time_blocks_around_an_event_and_survives_sync(env):
         assert await find_conflicts(db, host, tuesday - half, tuesday) == ["Travel time for Game"]
         assert await find_conflicts(db, host, tuesday, tuesday + half) == ["Game"]
         assert await find_conflicts(db, host, tuesday - 3 * half, tuesday - 2 * half) == []
+
+
+async def test_guest_reschedule_keeps_a_custom_length_and_checks_all_of_it(env):
+    event = await make_event(env)  # 30 minutes
+    await set_hours(env)
+    made = (await env["client"].post("/api/bookings", json=host_payload(event, duration_minutes=90))).json()
+    async with async_session() as db:
+        b = await db.get(Booking, uuid.UUID(made["id"]))
+    await add_busy(env, datetime(2026, 11, 3, 16, tzinfo=timezone.utc), datetime(2026, 11, 3, 17, tzinfo=timezone.utc))  # Tue 11-12
+    info = (await env["client"].get(f"/api/public/bookings/{b.id}?token={b.cancel_token}")).json()
+    assert info["duration_minutes"] == 90
+    # Times are offered for the meeting's own 90 minutes: from 10:00 it would run
+    # into the 11:00 event, and from 16:00 past the end of the day.
+    offered = await env["client"].get(f"/api/public/bookings/{b.id}/slots?date=2026-11-03&token={b.cancel_token}")
+    assert [s["start"][11:16] for s in offered.json()] == [
+        "09:00", "09:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30", "15:00", "15:30"]
+    url = f"/api/public/bookings/{b.id}/reschedule?token={b.cancel_token}"
+    r = await env["client"].post(url, json=payload("2026-11-03T10:00:00-05:00"))
+    assert r.status_code == 409, r.text
+    r = await env["client"].post(url, json=payload("2026-11-03T09:00:00-05:00"))
+    assert r.status_code == 201, r.text
+    moved = r.json()
+    assert datetime.fromisoformat(moved["ends_at"]) - datetime.fromisoformat(moved["starts_at"]) == timedelta(minutes=90)
+
+
+async def test_editing_an_event_type_without_renaming_keeps_its_link(env):
+    first, second = await make_event(env), await make_event(env)
+    assert (first["slug"], second["slug"]) == ("call", "call-1")
+    assert (await env["client"].delete(f"/api/event-types/{first['id']}")).status_code == 204
+    # The edit form always sends the name, changed or not.
+    r = await env["client"].patch(f"/api/event-types/{second['id']}", json={"name": "Call", "duration": 45})
+    assert r.status_code == 200, r.text
+    assert r.json()["slug"] == "call-1"
+    assert (await env["client"].get(book_url(env, second, "slots?date=2026-11-02"))).status_code == 200
+    renamed = await env["client"].patch(f"/api/event-types/{second['id']}", json={"name": "Intro"})
+    assert renamed.json()["slug"] == "intro"
+
+
+async def test_share_availability_ignores_the_synced_copy_of_a_cancelled_invite(env):
+    from app.services.free_time import free_windows
+
+    event = await make_event(env)
+    await set_hours(env)
+    booked = (await env["client"].post("/api/bookings", json=host_payload(event))).json()
+    start = datetime.fromisoformat(booked["starts_at"])
+    async with async_session() as db:
+        own = (await db.get(Booking, uuid.UUID(booked["id"]))).ical_uid
+        source = CalendarSource(user_id=env["host"].id, type="ics_url", name="google", ics_url="https://example.test/g.ics", last_synced_at=NOW)
+        db.add(source)
+        await db.flush()
+        db.add(CachedEvent(user_id=env["host"].id, calendar_source_id=source.id, title="Aghil 1:1", ical_uid=own,
+                           starts_at=start, ends_at=start + timedelta(minutes=30), is_all_day=False))
+        await db.commit()
+    assert (await env["client"].patch(f"/api/bookings/{booked['id']}")).status_code == 200
+    # The booking page offers the freed time again; shared availability must agree.
+    assert MONDAY_9AM in await slots(env, event, "2026-11-02")
+    async with async_session() as db:
+        days = await free_windows(db, await db.get(User, env["host"].id), days=1, now=NOW, start_date=start.date())
+    assert days[0]["windows"][0]["start"] == start.isoformat()
+
+
+@pytest.mark.parametrize("day", ["9999-12-31", "0001-01-01"])
+async def test_slots_for_an_absurd_date_are_empty_not_a_crash(env, day):
+    event = await make_event(env)
+    await set_hours(env, "00:00", "23:59")
+    assert await slots(env, event, day) == []
+    b = await book(env, event)
+    r = await env["client"].get(f"/api/public/bookings/{b.id}/slots?date={day}&token={b.cancel_token}")
+    assert r.status_code == 200 and r.json() == []
+
+
+@pytest.mark.parametrize("start", ["0001-01-01T00:00:00+14:00", "9999-12-31T23:59:00-12:00"])
+async def test_booking_an_absurd_start_is_refused_not_a_crash(env, start):
+    event = await make_event(env)
+    await set_hours(env)
+    r = await env["client"].post(book_url(env, event), json=payload(start))
+    assert r.status_code in (400, 422), r.text
+    r = await env["client"].post("/api/bookings", json=host_payload(event, start))
+    assert r.status_code in (400, 422), r.text
+
+
+async def test_cancelling_two_weeks_at_once_takes_both_off_the_series(env):
+    from app.models.booking import BookingSeries
+
+    body = await _series(env)
+    one, two = body["bookings"][1], body["bookings"][2]
+    rs = await asyncio.gather(
+        env["client"].patch(f"/api/bookings/{one['id']}"),
+        env["client"].post(f"/api/public/bookings/{two['id']}/cancel?token={two['cancel_token']}"),
+    )
+    assert [r.status_code for r in rs] == [200, 200], [r.text for r in rs]
+    async with async_session() as db:
+        series = await db.get(BookingSeries, uuid.UUID(body["series_id"]))
+    gone = {datetime.fromisoformat(d) for d in series.exdates}
+    assert gone == {datetime.fromisoformat(b["starts_at"]) for b in (one, two)}
+
+
+async def test_saving_hours_twice_at_once_never_errors(env):
+    rules = {"rules": [{"day_of_week": d, "start_time": "09:00", "end_time": "17:00"} for d in range(5)]}
+    for _ in range(2):  # the first save, then a save over existing hours
+        rs = await asyncio.gather(*[env["client"].put("/api/availability-rules", json=rules) for _ in range(3)])
+        assert [r.status_code for r in rs] == [200] * 3, [r.text for r in rs]
+    assert len((await env["client"].get("/api/availability-rules")).json()) == 5
+
+
+async def test_creating_an_event_type_twice_at_once_never_errors(env):
+    rs = await asyncio.gather(*[env["client"].post("/api/event-types", json={"name": "Call", "duration": 30}) for _ in range(3)])
+    assert [r.status_code for r in rs] == [201] * 3, [r.text for r in rs]
+    assert sorted(r.json()["slug"] for r in rs) == ["call", "call-1", "call-2"]

@@ -32,7 +32,7 @@ from app.schemas.invoice import (
 )
 from app.services.email import send_invoice, send_invoice_copy
 from app.services.invoice_pdf import build_invoice_pdf
-from app.services.invoicing import line_amount, sender_of, split_emails
+from app.services.invoicing import line_amount, local_today, sender_of, split_emails
 from app.services.invoicing_ops import (
     attach_entries,
     create_invoice_from_entries,
@@ -306,7 +306,7 @@ async def remind_invoice(
     require_status(invoice, "sent")
     recipients = pick_recipients(invoice, data)
     await apply_sender(db, user, invoice, data)
-    days = max((datetime.now(timezone.utc).date() - invoice.due_date).days, 0)
+    days = max((local_today(user) - invoice.due_date).days, 0)
     pdf = build_invoice_pdf(invoice, sender_of(invoice, user), user.email)
     hosted_url = f"{settings.FRONTEND_URL}/invoice/{invoice.public_token}"
     try:

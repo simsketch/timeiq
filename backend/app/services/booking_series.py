@@ -4,6 +4,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.models.booking import Booking, BookingSeries
 
 MAX_WEEKS = 52
@@ -28,6 +31,16 @@ def live_starts(series: BookingSeries) -> list[datetime]:
     """Weeks still on the invite."""
     gone = set(series.exdates or [])
     return [s for s in all_starts(series) if key(s) not in gone]
+
+
+async def lock_series(db: AsyncSession, booking: Booking) -> None:
+    """Reload the booking's series under a row lock. Call before drop_week, so
+    two weeks changed at the same moment each keep their EXDATE."""
+    if booking.series_id:
+        await db.execute(
+            select(BookingSeries).where(BookingSeries.id == booking.series_id)
+            .with_for_update().execution_options(populate_existing=True)
+        )
 
 
 def drop_week(booking: Booking) -> None:

@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import contextvars
 import json
-from datetime import date
+from datetime import date, datetime, time, timedelta, timezone
 from typing import Any, Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
 from mcp.server.mcpserver import MCPServer
@@ -136,7 +137,7 @@ async def book_meeting(
         raise ToolError("Create an event type first (Event types in the app).")
     chosen = (
         next((t for t in types if str(t["id"]) == event_type_id), None)
-        or next((t for t in types if t.get("duration_minutes") == duration_minutes), None)
+        or next((t for t in types if t.get("duration") == duration_minutes), None)  # the API's name for the length
         or types[0]
     )
     me = await _api("GET", "/api/me")
@@ -265,10 +266,22 @@ async def sync_calendars() -> str:
 
 @mcp.tool(annotations=READ)
 async def list_calendar_events(start: Optional[date] = None, end: Optional[date] = None) -> str:
-    """Events from the user's connected calendars between `start` and `end` (default: the next 7 days)."""
-    params = {"start": start.isoformat() if start else None, "end": end.isoformat() if end else None}
+    """Events from the user's connected calendars from `start` through `end`, both whole days in the
+    user's time zone (default: the next 7 days; only `start`: the week from then)."""
     if not start and not end:
-        params["days"] = 7
+        return _out(await _api("GET", "/api/calendars/cached-events", params={"days": 7}))
+    try:
+        zone = ZoneInfo((await _api("GET", "/api/me")).get("timezone") or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    first = start or datetime.now(zone).date()
+    last = end or first + timedelta(days=6)
+
+    def edge(day: date) -> str:
+        # The API reads a bare date as midnight UTC; send the user's own midnight.
+        return datetime.combine(day, time.min, tzinfo=zone).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    params = {"start": edge(first), "end": edge(last + timedelta(days=1))}
     return _out(await _api("GET", "/api/calendars/cached-events", params=params))
 
 

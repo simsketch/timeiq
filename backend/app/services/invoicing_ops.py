@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import secrets
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select, text, update
@@ -13,7 +13,7 @@ from app.models.client import Client
 from app.models.invoice import Invoice, InvoiceLine
 from app.models.time_entry import TimeEntry
 from app.models.user import User
-from app.services.invoicing import format_invoice_number, line_amount
+from app.services.invoicing import format_invoice_number, line_amount, local_today
 
 
 async def lock_billing(db: AsyncSession, user_id) -> None:
@@ -60,7 +60,7 @@ async def create_invoice_from_entries(
 ) -> Invoice:
     """Snapshot the client, number the invoice, copy entries into lines, and mark them billed.
     Caller must ensure `entries` is non-empty and flush/commit afterwards."""
-    today = datetime.now(timezone.utc).date()
+    today = local_today(user)
     invoice = Invoice(
         user_id=user.id,
         client_id=client.id,

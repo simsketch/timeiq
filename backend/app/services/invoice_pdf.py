@@ -185,7 +185,8 @@ def build_invoice_pdf(invoice, sender_name: str, sender_email: str) -> bytes:
     def styled(
         rows: list[list], widths: list[float], total_row: bool = True, numeric_from: int = 2
     ) -> Table:
-        t = Table(rows, colWidths=widths, repeatRows=1)
+        # splitInRow: a description taller than a page continues on the next one (it used to raise LayoutError).
+        t = Table(rows, colWidths=widths, repeatRows=1, splitInRow=1)
         st = [
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("BACKGROUND", (0, 0), (-1, 0), INK),

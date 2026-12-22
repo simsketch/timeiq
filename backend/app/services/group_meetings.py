@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import secrets
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -42,24 +42,29 @@ def new_token() -> str:
     return secrets.token_urlsafe(24)
 
 
-def _days_until(meeting: GroupMeeting, today: date) -> int:
-    return (meeting.window_end - today).days + 1
-
-
 async def _windows(db: AsyncSession, user: User, meeting: GroupMeeting, now: datetime, *, default_hours: bool) -> list[Window]:
-    """The user's open stretches inside the meeting's window, in UTC."""
-    today = now.astimezone(host_zone(user)).date()
-    days = min(_days_until(meeting, today), BOOKING_HORIZON_DAYS)
+    """The user's open stretches inside the meeting's window, in UTC.
+
+    The window's dates are the organizer's. They are cut as instants, so
+    someone in another zone keeps the hours that fall on a different date of
+    their own calendar."""
+    org_tz = host_zone(meeting.organizer)
+    first = datetime.combine(meeting.window_start, time.min, tzinfo=org_tz)
+    last = datetime.combine(meeting.window_end + timedelta(days=1), time.min, tzinfo=org_tz)
+    tz = host_zone(user)
+    last_day = (last - timedelta(microseconds=1)).astimezone(tz).date()
+    days = min((last_day - now.astimezone(tz).date()).days + 1, BOOKING_HORIZON_DAYS)
     if days <= 0:
         return []
+    length = timedelta(minutes=meeting.duration_minutes)
     out: list[Window] = []
     for day in await free_windows(
         db, user, days=days, min_minutes=meeting.duration_minutes, now=now, default_hours=default_hours
     ):
-        if day["date"] < meeting.window_start.isoformat():
-            continue
         for w in day["windows"]:
-            out.append((datetime.fromisoformat(w["start"]), datetime.fromisoformat(w["end"])))
+            start, end = max(datetime.fromisoformat(w["start"]), first), min(datetime.fromisoformat(w["end"]), last)
+            if end - start >= length:
+                out.append((start, end))
     return out
 
 
