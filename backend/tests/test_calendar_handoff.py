@@ -213,3 +213,15 @@ async def test_web_flow_is_unchanged(env):
     assert r.status_code == 307 and r.headers["location"].endswith("/calendars?google=connected")
     assert len(await sources(env["owner"].id)) == 1
     assert google_auth.STATE_COOKIE  # the web cookie name is unchanged
+
+
+async def test_web_cancel_or_bad_state_returns_to_the_calendars_page(env):
+    async with client(env) as browser:
+        auth = (await browser.get("/api/google/auth-url")).json()
+        state = parse_qs(urlsplit(auth["url"]).query)["state"][0]
+        cancelled = await browser.get("/api/google/callback", params={"state": state, "error": "access_denied"})
+    async with client(env) as other_browser:
+        no_cookie = await other_browser.get("/api/google/callback", params={"state": state, "code": "x"})
+    for r in (cancelled, no_cookie):
+        assert r.status_code == 307 and r.headers["location"].endswith("/calendars?google=failed")
+    assert await sources(env["owner"].id) == []

@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google이 캘린더를 공유하지 않았어요",
       "googleNoCalendarBody": "Google 화면에서 TimeIQ가 캘린더 일정을 볼 수 있도록 체크한 뒤 다시 연결하세요.",
+      "googleFailed": "Google 연결이 완료되지 않았어요",
+      "googleFailedBody": "'Google Calendar 연결'을 다시 눌러 캘린더 접근을 허용하세요.",
       "googleConnected": "Google Calendar를 연결했어요",
       "googleConnectedBody": "이제 이 캘린더의 일정이 예약 페이지에서 시간을 막아요.",
       "outlookConnected": "Outlook을 연결했어요",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "이메일로 가입한 뒤 Outlook 연결",
       "thenIcloud": "이메일로 가입한 뒤 iCloud 링크 추가",
       "failed": "Google 가입을 시작하지 못했어요. 다시 시도해 주세요.",
+      "inApp": "Facebook과 Instagram 앱 안에서는 Google 로그인이 차단되는 경우가 많아요. 실패하면 •••를 눌러 '브라우저에서 열기'를 선택하거나 아래에서 이메일로 가입하세요.",
       "quickCheck": "잠깐 확인한 뒤 캘린더를 연결할게요."
     }
   },

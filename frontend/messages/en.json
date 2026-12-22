@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google didn’t share your calendar",
       "googleNoCalendarBody": "On Google’s screen, tick the box that lets TimeIQ see your calendar events, then connect again.",
+      "googleFailed": "Google connection did not finish",
+      "googleFailedBody": "Choose Connect Google Calendar to try again and allow calendar access.",
       "googleConnected": "Google Calendar connected",
       "googleConnectedBody": "Its events now block times on your booking page.",
       "outlookConnected": "Outlook connected",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "Sign up with email, then connect Outlook",
       "thenIcloud": "Sign up with email, then add your iCloud link",
       "failed": "Google sign-up didn’t start. Try again.",
+      "inApp": "Google sign-in is often blocked inside the Facebook and Instagram apps. If it fails, tap ••• and choose Open in browser, or sign up with email below.",
       "quickCheck": "Quick check, then we connect your calendar."
     }
   },

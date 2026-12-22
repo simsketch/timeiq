@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google カレンダーへのアクセスが許可されませんでした",
       "googleNoCalendarBody": "Google の画面で TimeIQ にカレンダーの予定の閲覧を許可するチェックを入れて、もう一度接続してください。",
+      "googleFailed": "Google の接続が完了しませんでした",
+      "googleFailedBody": "「Google Calendar を接続」からもう一度試し、カレンダーへのアクセスを許可してください。",
       "googleConnected": "Google Calendar を接続しました",
       "googleConnectedBody": "このカレンダーの予定は、予約ページでブロックされるようになりました。",
       "outlookConnected": "Outlook を接続しました",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "メールで登録してから Outlook をつなぐ",
       "thenIcloud": "メールで登録してから iCloud のリンクを追加",
       "failed": "Google での登録を開始できませんでした。もう一度お試しください。",
+      "inApp": "Facebook や Instagram のアプリ内では、Google ログインがブロックされることがあります。うまくいかない場合は ••• をタップして「ブラウザで開く」を選ぶか、下のメールアドレスで登録してください。",
       "quickCheck": "簡単な確認のあと、カレンダーをつなぎます。"
     }
   },

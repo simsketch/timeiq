@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import logging
+
 import hashlib
 import hmac
 import secrets
@@ -21,6 +23,8 @@ from app.models.calendar_source import CalendarSource
 from app.models.user import User
 from app.services.calendar_health import classify, record_failure, record_success
 from app.services.calendar_sync import sync_google_source
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/google", tags=["google-auth"])
 
@@ -138,22 +142,23 @@ async def google_callback(
         from app.routers.calendar_handoff import park_code
         return await park_code(db, "google", state, code, ("denied" if error == "access_denied" else "failed") if error else None, nonce_cookie)
 
-    user_id = read_state(state, nonce_cookie)
-    if not code:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Google didn't return a sign-in code. Try connecting again.")
-
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalar_one_or_none()
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
-        )
+    # This is a page the browser lands on, so every failure goes back to the
+    # calendars page with a reason; a raw JSON error would strand the visitor.
     try:
+        user_id = read_state(state, nonce_cookie)
+        if not code:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Google returned no sign-in code ({error or 'no error'})")
+        user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+        if user is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
         await connect_google(db, user, code)
         outcome = "connected"
     except CalendarAccessNotGranted:
         outcome = "no_calendar"
+    except HTTPException as exc:
+        await db.rollback()
+        logger.warning("Google connect did not finish: %s", exc.detail)
+        outcome = "failed"
 
     # Redirect back to frontend
     redirect = RedirectResponse(url=f"{settings.FRONTEND_URL}/calendars?google={outcome}")

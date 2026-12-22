@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google heeft je agenda niet gedeeld",
       "googleNoCalendarBody": "Vink op het Google-scherm het vakje aan waarmee TimeIQ je afspraken mag zien en verbind opnieuw.",
+      "googleFailed": "Koppelen met Google is niet voltooid",
+      "googleFailedBody": "Kies Google Calendar koppelen om het opnieuw te proberen en geef toegang tot je agenda.",
       "googleConnected": "Google Calendar gekoppeld",
       "googleConnectedBody": "De afspraken daarin blokkeren nu tijden op je boekingspagina.",
       "outlookConnected": "Outlook gekoppeld",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "Meld je aan met e-mail en koppel dan Outlook",
       "thenIcloud": "Meld je aan met e-mail en voeg dan je iCloud-link toe",
       "failed": "Aanmelden met Google startte niet. Probeer het opnieuw.",
+      "inApp": "Inloggen met Google wordt vaak geblokkeerd in de apps van Facebook en Instagram. Lukt het niet, tik dan op ••• en kies Openen in browser, of meld je hieronder aan met e-mail.",
       "quickCheck": "Even een korte check, dan koppelen we je agenda."
     }
   },

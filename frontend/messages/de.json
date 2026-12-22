@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google hat Ihren Kalender nicht freigegeben",
       "googleNoCalendarBody": "Setzen Sie auf der Google-Seite das Häkchen, damit TimeIQ Ihre Kalendertermine sehen darf, und verbinden Sie erneut.",
+      "googleFailed": "Die Google-Verbindung wurde nicht abgeschlossen",
+      "googleFailedBody": "Wähle „Google Calendar verbinden“, um es erneut zu versuchen, und erlaube den Kalenderzugriff.",
       "googleConnected": "Google Kalender verbunden",
       "googleConnectedBody": "Seine Termine blockieren jetzt Zeiten auf deiner Buchungsseite.",
       "outlookConnected": "Outlook verbunden",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "Mit E-Mail registrieren, dann Outlook verbinden",
       "thenIcloud": "Mit E-Mail registrieren, dann iCloud-Link hinzufügen",
       "failed": "Die Google-Anmeldung startete nicht. Versuch es noch einmal.",
+      "inApp": "Die Google-Anmeldung wird in den Apps von Facebook und Instagram oft blockiert. Falls sie fehlschlägt, tippe auf ••• und wähle „Im Browser öffnen“, oder registriere dich unten per E-Mail.",
       "quickCheck": "Kurzer Check, dann verbinden wir deinen Kalender."
     }
   },

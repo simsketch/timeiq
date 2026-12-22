@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google no compartió tu calendario",
       "googleNoCalendarBody": "En la pantalla de Google, marca la casilla que permite a TimeIQ ver tus eventos y vuelve a conectar.",
+      "googleFailed": "La conexión con Google no se completó",
+      "googleFailedBody": "Elige Conectar Google Calendar para intentarlo de nuevo y permitir el acceso al calendario.",
       "googleConnected": "Google Calendar conectado",
       "googleConnectedBody": "Sus eventos ahora bloquean horarios en tu página de reservas.",
       "outlookConnected": "Outlook conectado",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "Regístrate con email y luego conecta Outlook",
       "thenIcloud": "Regístrate con email y luego añade tu enlace de iCloud",
       "failed": "No se pudo iniciar el registro con Google. Inténtalo de nuevo.",
+      "inApp": "Google suele bloquear el inicio de sesión dentro de las apps de Facebook e Instagram. Si falla, toca ••• y elige Abrir en el navegador, o regístrate con tu correo abajo.",
       "quickCheck": "Una comprobación rápida y conectamos tu calendario."
     }
   },

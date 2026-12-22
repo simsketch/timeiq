@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ClerkLoading, SignUp, useSignUp } from "@clerk/nextjs";
 import { Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AuthFormSkeleton } from "@/components/auth-form-skeleton";
 
 type Next = "google" | "outlook" | "ics";
+
+const IN_APP_BROWSER = /FBAN|FBAV|FB_IAB|Instagram/;
 
 const GoogleG = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden>
@@ -38,10 +40,13 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
     }
   }
 
+  // Google refuses sign-in inside app webviews (Facebook, Instagram), which is where most ad taps open.
+  const inApp = useSyncExternalStore(() => () => {}, () => IN_APP_BROWSER.test(navigator.userAgent), () => false);
+
   // An ad's "Connect Google Calendar" lands here with ?connect=google: go straight to Google.
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (connect !== "google" || autoStarted.current || !isLoaded) return;
+    if (connect !== "google" || autoStarted.current || !isLoaded || inApp) return;
     autoStarted.current = true;
     google();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when Clerk is ready
@@ -78,6 +83,7 @@ export function ConnectFirst({ email, connect, returnTo }: { email?: string; con
       </div>
       {/* Clerk may show a Cloudflare check before Google; say why the form below changed. */}
       {busy && <p role="status" className="text-center text-[14px] font-semibold">{t("quickCheck")}</p>}
+      {inApp && <p role="note" className="rounded-xl bg-[var(--bw-base)] p-3 text-[14px] leading-[20px] font-semibold">{t("inApp")}</p>}
       {error && <p role="alert" className="text-[13px] text-[#b42318]">{error}</p>}
       <p className="text-center text-[13px] leading-[18px] text-[var(--bw-muted)]">{t("readOnly")}</p>
 

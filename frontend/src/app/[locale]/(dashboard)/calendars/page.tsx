@@ -121,6 +121,10 @@ export default function CalendarsPage() {
     if (params.get("google") === "no_calendar") {
       toast({ title: t("toast.googleNoCalendar"), description: t("toast.googleNoCalendarBody"), variant: "destructive" });
     }
+    // Cancelled on Google's screen, an expired link, or a sign-in started in another browser.
+    if (params.get("google") === "failed") {
+      toast({ title: t("toast.googleFailed"), description: t("toast.googleFailedBody"), variant: "destructive" });
+    }
     if (params.has("google")) {
       params.delete("google");
       const query = params.toString();

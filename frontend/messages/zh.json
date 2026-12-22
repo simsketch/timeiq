@@ -563,6 +563,8 @@
     "toast": {
       "googleNoCalendar": "Google 没有共享你的日历",
       "googleNoCalendarBody": "请在 Google 页面勾选允许 TimeIQ 查看日历活动的选项，然后重新连接。",
+      "googleFailed": "Google 连接未完成",
+      "googleFailedBody": "点击“连接 Google Calendar”重试，并允许访问日历。",
       "googleConnected": "Google Calendar 已连接",
       "googleConnectedBody": "其中的活动现在会占用你预约页面上的时间。",
       "outlookConnected": "Outlook 已连接",
@@ -2131,6 +2133,7 @@
       "thenOutlook": "先用邮箱注册，再连接 Outlook",
       "thenIcloud": "先用邮箱注册，再添加 iCloud 链接",
       "failed": "Google 注册没有启动，请重试。",
+      "inApp": "在 Facebook 和 Instagram 应用内，Google 登录常被拦截。如果失败，请点按 ••• 并选择“在浏览器中打开”，或在下方用邮箱注册。",
       "quickCheck": "快速验证一下，然后连接你的日历。"
     }
   },

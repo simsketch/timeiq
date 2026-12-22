@@ -105,4 +105,10 @@ async def cron_push_tips(authorization: str = Header(..., description="Bearer <C
     from app.services.email import send_connect_nudges
 
     _require_cron_secret(authorization)
-    return {"status": "ok", "results": await push_tips.send_push_tips(), "connect_nudges": await send_connect_nudges()}
+    # Each account's nudge window is one hour wide, so a tips failure must not skip this hour's nudges.
+    try:
+        results = await push_tips.send_push_tips()
+    except Exception:
+        logger.exception("Push tips failed")
+        results = "failed"
+    return {"status": "ok", "results": results, "connect_nudges": await send_connect_nudges()}
