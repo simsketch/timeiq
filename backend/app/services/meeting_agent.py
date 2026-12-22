@@ -39,6 +39,7 @@ from app.models.group_meeting import AgentMessageClaim, GroupMeeting, GroupMeeti
 from app.models.user import User
 from app.services import group_meetings as gm
 from app.services.email_aliases import owner_addresses, sender_user
+from app.schemas.booking import validate_start
 from app.services.availability import host_zone
 
 logger = logging.getLogger(__name__)
@@ -250,9 +251,11 @@ async def read_reply(text: str, offered: list[datetime], others: list[datetime],
 def _window(req: MeetingRequest, today: date) -> tuple[date, date]:
     def parse(v):
         try:
-            return date.fromisoformat(v) if v else None
+            day = date.fromisoformat(v) if v else None
         except ValueError:
             return None
+        # An email can name any year; near 9999 the window's end overflows.
+        return day if day and day.year <= 2100 else None
 
     start = max(parse(req.earliest_date) or today, today)
     end = parse(req.latest_date) or start + timedelta(days=6)
@@ -562,6 +565,7 @@ async def _handle_reply(db: AsyncSession, owner: User, meeting: GroupMeeting, de
             await gm.book(db, meeting, target, now)
         except gm.GroupMeetingError as exc:
             await db.rollback()
+            await db.refresh(meeting)  # rollback expired it; no lazy loads in async
             mail.send_agent_note(meeting, detail, [owner_email], f"I couldn't book that: {exc}", link=True)
             return "meeting_reply"
         await db.commit()
@@ -628,7 +632,7 @@ def _proposed_datetimes(req: MeetingRequest, tz) -> list[datetime]:
                 except Exception:
                     pass
             h, m = (int(x) for x in p.start_time.split(":")[:2])
-            out.append(datetime.combine(date.fromisoformat(p.date), dtime(h, m), tzinfo=zone).astimezone(timezone.utc))
+            out.append(validate_start(datetime.combine(date.fromisoformat(p.date), dtime(h, m), tzinfo=zone)).astimezone(timezone.utc))
         except (ValueError, TypeError):
             continue
     return sorted(set(out))

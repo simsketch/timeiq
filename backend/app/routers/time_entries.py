@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime, time
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -17,7 +18,7 @@ from app.models.invoice import Invoice
 from app.models.time_entry import TimeEntry
 from app.models.timesheet_row import TimesheetRow
 from app.models.user import User
-from app.routers.clients import get_owned_client, unbilled_hours_by_client
+from app.routers.clients import get_owned_client, unbilled_by_client
 from app.services.invoicing_ops import (
     attach_to_open_draft,
     lock_billing,
@@ -35,7 +36,6 @@ from app.schemas.time_entry import (
 )
 from app.services.invoicing import (
     duration_to_hours,
-    line_amount,
     parse_keywords,
     title_matches,
 )
@@ -151,7 +151,7 @@ async def task_names(
 async def unbilled_summary(
     user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
-    unbilled = await unbilled_hours_by_client(db, user)
+    unbilled = await unbilled_by_client(db, user)
     if not unbilled:
         return []
     result = await db.execute(
@@ -164,8 +164,8 @@ async def unbilled_summary(
             client_id=c.id,
             client_name=c.name,
             currency=c.currency,
-            unbilled_hours=unbilled[c.id],
-            unbilled_amount=line_amount(unbilled[c.id], c.hourly_rate),
+            unbilled_hours=unbilled[c.id][0],
+            unbilled_amount=unbilled[c.id][1],
         )
         for c in result.scalars().all()
     ]
@@ -228,7 +228,8 @@ async def suggest_entries(
                 external_id=ev.external_id,
                 title=title,
                 entry_date=local_date,
-                hours=duration_to_hours(ev.starts_at, ev.ends_at),
+                # An entry is one day's hours, so a longer event is offered at the most a day takes.
+                hours=min(duration_to_hours(ev.starts_at, ev.ends_at), Decimal(24)),
                 starts_at=ev.starts_at,
                 ends_at=ev.ends_at,
             )

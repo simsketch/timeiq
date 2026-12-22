@@ -101,7 +101,12 @@ async def confirm_alias(data: ConfirmIn, db: AsyncSession = Depends(get_db)):
         raise HTTPException(400, "This confirmation link expired. Request another from Calendars.")
     await _available(db, alias.email)
     alias.verified_at, alias.verify_token_hash = now, None
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError:
+        # Another account's link for this address was confirmed at the same moment.
+        await db.rollback()
+        raise HTTPException(409, "This address is already linked to an account. Use a different address.")
     return alias
 
 

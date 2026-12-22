@@ -304,6 +304,12 @@ async def remind_invoice(
     """Re-send a sent invoice to the client as a past-due reminder."""
     invoice = await get_owned_invoice(db, user, invoice_id, lock=True)
     require_status(invoice, "sent")
+    # Past due somewhere: the apps offer the reminder by the device's date, which can be a day ahead of UTC's.
+    if invoice.due_date > datetime.now(timezone.utc).date():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"This invoice isn't past due yet. You can send a reminder after {invoice.due_date:%b %-d}.",
+        )
     recipients = pick_recipients(invoice, data)
     await apply_sender(db, user, invoice, data)
     days = max((local_today(user) - invoice.due_date).days, 0)

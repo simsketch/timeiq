@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import time
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class AvailabilityRuleCreate(BaseModel):
@@ -11,6 +11,14 @@ class AvailabilityRuleCreate(BaseModel):
     start_time: time
     end_time: time
     is_active: bool = True
+
+    @field_validator("start_time", "end_time")
+    @classmethod
+    def wall_clock(cls, value: time) -> time:
+        # Hours are in the account's time zone; an offset can't be compared or stored.
+        if value.tzinfo is not None:
+            raise ValueError("Send the time without a UTC offset, like 09:00.")
+        return value
 
 
 class AvailabilityRuleResponse(BaseModel):

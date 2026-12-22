@@ -356,3 +356,22 @@ async def test_general_request_parser_routes_existing_booking_intents(monkeypatc
     parsed = await meeting_agent.read_request("Call", "Please move this to Thursday", "UTC", NOW.date())
     assert parsed.intent == intent
     assert "reschedule" in parse.call_args.args[0] and "cancel" in parse.call_args.args[0]
+
+
+@pytest.mark.parametrize("zone", ["Eastern", "US"])  # "US" is a folder of zones: IsADirectoryError, not a lookup error
+async def test_a_time_zone_that_is_not_one_gets_a_question(env, monkeypatch, zone):
+    monkeypatch.setattr(agent, "freshen_host_calendars", AsyncMock())
+    env.action.return_value = agent.BookingAction(intent="reschedule", booking_id=str(env.booking.id), timezone=zone)
+    assert await run(env) == "meeting_reply"
+    assert "Which timezone should I use for the new time?" in env.mail[-1]["html"]
+
+
+async def test_morning_offers_fit_the_bookings_own_length(env, monkeypatch):
+    """A 90-minute booking on a 30-minute event type: 11:30 isn't a morning time for it."""
+    env.booking.ends_at = env.booking.starts_at + timedelta(minutes=90)
+    slots = [datetime(2026, 10, 29, h, m, tzinfo=timezone.utc).isoformat() for h, m in ((14, 0), (15, 0), (15, 30))]  # 10, 11, 11:30 in New York
+    monkeypatch.setattr(agent, "get_available_slots", AsyncMock(return_value=slots))
+    monkeypatch.setattr(agent, "freshen_host_calendars", AsyncMock())
+    action = agent.BookingAction(intent="reschedule", earliest_date="2026-10-29", latest_date="2026-10-29", time_of_day="morning")
+    options = await agent.open_times(env.db, env.owner, env.booking, env.event, action, NOW)
+    assert options == [datetime(2026, 10, 29, 14, tzinfo=timezone.utc)]

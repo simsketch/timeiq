@@ -19,6 +19,7 @@ from app.models.email_import import EmailImport
 from app.models.event_type import EventType
 from app.models.group_meeting import AgentMessageClaim
 from app.services import email as mail
+from app.schemas.booking import validate_iana_timezone
 from app.services.availability import booking_horizon, freshen_host_calendars, get_available_slots, host_zone
 
 MAX_REPLIES_PER_DAY = 50
@@ -166,13 +167,15 @@ async def open_times(db, owner, booking, event_type, action, now):
     from app.services import meeting_agent as agent
 
     tz = host_zone(owner)
-    constraint_zone = ZoneInfo(action.timezone) if action.timezone else tz
+    # Validated first: a folder of zones ("US") fails ZoneInfo with an OSError, not a lookup error.
+    constraint_zone = ZoneInfo(validate_iana_timezone(action.timezone)) if action.timezone else tz
     start, end = agent._window(action, now.astimezone(constraint_zone).date())
     end = min(end, booking_horizon(now).astimezone(constraint_zone).date())
     span = agent.TIME_OF_DAY.get(action.time_of_day)
     def minute(value):
         return int(value[:2]) * 60 + int(value[3:]) if value else None
     earliest, latest = minute(action.earliest_time), minute(action.latest_time)
+    minutes = (booking.ends_at - booking.starts_at).total_seconds() // 60  # the move keeps the booking's own length
     first_host_day = datetime.combine(start, datetime.min.time(), constraint_zone).astimezone(tz).date()
     last_host_day = (datetime.combine(end + timedelta(days=1), datetime.min.time(), constraint_zone) - timedelta(microseconds=1)).astimezone(tz).date()
     await freshen_host_calendars(owner)
@@ -185,7 +188,7 @@ async def open_times(db, owner, booking, event_type, action, now):
             at = local.hour * 60 + local.minute
             if (slot > now and slot != booking.starts_at and start <= local.date() <= end and agent.WEEKDAYS[local.weekday()] not in action.avoid_days
                 and (earliest is None or at >= earliest) and (latest is None or at <= latest)
-                and (not span or span[0] <= at and at + event_type.duration_minutes <= span[1])):
+                and (not span or span[0] <= at and at + minutes <= span[1])):
                 slots.append(slot)
     # Spread across days first; a short window can still offer three times on one day.
     slots = sorted(set(slots))

@@ -188,11 +188,7 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
         reset = mcp_server._token.set(token)
         try:
             if confirmed:
-                for block in messages[-1]["content"]:
-                    # The card already named any overlap (see _describe), so Confirm means book over it.
-                    if block.get("type") == "tool_use" and (block["name"] == "reschedule_booking" or (
-                            block["name"] == "book_meeting" and not (block.get("input") or {}).get("repeat_weeks"))):
-                        block["input"] = {**(block.get("input") or {}), "allow_conflict": True}
+                # Runs what the card showed: _describe set allow_conflict on the calls whose overlap it named.
                 await run_all(messages[-1]["content"])
             for _ in range(MAX_ROUNDS):
                 response = await client.messages.create(
@@ -207,7 +203,9 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
                 messages.append({"role": "assistant", "content": [b.model_dump(exclude_none=True) for b in response.content]})
                 if response.stop_reason != "tool_use":
                     break
-                pending = [{"tool": b.name, "input": b.input} for b in response.content if b.type == "tool_use" and b.name in outward]
+                # The history's own blocks, so what the card decides (allow_conflict) is what Confirm replays.
+                pending = [{"tool": b["name"], "input": b["input"]} for b in messages[-1]["content"]
+                           if b.get("type") == "tool_use" and b["name"] in outward]
                 if pending:
                     break  # held for the user's Confirm
                 await run_all(messages[-1]["content"])
@@ -237,20 +235,41 @@ async def chat(user: User, history: list[dict[str, Any]], confirmed: bool = Fals
     return {"messages": messages, "reply": reply, "steps": steps, "usage": usage, "pending": None}
 
 
+def _moment(value: Any) -> datetime:
+    """A held call's starts_at as the API will read it: no offset means UTC. ValueError if the
+    API would refuse it."""
+    from app.schemas.booking import validate_start
+
+    moment = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
+    return validate_start(moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc))
+
+
 async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
     """The confirm card's text, built from the held calls themselves so it always matches what
-    Confirm will do. Empty when a held tool isn't one this knows how to describe."""
+    Confirm will do. Empty when a held tool isn't one this knows how to describe.
+
+    Also settles allow_conflict on the held one-off bookings and moves: set when this card names
+    the overlap, removed otherwise. So Confirm books over a clash the user was shown, and one
+    that turns up between the card and Confirm is refused and comes back to them."""
     from app.database import async_session
     from app.models import Booking
 
     zone = ZoneInfo(user.timezone or "UTC")
+    shown: list[dict[str, Any]] = []  # held calls whose overlap this card names
+    for p in pending:
+        if p["tool"] == "reschedule_booking" or (p["tool"] == "book_meeting" and not (p.get("input") or {}).get("repeat_weeks")):
+            (p.get("input") or {}).pop("allow_conflict", None)
 
     def when(value: Any) -> str:
         try:
-            moment = value if isinstance(value, datetime) else datetime.fromisoformat(str(value))
-            return moment.astimezone(zone).strftime("%a %b %-d, %-I:%M %p")
+            return _moment(value).astimezone(zone).strftime("%a %b %-d, %-I:%M %p")
         except ValueError:
             return str(value)
+
+    async def overlap(a: dict[str, Any], minutes: Any, exclude: uuid.UUID | None = None) -> str:
+        if text := await _overlap(user, a.get("starts_at"), minutes, exclude):
+            shown.append(a)
+        return text
 
     async def booking(booking_id: Any) -> Booking | None:
         try:
@@ -275,7 +294,7 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
                 lines.append(await _describe_series(user, a, who, length, invite))
             else:
                 lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. {invite} a calendar invite."
-                             + await _overlap(user, a.get("starts_at"), a.get("duration_minutes")))
+                             + await overlap(a, a.get("duration_minutes")))
         elif tool in ("reschedule_booking", "cancel_booking") and (b := await booking(a.get("booking_id"))):
             if tool == "cancel_booking" and a.get("whole_series") and b.series_id:
                 lines.append(f"Cancel every upcoming week of {b.visitor_name}'s weekly meeting. They're emailed.")
@@ -285,12 +304,14 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             else:
                 lines.append(f"Move {b.visitor_name}'s meeting from {when(b.starts_at)} to "
                              f"{when(a.get('starts_at'))}. Their calendar invite moves too."
-                             + await _overlap(user, a.get("starts_at"), (b.ends_at - b.starts_at).seconds // 60, b.id))
+                             + await overlap(a, (b.ends_at - b.starts_at).total_seconds() // 60, b.id))
         elif tool == "find_time_with":
             lines.append(f"Email {', '.join(a.get('emails') or [])} a link to pick a time for "
                          f"\u201c{a.get('title')}\u201d ({a.get('duration_minutes') or 30} minutes).")
         else:
             return ""
+    for a in shown:
+        a["allow_conflict"] = True
     return "\n".join(lines)
 
 
@@ -322,10 +343,10 @@ async def _overlap(user: User, starts_at: Any, minutes: Any, exclude: uuid.UUID 
     from app.services.availability import find_conflicts
 
     try:
-        start = datetime.fromisoformat(str(starts_at))
+        start = _moment(starts_at)
         # shortcut: without duration_minutes the clash check assumes 30 minutes, not the event type's length
         end = start + timedelta(minutes=int(minutes or 30))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return ""
     async with async_session() as db:
         found = await find_conflicts(db, user, start, end, exclude_booking_id=exclude)
@@ -340,15 +361,17 @@ async def _describe_series(user: User, a: dict[str, Any], who: str, length: str,
     with the same check the booking runs."""
     from app.database import async_session
     from app.services.availability import find_conflicts
-    from app.services.booking_series import week_starts
+    from app.services.booking_series import MAX_WEEKS, week_starts
     from app.services.calendar_sync import SYNC_DAYS_AHEAD
 
     zone = ZoneInfo(user.timezone or "UTC")
     try:
-        first = datetime.fromisoformat(str(a.get("starts_at")))
+        first = _moment(a.get("starts_at"))
         weeks, every = int(a["repeat_weeks"]), int(a.get("every_weeks") or 1)
     except (TypeError, ValueError):
         return ""
+    if not (2 <= weeks <= MAX_WEEKS and 1 <= every <= 4):
+        return ""  # the booking refuses these (HostSeriesCreate); don't lay out a million weeks first
     starts = week_starts(first, user.timezone or "UTC", weeks, every)
     # shortcut: without duration_minutes the clash check assumes 30 minutes, not the event type's length
     minutes = int(a.get("duration_minutes") or 30)

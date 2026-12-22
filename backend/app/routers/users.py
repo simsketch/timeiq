@@ -366,7 +366,7 @@ async def get_money_stats(
     from app.models.client import Client
     from app.models.invoice import Invoice
     from app.models.time_entry import TimeEntry
-    from app.services.invoicing import line_amount
+    from app.routers.clients import ENTRY_AMOUNT
 
     today = datetime.now(timezone.utc).date()
     week_start = today - timedelta(days=(today.weekday() + 1) % 7)  # Sunday
@@ -378,16 +378,16 @@ async def get_money_stats(
         )
     )).scalar_one()
 
-    unbilled_rows = (await db.execute(
-        select(Client.hourly_rate, Client.currency, func.coalesce(func.sum(TimeEntry.hours), 0))
-        .join(TimeEntry, TimeEntry.client_id == Client.id)
-        .where(TimeEntry.user_id == user.id, TimeEntry.invoice_id.is_(None))
-        .group_by(Client.id)
-    )).all()
     zero = Decimal("0")
-    unbilled: dict[str, Decimal] = {}
-    for rate, cur, h in unbilled_rows:
-        unbilled[cur] = unbilled.get(cur, zero) + line_amount(Decimal(h), rate)
+    unbilled: dict[str, Decimal] = {
+        cur: Decimal(total)
+        for cur, total in (await db.execute(
+            select(Client.currency, func.sum(ENTRY_AMOUNT))
+            .join(TimeEntry, TimeEntry.client_id == Client.id)
+            .where(TimeEntry.user_id == user.id, TimeEntry.invoice_id.is_(None))
+            .group_by(Client.currency)
+        )).all()
+    }
 
     outstanding: dict[str, tuple[int, Decimal]] = {
         cur: (int(n), Decimal(total))
@@ -585,7 +585,7 @@ async def export_my_data(
         "clients.csv": _csv([{"name": c.name, "contact_name": c.contact_name or "", "billing_email": c.billing_email or "", "address": c.address or "", "hourly_rate": str(c.hourly_rate), "currency": c.currency, "payment_terms_days": c.payment_terms_days} for c in clients]),
         "time_entries.csv": _csv([{"date": e.entry_date.isoformat(), "client": client_name.get(e.client_id, ""), "hours": str(e.hours), "description": e.description, "invoice": inv_number.get(e.invoice_id, "") if e.invoice_id else ""} for e in entries]),
         "invoices.csv": _csv([{"number": i.number, "client": i.client_name, "status": i.status, "issue_date": i.issue_date.isoformat(), "due_date": i.due_date.isoformat(), "period_start": i.period_start.isoformat(), "period_end": i.period_end.isoformat(), "currency": i.currency, "subtotal": str(i.subtotal), "sent_at": i.sent_at.isoformat() if i.sent_at else "", "paid_at": i.paid_at.isoformat() if i.paid_at else ""} for i in invoices]),
-        "invoice_lines.csv": _csv([{"invoice": inv_number.get(l.invoice_id, ""), "date": l.line_date.isoformat(), "description": l.description, "hours": str(l.hours), "rate": str(l.rate), "amount": str(l.amount)} for l in lines]),
+        "invoice_lines.csv": _csv([{"invoice": inv_number.get(l.invoice_id, ""), "date": l.line_date.isoformat(), "description": l.description, "hours": "" if l.hours is None else str(l.hours), "rate": "" if l.rate is None else str(l.rate), "amount": str(l.amount)} for l in lines]),
         "bookings.csv": _csv([{"event_type": et_name.get(b.event_type_id, ""), "visitor_name": b.visitor_name, "visitor_email": b.visitor_email, "starts_at": b.starts_at.isoformat(), "ends_at": b.ends_at.isoformat(), "timezone": b.timezone, "status": b.status, "company": b.visitor_company or "", "notes": b.visitor_notes or ""} for b in bookings]),
     }
     buf = io.BytesIO()

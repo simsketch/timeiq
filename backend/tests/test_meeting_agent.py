@@ -448,3 +448,37 @@ async def test_one_email_in_two_timeiq_inboxes_starts_one_meeting(env):
         assert not [x for x in await _meetings(owner) if reply in x.thread_ids]
     finally:
         await _drop(other)
+
+
+async def test_book_it_for_a_time_that_filled_up_tells_the_owner(env):
+    """The owner replies "book the first one" after that time was taken: nothing is booked, and
+    they get a note on the thread saying why (it used to fail after the rollback, with no note)."""
+    owner, mail, deliver = env["owner"], env["mail"], env["deliver"]
+    _, first_id = await deliver(owner.email, ["dana@client.test"], cc=[env["address"]], text="Let's find a time.")
+    m = await meeting_for(owner)
+    first = datetime.fromisoformat(m.offered_starts[0].replace("Z", "+00:00"))
+    await busy(owner, first, first + timedelta(minutes=30))
+    mail.clear()
+    env["answers"]["reply"] = meeting_agent.ThreadReply(book=True, book_option=1)
+    record, _ = await deliver(owner.email, [env["address"]], text="book the first one", refs=[first_id])
+    assert record.status == "meeting_reply"
+    assert (await meeting_for(owner)).status == "open"
+    assert [x["to"] for x in mail] == [[owner.email]]
+    assert "I couldn&#x27;t book that: That time is no longer free on your calendar." in mail[0]["html"]
+
+
+def test_dates_no_meeting_is_on_are_set_aside_instead_of_overflowing():
+    """An email can name any date ("Dec 31, 9999"); the window and the offered times skip it."""
+    from datetime import date
+
+    today = date(2026, 10, 25)
+    far = meeting_agent.MeetingRequest(intent="find_time", title="x", earliest_date="9999-12-31", latest_date="9999-12-31")
+    assert meeting_agent._window(far, today) == (today, today + timedelta(days=6))
+    offered = meeting_agent.MeetingRequest(intent="proposed_times", title="x", proposed=[
+        meeting_agent.ProposedTime(date="9999-12-31", start_time="23:30", timezone="Pacific/Pago_Pago"),
+        meeting_agent.ProposedTime(date="0001-01-01", start_time="00:30", timezone="Pacific/Kiritimati"),
+        meeting_agent.ProposedTime(date="2026-11-02", start_time="09:00"),
+    ])
+    from zoneinfo import ZoneInfo
+
+    assert meeting_agent._proposed_datetimes(offered, ZoneInfo("America/New_York")) == [datetime(2026, 11, 2, 14, tzinfo=timezone.utc)]

@@ -15,6 +15,7 @@ from app.auth import get_current_user, get_current_user_unrestricted
 from app.database import get_db
 from app.models.group_meeting import GroupMeeting, GroupMeetingParticipant
 from app.models.user import User
+from app.schemas.booking import validate_start
 from app.services import email as mail
 from app.services import group_meetings as gm
 from app.services.availability import host_zone
@@ -57,6 +58,12 @@ class MeetingCreate(BaseModel):
 
 class BookIn(BaseModel):
     starts_at: datetime
+
+    @field_validator("starts_at")
+    @classmethod
+    def check_start(cls, value: datetime) -> datetime:
+        # No offset means UTC, as for host bookings; the server's own zone is nobody's.
+        return validate_start(value if value.tzinfo else value.replace(tzinfo=timezone.utc))
 
 
 class RespondIn(BaseModel):

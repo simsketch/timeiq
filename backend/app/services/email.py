@@ -799,8 +799,8 @@ def send_overdue_digest(user: User, invoices: list, today: date) -> None:
 
 FIX_STEPS = {
     "google": (
-        "Google access to this calendar expired. In Google Calendar open Settings, your calendar, Integrate calendar, "
-        "copy the secret address in iCal format, and add it in TimeIQ as a new calendar."
+        "Google access to this calendar expired or was withdrawn. Open Calendars in TimeIQ and connect Google again "
+        "with the same account; that repairs this calendar."
     ),
     "microsoft": (
         "Outlook access to this calendar expired or was withdrawn. Open Calendars in TimeIQ and connect Outlook again "

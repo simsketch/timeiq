@@ -248,12 +248,117 @@ async def test_outward_tools_wait_for_confirm(held):
     assert r.status_code == 200, r.text
     assert r.json()["reply"] == "Booked." and r.json()["pending"] is None
     assert held["ran"] == ["book_meeting"]
-    assert held["args"][-1]["allow_conflict"] is True  # the card named any overlap, so Confirm books over it
+    assert "allow_conflict" not in held["args"][-1]  # the card showed no overlap, so Confirm doesn't book over one
     rows = sorted(await _rows(held["user"]), key=lambda t: t.created_at)
     assert [t.prompt for t in rows] == ["book sam tomorrow at 2", "[Confirmed]"]
     # The admin log keeps which tool ran but never what it returned (users' calendar data).
     results = [b for m in rows[-1].transcript if isinstance(m["content"], list) for b in m["content"] if b["type"] == "tool_result"]
     assert results == [{"type": "tool_result", "tool_use_id": "tu_1"}]
+
+
+async def _busy(user, title="Dentist"):
+    """An event on the user's calendar over the held 2030-01-07 2:00 PM (New York) meeting."""
+    from datetime import datetime, timezone
+
+    from app.database import async_session
+    from app.models import CachedEvent, CalendarSource
+
+    async with async_session() as db:
+        # Just synced, so booking doesn't re-fetch the (made-up) feed.
+        src = CalendarSource(user_id=user.id, type="ics_url", name="Work", ics_url="https://x.test/a.ics", is_active=True,
+                             last_synced_at=datetime.now(timezone.utc))
+        db.add(src)
+        await db.flush()
+        db.add(CachedEvent(calendar_source_id=src.id, user_id=user.id, title=title,
+                           starts_at=datetime(2030, 1, 7, 19, tzinfo=timezone.utc), ends_at=datetime(2030, 1, 7, 20, tzinfo=timezone.utc)))
+        await db.commit()
+
+
+async def test_confirm_books_over_an_overlap_the_card_named(held):
+    await _busy(held["user"])
+    body = (await held["send"]([{"role": "user", "content": "book sam monday at 2"}])).json()
+    assert 'It overlaps "Dentist" on your calendar. Confirm books it anyway.' in body["reply"]
+    r = await held["send"](body["messages"], "confirm")
+    assert r.status_code == 200, r.text
+    assert held["args"][-1]["allow_conflict"] is True
+
+
+async def test_the_model_cannot_book_over_an_overlap_the_card_did_not_show(held, monkeypatch):
+    call = _tool_call("book_meeting", {"email": "sam@example.com", "starts_at": "2030-01-07T14:00:00-05:00", "allow_conflict": True})
+
+    async def create(**kwargs):
+        return call if not held["calls"].append(kwargs) and len(held["calls"]) == 1 else _reply("Booked.")
+
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
+    body = (await held["send"]([{"role": "user", "content": "book sam monday at 2"}])).json()
+    assert "overlaps" not in body["reply"] and "allow_conflict" not in body["pending"][0]["input"]
+    await held["send"](body["messages"], "confirm")
+    assert "allow_conflict" not in held["args"][-1]
+
+
+async def test_an_overlap_that_appears_after_the_card_is_refused_and_returned(chat, monkeypatch):
+    """The card showed a free time; an event lands on it before Confirm. Nothing is booked, and the
+    clash goes back to the user (through the model) to confirm knowingly."""
+    from sqlalchemy import select
+
+    from app.database import async_session
+    from app.models import Booking, EventType
+    from app.services import email as email_service
+
+    user = chat["user"]
+    monkeypatch.setattr(email_service.resend.Emails, "send", lambda p, **kw: {"id": "m"})
+    async with async_session() as db:
+        db.add(EventType(user_id=user.id, name="Call", slug="call-late-clash", duration_minutes=30))
+        await db.commit()
+    replies = [_tool_call("book_meeting", {"email": "sam@example.com", "starts_at": "2030-01-07T14:00:00-05:00", "title": "Intro"}),
+               _reply("That time now overlaps Dentist. Book it anyway?")]
+
+    async def create(**kwargs):
+        chat["calls"].append(kwargs)
+        return replies.pop(0)
+
+    monkeypatch.setattr(llm, "client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create)))
+
+    async def send(messages, decision=None):
+        return await chat["client"].post("/api/me/assistant", json={"messages": messages, "decision": decision, "confirm_cards": True},
+                                         headers={"Authorization": "Bearer x"})
+
+    body = (await send([{"role": "user", "content": "book sam monday at 2"}])).json()
+    assert body["pending"] and "overlaps" not in body["reply"]
+    await _busy(user)
+    r = await send(body["messages"], "confirm")
+    assert r.status_code == 200, r.text
+    done = r.json()
+    assert done["steps"] == [{"tool": "book_meeting", "ok": False}] and done["pending"] is None
+    assert done["reply"] == "That time now overlaps Dentist. Book it anyway?"
+    [result] = [b for m in chat["calls"][-1]["messages"] if isinstance(m["content"], list) for b in m["content"] if b["type"] == "tool_result"]
+    assert result["is_error"] and "This time overlaps: Dentist" in result["content"]
+    async with async_session() as db:
+        assert (await db.execute(select(Booking).where(Booking.host_user_id == user.id))).scalars().all() == []
+
+
+async def test_confirm_card_reads_a_start_without_an_offset_as_utc_like_the_api(env, monkeypatch):
+    """No offset means UTC to the booking API, so the card says that time (it used to be the
+    server's local time, and the clash check failed the whole turn)."""
+    import time as clock
+
+    monkeypatch.setenv("TZ", "America/Los_Angeles")  # a server that isn't on UTC
+    clock.tzset()
+    try:
+        user = SimpleNamespace(id=env["user"].id, timezone="America/New_York")
+        card = await assistant._describe(user, [{"tool": "book_meeting", "input": {"email": "sam@example.com", "starts_at": "2030-01-07T19:00:00"}}])
+        assert card == "Book sam@example.com on Mon Jan 7, 2:00 PM. They get a calendar invite."
+        series = await assistant._describe(user, [{"tool": "book_meeting", "input": {
+            "email": "sam@example.com", "starts_at": "2030-01-07T19:00:00", "repeat_weeks": 3}}])
+        assert series.startswith("Book sam@example.com every Monday at 2:00 PM, 3 meetings from Jan 7 to Jan 21.")
+        # Times and counts the API refuses don't break the card either.
+        for bad in ({"starts_at": "9999-12-31T23:59:59-12:00"}, {"starts_at": "0001-01-01T00:00:00+14:00"},
+                    {"starts_at": "2030-01-07T19:00:00Z", "duration_minutes": 10**12},
+                    {"starts_at": "2030-01-07T19:00:00Z", "repeat_weeks": 10**9}):
+            await assistant._describe(user, [{"tool": "book_meeting", "input": {"email": "sam@example.com", **bad}}])
+    finally:
+        monkeypatch.delenv("TZ")
+        clock.tzset()
 
 
 async def test_cancel_skips_the_tool_and_the_model(held):
@@ -320,6 +425,32 @@ async def test_the_card_says_what_confirm_will_do(held, monkeypatch):
     assert body["reply"].startswith("Move Emad's meeting from Mon Jan 7, ") and body["pending"], (zone, body["reply"])
     assert body["messages"][-1]["content"][0] == {"type": "text", "text": body["reply"]}
     assert held["ran"] == [] and len(held["calls"]) == 1
+
+
+async def test_moving_a_booking_books_over_only_an_overlap_the_card_named(env):
+    from datetime import datetime, timezone
+
+    from app.database import async_session
+    from app.models import Booking, EventType
+
+    user = env["user"]
+    async with async_session() as db:
+        event = EventType(user_id=user.id, name="Call", slug="call-move-clash", duration_minutes=30)
+        db.add(event)
+        await db.flush()
+        booking = Booking(id=uuid.uuid4(), event_type_id=event.id, host_user_id=user.id, visitor_name="Emad",
+                          visitor_email="emad@example.com", starts_at=datetime(2030, 1, 8, 19, tzinfo=timezone.utc),
+                          ends_at=datetime(2030, 1, 8, 19, 30, tzinfo=timezone.utc), timezone="UTC", status="confirmed",
+                          cancel_token=uuid.uuid4().hex)
+        db.add(booking)
+        await db.commit()
+    held = lambda: [{"tool": "reschedule_booking", "input": {  # the model asks to book over anything
+        "booking_id": str(booking.id), "starts_at": "2030-01-07T19:00:00+00:00", "allow_conflict": True}}]
+    free = held()
+    assert "overlaps" not in await assistant._describe(user, free) and "allow_conflict" not in free[0]["input"]
+    await _busy(user)
+    clash = held()
+    assert 'It overlaps "Dentist"' in await assistant._describe(user, clash) and clash[0]["input"]["allow_conflict"] is True
 
 
 async def test_confirm_card_names_every_guest():

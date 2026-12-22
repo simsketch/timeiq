@@ -68,14 +68,15 @@ async def _windows(db: AsyncSession, user: User, meeting: GroupMeeting, now: dat
     return out
 
 
-def _slots_in(windows: list[Window], minutes: int) -> list[datetime]:
-    """Starts on the half-hour grid where a meeting of ``minutes`` fits."""
+def _slots_in(windows: list[Window], minutes: int, tz) -> list[datetime]:
+    """Starts on the half-hour grid of ``tz`` (the organizer's clock, which is
+    15 minutes off UTC's in zones like Kathmandu) where a meeting of ``minutes`` fits."""
     length = timedelta(minutes=minutes)
     step = timedelta(minutes=SLOT_STEP_MINUTES)
     starts: list[datetime] = []
     for w_start, w_end in windows:
         t = w_start.astimezone(timezone.utc)
-        extra = (t.minute % SLOT_STEP_MINUTES) * 60 + t.second
+        extra = (t.astimezone(tz).minute % SLOT_STEP_MINUTES) * 60 + t.second
         if extra:
             t += timedelta(seconds=SLOT_STEP_MINUTES * 60 - extra)
         t = t.replace(microsecond=0)
@@ -130,7 +131,7 @@ async def _open_slots(db: AsyncSession, meeting: GroupMeeting, now: datetime) ->
     """Every start the organizer is free for, within the meeting's limits."""
     windows = await _windows(db, meeting.organizer, meeting, now, default_hours=True)
     tz = host_zone(meeting.organizer)
-    return [s for s in _slots_in(windows, meeting.duration_minutes) if _allowed(s, meeting, tz)]
+    return [s for s in _slots_in(windows, meeting.duration_minutes, tz) if _allowed(s, meeting, tz)]
 
 
 async def candidate_slots(db: AsyncSession, meeting: GroupMeeting, now: datetime | None = None) -> list[datetime]:

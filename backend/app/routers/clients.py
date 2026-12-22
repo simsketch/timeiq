@@ -14,7 +14,6 @@ from app.models.invoice import Invoice
 from app.models.time_entry import TimeEntry
 from app.models.user import User
 from app.schemas.client import ClientCreate, ClientResponse, ClientUpdate
-from app.services.invoicing import line_amount
 
 router = APIRouter(tags=["clients"], dependencies=[Depends(require_invoicing)])
 
@@ -32,23 +31,27 @@ async def get_owned_client(db: AsyncSession, user: User, client_id: uuid.UUID) -
     return client
 
 
-async def unbilled_hours_by_client(
+# What an invoice line for the entry would come to (line_amount): each entry is
+# rounded to cents on its own, so the unbilled total equals the invoice's.
+ENTRY_AMOUNT = func.round(TimeEntry.hours * Client.hourly_rate, 2)
+
+
+async def unbilled_by_client(
     db: AsyncSession, user: User
-) -> dict[uuid.UUID, Decimal]:
-    """Sum of unbilled hours per client for the user."""
+) -> dict[uuid.UUID, tuple[Decimal, Decimal]]:
+    """Unbilled (hours, amount) per client for the user."""
     result = await db.execute(
-        select(TimeEntry.client_id, func.coalesce(func.sum(TimeEntry.hours), 0))
+        select(TimeEntry.client_id, func.sum(TimeEntry.hours), func.sum(ENTRY_AMOUNT))
+        .join(Client, Client.id == TimeEntry.client_id)
         .where(TimeEntry.user_id == user.id, TimeEntry.invoice_id.is_(None))
         .group_by(TimeEntry.client_id)
     )
-    return {cid: Decimal(total) for cid, total in result.all()}
+    return {cid: (Decimal(hours), Decimal(amount)) for cid, hours, amount in result.all()}
 
 
-def to_response(client: Client, unbilled: dict[uuid.UUID, Decimal]) -> ClientResponse:
-    hours = unbilled.get(client.id, Decimal("0"))
+def to_response(client: Client, unbilled: dict[uuid.UUID, tuple[Decimal, Decimal]]) -> ClientResponse:
     data = ClientResponse.model_validate(client)
-    data.unbilled_hours = hours
-    data.unbilled_amount = line_amount(hours, client.hourly_rate)
+    data.unbilled_hours, data.unbilled_amount = unbilled.get(client.id, (Decimal("0"), Decimal("0")))
     return data
 
 
@@ -59,7 +62,7 @@ async def list_clients(
     result = await db.execute(
         select(Client).where(Client.user_id == user.id).order_by(Client.name.asc())
     )
-    unbilled = await unbilled_hours_by_client(db, user)
+    unbilled = await unbilled_by_client(db, user)
     return [to_response(c, unbilled) for c in result.scalars().all()]
 
 
@@ -103,7 +106,7 @@ async def update_client(
         )
     )
     await db.refresh(client)
-    unbilled = await unbilled_hours_by_client(db, user)
+    unbilled = await unbilled_by_client(db, user)
     return to_response(client, unbilled)
 
 

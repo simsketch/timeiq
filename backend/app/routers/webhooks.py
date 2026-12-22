@@ -180,16 +180,8 @@ async def _handle_user_updated(data: dict) -> None:
         if image_url is not None:
             user.image_url = image_url
 
-        # Update username if Clerk has one set
-        clerk_username = data.get("username")
-        if clerk_username and clerk_username.lower() != user.username:
-            new_username = clerk_username.lower()
-            # Check uniqueness
-            existing = await db.execute(
-                select(User).where(handle_is(new_username), User.id != user.id)
-            )
-            if existing.scalar_one_or_none() is None:
-                user.username = new_username
+        # The username is left alone: it is the booking link, edited in TimeIQ
+        # Settings, and Clerk's copy would put an old one back on every update.
 
         await db.commit()
         logger.info(f"Updated user {user.username} (clerk_id={clerk_id})")
