@@ -3,33 +3,25 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 import { variantForAd } from "@/components/landing/headlines";
 import { LOCALE_COOKIE, pickLocale } from "@/i18n/locales";
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/lp/(.*)",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/book(.*)",
-  "/invoice/(.*)",
-  "/pricing",
-  "/mcp",
-  "/billing/checkout",
-  "/billing/welcome",
-  "/imports/undo",
-  "/email-addresses/confirm",
-  "/meet/(.*)",
-  "/tools(.*)",
-  "/blog(.*)",
-  "/compare(.*)",
-  "/sitemap.xml",
-  "/robots.txt",
-  "/privacy",
-  "/terms",
-  "/support",
-  "/share-image",
-  "/ios",
-  "/android",
-  "/api(.*)",
-]);
+// The signed-in app. Anything else is public or doesn't exist, and an unknown
+// path must reach Next's 404 instead of the sign-in page. A new signed-in page
+// goes here; tests/frame-headers.test.mjs fails until every page is classified.
+// /bookings is absent on purpose: guests' cancel and reschedule links live under
+// it, so the dashboard layout guards that page itself.
+const isProtectedRoute = createRouteMatcher([
+  "/admin",
+  "/availability",
+  "/calendars",
+  "/clients",
+  "/dashboard",
+  "/event-types",
+  "/invoices",
+  "/meetings",
+  "/settings",
+  "/time",
+  "/billing/success",
+  "/oauth/consent",
+].flatMap((path) => [path, `${path}/(.*)`]));
 
 // An embedded booking page loads in a third-party iframe, where Clerk's
 // handshake redirect can't be framed. Booking pages are public, so embeds
@@ -61,7 +53,7 @@ function localized(request: NextRequest, pathname = request.nextUrl.pathname) {
 const isAuthPage = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 
 const withClerk = clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
+  if (isProtectedRoute(request)) {
     await auth.protect();
   } else if (isAuthPage(request) && (await auth()).userId) {
     // Already signed in: go where they were headed. Same-site paths only, so this can't redirect off TimeIQ.

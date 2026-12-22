@@ -2,12 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { NumberField, Panel, Result, useNumbers } from "./ui";
+import { meetingCost } from "./math";
+import { InputProblem, NumberField, Panel, Result, firstProblem, useNumbers } from "./ui";
 
 /** What a recurring meeting costs in salary time. */
 export function MeetingCostCalculator() {
   const t = useTranslations("tools.meetingCost");
   const u = useTranslations("tools.units");
+  const tools = useTranslations("tools");
   const { money, num } = useNumbers();
   const [people, setPeople] = useState(6);
   const [salary, setSalary] = useState(85000);
@@ -15,10 +17,15 @@ export function MeetingCostCalculator() {
   const [perWeek, setPerWeek] = useState(1);
   const [overhead, setOverhead] = useState(30);
 
-  const hourly = (salary * (1 + overhead / 100)) / 2080;
-  const perMeeting = hourly * people * (minutes / 60);
-  const yearly = perMeeting * perWeek * 50;
-  const hoursYear = people * (minutes / 60) * perWeek * 50;
+  const problem = firstProblem([
+    [people >= 1, t("errPeople")],
+    [salary >= 0, tools("salary.errSalary")],
+    [minutes > 0, tools("capacity.errLength")],
+    [perWeek >= 0, t("errPerWeek")],
+    [overhead >= 0, t("errOverhead")],
+  ]);
+  const show = (v: string) => (problem ? "—" : v);
+  const { perMeeting, yearly, hoursYear, savedAt30 } = meetingCost(people, salary, minutes, perWeek, overhead);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -41,17 +48,18 @@ export function MeetingCostCalculator() {
   return (
     <Panel>
       <div className="grid gap-4 sm:grid-cols-2">
-        <NumberField label={t("people")} value={people} onChange={setPeople} />
+        <NumberField label={t("people")} min={1} value={people} onChange={setPeople} />
         <NumberField label={t("salary")} prefix="$" value={salary} onChange={setSalary} step={1000} />
         <NumberField label={t("length")} suffix={u("minutes")} value={minutes} onChange={setMinutes} step={5} />
         <NumberField label={t("perWeek")} value={perWeek} onChange={setPerWeek} step={0.5} hint={t("perWeekHint")} />
         <NumberField label={t("overhead")} suffix={u("percentOnSalary")} value={overhead} onChange={setOverhead} hint={t("overheadHint")} />
       </div>
+      <InputProblem message={problem} />
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        <Result big label={t("perMeeting")} value={money(perMeeting)} />
-        <Result big label={t("perYear")} value={money(yearly)} />
-        <Result label={t("peopleHours")} value={num(hoursYear)} />
-        <Result label={t("savings")} value={minutes > 30 ? u("perYearSuffix", { amount: money(yearly * (1 - 30 / minutes)) }) : "—"} />
+        <Result big label={t("perMeeting")} value={show(money(perMeeting))} />
+        <Result big label={t("perYear")} value={show(money(yearly))} />
+        <Result label={t("peopleHours")} value={show(num(hoursYear))} />
+        <Result label={t("savings")} value={minutes > 30 ? show(u("perYearSuffix", { amount: money(savedAt30) })) : "—"} />
       </div>
       <form id="report" onSubmit={sendReport} className="mt-6 scroll-mt-28 rounded-2xl border bg-background p-5">
         <div className="font-semibold tracking-tight">{t("reportTitle")}</div>
@@ -69,11 +77,11 @@ export function MeetingCostCalculator() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("reportEmail")}
-              className="h-11 flex-1 rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-[#f26a1b]/40"
+              className="h-11 min-h-11 flex-1 rounded-full border bg-background px-4 text-sm outline-none focus:ring-2 focus:ring-[#f26a1b]/40"
             />
             <button
               type="submit"
-              disabled={state === "sending"}
+              disabled={state === "sending" || !!problem}
               className="h-11 rounded-full bg-[#f26a1b] px-5 text-sm font-semibold text-[var(--bw-ink)] transition hover:bg-[#d95c12] disabled:opacity-60"
             >
               {t("reportButton")}

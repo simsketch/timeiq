@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorKind } from "@/lib/api";
 import { timeZoneLabel } from "@/lib/booking-time";
 
 interface BookingDetails {
@@ -42,6 +42,7 @@ export default function CancelBookingPage() {
   const bookingId = params.bookingId as string;
   const token = searchParams.get("token");
   const t = useTranslations("manageBooking");
+  const tc = useTranslations("common");
   const locale = useLocale();
 
   const [booking, setBooking] = useState<BookingDetails | null>(null);
@@ -85,7 +86,7 @@ export default function CancelBookingPage() {
       setBooking((previous) => previous ? { ...previous, refund_status: result.refund_status } : previous);
       setCancelled(true);
     } catch (e: any) {
-      setCancelError(e.message);
+      setCancelError(tc(`errors.${errorKind(e)}`));
     } finally {
       setCancelling(false);
     }

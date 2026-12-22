@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LogoIcon } from "@/components/logo";
+import { pageMeta } from "@/lib/site-metadata";
 
-export const metadata = {
-  title: "Privacy Policy - TimeIQ",
-  description: "What TimeIQ collects, why, and how to remove it.",
-};
+export const metadata = pageMeta("/privacy", "Privacy Policy - TimeIQ", "What TimeIQ collects, why, and how to remove it.");
 
 const UPDATED = "December 1, 2026";
 const CONTACT = "simsketch@gmail.com";

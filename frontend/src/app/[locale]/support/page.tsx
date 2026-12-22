@@ -3,10 +3,11 @@ import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { LogoIcon } from "@/components/logo";
+import { pageMeta } from "@/lib/site-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("support");
-  return { title: t("metaTitle"), description: t("metaDescription") };
+  return pageMeta("/support", t("metaTitle"), t("metaDescription"));
 }
 
 const CONTACT = "hello@timeiq.app";

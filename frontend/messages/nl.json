@@ -17,6 +17,7 @@
     "remove": "Verwijderen",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
+    "copyFailed": "Kopiëren mislukt",
     "loading": "Laden…",
     "retry": "Opnieuw proberen",
     "error": "Er ging iets mis",
@@ -27,11 +28,15 @@
     "today": "Vandaag",
     "signIn": "Inloggen",
     "signUp": "Registreren",
-    "signOut": "Uitloggen"
+    "signOut": "Uitloggen",
+    "errors": {
+      "linkInvalid": "Deze link is niet meer geldig.",
+      "slotTaken": "Dat tijdstip is net geboekt. Kies een ander tijdstip.",
+      "generic": "Er ging iets mis. Probeer het opnieuw."
+    }
   },
   "booking": {
     "slotGone": "Dat tijdstip is niet meer beschikbaar. Kies een ander tijdstip.",
-    "bookingFailed": "Boeken mislukt: {message}",
     "preparing": "Je boeking wordt voorbereid",
     "loadingProfile": "Profiel laden",
     "unavailableTitle": "Boeken niet mogelijk",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "Plan tijd met {name}",
-      "description": "Kies een meeting en boek een tijdstip met {name}."
+      "description": "Kies een meeting en boek een tijdstip met {name}.",
+      "eventTitle": "{event} met {name}",
+      "eventDescription": "Boek {event} met {name}. Kies een tijdstip dat jou past."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "Je tijdstip wordt niet langer vastgehouden. Open de boekingspagina van de host om een ander tijdstip te kiezen."
     },
     "reschedule": {
-      "failed": "Verzetten mislukt: {message}",
       "invalidLinkBody": "Deze link om te verzetten is onvolledig. Open de link Verzetten in je bevestigingsmail opnieuw, of kopieer het volledige adres naar je browser.",
       "cannotTitle": "Verzetten niet mogelijk",
       "cannotBody": "Deze boeking is al geannuleerd of verzet.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "Herinneringen verstuurd",
       "cancel_group_meeting": "Een groepsmeeting geannuleerd",
       "import_schedule_text": "Het schema geïmporteerd",
-      "get_schedule_email_address": "Je schema-e-mailadres gevonden"
+      "get_schedule_email_address": "Je schema-e-mailadres gevonden",
+      "set_travel_time": "Reistijd ingesteld",
+      "list_clients": "Je klanten bekeken",
+      "log_time": "Tijd geregistreerd",
+      "list_time_entries": "Je urenregistraties bekeken",
+      "get_hours_and_money": "Je uren en omzet gecontroleerd",
+      "list_unbilled_time": "Niet-gefactureerde tijd gecontroleerd",
+      "list_invoices": "Je facturen bekeken",
+      "create_invoice": "Een conceptfactuur gemaakt",
+      "send_invoice": "Een factuur verstuurd"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "We konden je wekelijkse tijden niet laden, dus je kunt ze nu niet bewerken.",
     "defaultsHint": "Je hebt nog geen wekelijkse tijden opgeslagen. Deze standaardtijden zijn een startpunt. Pas ze aan en sla je beschikbaarheid op.",
     "to": "tot",
+    "startTime": "{day}, begintijd",
+    "endTime": "{day}, eindtijd",
+    "badRange": "{day}: de eindtijd moet na de begintijd liggen.",
     "save": "Beschikbaarheid opslaan",
     "saved": "Beschikbaarheid bijgewerkt",
     "shareTitle": "Beschikbaarheid delen",
@@ -592,7 +610,8 @@
       "synced": "Agenda gesynchroniseerd",
       "syncFailed": "Synchroniseren mislukt",
       "syncComplete": "Synchronisatie voltooid",
-      "syncCompleteBody": "{synced, plural, one {# agenda gesynchroniseerd} other {# agenda’s gesynchroniseerd}}{failed, plural, =0 {} other {, # mislukt}}"
+      "syncCompleteBody": "{synced, plural, one {# agenda gesynchroniseerd} other {# agenda’s gesynchroniseerd}}{failed, plural, =0 {} other {, # mislukt}}",
+      "loadFailed": "Je agenda’s konden niet worden geladen"
     },
     "subscription": {
       "title": "Agenda-abonnement",
@@ -631,6 +650,7 @@
     "busy": "Bezet",
     "calendar": "Agenda",
     "loading": "Je dashboard laden",
+    "loadFailed": "Je dashboard kon niet worden geladen",
     "greeting": "{part, select, morning {Goedemorgen} afternoon {Goedemiddag} other {Goedenavond}}, {name}!",
     "greetingNoName": "{part, select, morning {Goedemorgen} afternoon {Goedemiddag} other {Goedenavond}}!",
     "newEventType": "Nieuw afspraaktype",
@@ -1016,6 +1036,7 @@
     "findTime": "Vind een tijdstip",
     "ccTip": "<b>Of zet TimeIQ gewoon in cc.</b> Voeg <code>{address}</code> toe vanaf het e-mailadres van je account of een geverifieerd gekoppeld adres aan een e-mailgesprek over afspreken. TimeIQ antwoordt iedereen met tijden, leest de antwoorden en boekt zodra jij dat zegt.",
     "copyFailed": "Kopiëren mislukt",
+    "loadFailed": "Je meetings konden niet worden geladen",
     "emptyTitle": "Nog geen groepsmeetings",
     "emptyBody": "Voeg de mensen toe, kies een reeks dagen en TimeIQ verzamelt ieders beschikbaarheid voor je. Geen eindeloze allen-beantwoorden-mails.",
     "summary": "{minutes} min · {people, plural, one {# persoon} other {# personen}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "Mail mijn rapport",
       "reportSent": "Verstuurd. Check je inbox.",
       "reportError": "Versturen is niet gelukt. Probeer het over een minuutje opnieuw.",
-      "reportFine": "We sturen je af en toe ook een plantip. Je kunt je altijd afmelden."
+      "reportFine": "We sturen je af en toe ook een plantip. Je kunt je altijd afmelden.",
+      "errPeople": "De meeting heeft minstens 1 persoon nodig.",
+      "errPerWeek": "Het aantal keer per week kan niet negatief zijn.",
+      "errOverhead": "Secundaire voorwaarden en overhead kunnen niet negatief zijn."
     },
     "overlap": {
       "remove": "{zone} verwijderen",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "Download in de App Store",
     "playStoreLabel": "Download TimeIQ via Google Play",
     "playStoreAlt": "Ontdek het op Google Play",
+    "notFound": {
+      "metaTitle": "Pagina niet gevonden | TimeIQ",
+      "title": "We kunnen die pagina niet vinden",
+      "body": "De link is misschien oud of verkeerd getypt. Begin op de homepage of bekijk wat TimeIQ kost.",
+      "home": "Naar de homepage",
+      "pricing": "Prijzen bekijken"
+    },
     "cta": {
       "heading": "Al je agenda’s. Eén boekingslink.",
       "body": "TimeIQ voegt Google, Outlook en iCloud samen, zodat mensen alleen boeken als je echt vrij bent. Mail het een schema en het zet de afspraken in je agenda. Deel je open tijden met één klik, in elke tijdzone.",

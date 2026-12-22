@@ -142,9 +142,9 @@ export function fmtMoney(amount: string | number, currency: string, locale = "en
   }
 }
 
-export function fmtHours(hours: string | number): string {
+export function fmtHours(hours: string | number, locale = "en"): string {
   const n = typeof hours === "string" ? parseFloat(hours) : hours;
-  return `${n.toFixed(2)}h`;
+  return `${n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false })}h`;
 }
 
 /** Format a yyyy-MM-dd date string without timezone shift. */

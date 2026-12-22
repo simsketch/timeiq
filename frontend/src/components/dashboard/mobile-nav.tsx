@@ -71,6 +71,8 @@ export function MobileNav() {
           open ? "translate-x-0" : "-translate-x-full"
         )}
         aria-hidden={!open}
+        // Off screen, its links must not take keyboard focus either.
+        inert={!open}
       >
         <div className="relative h-full">
           <Sidebar onNavigate={() => setOpen(false)} />

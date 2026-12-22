@@ -546,7 +546,7 @@ export default function TimePage() {
               {summary.map((s) => (
                 <Badge key={s.client_id} variant="secondary" className="py-1.5 px-3 font-normal">
                   <span className="font-medium mr-1">{s.client_name}</span>
-                  {t("unbilledBadge", { hours: fmtHours(s.unbilled_hours), amount: fmtMoney(s.unbilled_amount, s.currency, locale) })}
+                  {t("unbilledBadge", { hours: fmtHours(s.unbilled_hours, locale), amount: fmtMoney(s.unbilled_amount, s.currency, locale) })}
                 </Badge>
               ))}
             </div>

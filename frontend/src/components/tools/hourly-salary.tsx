@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { payFromHourly } from "./math";
 import { InputProblem, NumberField, Panel, Result, firstProblem, useNumbers } from "./ui";
 
 /** $X/hour at N hours a week, as yearly, monthly, weekly and daily pay (and back). */
@@ -24,8 +25,7 @@ export function HourlySalaryCalculator({ initialRate = 25, initialHours = 40 }: 
   ]);
   const show = (v: string) => (problem ? "—" : v);
 
-  const hourly = mode === "hourly" ? rate : salary / (hours * weeks);
-  const yearly = hourly * hours * weeks;
+  const { hourly, yearly, monthly, weekly, daily } = payFromHourly(mode === "hourly" ? rate : salary / (hours * weeks), hours, weeks, days);
 
   return (
     <Panel>
@@ -55,9 +55,9 @@ export function HourlySalaryCalculator({ initialRate = 25, initialHours = 40 }: 
       <InputProblem message={problem} />
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {mode === "hourly" ? <Result big label={t("perYear")} value={show(money(yearly))} /> : <Result big label={t("perHour")} value={show(money(hourly, 2))} />}
-        <Result big label={t("perMonth")} value={show(money(yearly / 12))} />
-        <Result label={t("perWeek")} value={show(money(hourly * hours))} />
-        <Result label={t("perDay")} value={show(money((hourly * hours) / days))} />
+        <Result big label={t("perMonth")} value={show(money(monthly))} />
+        <Result label={t("perWeek")} value={show(money(weekly))} />
+        <Result label={t("perDay")} value={show(money(daily))} />
       </div>
       {!problem && (
         <p className="mt-4 text-sm text-muted-foreground">

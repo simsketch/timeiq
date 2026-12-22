@@ -16,6 +16,7 @@ import { apiFetch } from "@/lib/api";
 import { CALENDARS_LOADED_EVENT, FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
 import { startOfWeek } from "date-fns";
+import { allDayDate } from "@/lib/calendar-time";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, PALETTE, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -269,6 +270,7 @@ export default function CalendarsPage() {
       window.dispatchEvent(new CustomEvent(CALENDARS_LOADED_EVENT, { detail: cals }));
     } catch (error) {
       console.error("Failed to fetch calendars:", error);
+      toast({ title: t("toast.loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -564,7 +566,7 @@ export default function CalendarsPage() {
                     <p className="font-semibold">{selected.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {selected.allDay
-                        ? t("allDayOn", { day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
+                        ? t("allDayOn", { day: allDayDate(selected.start).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                         : t("timeRangeOn", {
                             day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }),
                             start: selected.start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
@@ -606,7 +608,7 @@ export default function CalendarsPage() {
                         </p>
                         <div className="flex items-center gap-3 mt-1">
                           <span className="text-sm text-muted-foreground">
-                            {start.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
+                            {(event.is_all_day ? allDayDate(start) : start).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
                           </span>
                           {event.is_all_day ? (
                             <Badge variant="secondary" className="text-xs">{t("allDay")}</Badge>

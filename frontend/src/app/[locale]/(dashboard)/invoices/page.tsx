@@ -149,7 +149,7 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
@@ -169,9 +169,9 @@ export default function InvoicesPage() {
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
-                  <Label>{t("client")}</Label>
+                  <Label htmlFor="invoice-client">{t("client")}</Label>
                   <Select value={form.client_id} onValueChange={(v) => setForm({ ...form, client_id: v })}>
-                    <SelectTrigger>
+                    <SelectTrigger id="invoice-client">
                       <SelectValue placeholder={t("client")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -206,8 +206,9 @@ export default function InvoicesPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>{t("from")}</Label>
+                    <Label htmlFor="invoice-from">{t("from")}</Label>
                     <Input
+                      id="invoice-from"
                       type="date"
                       required
                       value={form.period_start}
@@ -215,8 +216,9 @@ export default function InvoicesPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("to")}</Label>
+                    <Label htmlFor="invoice-to">{t("to")}</Label>
                     <Input
+                      id="invoice-to"
                       type="date"
                       required
                       value={form.period_end}
@@ -232,7 +234,7 @@ export default function InvoicesPage() {
                       <span>
                         {t.rich("previewSummary", {
                           count: preview.entry_count,
-                          hours: fmtHours(preview.total_hours),
+                          hours: fmtHours(preview.total_hours, locale),
                           amount: fmtMoney(preview.subtotal, preview.currency, locale),
                           strong: (chunks) => <strong>{chunks}</strong>,
                         })}

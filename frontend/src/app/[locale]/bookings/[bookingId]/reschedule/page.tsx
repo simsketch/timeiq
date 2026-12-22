@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorKind } from "@/lib/api";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -141,12 +141,12 @@ export default function ReschedulePage() {
   async function handleReschedule(formData: BookingFormData) {
     if (!selectedDate || !selectedSlot || !booking || !token) return;
 
+    // The selection is the slot's ISO start, so what was picked is what gets booked.
+    const selectedSlotObj = availableSlots.find((slot) => slot.start === selectedSlot);
+    if (!selectedSlotObj) return alert(tb("slotGone"));
+
     setBookingLoading(true);
     try {
-      // The selection is the slot's ISO start, so what was picked is what gets booked.
-      const selectedSlotObj = availableSlots.find((slot) => slot.start === selectedSlot);
-      if (!selectedSlotObj) throw new Error(tb("slotGone"));
-
       await apiFetch(
         `/api/public/bookings/${bookingId}/reschedule?token=${encodeURIComponent(token)}`,
         {
@@ -165,7 +165,7 @@ export default function ReschedulePage() {
       );
       setRescheduled(true);
     } catch (e: any) {
-      alert(t("reschedule.failed", { message: e.message }));
+      alert(tc(`errors.${errorKind(e)}`));
       fetchAvailableSlots(selectedDate);
     } finally {
       setBookingLoading(false);

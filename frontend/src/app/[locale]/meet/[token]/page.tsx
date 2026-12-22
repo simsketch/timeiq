@@ -9,7 +9,7 @@ import { ArrowRight, CalendarCheck, CalendarDays, CheckCircle2, Sparkles, XCircl
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorKind } from "@/lib/api";
 import { byDay, dayLabel, timeLabel, viewerZone, whenLabel, type PublicMeeting } from "@/lib/group-meetings";
 
 type Translate = ReturnType<typeof useTranslations<"meet">>;
@@ -90,8 +90,8 @@ export default function MeetInvitePage() {
   useEffect(() => {
     apiFetch<PublicMeeting>(`/api/meet/${token}`)
       .then(accept)
-      .catch((e) => setError(e instanceof Error ? e.message : t("invalidLink")));
-  }, [token, accept, t]);
+      .catch((e) => setError(errorKind(e) === "linkInvalid" ? t("invalidLink") : tc("errors.generic")));
+  }, [token, accept, t, tc]);
 
   function toggle(start: string) {
     setPicks((prev) => {
@@ -113,7 +113,7 @@ export default function MeetInvitePage() {
         })
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("saveFailed"));
+      setError(errorKind(e) === "linkInvalid" ? t("invalidLink") : t("saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -131,7 +131,7 @@ export default function MeetInvitePage() {
         })
       );
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("shareFailed"));
+      setError(errorKind(e) === "linkInvalid" ? t("invalidLink") : t("shareFailed"));
     } finally {
       setBusy(false);
     }

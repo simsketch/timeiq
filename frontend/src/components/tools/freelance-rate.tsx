@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { freelanceRate } from "./math";
 import { InputProblem, NumberField, Panel, Result, firstProblem, useNumbers } from "./ui";
 
 /** The hourly rate a freelancer needs to hit a take-home target. */
@@ -25,10 +26,7 @@ export function FreelanceRateCalculator() {
   ]);
   const show = (v: string) => (problem ? "—" : v);
 
-  const workWeeks = 52 - weeksOff;
-  const billableHours = hours * (billablePct / 100) * workWeeks;
-  const gross = (income + expenses) / (1 - taxPct / 100);
-  const rate = gross / billableHours;
+  const { billableHours, gross, rate } = freelanceRate(income, expenses, taxPct, hours, billablePct, weeksOff);
 
   return (
     <Panel>

@@ -32,18 +32,18 @@ function Answer({ value, who }: { value: boolean | null | undefined; who: string
   const t = useTranslations("meetings.detail");
   if (value === true)
     return (
-      <span title={t("canMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+      <span role="img" aria-label={t("canMake", { who })} title={t("canMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
         <Check className="h-3.5 w-3.5" />
       </span>
     );
   if (value === false)
     return (
-      <span title={t("cantMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-[var(--bw-r-chip)] bg-red-50 text-red-800">
+      <span role="img" aria-label={t("cantMake", { who })} title={t("cantMake", { who })} className="flex h-6 w-6 items-center justify-center rounded-[var(--bw-r-chip)] bg-red-50 text-red-800">
         <X className="h-3.5 w-3.5" />
       </span>
     );
   return (
-    <span title={t("noAnswer", { who })} className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground/[0.06] text-muted-foreground">
+    <span role="img" aria-label={t("noAnswer", { who })} title={t("noAnswer", { who })} className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground/[0.06] text-muted-foreground">
       <HelpCircle className="h-3.5 w-3.5" />
     </span>
   );
@@ -186,7 +186,7 @@ export default function MeetingPage() {
             <Button
               variant="outline"
               disabled={busy}
-              onClick={() => act(`/api/group-meetings/${id}/cancel`, { method: "POST" }, m.status === "booked" ? td("cancelledInvitesWithdrawn") : td("meetingCancelled"))}
+              onClick={() => act(`/api/group-meetings/${id}/cancel`, { method: "POST" }, m.status === "booked" && m.source !== "accepted" ? td("cancelledInvitesWithdrawn") : td("meetingCancelled"))}
             >
               <XCircle className="h-4 w-4" /> {td("cancel")}
             </Button>
@@ -354,7 +354,7 @@ export default function MeetingPage() {
                   if (ok) setNewEmail("");
                 }}
               >
-                <Input type="email" placeholder={td("addPlaceholder")} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+                <Input type="email" aria-label={td("addPlaceholder")} placeholder={td("addPlaceholder")} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
                 <Button type="submit" size="icon" variant="outline" disabled={busy} aria-label={td("addPerson")}>
                   <UserPlus className="h-4 w-4" />
                 </Button>

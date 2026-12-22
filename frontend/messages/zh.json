@@ -17,6 +17,7 @@
     "remove": "移除",
     "copy": "复制",
     "copied": "已复制",
+    "copyFailed": "无法复制",
     "loading": "正在加载…",
     "retry": "重试",
     "error": "出了点问题",
@@ -27,11 +28,15 @@
     "today": "今天",
     "signIn": "登录",
     "signUp": "注册",
-    "signOut": "退出登录"
+    "signOut": "退出登录",
+    "errors": {
+      "linkInvalid": "此链接已失效。",
+      "slotTaken": "该时间刚刚被预约，请选择其他时间。",
+      "generic": "出了点问题，请重试。"
+    }
   },
   "booking": {
     "slotGone": "该时间已不可预约，请选择其他时间。",
-    "bookingFailed": "预约失败：{message}",
     "preparing": "正在准备你的预约",
     "loadingProfile": "正在加载主页",
     "unavailableTitle": "无法预约",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "与 {name} 预约时间",
-      "description": "选择一种会议，与 {name} 预约时间。"
+      "description": "选择一种会议，与 {name} 预约时间。",
+      "eventTitle": "与 {name} 的{event}",
+      "eventDescription": "预约与 {name} 的{event}，选择适合你的时间。"
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "时段保留已结束。请打开主持人的预约页面选择其他时间。"
     },
     "reschedule": {
-      "failed": "改期失败：{message}",
       "invalidLinkBody": "此改期链接不完整。请重新打开确认邮件中的“改期”链接，或将完整地址复制到浏览器中。",
       "cannotTitle": "无法改期",
       "cannotBody": "该预约已被取消或改期。",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "发送了提醒",
       "cancel_group_meeting": "取消了一个群组会议",
       "import_schedule_text": "导入了日程",
-      "get_schedule_email_address": "找到了你的日程邮箱"
+      "get_schedule_email_address": "找到了你的日程邮箱",
+      "set_travel_time": "设置了路程时间",
+      "list_clients": "查看了你的客户",
+      "log_time": "记录了工时",
+      "list_time_entries": "查看了你的工时记录",
+      "get_hours_and_money": "查看了你的工时和金额",
+      "list_unbilled_time": "查看了未开票工时",
+      "list_invoices": "查看了你的发票",
+      "create_invoice": "创建了发票草稿",
+      "send_invoice": "发送了一张发票"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "无法加载你的每周时间，因此暂时无法编辑。",
     "defaultsHint": "尚未保存每周时间。以下默认时间仅供参考，调整后保存即可。",
     "to": "至",
+    "startTime": "{day}开始时间",
+    "endTime": "{day}结束时间",
+    "badRange": "{day}：结束时间必须晚于开始时间。",
     "save": "保存可用时间",
     "saved": "可用时间已更新",
     "shareTitle": "分享可用时间",
@@ -592,7 +610,8 @@
       "synced": "日历已同步",
       "syncFailed": "同步失败",
       "syncComplete": "同步完成",
-      "syncCompleteBody": "{synced, plural, other {已同步 # 个日历}}{failed, plural, =0 {} other {，# 个失败}}"
+      "syncCompleteBody": "{synced, plural, other {已同步 # 个日历}}{failed, plural, =0 {} other {，# 个失败}}",
+      "loadFailed": "无法加载你的日历"
     },
     "subscription": {
       "title": "日历订阅",
@@ -631,6 +650,7 @@
     "busy": "忙碌",
     "calendar": "日历",
     "loading": "正在加载你的仪表盘",
+    "loadFailed": "无法加载你的仪表盘",
     "greeting": "{part, select, morning {早上好} afternoon {下午好} other {晚上好}}，{name}！",
     "greetingNoName": "{part, select, morning {早上好} afternoon {下午好} other {晚上好}}！",
     "newEventType": "新建活动类型",
@@ -1016,6 +1036,7 @@
     "findTime": "找时间",
     "ccTip": "<b>或者直接抄送 TimeIQ。</b>用你的账户邮箱或已验证的关联地址，在任何约见面的邮件中添加 <code>{address}</code>。它会回复所有人可选时间、读取大家的回复，并在你确认后完成预约。",
     "copyFailed": "无法复制",
+    "loadFailed": "无法加载你的会议",
     "emptyTitle": "还没有群组会议",
     "emptyBody": "添加参与者、选择日期范围，TimeIQ 就会帮你收集每个人的空闲时间，不用再“全部回复”来回沟通。",
     "summary": "{minutes} 分钟 · {people, plural, other {# 人}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "把报告发到我的邮箱",
       "reportSent": "已发送，请查收邮件。",
       "reportError": "发送失败，请稍后再试。",
-      "reportFine": "我们偶尔也会发送日程安排小技巧，可随时退订。"
+      "reportFine": "我们偶尔也会发送日程安排小技巧，可随时退订。",
+      "errPeople": "会议至少需要 1 人。",
+      "errPerWeek": "每周次数不能为负数。",
+      "errOverhead": "福利和间接成本不能为负数。"
     },
     "overlap": {
       "remove": "移除 {zone}",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "在 App Store 下载",
     "playStoreLabel": "在 Google Play 获取 TimeIQ",
     "playStoreAlt": "在 Google Play 获取",
+    "notFound": {
+      "metaTitle": "页面未找到 | TimeIQ",
+      "title": "找不到该页面",
+      "body": "链接可能已过期或输入有误。请从首页开始，或查看 TimeIQ 的价格。",
+      "home": "前往首页",
+      "pricing": "查看价格"
+    },
     "cta": {
       "heading": "所有日历，一个预约链接。",
       "body": "TimeIQ 合并 Google、Outlook 和 iCloud，别人只能在你真正有空时预约。把日程发邮件给它，它会自动添加活动。一键分享任意时区的空闲时间。",

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { bookingCapacity } from "./math";
 import { InputProblem, NumberField, Panel, Result, firstProblem, useNumbers } from "./ui";
 
 /** How many meetings fit in a week, with buffers, and what paid sessions add up to. */
@@ -27,10 +28,7 @@ export function BookingCapacityCalculator() {
   ]);
   const show = (v: string) => (problem ? "—" : v);
 
-  const open = hoursPerDay * 60 * (1 - busyPct / 100);
-  const perDayRaw = Math.floor((open + buffer) / Math.max(length + buffer, 1));
-  const perDay = cap > 0 ? Math.min(perDayRaw, cap) : perDayRaw;
-  const perWeek = perDay * days;
+  const { perDay, perWeek, hoursPerWeek, perMonth } = bookingCapacity(hoursPerDay, days, length, buffer, busyPct, cap);
 
   return (
     <Panel>
@@ -47,8 +45,8 @@ export function BookingCapacityCalculator() {
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Result big label={t("perWeek")} value={show(num(perWeek))} />
         <Result big label={t("perDayResult")} value={show(num(perDay))} />
-        <Result label={t("hoursPerWeek")} value={show(num((perWeek * length) / 60, 1))} />
-        <Result label={price > 0 ? t("revenuePerMonth") : t("perMonth")} value={show(price > 0 ? money(perWeek * price * 4.33) : num(perWeek * 4.33))} />
+        <Result label={t("hoursPerWeek")} value={show(num(hoursPerWeek, 1))} />
+        <Result label={price > 0 ? t("revenuePerMonth") : t("perMonth")} value={show(price > 0 ? money(perMonth * price) : num(perMonth))} />
       </div>
       <p className="mt-4 text-sm text-muted-foreground">{t("note")}</p>
     </Panel>

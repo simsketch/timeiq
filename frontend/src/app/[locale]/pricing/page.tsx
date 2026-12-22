@@ -5,11 +5,12 @@ import { PublicPricing } from "@/components/billing/public-pricing";
 import { BwFooter } from "@/components/landing/bw/bw-footer";
 import { BwHeader } from "@/components/landing/bw/bw-header";
 import { bwFonts } from "@/components/landing/bw/fonts";
+import { pageMeta } from "@/lib/site-metadata";
 import "@/components/landing/bw/bw.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pricing.meta");
-  return { title: t("title"), description: t("description") };
+  return pageMeta("/pricing", t("title"), t("description"));
 }
 
 const FAQ = ["free", "get", "cheap", "after", "cancel"] as const;

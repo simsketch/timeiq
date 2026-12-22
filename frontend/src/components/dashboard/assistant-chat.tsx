@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp, Check, History, Mic, RotateCcw, Square, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { LogoMark } from "@/components/logo";
@@ -47,16 +47,18 @@ function retitled(history: Message[], titles: Record<string, string>): Message[]
 /** The visible conversation: user text, and each assistant reply with the tools it used. */
 function turnsFrom(history: Message[], stepsByReply: Step[][]): Turn[] {
   const turns: Turn[] = [];
-  let reply = 0;
   history.forEach((m, i) => {
     if (m.role === "user" && typeof m.content === "string") turns.push({ role: "user", text: m.content });
     const next = history[i + 1];
     const endsTurn = m.role === "assistant" && (!next || (next.role === "user" && typeof next.content === "string"));
     if (endsTurn && Array.isArray(m.content)) {
       const text = m.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
-      turns.push({ role: "assistant", text, steps: stepsByReply[reply++] });
+      turns.push({ role: "assistant", text });
     }
   });
+  // Matched from the newest reply back: the server drops the oldest turns of a long chat, and the steps of those go with them.
+  const replies = turns.filter((turn) => turn.role === "assistant");
+  replies.forEach((turn, i) => { turn.steps = stepsByReply[stepsByReply.length - replies.length + i]; });
   return turns;
 }
 
@@ -111,6 +113,7 @@ function storeChats(userId: string | null | undefined, chats: Chat[]) {
 // Rendered only in the browser: the dashboard shows a loader until its data arrives.
 export function AssistantChat({ firstName }: { firstName?: string | null }) {
   const t = useTranslations("assistant");
+  const locale = useLocale();
   const { getToken, userId } = useAuth();
   const [chatId, setChatId] = useState(() => saved(userId).id);
   const [history, setHistory] = useState<Message[]>(() => saved(userId).history);
@@ -176,7 +179,10 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
         body: JSON.stringify({ messages: next, confirm_cards: true }),
       });
       setHistory(res.messages);
-      setSteps((s) => [...s, res.steps]);
+      // Typed over a waiting card: the server folds the card into this reply, so their steps share one entry.
+      const before = history[history.length - 1];
+      const overCard = before?.role === "assistant" && Array.isArray(before.content) && before.content.some((b) => b.type === "tool_use");
+      setSteps((s) => (overCard ? [...s.slice(0, -1), [...(s[s.length - 1] ?? []), ...res.steps]] : [...s, res.steps]));
     } catch (e) {
       setHistory(history);
       setDraft(message);
@@ -279,7 +285,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
                     >
                       <span className="block truncate text-sm">{c.title}</span>
                       <span className="block text-xs text-muted-foreground">
-                        {new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(c.at)}
+                        {new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(c.at)}
                       </span>
                     </button>
                   </li>

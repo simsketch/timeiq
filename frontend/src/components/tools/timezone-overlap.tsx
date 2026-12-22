@@ -4,17 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { COMMON_ZONES, isValidZone, zoneAbbr } from "@/lib/availability-share";
+import { offsetHours, sharedHours, strip } from "./math";
 import { NumberField, Panel } from "./ui";
-
-/** Offset of a zone from UTC, in hours, on a given day. */
-function offsetHours(zone: string, at: Date): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
-  }).formatToParts(at);
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"));
-  return (asUtc - at.getTime()) / 3_600_000;
-}
 
 /** An hour of the day (fractions are minutes) as the locale writes it: "9 AM", "9 Uhr", "21 h 30". */
 function clock(h: number, locale: string): string {
@@ -24,29 +15,6 @@ function clock(h: number, locale: string): string {
   return new Date(Date.UTC(2000, 0, 1, hh, mm)).toLocaleTimeString(locale, {
     hour: "numeric", minute: mm ? "2-digit" : undefined, timeZone: "UTC",
   });
-}
-
-/** A window [from, to) in the first zone's hours, folded onto its 0–24 day. */
-function strip(from: number, to: number): [number, number][] {
-  const segs: [number, number][] = [];
-  for (let k = -48; k <= 48; k += 24) {
-    const a = Math.max(from + k, 0);
-    const b = Math.min(to + k, 24);
-    if (b > a) segs.push([a, b]);
-  }
-  return segs.sort((x, y) => x[0] - y[0]);
-}
-
-function intersect(xs: [number, number][], ys: [number, number][]): [number, number][] {
-  const out: [number, number][] = [];
-  for (const [a, b] of xs) {
-    for (const [c, d] of ys) {
-      const lo = Math.max(a, c);
-      const hi = Math.min(b, d);
-      if (hi > lo) out.push([lo, hi]);
-    }
-  }
-  return out.sort((x, y) => x[0] - y[0]);
 }
 
 /** Working hours several time zones share, drawn on one 24-hour strip. */
@@ -70,22 +38,7 @@ export function TimezoneOverlapCalculator() {
   const base = zones[0];
   const offsets = useMemo(() => zones.map((z) => offsetHours(z, at)), [zones, at]);
 
-  // Each zone's working window, expressed in the first zone's hours. An end at or
-  // before the start is an overnight shift that finishes the next morning.
-  const windows = zones.map((_, i) => {
-    const shift = offsets[0] - offsets[i];
-    return [start + shift, (end > start ? end : end + 24) + shift] as const;
-  });
-  // Workdays repeat every 24 hours, so intersect them folded onto one day: across the
-  // date line, a Honolulu afternoon meets the next Sydney morning.
-  const folded = windows.slice(1).reduce((acc, [a, b]) => intersect(acc, strip(a, b)), strip(windows[0][0], windows[0][1]));
-  // Rejoin a shared stretch that runs through the first zone's midnight.
-  const shared: [number, number][] = folded.map(([a, b]) => [a, b]);
-  if (shared.length > 1 && shared[0][0] === 0 && shared[shared.length - 1][1] === 24) {
-    const first = shared.shift()!;
-    shared[shared.length - 1][1] = 24 + first[1];
-  }
-  const overlap = shared.reduce((t, [a, b]) => t + (b - a), 0);
+  const { windows, folded, shared, overlap } = sharedHours(offsets, start, end);
 
   function add(zone: string) {
     if (!zone || zones.includes(zone) || !isValidZone(zone)) return;

@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorKind } from "@/lib/api";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, MapPin, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -71,14 +71,15 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
     refreshCalendars();
   }, []);
 
+  // Slots wait for the event type, so a dead link asks for nothing more.
   useEffect(() => {
-    if (selectedDate) {
+    if (eventType && selectedDate) {
       fetchAvailableSlots(selectedDate);
     }
-  }, [selectedDate]);
+  }, [selectedDate, eventType]);
 
   useEffect(() => {
-    if (calendarVersion > 0 && selectedDate) {
+    if (eventType && calendarVersion > 0 && selectedDate) {
       fetchAvailableSlots(selectedDate, { quiet: true });
     }
   }, [calendarVersion]);
@@ -145,16 +146,12 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
 
   async function handleBooking(formData: BookingFormData) {
     if (!selectedDate || !selectedSlot) return;
+    // The selection is the slot's ISO start, so what was picked is what gets booked.
+    const selectedSlotObj = availableSlots.find((slot) => slot.start === selectedSlot);
+    if (!selectedSlotObj) return alert(t("slotGone"));
 
     setBookingLoading(true);
     try {
-      // The selection is the slot's ISO start, so what was picked is what gets booked.
-      const selectedSlotObj = availableSlots.find((slot) => slot.start === selectedSlot);
-
-      if (!selectedSlotObj) {
-        throw new Error(t("slotGone"));
-      }
-
       const booking = await apiFetch<{ status: string; checkout_url: string | null }>(`/api/public/${username}/${eventSlug}/book`, {
         method: "POST",
         body: JSON.stringify({
@@ -178,7 +175,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
       }
       setBookingConfirmed(true);
     } catch (e: any) {
-      alert(t("bookingFailed", { message: e.message }));
+      alert(tc(`errors.${errorKind(e)}`));
       // The time may have just been taken; show what is still open.
       fetchAvailableSlots(selectedDate, { quiet: true });
     } finally {

@@ -11,6 +11,8 @@ import {
   CalendarDays, ExternalLink
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { allDayDate } from "@/lib/calendar-time";
+import { useToast } from "@/components/ui/use-toast";
 import { ShareAvailability } from "@/components/share-availability";
 import { startOfWeek } from "date-fns";
 import { CalEvent, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
@@ -101,6 +103,7 @@ export default function DashboardPage() {
   const locale = useLocale();
   const { user } = useUser();
   const { getToken } = useAuth();
+  const { toast } = useToast();
   const [stats, setStats] = useState<Stats>({ upcoming_bookings: 0, total_event_types: 0 });
   const [upcoming, setUpcoming] = useState<UpcomingItem[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -181,12 +184,13 @@ export default function DashboardPage() {
         setProfile(profileData);
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
+        toast({ title: t("loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
       } finally {
         setLoading(false);
       }
     }
     fetchData();
-  }, [getToken, t]);
+  }, [getToken, t, toast]);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
@@ -198,9 +202,13 @@ export default function DashboardPage() {
   async function copyLink() {
     if (!profile) return;
     const url = `${window.location.origin}/book/${profile.username}`;
-    await navigator.clipboard.writeText(url);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast({ title: tc("copyFailed"), description: url, variant: "destructive" });
+    }
   }
 
   if (loading) {
@@ -445,7 +453,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-medium">
-                      {new Date(item.starts_at).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
+                      {(item.all_day ? allDayDate(new Date(item.starts_at)) : new Date(item.starts_at)).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {item.all_day ? t("allDay") : new Date(item.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}

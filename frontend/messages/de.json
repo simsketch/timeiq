@@ -17,6 +17,7 @@
     "remove": "Entfernen",
     "copy": "Kopieren",
     "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
     "loading": "Wird geladen…",
     "retry": "Erneut versuchen",
     "error": "Etwas ist schiefgelaufen",
@@ -27,11 +28,15 @@
     "today": "Heute",
     "signIn": "Anmelden",
     "signUp": "Registrieren",
-    "signOut": "Abmelden"
+    "signOut": "Abmelden",
+    "errors": {
+      "linkInvalid": "Dieser Link ist nicht mehr gültig.",
+      "slotTaken": "Diese Uhrzeit wurde gerade vergeben. Wähle eine andere.",
+      "generic": "Etwas ist schiefgelaufen. Versuch es noch einmal."
+    }
   },
   "booking": {
     "slotGone": "Diese Uhrzeit ist nicht mehr verfügbar. Wähle eine andere.",
-    "bookingFailed": "Buchung fehlgeschlagen: {message}",
     "preparing": "Deine Buchung wird vorbereitet",
     "loadingProfile": "Profil wird geladen",
     "unavailableTitle": "Buchung nicht verfügbar",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "Buche einen Termin mit {name}",
-      "description": "Wähle einen Termin und buche eine Zeit mit {name}."
+      "description": "Wähle einen Termin und buche eine Zeit mit {name}.",
+      "eventTitle": "{event} mit {name}",
+      "eventDescription": "Buche {event} mit {name}. Wähle eine Uhrzeit, die dir passt."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "Die Reservierung der Zeit ist abgelaufen. Öffne die Buchungsseite des Gastgebers, um eine andere Zeit zu wählen."
     },
     "reschedule": {
-      "failed": "Verschieben fehlgeschlagen: {message}",
       "invalidLinkBody": "Dieser Link zum Verschieben ist unvollständig. Öffne den Link „Verschieben“ in deiner Bestätigungs-E-Mail erneut oder kopiere die ganze Adresse in deinen Browser.",
       "cannotTitle": "Verschieben nicht möglich",
       "cannotBody": "Diese Buchung wurde bereits storniert oder verschoben.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "Erinnerungen gesendet",
       "cancel_group_meeting": "Gruppenmeeting abgesagt",
       "import_schedule_text": "Plan importiert",
-      "get_schedule_email_address": "Plan-E-Mail-Adresse gefunden"
+      "get_schedule_email_address": "Plan-E-Mail-Adresse gefunden",
+      "set_travel_time": "Fahrzeit festgelegt",
+      "list_clients": "Kunden angesehen",
+      "log_time": "Zeit erfasst",
+      "list_time_entries": "Zeiteinträge angesehen",
+      "get_hours_and_money": "Stunden und Umsätze geprüft",
+      "list_unbilled_time": "Nicht abgerechnete Zeit geprüft",
+      "list_invoices": "Rechnungen angesehen",
+      "create_invoice": "Rechnungsentwurf erstellt",
+      "send_invoice": "Rechnung gesendet"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "Deine Wochenzeiten konnten nicht geladen werden und lassen sich gerade nicht bearbeiten.",
     "defaultsHint": "Noch keine Wochenzeiten gespeichert. Diese Standardzeiten sind ein Ausgangspunkt. Passe sie an und speichere deine Verfügbarkeit.",
     "to": "bis",
+    "startTime": "{day}, Beginn",
+    "endTime": "{day}, Ende",
+    "badRange": "{day}: Das Ende muss nach dem Beginn liegen.",
     "save": "Speichern",
     "saved": "Verfügbarkeit aktualisiert",
     "shareTitle": "Verfügbarkeit teilen",
@@ -592,7 +610,8 @@
       "synced": "Kalender synchronisiert",
       "syncFailed": "Synchronisierung fehlgeschlagen",
       "syncComplete": "Synchronisierung abgeschlossen",
-      "syncCompleteBody": "{synced, plural, one {# Kalender synchronisiert} other {# Kalender synchronisiert}}{failed, plural, =0 {} other {, # fehlgeschlagen}}"
+      "syncCompleteBody": "{synced, plural, one {# Kalender synchronisiert} other {# Kalender synchronisiert}}{failed, plural, =0 {} other {, # fehlgeschlagen}}",
+      "loadFailed": "Deine Kalender konnten nicht geladen werden"
     },
     "subscription": {
       "title": "Kalenderabo",
@@ -631,6 +650,7 @@
     "busy": "Belegt",
     "calendar": "Kalender",
     "loading": "Deine Übersicht wird geladen",
+    "loadFailed": "Deine Übersicht konnte nicht geladen werden",
     "greeting": "{part, select, morning {Guten Morgen} afternoon {Guten Tag} other {Guten Abend}}, {name}!",
     "greetingNoName": "{part, select, morning {Guten Morgen} afternoon {Guten Tag} other {Guten Abend}}!",
     "newEventType": "Neue Terminart",
@@ -1016,6 +1036,7 @@
     "findTime": "Zeit finden",
     "ccTip": "<b>Oder setz TimeIQ einfach in CC.</b> Füge <code>{address}</code> von deiner Konto-E-Mail oder einer verknüpften, bestätigten Adresse zu einem beliebigen Verlauf zur Terminabsprache hinzu. TimeIQ antwortet allen mit Zeiten, liest die Antworten und bucht, wenn du es sagst.",
     "copyFailed": "Kopieren fehlgeschlagen",
+    "loadFailed": "Deine Meetings konnten nicht geladen werden",
     "emptyTitle": "Noch keine Gruppen-Meetings",
     "emptyBody": "Füge die Personen hinzu, wähle einen Zeitraum, und TimeIQ sammelt die Verfügbarkeit aller für dich. Schluss mit endlosen „Allen antworten“-Ketten.",
     "summary": "{minutes} Min. · {people, plural, one {# Person} other {# Personen}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "Bericht senden",
       "reportSent": "Gesendet. Schauen Sie ins Postfach.",
       "reportError": "Senden fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
-      "reportFine": "Wir senden auch gelegentlich Planungstipps. Abmelden jederzeit möglich."
+      "reportFine": "Wir senden auch gelegentlich Planungstipps. Abmelden jederzeit möglich.",
+      "errPeople": "Das Meeting braucht mindestens 1 Person.",
+      "errPerWeek": "Die Anzahl pro Woche darf nicht negativ sein.",
+      "errOverhead": "Lohnnebenkosten und Gemeinkosten dürfen nicht negativ sein."
     },
     "overlap": {
       "remove": "{zone} entfernen",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "Laden im App Store",
     "playStoreLabel": "TimeIQ bei Google Play laden",
     "playStoreAlt": "Jetzt bei Google Play",
+    "notFound": {
+      "metaTitle": "Seite nicht gefunden | TimeIQ",
+      "title": "Wir finden diese Seite nicht",
+      "body": "Der Link ist vielleicht veraltet oder falsch geschrieben. Starte auf der Startseite oder sieh dir an, was TimeIQ kostet.",
+      "home": "Zur Startseite",
+      "pricing": "Preise ansehen"
+    },
     "cta": {
       "heading": "Alle deine Kalender. Ein Buchungslink.",
       "body": "TimeIQ führt Google, Outlook und iCloud zusammen, damit nur gebucht wird, wenn du wirklich frei bist. Schick ihm einen Plan per E-Mail, und es trägt die Termine ein. Teil deine freien Zeiten in jeder Zeitzone mit einem Klick.",

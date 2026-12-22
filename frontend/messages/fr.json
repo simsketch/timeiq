@@ -17,6 +17,7 @@
     "remove": "Retirer",
     "copy": "Copier",
     "copied": "Copié",
+    "copyFailed": "Impossible de copier",
     "loading": "Chargement…",
     "retry": "Réessayer",
     "error": "Une erreur s’est produite",
@@ -27,11 +28,15 @@
     "today": "Aujourd’hui",
     "signIn": "Se connecter",
     "signUp": "S’inscrire",
-    "signOut": "Se déconnecter"
+    "signOut": "Se déconnecter",
+    "errors": {
+      "linkInvalid": "Ce lien n’est plus valide.",
+      "slotTaken": "Ce créneau vient d’être pris. Choisissez-en un autre.",
+      "generic": "Une erreur s’est produite. Réessayez."
+    }
   },
   "booking": {
     "slotGone": "Ce créneau n’est plus disponible. Choisissez-en un autre.",
-    "bookingFailed": "La réservation a échoué : {message}",
     "preparing": "Préparation de votre réservation",
     "loadingProfile": "Chargement du profil",
     "unavailableTitle": "Réservation indisponible",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "Réservez un moment avec {name}",
-      "description": "Choisissez un rendez-vous et réservez un créneau avec {name}."
+      "description": "Choisissez un rendez-vous et réservez un créneau avec {name}.",
+      "eventTitle": "{event} avec {name}",
+      "eventDescription": "Réservez {event} avec {name}. Choisissez le créneau qui vous convient."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "Le créneau n’est plus bloqué. Ouvrez la page de réservation de l’hôte pour choisir un autre créneau."
     },
     "reschedule": {
-      "failed": "Le report a échoué : {message}",
       "invalidLinkBody": "Ce lien de report est incomplet. Rouvrez le lien Reporter de votre e-mail de confirmation ou copiez l’adresse complète dans votre navigateur.",
       "cannotTitle": "Report impossible",
       "cannotBody": "Cette réservation a déjà été annulée ou reportée.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "Rappels envoyés",
       "cancel_group_meeting": "Réunion de groupe annulée",
       "import_schedule_text": "Planning importé",
-      "get_schedule_email_address": "Adresse e-mail de planning trouvée"
+      "get_schedule_email_address": "Adresse e-mail de planning trouvée",
+      "set_travel_time": "Temps de trajet défini",
+      "list_clients": "Clients consultés",
+      "log_time": "Temps enregistré",
+      "list_time_entries": "Entrées de temps consultées",
+      "get_hours_and_money": "Heures et revenus vérifiés",
+      "list_unbilled_time": "Temps non facturé vérifié",
+      "list_invoices": "Factures consultées",
+      "create_invoice": "Brouillon de facture créé",
+      "send_invoice": "Facture envoyée"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "Impossible de charger vos horaires hebdomadaires : ils ne peuvent pas être modifiés pour le moment.",
     "defaultsHint": "Aucun horaire hebdomadaire enregistré. Ces horaires par défaut sont un point de départ : ajustez-les et enregistrez vos disponibilités.",
     "to": "à",
+    "startTime": "{day}, heure de début",
+    "endTime": "{day}, heure de fin",
+    "badRange": "{day} : l’heure de fin doit être après l’heure de début.",
     "save": "Enregistrer",
     "saved": "Disponibilités mises à jour",
     "shareTitle": "Partager vos disponibilités",
@@ -592,7 +610,8 @@
       "synced": "Calendrier synchronisé",
       "syncFailed": "Échec de la synchronisation",
       "syncComplete": "Synchronisation terminée",
-      "syncCompleteBody": "{synced, plural, one {# calendrier synchronisé} other {# calendriers synchronisés}}{failed, plural, =0 {} one {, # en échec} other {, # en échec}}"
+      "syncCompleteBody": "{synced, plural, one {# calendrier synchronisé} other {# calendriers synchronisés}}{failed, plural, =0 {} one {, # en échec} other {, # en échec}}",
+      "loadFailed": "Impossible de charger vos calendriers"
     },
     "subscription": {
       "title": "Abonnement au calendrier",
@@ -631,6 +650,7 @@
     "busy": "Occupé",
     "calendar": "Calendrier",
     "loading": "Chargement de votre tableau de bord",
+    "loadFailed": "Impossible de charger votre tableau de bord",
     "greeting": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}}, {name} !",
     "greetingNoName": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}} !",
     "newEventType": "Nouveau type de rendez-vous",
@@ -1016,6 +1036,7 @@
     "findTime": "Trouver un créneau",
     "ccTip": "<b>Ou mettez simplement TimeIQ en copie.</b> Ajoutez <code>{address}</code> depuis l’adresse de votre compte ou une adresse liée et vérifiée à n’importe quel échange pour vous retrouver. TimeIQ répond à tous avec des créneaux, lit leurs réponses et réserve quand vous le demandez.",
     "copyFailed": "Impossible de copier",
+    "loadFailed": "Impossible de charger vos réunions",
     "emptyTitle": "Aucune réunion de groupe pour l’instant",
     "emptyBody": "Ajoutez les participants, choisissez une période, et TimeIQ recueille les disponibilités de chacun pour vous. Fini les « répondre à tous » à rallonge.",
     "summary": "{minutes} min · {people, plural, one {# personne} other {# personnes}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "Envoyer mon rapport",
       "reportSent": "Envoyé. Vérifiez votre boîte.",
       "reportError": "Envoi impossible. Réessayez dans une minute.",
-      "reportFine": "Nous enverrons aussi quelques conseils de planification. Désabonnement à tout moment."
+      "reportFine": "Nous enverrons aussi quelques conseils de planification. Désabonnement à tout moment.",
+      "errPeople": "La réunion doit compter au moins 1 personne.",
+      "errPerWeek": "Le nombre de fois par semaine ne peut pas être négatif.",
+      "errOverhead": "Les avantages et frais généraux ne peuvent pas être négatifs."
     },
     "overlap": {
       "remove": "Retirer {zone}",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "Télécharger dans l’App Store",
     "playStoreLabel": "Télécharger TimeIQ sur Google Play",
     "playStoreAlt": "Disponible sur Google Play",
+    "notFound": {
+      "metaTitle": "Page introuvable | TimeIQ",
+      "title": "Nous ne trouvons pas cette page",
+      "body": "Le lien est peut-être ancien ou mal saisi. Repartez de la page d’accueil ou consultez les tarifs de TimeIQ.",
+      "home": "Aller à la page d’accueil",
+      "pricing": "Voir les tarifs"
+    },
     "cta": {
       "heading": "Tous vos calendriers. Un seul lien de réservation.",
       "body": "TimeIQ réunit Google, Outlook et iCloud pour qu’on ne réserve que lorsque vous êtes vraiment libre. Envoyez-lui un planning par e-mail et il ajoute les événements. Partagez vos créneaux libres dans n’importe quel fuseau horaire en un clic.",

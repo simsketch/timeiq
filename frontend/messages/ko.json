@@ -17,6 +17,7 @@
     "remove": "제거",
     "copy": "복사",
     "copied": "복사됨",
+    "copyFailed": "복사하지 못했어요",
     "loading": "불러오는 중…",
     "retry": "다시 시도",
     "error": "문제가 발생했어요",
@@ -27,11 +28,15 @@
     "today": "오늘",
     "signIn": "로그인",
     "signUp": "가입하기",
-    "signOut": "로그아웃"
+    "signOut": "로그아웃",
+    "errors": {
+      "linkInvalid": "이 링크는 더 이상 유효하지 않아요.",
+      "slotTaken": "방금 다른 분이 그 시간을 예약했어요. 다른 시간을 골라 주세요.",
+      "generic": "문제가 발생했어요. 다시 시도해 주세요."
+    }
   },
   "booking": {
     "slotGone": "선택한 시간을 더 이상 예약할 수 없어요. 다른 시간을 골라 주세요.",
-    "bookingFailed": "예약하지 못했어요: {message}",
     "preparing": "예약을 준비하고 있어요",
     "loadingProfile": "프로필을 불러오는 중",
     "unavailableTitle": "예약할 수 없어요",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "{name} 님과 시간 예약하기",
-      "description": "미팅을 선택하고 {name} 님과 시간을 예약하세요."
+      "description": "미팅을 선택하고 {name} 님과 시간을 예약하세요.",
+      "eventTitle": "{name} 님과의 {event}",
+      "eventDescription": "{name} 님과의 {event} 예약 페이지예요. 편한 시간을 골라 주세요."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "시간 확보가 끝났어요. 호스트의 예약 페이지에서 다른 시간을 선택해 주세요."
     },
     "reschedule": {
-      "failed": "일정을 변경하지 못했어요: {message}",
       "invalidLinkBody": "이 일정 변경 링크가 완전하지 않아요. 확인 이메일의 일정 변경 링크를 다시 열거나, 전체 주소를 브라우저에 복사해 붙여 넣어 주세요.",
       "cannotTitle": "일정을 변경할 수 없어요",
       "cannotBody": "이 예약은 이미 취소되었거나 일정이 변경됐어요.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "리마인더를 보냈어요",
       "cancel_group_meeting": "그룹 미팅을 취소했어요",
       "import_schedule_text": "일정을 가져왔어요",
-      "get_schedule_email_address": "일정 이메일 주소를 찾았어요"
+      "get_schedule_email_address": "일정 이메일 주소를 찾았어요",
+      "set_travel_time": "이동 시간을 설정했어요",
+      "list_clients": "클라이언트를 확인했어요",
+      "log_time": "시간을 기록했어요",
+      "list_time_entries": "시간 기록을 확인했어요",
+      "get_hours_and_money": "시간과 금액을 확인했어요",
+      "list_unbilled_time": "미청구 시간을 확인했어요",
+      "list_invoices": "인보이스를 확인했어요",
+      "create_invoice": "인보이스 초안을 만들었어요",
+      "send_invoice": "인보이스를 보냈어요"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "주간 시간을 불러오지 못해서 지금은 편집할 수 없어요.",
     "defaultsHint": "아직 저장된 주간 시간이 없어요. 아래 기본 시간에서 시작해 조정한 뒤 저장하세요.",
     "to": "~",
+    "startTime": "{day} 시작 시간",
+    "endTime": "{day} 종료 시간",
+    "badRange": "{day}: 종료 시간은 시작 시간보다 늦어야 해요.",
     "save": "예약 가능 시간 저장",
     "saved": "예약 가능 시간을 업데이트했어요",
     "shareTitle": "예약 가능 시간 공유",
@@ -592,7 +610,8 @@
       "synced": "캘린더를 동기화했어요",
       "syncFailed": "동기화하지 못했어요",
       "syncComplete": "동기화 완료",
-      "syncCompleteBody": "{synced, plural, other {캘린더 #개 동기화됨}}{failed, plural, =0 {} other {, #개 실패}}"
+      "syncCompleteBody": "{synced, plural, other {캘린더 #개 동기화됨}}{failed, plural, =0 {} other {, #개 실패}}",
+      "loadFailed": "캘린더를 불러오지 못했어요"
     },
     "subscription": {
       "title": "캘린더 구독",
@@ -631,6 +650,7 @@
     "busy": "바쁨",
     "calendar": "캘린더",
     "loading": "대시보드 불러오는 중",
+    "loadFailed": "대시보드를 불러오지 못했어요",
     "greeting": "{part, select, morning {좋은 아침이에요} afternoon {좋은 오후예요} other {좋은 저녁이에요}}, {name} 님!",
     "greetingNoName": "{part, select, morning {좋은 아침이에요} afternoon {좋은 오후예요} other {좋은 저녁이에요}}!",
     "newEventType": "새 이벤트 유형",
@@ -1016,6 +1036,7 @@
     "findTime": "시간 찾기",
     "ccTip": "<b>아니면 TimeIQ를 참조에 넣기만 하세요.</b> 계정 이메일이나 인증된 연결 주소에서 만날 약속을 잡는 스레드에 <code>{address}</code>를 추가하세요. 모두에게 가능한 시간을 답장하고, 답변을 읽고, 내가 말하면 예약해 줘요.",
     "copyFailed": "복사하지 못했어요",
+    "loadFailed": "미팅을 불러오지 못했어요",
     "emptyTitle": "아직 그룹 미팅이 없어요",
     "emptyBody": "참석자를 추가하고 날짜 범위를 고르면 TimeIQ가 모두의 가능한 시간을 모아 줘요. 전체 답장 스레드는 이제 그만.",
     "summary": "{minutes}분 · {people, plural, other {#명}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "리포트 받기",
       "reportSent": "보냈어요. 받은편지함을 확인하세요.",
       "reportError": "보내지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "reportFine": "가끔 일정 관리 팁도 보내 드려요. 언제든 구독을 해지할 수 있어요."
+      "reportFine": "가끔 일정 관리 팁도 보내 드려요. 언제든 구독을 해지할 수 있어요.",
+      "errPeople": "미팅에는 최소 1명이 필요해요.",
+      "errPerWeek": "주당 횟수는 음수일 수 없어요.",
+      "errOverhead": "복리후생 및 간접비는 음수일 수 없어요."
     },
     "overlap": {
       "remove": "{zone} 삭제",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "App Store에서 다운로드",
     "playStoreLabel": "Google Play에서 TimeIQ 받기",
     "playStoreAlt": "Google Play에서 다운로드",
+    "notFound": {
+      "metaTitle": "페이지를 찾을 수 없어요 | TimeIQ",
+      "title": "페이지를 찾을 수 없어요",
+      "body": "링크가 오래되었거나 잘못 입력되었을 수 있어요. 홈페이지에서 시작하거나 TimeIQ 요금을 확인해 보세요.",
+      "home": "홈페이지로 가기",
+      "pricing": "요금 보기"
+    },
     "cta": {
       "heading": "모든 캘린더를 하나의 예약 링크로.",
       "body": "TimeIQ는 Google, Outlook, iCloud를 하나로 합쳐서 정말 비어 있는 시간에만 예약을 받아요. 일정을 이메일로 보내면 이벤트를 알아서 추가하고, 클릭 한 번이면 어떤 시간대로든 가능한 시간을 공유할 수 있어요.",

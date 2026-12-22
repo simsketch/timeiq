@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
@@ -34,7 +34,7 @@ function middleware() {
     if (name === "@clerk/nextjs/server") return {
       clerkMiddleware: (handler) => async (request) => {
         calls.clerk++;
-        return await handler({ protect: async () => { calls.protected++; } }, request) || NextResponse.next();
+        return await handler(Object.assign(async () => ({ userId: null }), { protect: async () => { calls.protected++; } }), request) || NextResponse.next();
       },
       createRouteMatcher: (patterns) => (request) => patterns.some((pattern) => new RegExp(`^${pattern}$`).test(request.nextUrl.pathname)),
     };
@@ -99,4 +99,23 @@ test("pages rewrite to a per-locale internal path; the address bar and route han
   assert.equal(await rewrite("/pricing", { cookie: "NEXT_LOCALE=de" }), "/de/pricing");
   assert.equal(await rewrite("/book/host/call?embed=1", { cookie: "NEXT_LOCALE=de" }), "/de/book/host/call?embed=1");
   for (const path of ["/api/health", "/ios", "/android", "/robots.txt", "/sitemap.xml"]) assert.equal(await rewrite(path), null, path);
+});
+
+// Pages anyone may open. A new page must be listed here or protected in src/middleware.ts.
+// /bookings covers guests' cancel and reschedule links; the dashboard layout guards the list page itself.
+const PUBLIC_PAGES = ["/", "/lp", "/sign-in", "/sign-up", "/book", "/bookings", "/invoice", "/pricing", "/mcp", "/billing/checkout", "/billing/welcome",
+  "/imports/undo", "/email-addresses/confirm", "/meet", "/tools", "/blog", "/compare", "/privacy", "/terms", "/support", "/share-image"];
+
+test("signed-in pages are protected, public pages are open, and unknown paths reach the 404", async () => {
+  const protectedCalls = async (path) => (await response(path)).calls.protected;
+  const pages = readdirSync(new URL("../src/app/[locale]/", import.meta.url), { recursive: true })
+    .filter((file) => /(^|\/)page\.tsx$/.test(file) && !file.startsWith("[...rest]"))
+    .map((file) => "/" + file.split("/").slice(0, -1).filter((part) => !/^\(|^\[\[/.test(part)).map((part) => part.replace(/^\[.*\]$/, "x")).join("/"));
+  assert.ok(pages.length > 40);
+  for (const path of pages) {
+    const open = PUBLIC_PAGES.some((prefix) => path === prefix || (prefix !== "/" && path.startsWith(`${prefix}/`)));
+    assert.equal(await protectedCalls(path), open ? 0 : 1, path);
+  }
+  for (const path of ["/settings/anything", "/billing/success", "/oauth/consent"]) assert.equal(await protectedCalls(path), 1, path);
+  for (const path of ["/does-not-exist", "/blog/nope", "/timezone", "/invoice/token", "/bookings/1/cancel", "/billing", "/en"]) assert.equal(await protectedCalls(path), 0, path);
 });

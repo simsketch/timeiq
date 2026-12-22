@@ -155,8 +155,12 @@ export function ShareAvailability() {
   }
 
   async function copyText() {
-    await navigator.clipboard.writeText(text);
-    flash("text");
+    try {
+      await navigator.clipboard.writeText(text);
+      flash("text");
+    } catch {
+      toast({ title: tc("copyFailed"), variant: "destructive" });
+    }
   }
 
   function pngBlob(): Promise<Blob> {
@@ -272,11 +276,12 @@ export function ShareAvailability() {
               <input
                 className="h-9 w-48 rounded-md border bg-background px-2 text-sm"
                 placeholder={t("otherZone")}
+                aria-label={t("otherZone")}
                 value={customZone}
                 onChange={(e) => setCustomZone(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && addZone(customZone.trim())}
               />
-              <Button size="sm" variant="outline" onClick={() => addZone(customZone.trim())} disabled={!customZone.trim()}>
+              <Button size="sm" variant="outline" aria-label={t("addZone")} onClick={() => addZone(customZone.trim())} disabled={!customZone.trim()}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -335,6 +340,7 @@ export function ShareAvailability() {
                 <p className="text-sm font-medium">{t("asText")}</p>
                 <textarea
                   readOnly
+                  aria-label={t("asText")}
                   value={text}
                   rows={Math.min(14, text.split("\n").length + 1)}
                   className="w-full rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] p-3 font-mono text-xs leading-relaxed"

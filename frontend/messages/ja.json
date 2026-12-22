@@ -17,6 +17,7 @@
     "remove": "削除",
     "copy": "コピー",
     "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
     "loading": "読み込み中…",
     "retry": "もう一度試す",
     "error": "問題が発生しました",
@@ -27,11 +28,15 @@
     "today": "今日",
     "signIn": "ログイン",
     "signUp": "新規登録",
-    "signOut": "ログアウト"
+    "signOut": "ログアウト",
+    "errors": {
+      "linkInvalid": "このリンクは無効になりました。",
+      "slotTaken": "その時間はたった今予約されました。別の時間を選んでください。",
+      "generic": "問題が発生しました。もう一度お試しください。"
+    }
   },
   "booking": {
     "slotGone": "その時間は予約できなくなりました。別の時間を選んでください。",
-    "bookingFailed": "予約できませんでした: {message}",
     "preparing": "予約を準備しています",
     "loadingProfile": "プロフィールを読み込み中",
     "unavailableTitle": "予約できません",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "{name} さんと予約する",
-      "description": "ミーティングを選んで {name} さんとの時間を予約しましょう。"
+      "description": "ミーティングを選んで {name} さんとの時間を予約しましょう。",
+      "eventTitle": "{name} さんとの{event}",
+      "eventDescription": "{name} さんとの{event}を予約できます。都合のよい時間を選んでください。"
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "時間枠の確保期間が終了しました。主催者の予約ページを開いて別の時間を選んでください。"
     },
     "reschedule": {
-      "failed": "日時を変更できませんでした: {message}",
       "invalidLinkBody": "この日時変更用リンクは不完全です。確認メールの日時変更リンクをもう一度開くか、アドレス全体をブラウザにコピーしてください。",
       "cannotTitle": "日時を変更できません",
       "cannotBody": "この予約はすでにキャンセルまたは日時変更されています。",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "リマインダーを送りました",
       "cancel_group_meeting": "グループミーティングをキャンセルしました",
       "import_schedule_text": "予定表を取り込みました",
-      "get_schedule_email_address": "予定表用メールアドレスを確認しました"
+      "get_schedule_email_address": "予定表用メールアドレスを確認しました",
+      "set_travel_time": "移動時間を設定しました",
+      "list_clients": "クライアントを確認しました",
+      "log_time": "作業時間を記録しました",
+      "list_time_entries": "作業時間の記録を確認しました",
+      "get_hours_and_money": "作業時間と金額を確認しました",
+      "list_unbilled_time": "未請求の作業時間を確認しました",
+      "list_invoices": "請求書を確認しました",
+      "create_invoice": "請求書の下書きを作成しました",
+      "send_invoice": "請求書を送信しました"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "毎週の稼働時間を読み込めなかったため、現在は編集できません。",
     "defaultsHint": "毎週の稼働時間はまだ保存されていません。この初期設定をもとに調整して、空き時間を保存してください。",
     "to": "〜",
+    "startTime": "{day}の開始時刻",
+    "endTime": "{day}の終了時刻",
+    "badRange": "{day}：終了時刻は開始時刻より後にしてください。",
     "save": "空き時間を保存",
     "saved": "空き時間を更新しました",
     "shareTitle": "空き時間を共有",
@@ -592,7 +610,8 @@
       "synced": "カレンダーを同期しました",
       "syncFailed": "同期に失敗しました",
       "syncComplete": "同期が完了しました",
-      "syncCompleteBody": "{synced, plural, other {#件のカレンダーを同期しました}}{failed, plural, =0 {} other {、#件は失敗しました}}"
+      "syncCompleteBody": "{synced, plural, other {#件のカレンダーを同期しました}}{failed, plural, =0 {} other {、#件は失敗しました}}",
+      "loadFailed": "カレンダーを読み込めませんでした"
     },
     "subscription": {
       "title": "カレンダーの購読",
@@ -631,6 +650,7 @@
     "busy": "予定あり",
     "calendar": "カレンダー",
     "loading": "ダッシュボードを読み込み中",
+    "loadFailed": "ダッシュボードを読み込めませんでした",
     "greeting": "{part, select, morning {おはようございます} afternoon {こんにちは} other {こんばんは}}、{name} さん！",
     "greetingNoName": "{part, select, morning {おはようございます} afternoon {こんにちは} other {こんばんは}}！",
     "newEventType": "新しいイベントタイプ",
@@ -1016,6 +1036,7 @@
     "findTime": "日程を調整",
     "ccTip": "<b>TimeIQ を CC に入れるだけでも OK。</b>アカウントのメールアドレスまたは確認済みのリンク先アドレスから、打ち合わせの日程を相談するスレッドに <code>{address}</code> を追加してください。TimeIQ が全員に候補時間を返信し、回答を読み取り、あなたの指示で予約します。",
     "copyFailed": "コピーできませんでした",
+    "loadFailed": "ミーティングを読み込めませんでした",
     "emptyTitle": "グループミーティングはまだありません",
     "emptyBody": "参加者を追加して日程の範囲を選ぶと、TimeIQ が全員の空き状況を集めます。全員返信のやり取りは不要です。",
     "summary": "{minutes}分 · {people, plural, other {#人}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "レポートをメールで受け取る",
       "reportSent": "送信しました。受信トレイを確認してください。",
       "reportError": "送信できませんでした。少し待ってからもう一度お試しください。",
-      "reportFine": "スケジュールに関するヒントもときどきお送りします。配信はいつでも停止できます。"
+      "reportFine": "スケジュールに関するヒントもときどきお送りします。配信はいつでも停止できます。",
+      "errPeople": "ミーティングには1人以上の参加者が必要です。",
+      "errPerWeek": "1週間の回数にマイナスは指定できません。",
+      "errOverhead": "福利厚生と間接費にマイナスは指定できません。"
     },
     "overlap": {
       "remove": "{zone} を削除",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "App Store からダウンロード",
     "playStoreLabel": "Google Play で TimeIQ を入手",
     "playStoreAlt": "Google Play で手に入れよう",
+    "notFound": {
+      "metaTitle": "ページが見つかりません | TimeIQ",
+      "title": "ページが見つかりません",
+      "body": "リンクが古いか、入力に誤りがあるかもしれません。ホームページから始めるか、TimeIQ の料金をご覧ください。",
+      "home": "ホームページへ",
+      "pricing": "料金を見る"
+    },
     "cta": {
       "heading": "すべてのカレンダーを、ひとつの予約リンクに。",
       "body": "TimeIQ は Google、Outlook、iCloud をまとめるので、あなたが本当に空いている時間にだけ予約が入ります。予定表をメールで送れば予定を追加。空いている時間を、どのタイムゾーンでもワンクリックで共有できます。",

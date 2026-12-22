@@ -20,3 +20,15 @@ export function calendarInstant(date: Date, timezone: string): Date {
   }
   return new Date(instant);
 }
+
+/**
+ * The calendar date of an all-day event's start or end. Those are saved as midnight in the zone
+ * the calendar was synced in (the account's, or UTC for Outlook), so the date is read from UTC,
+ * never from the zone being viewed: 11:00 UTC or later is the next date's midnight east of UTC,
+ * anything earlier is that date's midnight west of it.
+ * shortcut: wrong by a day for zones at UTC+14 and UTC-11/-12; exact once the API sends all-day events as dates.
+ */
+export function allDayDate(instant: Date): Date {
+  const d = new Date(instant.getTime() + 13 * 3_600_000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}

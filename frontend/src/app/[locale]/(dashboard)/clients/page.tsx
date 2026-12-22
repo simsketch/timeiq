@@ -149,7 +149,7 @@ export default function ClientsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-[-0.04em]">{t("title")}</h1>
           <p className="text-muted-foreground mt-2">{t("subtitle")}</p>
@@ -260,7 +260,7 @@ export default function ClientsPage() {
                       {t("rateLine", { rate: fmtMoney(c.hourly_rate, c.currency, locale), days: c.payment_terms_days })}
                     </p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      {t("unbilledLine", { hours: fmtHours(c.unbilled_hours), amount: fmtMoney(c.unbilled_amount, c.currency, locale) })}
+                      {t("unbilledLine", { hours: fmtHours(c.unbilled_hours, locale), amount: fmtMoney(c.unbilled_amount, c.currency, locale) })}
                     </p>
                     {c.auto_invoice_monthly && (
                       <Badge variant="secondary" className="mt-2 font-normal">{t("autoInvoiceBadge")}</Badge>

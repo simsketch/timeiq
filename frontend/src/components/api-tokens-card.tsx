@@ -45,6 +45,7 @@ export function ApiTokensCard() {
   const { getToken } = useAuth();
   const { toast } = useToast();
   const t = useTranslations("apiTokens");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const when = (iso: string | null) =>
     iso ? new Date(iso).toLocaleDateString(locale, { month: "short", day: "numeric", year: "numeric" }) : t("never");
@@ -111,9 +112,13 @@ export function ApiTokensCard() {
   }
 
   async function copy(text: string, what: string) {
-    await navigator.clipboard.writeText(text);
-    setCopied(what);
-    setTimeout(() => setCopied((c) => (c === what ? null : c)), 1600);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+      setTimeout(() => setCopied((c) => (c === what ? null : c)), 1600);
+    } catch {
+      toast({ title: tc("copyFailed"), variant: "destructive" });
+    }
   }
 
   async function disconnect(app: ConnectedApp) {

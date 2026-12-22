@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Link from "next/link";
 import { TravelTime, type Travel } from "@/components/travel-time";
-import { calendarDate, calendarInstant } from "@/lib/calendar-time";
+import { allDayDate, calendarDate, calendarInstant } from "@/lib/calendar-time";
 import { cn } from "@/lib/utils";
 
 export interface CalEvent {
@@ -311,11 +311,17 @@ export function WeekCalendar({
     [allEvents, calendars, hidden]
   );
   const [detail, setDetail] = useState<CalEvent | null>(null);
-  const events = useMemo(() => sourceEvents.map((event) => ({
-    ...event,
-    start: calendarDate(event.start, viewZone),
-    end: calendarDate(event.end, viewZone),
-  })), [sourceEvents, viewZone]);
+  // An all-day event is a date, whatever zone the grid is in; projecting its instants would spread it over two days.
+  const project = (event: CalEvent) => {
+    const start = calendarDate(event.start, viewZone);
+    // Midnight in the grid's zone is the zone it was saved in: its dates are already right.
+    if (!event.allDay || start.getHours() + start.getMinutes() === 0) return { start, end: calendarDate(event.end, viewZone) };
+    const day = allDayDate(event.start);
+    return { start: day, end: new Date(Math.max(allDayDate(event.end).getTime(), addDays(day, 1).getTime())) };
+  };
+  const events = useMemo(() => sourceEvents.map((event) => ({ ...event, ...project(event) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- project only reads viewZone
+    [sourceEvents, viewZone]);
   const source = (ev: CalEvent) => sourceEvents.find((event) => event.id === ev.id) ?? ev;
   // A click selects when the page handles it; otherwise, and on double click, the detail popup opens.
   const select = (ev: CalEvent) => (onSelect ? onSelect(source(ev)) : setDetail(source(ev)));
@@ -492,7 +498,7 @@ export function WeekCalendar({
   const columns = { gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))` };
 
   // The popup reads in the grid's zone; `detail` keeps the real instants for its links and actions.
-  const shown = detail && { start: calendarDate(detail.start, viewZone), end: calendarDate(detail.end, viewZone) };
+  const shown = detail && project(detail);
   const detailCalendar = detail?.calendarId ? calendars?.find((c) => c.id === detail.calendarId) : undefined;
   return (
     <div className="w-full min-w-0 space-y-3">

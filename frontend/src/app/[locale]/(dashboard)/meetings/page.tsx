@@ -88,10 +88,11 @@ export default function MeetingsPage() {
     const token = await getToken();
     try {
       setMeetings(await apiFetch<MeetingSummary[]>("/api/group-meetings", { headers: { Authorization: `Bearer ${token}` } }));
-    } catch {
+    } catch (e) {
       setMeetings([]);
+      toast({ title: t("loadFailed"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
-  }, [getToken]);
+  }, [getToken, toast, t]);
 
   useEffect(() => {
     // Loads only after an await, so state is never set synchronously here.
@@ -257,11 +258,11 @@ export default function MeetingsPage() {
               <EmailChips id="gm-people" value={form.people} onChange={(people) => setForm({ ...form, people })} />
               <p className="text-xs text-muted-foreground">{t("whoHelp")}</p>
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <Label>{t("length")}</Label>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="col-span-2 space-y-1.5 sm:col-span-1">
+                <Label htmlFor="gm-length">{t("length")}</Label>
                 <Select value={String(form.duration)} onValueChange={(v) => setForm({ ...form, duration: Number(v) })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="gm-length">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

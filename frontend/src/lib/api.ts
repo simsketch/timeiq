@@ -41,6 +41,17 @@ export function errorMessage(detail: unknown, fallback = "Request failed"): stri
   return String(detail);
 }
 
+/**
+ * Which translated message (common.errors.*) fits a failed public request:
+ * a dead link, a time someone else just took, or anything else.
+ */
+export function errorKind(error: unknown): "linkInvalid" | "slotTaken" | "generic" {
+  const status = (error as { status?: number } | null)?.status;
+  if (status === 404 || status === 410) return "linkInvalid";
+  return status === 409 ? "slotTaken" : "generic";
+}
+
+/** Throws an Error whose message is the API's own (English) detail and whose `status` is the HTTP status. */
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;
 
@@ -76,7 +87,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
       if (typeof window !== "undefined" && !onUngatedPage) {
         window.location.href = "/pricing?reason=subscription";
       }
-      throw new Error("This needs an active subscription.");
+      throw Object.assign(new Error("This needs an active subscription."), { status: 402 });
     }
 
     // Retry once on "User not found" in case sync hasn't completed yet
@@ -98,7 +109,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
       }
     }
 
-    throw new Error(errorMessage(error?.detail ?? error?.error_description));
+    throw Object.assign(new Error(errorMessage(error?.detail ?? error?.error_description)), { status: res.status });
   }
   if (res.status === 204) {
     return undefined as T;

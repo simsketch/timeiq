@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LogoIcon } from "@/components/logo";
+import { pageMeta } from "@/lib/site-metadata";
 
-export const metadata = {
-  title: "Terms of Service - TimeIQ",
-  description: "The agreement between you and TimeIQ.",
-};
+export const metadata = pageMeta("/terms", "Terms of Service - TimeIQ", "The agreement between you and TimeIQ.");
 
 const UPDATED = "September 10, 2026";
 const CONTACT = "simsketch@gmail.com";

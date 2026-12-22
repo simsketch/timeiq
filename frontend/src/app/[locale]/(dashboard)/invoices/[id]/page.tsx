@@ -253,7 +253,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
           )}
           {(isSent || isPaid) && (
             // Pick the day the money arrived; it decides which month the payment counts in.
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Label htmlFor="paid-on" className="whitespace-nowrap text-sm text-muted-foreground">{t("paidOn")}</Label>
               <Input
                 id="paid-on"
@@ -262,9 +262,10 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
                 max={today}
                 value={paidOn}
                 disabled={busy}
-                onChange={(e) => {
-                  setPaidOn(e.target.value);
-                  if (isPaid && e.target.value) action(`/api/invoices/${invoice.id}/mark-paid`, "POST", { paid_on: e.target.value }, t("paidDateSaved"));
+                onChange={(e) => setPaidOn(e.target.value)}
+                // Saved on leaving the field: while a date is typed or a phone's picker spins, the field reports every date on the way.
+                onBlur={() => {
+                  if (isPaid && paidOn && paidOn !== invoice.paid_at?.slice(0, 10)) action(`/api/invoices/${invoice.id}/mark-paid`, "POST", { paid_on: paidOn }, t("paidDateSaved"));
                 }}
               />
               {isSent && (
@@ -326,24 +327,26 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
           className="grid gap-3 sm:grid-cols-[10rem_10rem_1fr_auto] items-end rounded-xl border p-4"
         >
           <div className="space-y-2">
-            <Label>{t("issueDate")}</Label>
+            <Label htmlFor="issue-date">{t("issueDate")}</Label>
             <Input
+              id="issue-date"
               type="date"
               value={draft.issue_date}
               onChange={(e) => setDraft({ ...draft, issue_date: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("dueDate")}</Label>
+            <Label htmlFor="due-date">{t("dueDate")}</Label>
             <Input
+              id="due-date"
               type="date"
               value={draft.due_date}
               onChange={(e) => setDraft({ ...draft, due_date: e.target.value })}
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("notes")}</Label>
-            <Textarea rows={1} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
+            <Label htmlFor="invoice-notes">{t("notes")}</Label>
+            <Textarea id="invoice-notes" rows={1} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} />
           </div>
           <Button type="submit" variant="outline" disabled={busy}>
             {tc("save")}

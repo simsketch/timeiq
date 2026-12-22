@@ -84,6 +84,12 @@ export default function AvailabilityPage() {
   }
 
   async function handleSave() {
+    // The server's own message for this is English and names the day by number.
+    const backwards = availability.find((rule) => rule.is_active && rule.end_time <= rule.start_time);
+    if (backwards) {
+      toast({ title: tc("error"), description: t("badRange", { day: DAYS[backwards.day_of_week] }), variant: "destructive" });
+      return;
+    }
     setSaving(true);
     try {
       const token = await getToken();
@@ -179,7 +185,7 @@ export default function AvailabilityPage() {
                             updateDay(index, { start_time: value })
                           }
                         >
-                          <SelectTrigger className="w-28">
+                          <SelectTrigger className="w-28" aria-label={t("startTime", { day })}>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -197,7 +203,7 @@ export default function AvailabilityPage() {
                             updateDay(index, { end_time: value })
                           }
                         >
-                          <SelectTrigger className="w-28">
+                          <SelectTrigger className="w-28" aria-label={t("endTime", { day })}>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

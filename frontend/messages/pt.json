@@ -17,6 +17,7 @@
     "remove": "Remover",
     "copy": "Copiar",
     "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar",
     "loading": "Carregando…",
     "retry": "Tentar novamente",
     "error": "Algo deu errado",
@@ -27,11 +28,15 @@
     "today": "Hoje",
     "signIn": "Entrar",
     "signUp": "Criar conta",
-    "signOut": "Sair"
+    "signOut": "Sair",
+    "errors": {
+      "linkInvalid": "Este link não é mais válido.",
+      "slotTaken": "Esse horário acabou de ser reservado. Escolha outro.",
+      "generic": "Algo deu errado. Tente novamente."
+    }
   },
   "booking": {
     "slotGone": "Esse horário não está mais disponível. Escolha outro.",
-    "bookingFailed": "Não foi possível agendar: {message}",
     "preparing": "Preparando seu agendamento",
     "loadingProfile": "Carregando perfil",
     "unavailableTitle": "Agendamento indisponível",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "Agende um horário com {name}",
-      "description": "Escolha uma reunião e agende um horário com {name}."
+      "description": "Escolha uma reunião e agende um horário com {name}.",
+      "eventTitle": "{event} com {name}",
+      "eventDescription": "Agende {event} com {name}. Escolha o horário que funciona para você."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "A reserva do horário terminou. Abra a página de agendamento do anfitrião para escolher outro horário."
     },
     "reschedule": {
-      "failed": "Não foi possível remarcar: {message}",
       "invalidLinkBody": "Este link de remarcação está incompleto. Abra novamente o link Remarcar do seu e-mail de confirmação ou copie o endereço completo no navegador.",
       "cannotTitle": "Não é possível remarcar",
       "cannotBody": "Este agendamento já foi cancelado ou remarcado.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "Enviou lembretes",
       "cancel_group_meeting": "Cancelou uma reunião em grupo",
       "import_schedule_text": "Importou a agenda",
-      "get_schedule_email_address": "Encontrou seu e-mail de agendas"
+      "get_schedule_email_address": "Encontrou seu e-mail de agendas",
+      "set_travel_time": "Definiu o tempo de deslocamento",
+      "list_clients": "Consultou seus clientes",
+      "log_time": "Registrou horas",
+      "list_time_entries": "Consultou seus registros de horas",
+      "get_hours_and_money": "Verificou suas horas e valores",
+      "list_unbilled_time": "Verificou as horas não faturadas",
+      "list_invoices": "Consultou suas faturas",
+      "create_invoice": "Criou um rascunho de fatura",
+      "send_invoice": "Enviou uma fatura"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "Não foi possível carregar seu horário semanal, então ele não pode ser editado agora.",
     "defaultsHint": "Nenhum horário semanal salvo ainda. Estes horários padrão são um ponto de partida. Ajuste e salve sua disponibilidade.",
     "to": "até",
+    "startTime": "{day}, horário de início",
+    "endTime": "{day}, horário de término",
+    "badRange": "{day}: o horário de término deve ser depois do horário de início.",
     "save": "Salvar disponibilidade",
     "saved": "Disponibilidade atualizada",
     "shareTitle": "Compartilhar disponibilidade",
@@ -592,7 +610,8 @@
       "synced": "Calendário sincronizado",
       "syncFailed": "Falha na sincronização",
       "syncComplete": "Sincronização concluída",
-      "syncCompleteBody": "{synced, plural, one {# calendário sincronizado} other {# calendários sincronizados}}{failed, plural, =0 {} one {, # com falha} other {, # com falha}}"
+      "syncCompleteBody": "{synced, plural, one {# calendário sincronizado} other {# calendários sincronizados}}{failed, plural, =0 {} one {, # com falha} other {, # com falha}}",
+      "loadFailed": "Não foi possível carregar seus calendários"
     },
     "subscription": {
       "title": "Assinatura de calendário",
@@ -631,6 +650,7 @@
     "busy": "Ocupado",
     "calendar": "Calendário",
     "loading": "Carregando seu painel",
+    "loadFailed": "Não foi possível carregar seu painel",
     "greeting": "{part, select, morning {Bom dia} afternoon {Boa tarde} other {Boa noite}}, {name}!",
     "greetingNoName": "{part, select, morning {Bom dia} afternoon {Boa tarde} other {Boa noite}}!",
     "newEventType": "Novo tipo de evento",
@@ -1016,6 +1036,7 @@
     "findTime": "Encontrar um horário",
     "ccTip": "<b>Ou só coloque o TimeIQ em cópia.</b> Adicione <code>{address}</code> a qualquer conversa sobre um encontro, a partir do e-mail da sua conta ou de um endereço vinculado e verificado. Ele responde a todos com horários, lê as respostas e agenda quando você mandar.",
     "copyFailed": "Não foi possível copiar",
+    "loadFailed": "Não foi possível carregar suas reuniões",
     "emptyTitle": "Nenhuma reunião em grupo ainda",
     "emptyBody": "Adicione as pessoas, escolha um intervalo de dias e o TimeIQ reúne a disponibilidade de todos para você. Sem aquelas threads de responder a todos.",
     "summary": "{minutes} min · {people, plural, one {# pessoa} other {# pessoas}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "Enviar meu relatório",
       "reportSent": "Enviado. Confira sua caixa de entrada.",
       "reportError": "Não foi possível enviar. Tente novamente em um minuto.",
-      "reportFine": "Também enviaremos dicas de agendamento de vez em quando. Cancele a inscrição quando quiser."
+      "reportFine": "Também enviaremos dicas de agendamento de vez em quando. Cancele a inscrição quando quiser.",
+      "errPeople": "A reunião precisa de pelo menos 1 pessoa.",
+      "errPerWeek": "As vezes por semana não podem ser negativas.",
+      "errOverhead": "Benefícios e custos indiretos não podem ser negativos."
     },
     "overlap": {
       "remove": "Remover {zone}",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "Baixar na App Store",
     "playStoreLabel": "Baixe o TimeIQ no Google Play",
     "playStoreAlt": "Disponível no Google Play",
+    "notFound": {
+      "metaTitle": "Página não encontrada | TimeIQ",
+      "title": "Não encontramos essa página",
+      "body": "O link pode ser antigo ou ter um erro de digitação. Comece pela página inicial ou veja quanto custa o TimeIQ.",
+      "home": "Ir para a página inicial",
+      "pricing": "Ver preços"
+    },
     "cta": {
       "heading": "Todos os seus calendários. Um único link de agendamento.",
       "body": "O TimeIQ reúne Google, Outlook e iCloud para que as pessoas só agendem quando você está realmente livre. Envie uma agenda por e-mail e ele adiciona os eventos. Compartilhe seus horários livres em qualquer fuso horário com um clique.",

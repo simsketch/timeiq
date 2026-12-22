@@ -168,15 +168,22 @@ test("booking identity prefers a brand logo and falls back to a photo or initial
 test("white-label booking metadata uses the host's title and logo instead of TimeIQ branding", async () => {
   for (const enabled of [false, true]) {
     const { generateMetadata } = load("app/[locale]/book/[username]/layout.tsx", {
-      "@/lib/public-booking-profile": { getPublicBookingProfile: async () => ({ name: "Acme Studio", booking_white_label: enabled, booking_logo: "data:image/png;base64,logo" }) },
+      "@/lib/public-booking-profile": { getPublicBookingProfile: async () => ({ username: "acme", name: "Acme Studio", booking_white_label: enabled, booking_logo: "data:image/png;base64,logo" }) },
       "@/i18n/client-messages": { ClientMessages: ({ children }) => children },
+      "@/lib/site-metadata": load("lib/site-metadata.ts"),
     });
     const metadata = await generateMetadata({ params: Promise.resolve({ username: "acme" }) });
     if (enabled) {
       assert.equal(metadata.title, "Book time with Acme Studio");
       assert.equal(metadata.icons.icon, "data:image/png;base64,logo");
       assert.equal(metadata.openGraph.siteName, "Acme Studio");
-    } else assert.equal(Object.keys(metadata).length, 0);
+    } else {
+      // An ordinary booking page names the host too, and keeps TimeIQ's card.
+      assert.equal(metadata.title, "Book time with Acme Studio | TimeIQ");
+      assert.equal(metadata.alternates.canonical, "https://timeiq.app/book/acme");
+      assert.equal(metadata.openGraph.siteName, "TimeIQ");
+      assert.equal(metadata.icons, undefined);
+    }
   }
 });
 

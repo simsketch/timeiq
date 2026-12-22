@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { format, startOfWeek } from "date-fns";
+import { allDayDate } from "@/lib/calendar-time";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -378,7 +379,7 @@ export default function BookingsPage() {
                   <p className="font-semibold">{selectedSynced.title || t("busy")}</p>
                   <p className="text-sm text-muted-foreground">
                     {selectedSynced.is_all_day
-                      ? t("allDayOn", { day: new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
+                      ? t("allDayOn", { day: allDayDate(new Date(selectedSynced.starts_at)).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                       : t("timeRangeOn", {
                           day: new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }),
                           start: new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),

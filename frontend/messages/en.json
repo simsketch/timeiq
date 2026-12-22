@@ -17,6 +17,7 @@
     "remove": "Remove",
     "copy": "Copy",
     "copied": "Copied",
+    "copyFailed": "Couldn’t copy",
     "loading": "Loading…",
     "retry": "Try again",
     "error": "Something went wrong",
@@ -27,11 +28,15 @@
     "today": "Today",
     "signIn": "Sign in",
     "signUp": "Sign up",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "errors": {
+      "linkInvalid": "This link is no longer valid.",
+      "slotTaken": "That time was just taken. Pick another.",
+      "generic": "Something went wrong. Try again."
+    }
   },
   "booking": {
     "slotGone": "That time is no longer listed. Pick another time.",
-    "bookingFailed": "Booking failed: {message}",
     "preparing": "Preparing your booking",
     "loadingProfile": "Loading profile",
     "unavailableTitle": "Booking unavailable",
@@ -106,7 +111,9 @@
     },
     "meta": {
       "title": "Book time with {name}",
-      "description": "Choose a meeting and book a time with {name}."
+      "description": "Choose a meeting and book a time with {name}.",
+      "eventTitle": "{event} with {name}",
+      "eventDescription": "Book {event} with {name}. Pick a time that works for you."
     }
   },
   "manageBooking": {
@@ -152,7 +159,6 @@
       "closedHoldEnded": "The slot hold has ended. Open the host’s booking page to choose another time."
     },
     "reschedule": {
-      "failed": "Reschedule failed: {message}",
       "invalidLinkBody": "This reschedule link is incomplete. Open the Reschedule link in your confirmation email again, or copy the whole address into your browser.",
       "cannotTitle": "Can’t reschedule",
       "cannotBody": "This booking has already been cancelled or rescheduled.",
@@ -291,7 +297,16 @@
       "remind_group_meeting": "Sent reminders",
       "cancel_group_meeting": "Cancelled a group meeting",
       "import_schedule_text": "Imported the schedule",
-      "get_schedule_email_address": "Found your schedule email"
+      "get_schedule_email_address": "Found your schedule email",
+      "set_travel_time": "Set travel time",
+      "list_clients": "Looked at your clients",
+      "log_time": "Logged time",
+      "list_time_entries": "Looked at your time entries",
+      "get_hours_and_money": "Checked your hours and money",
+      "list_unbilled_time": "Checked unbilled time",
+      "list_invoices": "Looked at your invoices",
+      "create_invoice": "Drafted an invoice",
+      "send_invoice": "Sent an invoice"
     }
   },
   "availability": {
@@ -302,6 +317,9 @@
     "loadFailed": "We couldn't load your weekly hours, so they can't be edited right now.",
     "defaultsHint": "No weekly hours saved yet. These default hours are a starting point. Adjust them and save your availability.",
     "to": "to",
+    "startTime": "{day}, start time",
+    "endTime": "{day}, end time",
+    "badRange": "{day}: the end time must be after the start time.",
     "save": "Save availability",
     "saved": "Availability updated",
     "shareTitle": "Share availability",
@@ -592,7 +610,8 @@
       "synced": "Calendar synced",
       "syncFailed": "Sync failed",
       "syncComplete": "Sync complete",
-      "syncCompleteBody": "{synced, plural, one {# calendar synced} other {# calendars synced}}{failed, plural, =0 {} other {, # failed}}"
+      "syncCompleteBody": "{synced, plural, one {# calendar synced} other {# calendars synced}}{failed, plural, =0 {} other {, # failed}}",
+      "loadFailed": "Couldn’t load your calendars"
     },
     "subscription": {
       "title": "Calendar subscription",
@@ -631,6 +650,7 @@
     "busy": "Busy",
     "calendar": "Calendar",
     "loading": "Loading your dashboard",
+    "loadFailed": "Couldn’t load your dashboard",
     "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}, {name}!",
     "greetingNoName": "{part, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}!",
     "newEventType": "New event type",
@@ -1016,6 +1036,7 @@
     "findTime": "Find a time",
     "ccTip": "<b>Or just cc TimeIQ.</b> Add <code>{address}</code> from your account email or a verified linked address to any thread about meeting up. It replies to everyone with times, reads their answers, and books when you say so.",
     "copyFailed": "Couldn’t copy",
+    "loadFailed": "Couldn’t load your meetings",
     "emptyTitle": "No group meetings yet",
     "emptyBody": "Add the people, pick a range of days, and TimeIQ collects everyone’s availability for you. No reply-all threads.",
     "summary": "{minutes} min · {people, plural, one {# person} other {# people}}",
@@ -1237,7 +1258,10 @@
       "reportButton": "Email my report",
       "reportSent": "Sent. Check your inbox.",
       "reportError": "Couldn't send it. Try again in a minute.",
-      "reportFine": "We'll also send the occasional scheduling tip. Unsubscribe any time."
+      "reportFine": "We'll also send the occasional scheduling tip. Unsubscribe any time.",
+      "errPeople": "The meeting needs at least 1 person.",
+      "errPerWeek": "Times per week can’t be negative.",
+      "errOverhead": "Benefits and overhead can’t be negative."
     },
     "overlap": {
       "remove": "Remove {zone}",
@@ -1928,6 +1952,13 @@
     "appStoreAlt": "Download on the App Store",
     "playStoreLabel": "Get TimeIQ on Google Play",
     "playStoreAlt": "Get it on Google Play",
+    "notFound": {
+      "metaTitle": "Page not found | TimeIQ",
+      "title": "We can’t find that page",
+      "body": "The link may be old or mistyped. Start from the homepage, or see what TimeIQ costs.",
+      "home": "Go to the homepage",
+      "pricing": "See pricing"
+    },
     "cta": {
       "heading": "All your calendars. One booking link.",
       "body": "TimeIQ merges Google, Outlook and iCloud so people only book when you’re really free. Email it a schedule and it adds the events. Share your open times in any time zone in one click.",
