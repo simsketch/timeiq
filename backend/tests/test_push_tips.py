@@ -196,3 +196,7 @@ async def test_connect_nudge_goes_once_to_accounts_without_a_calendar(env):
     env.mail.clear()
     await send_connect_nudges(now + timedelta(hours=1))
     assert bare.email not in [m["to"][0] for m in env.mail]
+    # Two days later, still without a calendar, it gets the last reminder, once.
+    await send_connect_nudges(now + timedelta(hours=48))
+    assert [m["subject"] for m in env.mail if m["to"][0] == bare.email] == ["Your TimeIQ link still can't see your calendar"]
+    assert connected.email not in [m["to"][0] for m in env.mail]

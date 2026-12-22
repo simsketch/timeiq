@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Verbinde einen Kalender, um die Einrichtung abzuschließen",
+      "body": "TimeIQ liest deinen Kalender, um zu wissen, wann du beschäftigt bist. So werden nur freie Zeiten gebucht. Wähle unten einen aus.",
+      "googleTitle": "Noch ein Schritt bei Google",
+      "googleBody": "Google fragt noch einmal nach, diesmal für deinen Kalender. Setze das Häkchen, damit TimeIQ deine Termine sehen darf, und fahre fort.",
+      "googleButton": "Weiter zu Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> synchronisiert nicht mehr} other {<strong># Kalender</strong> synchronisieren nicht mehr}}, daher blockieren neue Termine dort deine Buchungsseite nicht.",
     "fixIt": "Beheben",
     "grid": {

@@ -101,7 +101,7 @@ def report_email(to: str, m: MeetingCostInputs, lead_id: uuid.UUID) -> dict:
         ])
         + tpl.buttons(tpl.button("Book meetings in one sentence, free", cta))
     )
-    html = tpl.layout("schedule", f"Your meeting costs {_money(c['yearly'])} a year.", body,
+    html = tpl.layout("cost", f"Your meeting costs {_money(c['yearly'])} a year.", body,
                       footer_note="You asked for this report on timeiq.app. We'll send the occasional scheduling tip; unsubscribe any time.")
     html = html.replace("</body>", f'<p style="margin:0 0 28px;text-align:center;font-family:{tpl.FONT};font-size:12px;line-height:18px;color:{tpl.MUTED};">'
                         f'<a href="{escape(unsub, quote=True)}" style="color:{tpl.MUTED};">Unsubscribe</a></p></body>')

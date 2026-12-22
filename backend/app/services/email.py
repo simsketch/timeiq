@@ -647,7 +647,7 @@ def render_invoice(
     else:
         headline = f"Invoice {invoice.number} is {reminder_days} day{'s' if reminder_days != 1 else ''} past due"
         lede = f"Hi {greeting}, a friendly nudge on invoice {invoice.number}. If it's already on its way, thank you, and feel free to ignore this."
-        hero = "reminder"
+        hero = "invoice-reminder"
     body = (
         t.h1(headline)
         + t.p(lede)
@@ -948,51 +948,58 @@ def send_welcome(user: User) -> None:
     )
 
 
-def render_connect_nudge(user: User) -> str:
+def render_connect_nudge(user: User, second: bool = False) -> str:
     first = (user.name or "").split(" ")[0] or "there"
     site = _site()
     body = (
-        t.h1(f"One step left, {first}.")
+        t.h1(f"Still one step left, {first}." if second else f"One step left, {first}.")
         + t.p("Your booking link is live, but TimeIQ can't see your calendar yet, so it can't tell when you're busy. Connect Google, Outlook or an iCloud link and people only book times you're truly free.")
         + t.buttons(t.button("Connect your calendar", f"{site}/calendars"))
+        + t.p("With Google, the permission screen has a box for your calendar that starts unticked. Tick it, or TimeIQ gets no calendar to read.")
         + t.p("It's read-only and takes a minute. Reply to this email if anything gets in the way and I'll help.")
         + t.signoff(MAKER_NAME, MAKER_ROLE)
     )
-    return t.layout("welcome", "Connect your calendar so people only book when you're free", body)
+    return t.layout("setup", "Connect your calendar so people only book when you're free", body)
 
 
 async def send_connect_nudges(now: datetime | None = None) -> dict[str, int]:
-    """Hourly: accounts that signed up 24 to 25 hours ago and still have no calendar get one nudge.
-    The one-hour window means each account is picked once; the idempotency key covers retries."""
+    """Hourly: accounts with no calendar get a nudge 24 to 25 hours after sign-up and a last one at 72 to 73.
+    The one-hour windows mean each account is picked once per nudge; the idempotency keys cover retries."""
     from sqlalchemy import exists, select
 
     from app.database import async_session
     from app.models.calendar_source import CalendarSource
 
     now = now or datetime.now(timezone.utc)
-    async with async_session() as db:
-        users = (await db.execute(
-            select(User).where(
-                User.created_at > now - timedelta(hours=25),
-                User.created_at <= now - timedelta(hours=24),
-                User.email.is_not(None),
-                ~exists().where(CalendarSource.user_id == User.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))),
-            )
-        )).scalars().all()
+    sent = 0
     _init_resend()
-    for user in users:
-        await _send_durable(
-            {
-                "from": f"{MAKER_NAME} at TimeIQ <bookings@timeiq.app>",
-                "to": [user.email],
-                "reply_to": MAKER_EMAIL,
-                "subject": "Connect your calendar to finish setting up TimeIQ",
-                "html": render_connect_nudge(user),
-            },
-            "connect-nudge",
-            f"connect-nudge/{user.id}",
-        )
-    return {"sent": len(users)}
+    for hours, key, subject in (
+        (24, "connect-nudge", "Connect your calendar to finish setting up TimeIQ"),
+        (72, "connect-nudge-2", "Your TimeIQ link still can't see your calendar"),
+    ):
+        async with async_session() as db:
+            users = (await db.execute(
+                select(User).where(
+                    User.created_at > now - timedelta(hours=hours + 1),
+                    User.created_at <= now - timedelta(hours=hours),
+                    User.email.is_not(None),
+                    ~exists().where(CalendarSource.user_id == User.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))),
+                )
+            )).scalars().all()
+        for user in users:
+            await _send_durable(
+                {
+                    "from": f"{MAKER_NAME} at TimeIQ <bookings@timeiq.app>",
+                    "to": [user.email],
+                    "reply_to": MAKER_EMAIL,
+                    "subject": subject,
+                    "html": render_connect_nudge(user, second=hours == 72),
+                },
+                key,
+                f"{key}/{user.id}",
+            )
+        sent += len(users)
+    return {"sent": sent}
 
 
 def render_free_meetings(user: User, left: int, free: int) -> str:

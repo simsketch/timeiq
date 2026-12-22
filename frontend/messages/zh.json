@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "连接一个日历以完成设置",
+      "body": "TimeIQ 读取你的日历来了解你何时忙碌，这样别人只能预约你空闲的时间。请在下方选择一个。",
+      "googleTitle": "Google 还需一步",
+      "googleBody": "Google 会再询问一次，这次是日历权限。请勾选允许 TimeIQ 查看日历日程的选项，然后继续。",
+      "googleButton": "继续前往 Google"
+    },
     "brokenBanner": "{count, plural, =1 {<strong>{name}</strong> 已停止同步} other {<strong># 个日历</strong>已停止同步}}，其中的新活动不会占用你预约页面上的时间。",
     "fixIt": "去修复",
     "grid": {

@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Collega un calendario per completare la configurazione",
+      "body": "TimeIQ legge il tuo calendario per sapere quando sei occupato, così vengono prenotati solo gli orari liberi. Scegline uno qui sotto.",
+      "googleTitle": "Ancora un passaggio con Google",
+      "googleBody": "Google chiederà un’altra autorizzazione, questa volta per il calendario. Spunta la casella che consente a TimeIQ di vedere i tuoi eventi, poi continua.",
+      "googleButton": "Continua su Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> non si sincronizza più} other {<strong># calendari</strong> non si sincronizzano più}}, quindi i nuovi eventi lì non bloccano la tua pagina di prenotazione.",
     "fixIt": "Risolvi",
     "grid": {

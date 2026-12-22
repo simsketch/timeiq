@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "캘린더 하나를 연결해 설정을 마치세요",
+      "body": "TimeIQ가 캘린더를 읽어 바쁜 시간을 확인하므로, 비어 있는 시간에만 예약돼요. 아래에서 하나를 고르세요.",
+      "googleTitle": "Google에서 한 단계만 더",
+      "googleBody": "Google이 한 번 더, 이번에는 캘린더 접근을 물어봐요. TimeIQ가 일정을 볼 수 있도록 체크한 뒤 계속하세요.",
+      "googleButton": "Google로 계속"
+    },
     "brokenBanner": "{count, plural, =1 {<strong>{name}</strong> 동기화가 멈췄어요} other {<strong>캘린더 #개</strong>의 동기화가 멈췄어요}}. 그래서 해당 캘린더의 새 일정이 예약 페이지에서 시간을 막지 못하고 있어요.",
     "fixIt": "해결하기",
     "grid": {

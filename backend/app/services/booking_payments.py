@@ -100,9 +100,9 @@ async def create_checkout(booking: Booking, event_type: EventType, host: User) -
         line_items=[{"price_data": {
             "currency": booking.currency,
             "unit_amount": booking.price_cents,
-            "product_data": {"name": event_type.name},
+            # The refund terms ride on the product: custom_text is refused on accounts with Managed Payments.
+            "product_data": {"name": event_type.name, "description": REFUND_POLICY},
         }, "quantity": 1}],
-        custom_text={"submit": {"message": REFUND_POLICY}},
         expires_at=int(booking.payment_expires_at.timestamp()),
         success_url=return_url,
         cancel_url=return_url,

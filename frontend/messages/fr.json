@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Connectez un agenda pour terminer la configuration",
+      "body": "TimeIQ lit votre agenda pour savoir quand vous êtes occupé, afin que l’on ne réserve que vos créneaux libres. Choisissez-en un ci-dessous.",
+      "googleTitle": "Encore une étape avec Google",
+      "googleBody": "Google vous demandera une autorisation de plus, cette fois pour votre agenda. Cochez la case qui autorise TimeIQ à voir vos événements, puis continuez.",
+      "googleButton": "Continuer vers Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> ne se synchronise plus, donc ses nouveaux événements ne bloquent pas votre page de réservation.} other {<strong># calendriers</strong> ne se synchronisent plus, donc leurs nouveaux événements ne bloquent pas votre page de réservation.}}",
     "fixIt": "Corriger",
     "grid": {

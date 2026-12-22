@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
 import { CalendarSubscriptionCard } from "@/components/calendar-subscription-card";
 import { EmailSchedules } from "@/components/email-schedules";
+import { track } from "@vercel/analytics";
 import { apiFetch } from "@/lib/api";
 import { FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
@@ -93,6 +94,8 @@ export default function CalendarsPage() {
   const [savingLink, setSavingLink] = useState(false);
 
   const [connectingGoogle, setConnectingGoogle] = useState(false);
+  // Google asks for the calendar on its own screen with an unticked box; say so before sending people there.
+  const [googleStep, setGoogleStep] = useState(false);
   // Google sign-in needs OAuth credentials on the server; hide it until they exist.
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const [connectingOutlook, setConnectingOutlook] = useState(false);
@@ -126,12 +129,16 @@ export default function CalendarsPage() {
       toast({ title: t("toast.googleFailed"), description: t("toast.googleFailedBody"), variant: "destructive" });
     }
     if (params.has("google")) {
+      const outcome = params.get("google")!;
+      track("calendar_connect", { provider: "google", step: outcome });
+      if (outcome !== "connected") queueMicrotask(() => setGoogleStep(true));
       params.delete("google");
       const query = params.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     }
     const outlook = params.get("microsoft");
     if (outlook) {
+      track("calendar_connect", { provider: "outlook", step: outlook });
       toast(outlook === "connected" ? {
         title: t("toast.outlookConnected"),
         description: t("toast.outlookConnectedBody"),
@@ -148,6 +155,7 @@ export default function CalendarsPage() {
       const query = params.toString();
       window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- once on arrival: the outcome is in the URL this page loaded with
   }, []);
 
   // "Fix it" in the broken-calendar banner: start this calendar's repair.
@@ -197,13 +205,14 @@ export default function CalendarsPage() {
     params.delete("connect");
     const query = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
-    if (want === "google") handleConnectGoogle();
+    if (want === "google") queueMicrotask(() => setGoogleStep(true));
     else if (want === "outlook") handleConnectOutlook();
     else if (want === "ics") queueMicrotask(() => setShowAddForm(true));
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the provider status arrives
   }, [googleEnabled, outlookEnabled]);
 
   async function handleConnectGoogle() {
+    track("calendar_connect", { provider: "google", step: "start" });
     setConnectingGoogle(true);
     try {
       const token = await getToken();
@@ -225,6 +234,7 @@ export default function CalendarsPage() {
 
   async function handleConnectOutlook() {
     if (!outlookAuthUrl) return;
+    track("calendar_connect", { provider: "outlook", step: "start" });
     setConnectingOutlook(true);
     try {
       const token = await getToken();
@@ -435,6 +445,18 @@ export default function CalendarsPage() {
           </Button>
         )}
       </div>
+
+      {calendars.length === 0 && (
+        <div role="status" className="rounded-2xl border-2 border-foreground bg-card p-5">
+          <h2 className="text-lg font-bold">{t(googleStep ? "finish.googleTitle" : "finish.title")}</h2>
+          <p className="mt-1 text-muted-foreground">{t(googleStep ? "finish.googleBody" : "finish.body")}</p>
+          {googleStep && googleEnabled && (
+            <Button className="mt-4" onClick={handleConnectGoogle} disabled={connectingGoogle}>
+              {connectingGoogle ? t("openingGoogle") : t("finish.googleButton")}
+            </Button>
+          )}
+        </div>
+      )}
 
       <Card>
         <CardHeader>

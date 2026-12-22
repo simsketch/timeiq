@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Conecta un calendario para terminar la configuración",
+      "body": "TimeIQ lee tu calendario para saber cuándo estás ocupado, así solo te reservan cuando estás libre. Elige uno abajo.",
+      "googleTitle": "Un paso más con Google",
+      "googleBody": "Google te preguntará una vez más, ahora por tu calendario. Marca la casilla que permite a TimeIQ ver tus eventos y continúa.",
+      "googleButton": "Continuar con Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> dejó de sincronizarse} other {<strong># calendarios</strong> dejaron de sincronizarse}}, así que sus nuevos eventos no bloquean tu página de reservas.",
     "fixIt": "Arreglarlo",
     "grid": {

@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Koppel één agenda om de installatie af te ronden",
+      "body": "TimeIQ leest je agenda om te weten wanneer je bezet bent, zodat mensen alleen vrije tijden boeken. Kies er hieronder een.",
+      "googleTitle": "Nog één stap bij Google",
+      "googleBody": "Google vraagt nog één keer toestemming, nu voor je agenda. Vink het vakje aan waarmee TimeIQ je afspraken mag zien en ga verder.",
+      "googleButton": "Verder naar Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> synchroniseert niet meer} other {<strong># agenda’s</strong> synchroniseren niet meer}}, dus nieuwe afspraken daarin blokkeren je boekingspagina niet.",
     "fixIt": "Oplossen",
     "grid": {

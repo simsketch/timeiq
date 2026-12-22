@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "カレンダーを 1 つ接続して設定を完了",
+      "body": "TimeIQ はカレンダーを読み取って予定の有無を確認し、空いている時間だけ予約できるようにします。下から 1 つ選んでください。",
+      "googleTitle": "Google であと 1 ステップ",
+      "googleBody": "Google がもう一度、今度はカレンダーへのアクセスを確認します。TimeIQ に予定の閲覧を許可するチェックを入れて続行してください。",
+      "googleButton": "Google に進む"
+    },
     "brokenBanner": "{count, plural, =1 {<strong>{name}</strong> の同期が止まっています} other {<strong>#件のカレンダー</strong>の同期が止まっています}}。そのため、新しい予定が予約ページでブロックされていません。",
     "fixIt": "修正する",
     "grid": {

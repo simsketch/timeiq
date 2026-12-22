@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Conecte um calendário para concluir a configuração",
+      "body": "O TimeIQ lê seu calendário para saber quando você está ocupado, assim só reservam horários livres. Escolha um abaixo.",
+      "googleTitle": "Mais um passo com o Google",
+      "googleBody": "O Google vai perguntar mais uma vez, agora sobre seu calendário. Marque a caixa que permite ao TimeIQ ver seus eventos e continue.",
+      "googleButton": "Continuar para o Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> parou de sincronizar} other {<strong># calendários</strong> pararam de sincronizar}}, então os novos eventos de lá não estão bloqueando sua página de agendamento.",
     "fixIt": "Corrigir",
     "grid": {

@@ -473,6 +473,13 @@
     }
   },
   "calendars": {
+    "finish": {
+      "title": "Connect one calendar to finish setting up",
+      "body": "TimeIQ reads your calendar to know when you’re busy, so people only book times you’re free. Pick one below.",
+      "googleTitle": "One more step with Google",
+      "googleBody": "Google will ask once more, this time for your calendar. Tick the box that lets TimeIQ see your calendar events, then continue.",
+      "googleButton": "Continue to Google"
+    },
     "brokenBanner": "{count, plural, one {<strong>{name}</strong> has stopped syncing} other {<strong># calendars</strong> have stopped syncing}}, so new events there aren’t blocking your booking page.",
     "fixIt": "Fix it",
     "grid": {

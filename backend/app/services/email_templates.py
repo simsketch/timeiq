@@ -38,6 +38,7 @@ HEROES = {
     "invoice": "Invoice enclosed", "welcome": "Welcome to TimeIQ", "reminder": "Meeting reminder",
     "overdue": "Invoice overdue", "find-time": "Find a time", "week": "Your week",
     "calendar": "Calendar needs attention", "schedule": "Schedule received", "account": "Your TimeIQ account",
+    "cost": "Meeting cost report", "setup": "Finish setting up", "invoice-reminder": "Invoice reminder",
 }
 
 
