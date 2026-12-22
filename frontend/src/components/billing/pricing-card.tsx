@@ -186,7 +186,7 @@ function PricingCardView({
       {pricing && price !== null ? (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 mb-2">
-            <span className={bw ? `${BW.price} text-[var(--bw-free)]` : "font-display text-6xl tracking-[-0.03em]"}>{fmtCents(price, currency, locale)}</span>
+            <span className={bw ? `${BW.price} text-[var(--bw-free-edge)]` : "font-display text-6xl tracking-[-0.03em]"}>{fmtCents(price, currency, locale)}</span>
             <span className="text-muted-foreground">{t("perYear")}</span>
           </div>
           <p className="text-sm text-muted-foreground mb-7 text-pretty">
