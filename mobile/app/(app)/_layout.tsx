@@ -1,14 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
-import { type Href, Tabs, useRouter } from "expo-router";
+import { type Href, useRouter } from "expo-router";
+import { NativeTabs } from "expo-router/native-tabs";
 import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSideColumn } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { pushToken } from "@/lib/push";
-import { face, useTheme } from "@/lib/theme";
+import { useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
 
 export default function AppLayout() {
@@ -48,91 +47,27 @@ export default function AppLayout() {
     resetShareIntent();
   }, [hasShareIntent, shareIntent, resetShareIntent, router]);
 
-  // On an iPhone Duo, folded or open, the tabs float in a side column (under the clock when iOS gives one), like the
-  // system apps, so pages run full height and nothing sits across the fold.
-  const col = useSideColumn();
+  // The system tab bar: a Liquid Glass bar that grows, shows its labels and follows your finger when you touch and hold it.
+  // On an iPhone Duo iOS puts it in the status bar's side column, like the system apps, so pages run full height and
+  // nothing sits across the fold; pages are padded by the side insets so they stop short of that column.
+  const { left, right } = useSafeAreaInsets();
+  const pad = { backgroundColor: t.bg, paddingLeft: left, paddingRight: right };
   return (
-    <Tabs
-      tabBar={col ? (props) => <ColumnTabs {...props} width={col.width} /> : undefined}
-      // The root stack already pads by the side insets (an iPhone Duo's status bar sits on one side), so don't pad twice.
-      safeAreaInsets={{ left: 0, right: 0 }}
-      screenOptions={() => ({
-        tabBarActiveTintColor: t.text,
-        tabBarInactiveTintColor: t.muted,
-        tabBarPosition: col ? col.side : "bottom",
-        tabBarLabelPosition: "below-icon",
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "600", fontFamily: face(600) },
-        // The page's grey, so the bar runs on under the Duo's side status bar without a seam.
-        tabBarStyle: { backgroundColor: t.bg, borderTopColor: t.border },
-        headerStyle: { backgroundColor: t.bg },
-        headerTitleStyle: { color: t.text, fontFamily: face(700, true) },
-        headerShadowVisible: false,
-        sceneStyle: { backgroundColor: t.bg },
-      })}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{ title: "Agenda", headerShown: false, tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="bookings"
-        options={{ title: "Bookings", tabBarIcon: ({ color, size }) => <Ionicons name="list-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="meetings"
-        options={{ title: "Meetings", tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="import"
-        options={{ title: "Import", tabBarIcon: ({ color, size }) => <Ionicons name="mail-unread-outline" color={color as string} size={size} /> }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{ title: "Account", tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" color={color as string} size={size} /> }}
-      />
-    </Tabs>
+    <NativeTabs tintColor={t.text}>
+      {TABS.map(({ name, title, sf, md }) => (
+        <NativeTabs.Trigger key={name} name={name} contentStyle={pad}>
+          <NativeTabs.Trigger.Icon sf={sf} md={md} />
+          <NativeTabs.Trigger.Label>{title}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      ))}
+    </NativeTabs>
   );
 }
 
-type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>>[0];
-
-/** The Duo's tab capsule: icon-only tabs in a pill at the foot of the side column. */
-function ColumnTabs({ state, descriptors, emitter, navigateToTab, width }: TabBarProps & { width: number }) {
-  const t = useTheme();
-  const { bottom } = useSafeAreaInsets();
-  return (
-    <View style={[styles.column, { width, paddingBottom: bottom + 12, backgroundColor: t.bg }]}>
-      <View style={[styles.capsule, { backgroundColor: t.card, borderColor: t.border, borderBottomColor: t.edge }]}>
-        {state.routes.map((route, i) => {
-          const { options } = descriptors[route.key];
-          const focused = state.index === i;
-          const color = focused ? t.primaryText : t.muted;
-          const onPress = () => {
-            const e = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!focused && !e.defaultPrevented) navigateToTab(route.key);
-          };
-          return (
-            <Pressable
-              key={route.key}
-              onPress={onPress}
-              onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
-              accessibilityRole="tab"
-              accessibilityLabel={options.title}
-              accessibilityState={{ selected: focused }}
-              hitSlop={4}
-              style={({ pressed }) => [styles.tab, { width: Math.min(52, width - 30) }, focused && { backgroundColor: t.primary }, pressed && !focused && { backgroundColor: t.tray }]}
-            >
-              {options.tabBarIcon?.({ focused, color, size: 24 })}
-            </Pressable>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  column: { justifyContent: "flex-end", alignItems: "center" },
-  capsule: { borderRadius: 40, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 4, padding: 5, gap: 6 },
-  tab: { aspectRatio: 1, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-});
+const TABS = [
+  { name: "index", title: "Agenda", sf: "calendar", md: "calendar_month" },
+  { name: "bookings", title: "Bookings", sf: "list.bullet", md: "list" },
+  { name: "meetings", title: "Meetings", sf: { default: "person.2", selected: "person.2.fill" }, md: "group" },
+  { name: "import", title: "Import", sf: { default: "envelope", selected: "envelope.fill" }, md: "mail" },
+  { name: "account", title: "Account", sf: { default: "person.crop.circle", selected: "person.crop.circle.fill" }, md: "account_circle" },
+] as const;

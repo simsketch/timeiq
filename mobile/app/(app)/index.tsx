@@ -367,18 +367,21 @@ export default function Agenda() {
         </>
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="New booking"
-        onPress={() => {
-          // Default to 9 AM on a future selected day, or the next half hour today.
-          const start = key > today ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
-          router.push(start ? { pathname: "/new-booking", params: { start: start.toISOString() } } : "/new-booking");
-        }}
-        style={({ pressed }) => [styles.fab, { backgroundColor: t.brand, borderBottomColor: t.brandEdge }, pressed && { borderBottomWidth: 0, bottom: 20 }]}
-      >
-        <Ionicons name="add" size={30} color={t.brandText} />
-      </Pressable>
+      {/* Pages run under the glass tab bar; this layer's bottom inset includes the bar, so the button stays above it. */}
+      <SafeAreaView edges={["bottom"]} mode="margin" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="New booking"
+          onPress={() => {
+            // Default to 9 AM on a future selected day, or the next half hour today.
+            const start = key > today ? new Date(zoneDayStart(selected, zone).getTime() + 9 * 3600_000) : undefined;
+            router.push(start ? { pathname: "/new-booking", params: { start: start.toISOString() } } : "/new-booking");
+          }}
+          style={({ pressed }) => [styles.fab, { backgroundColor: t.brand, borderBottomColor: t.brandEdge }, pressed && { borderBottomWidth: 0, bottom: 20 }]}
+        >
+          <Ionicons name="add" size={30} color={t.brandText} />
+        </Pressable>
+      </SafeAreaView>
     </SafeAreaView>
   );
 }

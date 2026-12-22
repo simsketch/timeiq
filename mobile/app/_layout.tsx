@@ -8,7 +8,6 @@ import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
 import { LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useSideColumn } from "@/components/ui";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
 
@@ -22,7 +21,6 @@ function Routes() {
   const t = useTheme();
   // Side insets are zero on phones and iPad; an unfolded iPhone Duo in landscape puts the status bar on the right.
   const insets = useSafeAreaInsets();
-  const col = useSideColumn();
   const bar = useColorScheme() === "dark" ? "light" : "dark";
   useEffect(() => {
     if (isLoaded) SplashScreen.hideAsync().catch(() => undefined);
@@ -46,8 +44,8 @@ function Routes() {
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected guard={!!isSignedIn}>
-          {/* The tabs live in the Duo's side column themselves, so this screen isn't padded off it. */}
-          <Stack.Screen name="(app)" options={{ headerShown: false, contentStyle: { backgroundColor: t.bg, paddingLeft: col?.side === "left" ? 0 : insets.left, paddingRight: col?.side === "right" ? 0 : insets.right } }} />
+          {/* Unpadded so the system tab bar can take the Duo's side column; the tabs pad their own pages. */}
+          <Stack.Screen name="(app)" options={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
           <Stack.Screen name="booking/[id]" options={{ title: "Booking", headerBackTitle: "Back" }} />
           <Stack.Screen name="new-booking" options={{ title: "New booking", presentation: "modal" }} />
           <Stack.Screen name="calendars" options={{ title: "Calendars", headerBackTitle: "Account" }} />
