@@ -81,7 +81,7 @@ export function CalendarPicker({
           "h-8 w-8 inline-flex items-center justify-center rounded-lg hover:bg-foreground/5 transition-colors",
         chevron: "fill-foreground/70",
         weekday:
-          "text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground/70 py-2 w-9",
+          "text-[10px] font-mono uppercase tracking-[0.15em] text-muted-foreground py-2 w-9",
         day: "w-9 h-9 text-sm rounded-lg transition-colors",
         day_button:
           "w-9 h-9 rounded-lg hover:bg-foreground/[0.06] transition-colors inline-flex items-center justify-center tabular-nums",

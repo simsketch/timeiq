@@ -26,8 +26,9 @@ export function TimeSlots({
   const t = useTranslations("booking.slots");
   const locale = useLocale();
   const zone = (
-    <p className="text-[11px] font-mono text-muted-foreground/80 mb-4">
-      {t("zone", { zone: timeZoneLabel(date) })}
+    <p className="text-[11px] font-mono text-muted-foreground mb-4">
+      {/* The offset at the first time shown, else at noon: on a clock-change day, midnight's offset is the old one. */}
+      {t("zone", { zone: timeZoneLabel(slots.length ? new Date(slots[0].start) : new Date(date.getTime() + 12 * 3_600_000)) })}
     </p>
   );
 
@@ -48,7 +49,7 @@ export function TimeSlots({
         {zone}
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-sm text-muted-foreground mb-1">{t("none")}</p>
-          <p className="text-xs text-muted-foreground/70">{t("tryAnotherDate")}</p>
+          <p className="text-xs text-muted-foreground">{t("tryAnotherDate")}</p>
         </div>
       </>
     );

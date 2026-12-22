@@ -118,6 +118,7 @@ export function TimezoneOverlapCalculator() {
         <input
           className="h-9 w-48 rounded-md border bg-background px-2 text-sm"
           placeholder={t("other")}
+          aria-label={t("other")}
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add(custom.trim())}

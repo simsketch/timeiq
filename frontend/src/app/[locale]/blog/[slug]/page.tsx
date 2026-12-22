@@ -71,7 +71,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           <p className="mt-2 text-muted-foreground">
             Put in your team size, salaries and meeting length. We&apos;ll email you the yearly cost and five ways to cut it.
           </p>
-          <Link href="/tools/meeting-cost#report" className="mt-5 inline-block rounded-full bg-[#f26a1b] px-6 py-3 text-sm font-semibold text-white hover:bg-[#d95c12]">
+          <Link href="/tools/meeting-cost#report" className="mt-5 inline-block rounded-full bg-[#f26a1b] px-6 py-3 text-sm font-semibold text-[var(--bw-ink)] hover:bg-[#d95c12]">
             Get my meeting cost report
           </Link>
         </aside>

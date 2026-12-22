@@ -8,6 +8,11 @@ import { AlertTriangle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 export const FIX_CALENDAR_EVENT = "timeiq:fix-calendar";
+/** The Calendars page sends its list after every load, so a repaired calendar clears the banner. */
+export const CALENDARS_LOADED_EVENT = "timeiq:calendars-loaded";
+
+type Health = { id: string; name: string; sync_status: string };
+const brokenOf = (cals: Health[]) => cals.filter((c) => c.sync_status === "broken").map((c) => ({ id: c.id, name: c.name }));
 
 // Shown across the dashboard while any calendar is broken, so a dead feed
 // can't quietly stop blocking time on the booking page.
@@ -22,15 +27,18 @@ export function CalendarHealthBanner() {
     (async () => {
       try {
         const token = await getToken();
-        const cals = await apiFetch<{ id: string; name: string; sync_status: string }[]>("/api/calendars", {
+        const cals = await apiFetch<Health[]>("/api/calendars", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setBroken(cals.filter((c) => c.sync_status === "broken").map((c) => ({ id: c.id, name: c.name })));
+        setBroken(brokenOf(cals));
       } catch {
         // No banner beats a broken banner.
       }
     })();
-  }, []);
+    const onLoaded = (e: Event) => setBroken(brokenOf((e as CustomEvent<Health[]>).detail));
+    window.addEventListener(CALENDARS_LOADED_EVENT, onLoaded);
+    return () => window.removeEventListener(CALENDARS_LOADED_EVENT, onLoaded);
+  }, [getToken]);
 
   if (broken.length === 0) return null;
 

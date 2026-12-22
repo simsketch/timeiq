@@ -7,13 +7,12 @@ import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
 import { apiFetch } from "@/lib/api";
-import { format } from "date-fns";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, MapPin, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { LogoIcon } from "@/components/logo";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { describeSlot, guestTimeZone, timeZoneLabel } from "@/lib/booking-time";
+import { describeSlot, guestTimeZone, slotDates, timeZoneLabel } from "@/lib/booking-time";
 import { bookingPrice } from "@/lib/booking-payments";
 
 interface EventType {
@@ -123,10 +122,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
       setSelectedSlot(null);
     }
     try {
-      const dateStr = format(date, "yyyy-MM-dd");
-      const data = await apiFetch<AvailableSlot[]>(
+      const data = (await Promise.all(slotDates(date).map((dateStr) => apiFetch<AvailableSlot[]>(
         `/api/public/${username}/${eventSlug}/slots?date=${dateStr}`
-      );
+      )))).flat();
       if (request !== slotRequests.latest) return;
       setAvailableSlots(data);
       setSlotsError(false);
@@ -200,7 +198,8 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
         <div className="relative glass rounded-[1.5rem] p-10 text-center max-w-md">
           <h1 className="text-3xl font-display mb-3">{t("unavailableTitle")}</h1>
           <p className="text-muted-foreground mb-6 text-sm">
-            {error || t("unavailableBody")}
+            {/* The API's own message is English only. */}
+            {t("unavailableBody")}
           </p>
           <Link href={`/book/${username}${embed ? "?embed=1" : ""}`}>
             <Button variant="glass">
@@ -256,7 +255,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               </div>
             </div>
 
-            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/80 mb-2">
+            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
               {t("confirmedEyebrow")}
             </div>
             <h2 className="font-display text-4xl tracking-[-0.025em] mb-6 text-balance">
@@ -271,7 +270,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               <p className="text-sm text-muted-foreground font-mono tabular-nums">
                 {booked.time}
               </p>
-              <p className="text-xs text-muted-foreground/80 font-mono">
+              <p className="text-xs text-muted-foreground font-mono">
                 {timeZoneLabel(new Date(selectedSlot))}
               </p>
               {eventType.location && (
@@ -314,7 +313,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden pb-16">
+    <main className="relative min-h-screen overflow-hidden pb-16">
       <div className="aurora-bg aurora-bg-soft" aria-hidden />
       <div className="grain" aria-hidden />
 
@@ -338,7 +337,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: eventType.color }}
             />
-            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground/80">
+            <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
               {t("withHost", { name: eventType.host_name || username })}
             </span>
           </div>
@@ -389,9 +388,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
         <div className="grid lg:grid-cols-2 gap-5 reveal reveal-2">
           <div className="glass rounded-[1.5rem] p-6 lg:p-7">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+              <h2 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
                 {t("pickDate")}
-              </h3>
+              </h2>
               <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
             </div>
             <CalendarPicker
@@ -405,9 +404,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               <>
                 <div className="glass rounded-[1.5rem] p-6 lg:p-7">
                   <div className="flex items-center justify-between mb-1">
-                    <h3 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                    <h2 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
                       {t("availableTimes")}
-                    </h3>
+                    </h2>
                     <Clock className="h-3.5 w-3.5 text-muted-foreground/70" />
                   </div>
                   <p className="text-lg font-display mb-1">
@@ -440,10 +439,10 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
                 {selectedSlot && (
                   <div className="glass rounded-[1.5rem] p-6 lg:p-7 reveal reveal-1">
                     <div className="flex items-center justify-between mb-5">
-                      <h3 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
+                      <h2 className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground">
                         {t("yourDetails")}
-                      </h3>
-                      <span className="text-[10px] font-mono text-muted-foreground/80 tabular-nums">
+                      </h2>
+                      <span className="text-[10px] font-mono text-muted-foreground tabular-nums">
                         {new Date(selectedSlot).toLocaleDateString(locale, { month: "short", day: "numeric" })} ·{" "}
                         {new Date(selectedSlot).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}
                       </span>
@@ -497,6 +496,6 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
           </span>
         </div>}
       </div>
-    </div>
+    </main>
   );
 }

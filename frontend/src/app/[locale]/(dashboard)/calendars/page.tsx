@@ -13,7 +13,7 @@ import { CalendarSubscriptionCard } from "@/components/calendar-subscription-car
 import { EmailSchedules } from "@/components/email-schedules";
 import { track } from "@vercel/analytics";
 import { apiFetch } from "@/lib/api";
-import { FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
+import { CALENDARS_LOADED_EVENT, FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
 import { startOfWeek } from "date-fns";
 import { TravelTime } from "@/components/travel-time";
@@ -266,6 +266,7 @@ export default function CalendarsPage() {
       ]);
       setCalendars(cals);
       setCachedEvents(events);
+      window.dispatchEvent(new CustomEvent(CALENDARS_LOADED_EVENT, { detail: cals }));
     } catch (error) {
       console.error("Failed to fetch calendars:", error);
     } finally {

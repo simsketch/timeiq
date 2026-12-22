@@ -67,17 +67,14 @@ export default function AvailabilityPage() {
 
       // Initialize with default availability if empty
       setUsingDefaults(data.length === 0);
-      if (data.length === 0) {
-        const defaultAvailability: AvailabilityRule[] = DAYS.map((_, index) => ({
-          day_of_week: index,
-          start_time: "09:00:00",
-          end_time: "17:00:00",
-          is_active: index < 5, // Monday-Friday enabled by default
-        }));
-        setAvailability(defaultAvailability);
-      } else {
-        setAvailability(data);
-      }
+      // A day with no saved rule (the API accepts fewer than seven) shows switched off;
+      // with nothing saved at all, Monday to Friday start on.
+      setAvailability(DAYS.map((_, index) => data.find((rule) => rule.day_of_week === index) ?? {
+        day_of_week: index,
+        start_time: "09:00:00",
+        end_time: "17:00:00",
+        is_active: data.length === 0 && index < 5,
+      }));
     } catch (error) {
       console.error("Failed to fetch availability:", error);
       setLoadError(t("loadFailed"));
@@ -93,7 +90,9 @@ export default function AvailabilityPage() {
       await apiFetch("/api/availability-rules", {
         method: "PUT",
         headers: { Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ rules: availability }),
+        // The server checks every day's range, so a switched-off day with hidden bad hours goes back to the default.
+        body: JSON.stringify({ rules: availability.map((rule) => rule.is_active || rule.end_time > rule.start_time
+          ? rule : { ...rule, start_time: "09:00:00", end_time: "17:00:00" }) }),
       });
       setUsingDefaults(false);
       toast({ title: t("saved") });
@@ -165,6 +164,7 @@ export default function AvailabilityPage() {
                     <Label className="font-medium">{day}</Label>
                   </div>
                   <Switch
+                    aria-label={day}
                     checked={rule.is_active}
                     onCheckedChange={(checked) =>
                       updateDay(index, { is_active: checked })

@@ -110,7 +110,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
             </h1>
             <p className="mt-5 text-lg text-muted-foreground text-pretty">{c.summary}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/#start" className="rounded-full bg-[#f26a1b] px-6 py-3 text-sm font-semibold text-white hover:bg-[#d95c12]">
+              <Link href="/#start" className="rounded-full bg-[#f26a1b] px-6 py-3 text-sm font-semibold text-[var(--bw-ink)] hover:bg-[#d95c12]">
                 Start free
               </Link>
               <a href="#features" className="rounded-full border bg-background px-6 py-3 text-sm font-semibold hover:bg-muted">

@@ -128,6 +128,8 @@ export default function EventTypesPage() {
       setEventTypes(data);
     } catch (error) {
       console.error("Failed to fetch event types:", error);
+      // Without this a failed load reads as "no event types yet".
+      toast({ title: tc("error"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -340,7 +342,7 @@ export default function EventTypesPage() {
                     value={formData.duration_minutes.toString()}
                     onValueChange={(value) => setFormData({ ...formData, duration_minutes: parseInt(value) })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="duration">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -495,6 +497,7 @@ export default function EventTypesPage() {
                   <CardTitle className="text-lg truncate">{eventType.name}</CardTitle>
                 </div>
                 <Switch
+                  aria-label={eventType.name}
                   checked={eventType.is_active}
                   onCheckedChange={() => toggleActive(eventType.id, eventType.is_active)}
                 />

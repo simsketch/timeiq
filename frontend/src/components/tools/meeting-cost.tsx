@@ -74,7 +74,7 @@ export function MeetingCostCalculator() {
             <button
               type="submit"
               disabled={state === "sending"}
-              className="h-11 rounded-full bg-[#f26a1b] px-5 text-sm font-semibold text-white transition hover:bg-[#d95c12] disabled:opacity-60"
+              className="h-11 rounded-full bg-[#f26a1b] px-5 text-sm font-semibold text-[var(--bw-ink)] transition hover:bg-[#d95c12] disabled:opacity-60"
             >
               {t("reportButton")}
             </button>

@@ -1,4 +1,4 @@
-import { addDays, isSameDay, startOfDay } from "date-fns";
+import { addDays, format, isSameDay, startOfDay } from "date-fns";
 
 /** How far ahead guests can book. The API rejects anything later. */
 export const BOOKING_HORIZON_DAYS = 90;
@@ -37,6 +37,17 @@ export function timeZoneLabel(at: Date = new Date()): string {
 /** The last bookable day, in the guest's calendar. */
 export function lastBookableDate(): Date {
   return addDays(startOfDay(new Date()), BOOKING_HORIZON_DAYS);
+}
+
+/**
+ * The API dates to ask for a picked day. The API's dates follow the host's
+ * calendar, and past days can't be picked, so for a guest ahead of the host the
+ * host's "today" (the guest's yesterday) rides along with the guest's today:
+ * its remaining times are still to come.
+ */
+export function slotDates(picked: Date, now: Date = new Date()): string[] {
+  const days = isSameDay(picked, now) ? [addDays(picked, -1), picked] : [picked];
+  return days.map((d) => format(d, "yyyy-MM-dd"));
 }
 
 /**

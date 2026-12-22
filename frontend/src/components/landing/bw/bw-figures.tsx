@@ -287,7 +287,8 @@ export function NightBookings({ label, cards, replay }: { label: string; cards: 
             className={`bw-b bw-work bw-stack ${i === top ? "relative" : "absolute inset-x-0 bottom-0"} flex items-center gap-3.5 rounded-[var(--bw-r-card)] p-4 shadow-[inset_0_-5px_0_var(--bw-work-edge)]${shown ? "" : " invisible"}`}
           >
             <span className="bw-d grid h-10 w-10 place-items-center rounded-xl bg-white text-[16px] font-extrabold shadow-[inset_0_-3px_0_var(--bw-line)]">{c.initial}</span>
-            <span className="flex flex-1 flex-col gap-0.5">
+            {/* anywhere: one long word (nl "Kennismakingsgesprek") wraps instead of widening the card past a phone screen. */}
+            <span className="flex flex-1 flex-col gap-0.5 [overflow-wrap:anywhere]">
               <span className="bw-d text-[13px] font-semibold opacity-70">{label}</span>
               <span className="bw-d text-[16px] font-bold">{c.title}</span>
             </span>

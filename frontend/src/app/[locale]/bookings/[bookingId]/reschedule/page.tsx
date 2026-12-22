@@ -7,12 +7,11 @@ import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
 import { apiFetch } from "@/lib/api";
-import { format } from "date-fns";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { describeSlot, guestTimeZone, timeZoneLabel } from "@/lib/booking-time";
+import { describeSlot, guestTimeZone, slotDates, timeZoneLabel } from "@/lib/booking-time";
 
 interface BookingDetails {
   id: string;
@@ -122,12 +121,11 @@ export default function ReschedulePage() {
     setSlotsError(false);
     setSelectedSlot(null);
     try {
-      const dateStr = format(date, "yyyy-MM-dd");
       // Booking-scoped availability: the current booking doesn't count
       // against its own replacement times or the daily cap.
-      const data = await apiFetch<AvailableSlot[]>(
+      const data = (await Promise.all(slotDates(date).map((dateStr) => apiFetch<AvailableSlot[]>(
         `/api/public/bookings/${bookingId}/slots?date=${dateStr}&token=${encodeURIComponent(token)}`
-      );
+      )))).flat();
       if (request !== slotRequests.latest) return;
       setAvailableSlots(data);
     } catch (e: any) {

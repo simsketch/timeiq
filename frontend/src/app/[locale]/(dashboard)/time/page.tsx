@@ -141,6 +141,8 @@ export default function TimePage() {
   const [editRowKey, setEditRowKey] = useState<string | null>(null);
   const [rowEdit, setRowEdit] = useState({ client_id: "", description: "" });
 
+  // The week on screen, so a load for a week the user has left can't replace it.
+  const shownWeek = useRef("");
   const load = useCallback(
     async (silent = false) => {
       if (!silent) setLoading(true);
@@ -158,14 +160,14 @@ export default function TimePage() {
           apiFetch<MoneyStats>("/api/dashboard/money", { headers }).catch(() => null),
         ]);
         setClients(c);
-        setEntries(e);
+        if (shownWeek.current === iso(weekStart)) setEntries(e);
         setSummary(s);
         setSavedRows(r);
         if (m) setTarget(m.weekly_hours_target);
       } catch (e: any) {
         toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
       } finally {
-        setLoading(false);
+        if (shownWeek.current === iso(weekStart)) setLoading(false);
       }
     },
     [getToken, toast, weekStart, weekEnd, t]
@@ -173,9 +175,10 @@ export default function TimePage() {
 
   useEffect(() => {
     // load() shows the spinner synchronously when the week changes, which is intended.
+    shownWeek.current = iso(weekStart);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
-  }, [load]);
+  }, [load, weekStart]);
 
   // Grid rows: saved rows first, then any client+task that has entries this week.
   const rows = useMemo<Row[]>(() => {

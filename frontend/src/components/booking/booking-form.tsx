@@ -39,13 +39,13 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="block text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
+    <label className="block space-y-1.5">
+      <span className="block text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground">
         {label}
-        {required && <span className="text-[hsl(var(--aurora-1))] ml-1">*</span>}
-      </label>
+        {required && <span className="text-[hsl(var(--aurora-1))] ml-1" aria-hidden>*</span>}
+      </span>
       {children}
-    </div>
+    </label>
   );
 }
 

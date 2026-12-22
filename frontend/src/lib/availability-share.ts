@@ -94,7 +94,8 @@ export function zoneAbbr(zone: string, at: Date = new Date()): string {
   const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
     .formatToParts(at)
     .find((p) => p.type === "timeZoneName");
-  return part?.value ?? zone;
+  // Newer browsers say "GMT+0" where the server says "GMT"; one name keeps hydration in step.
+  return part?.value.replace(/^GMT\+0$/, "GMT") ?? zone;
 }
 
 // "9–10 AM" reads well in English; elsewhere dropping ":00" would leave a bare, ambiguous "9".

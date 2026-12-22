@@ -491,6 +491,8 @@ export function WeekCalendar({
   ].filter(Boolean).join(" · ");
   const columns = { gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))` };
 
+  // The popup reads in the grid's zone; `detail` keeps the real instants for its links and actions.
+  const shown = detail && { start: calendarDate(detail.start, viewZone), end: calendarDate(detail.end, viewZone) };
   const detailCalendar = detail?.calendarId ? calendars?.find((c) => c.id === detail.calendarId) : undefined;
   return (
     <div className="w-full min-w-0 space-y-3">
@@ -518,14 +520,14 @@ export function WeekCalendar({
         </div>
       )}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        {detail && (
+        {detail && shown && (
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{detail.title}</DialogTitle>
               <DialogDescription>
                 {detail.allDay
-                  ? t("allDayOn", { day: fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" }) })
-                  : t("timeOn", { day: fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" }), time: fmtTimeRange(detail.start, detail.end, locale) })}
+                  ? t("allDayOn", { day: fmtDay(shown.start, locale, { ...LONG_DAY, year: "numeric" }) })
+                  : t("timeOn", { day: fmtDay(shown.start, locale, { ...LONG_DAY, year: "numeric" }), time: fmtTimeRange(shown.start, shown.end, locale) })}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-1 text-sm">
@@ -541,8 +543,8 @@ export function WeekCalendar({
               <JoinMeeting
                 url={detail.joinUrl}
                 invite={[detail.title, detail.allDay
-                  ? fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" })
-                  : `${fmtDay(detail.start, locale, { ...LONG_DAY, year: "numeric" })} · ${fmtTimeRange(detail.start, detail.end, locale)}`]}
+                  ? fmtDay(shown.start, locale, { ...LONG_DAY, year: "numeric" })
+                  : `${fmtDay(shown.start, locale, { ...LONG_DAY, year: "numeric" })} · ${fmtTimeRange(shown.start, shown.end, locale)}`]}
               />
             )}
             {detail.travel && <TravelTime key={detail.travel.id} {...detail.travel} />}

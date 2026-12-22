@@ -252,6 +252,8 @@ export default function BookingsPage() {
       setCancelledBookings(cancelled);
     } catch (error) {
       console.error("Failed to fetch bookings:", error);
+      // Without this a failed load reads as "no bookings".
+      toast({ title: tc("error"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
     }

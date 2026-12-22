@@ -89,11 +89,13 @@ export function NewBookingDialog({
         const list = [...all].sort((a, b) => Number(b.is_active) - Number(a.is_active));
         setEventTypes(list);
         if (list.length) setEventTypeId(String(list[0].id));
-      } catch {
-        setEventTypes([]);
+      } catch (e) {
+        // Left unloaded, so the next opening asks again instead of claiming there are no event types.
+        toast({ title: t("error"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
+        onOpenChange(false);
       }
     })();
-  }, [open, eventTypes, getToken]);
+  }, [open, eventTypes, getToken, toast, t, onOpenChange]);
 
   const eventType = eventTypes?.find((et) => String(et.id) === eventTypeId);
   const wallStart = date && time ? new Date(`${date}T${time}`) : null;

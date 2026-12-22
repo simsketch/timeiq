@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: SITE,
+    // No url here: pages inherit this block, and each would claim to be the homepage.
     siteName: "TimeIQ",
     title: "TimeIQ - Meetings that book themselves. Just say the word.",
     description: DESCRIPTION,

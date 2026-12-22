@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, CalendarCheck, CalendarDays, CheckCircle2, Sparkles, XCircle } from "lucide-react";
-import { MarketingShell } from "@/components/marketing-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -375,9 +374,5 @@ export default function MeetInvitePage() {
     );
   }
 
-  return (
-    <MarketingShell>
-      <div className="container mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">{content}</div>
-    </MarketingShell>
-  );
+  return <div className="container mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">{content}</div>;
 }
