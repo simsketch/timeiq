@@ -302,10 +302,13 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
     """Busy intervals in the window, with at most MAX_OCCURRENCES expanded."""
     # An event with no readable start (a game "TBD") makes the expansion raise;
     # drop it so the rest of the calendar still syncs.
-    cal.subcomponents = [
-        c for c in cal.subcomponents
-        if c.name != "VEVENT" or isinstance(getattr(c.get("dtstart"), "dt", None), date)
-    ]
+    def has_start(c) -> bool:
+        try:
+            return isinstance(c.get("dtstart").dt, date)
+        except Exception:  # missing, or unparseable (newer icalendar raises BrokenCalendarProperty)
+            return False
+
+    cal.subcomponents = [c for c in cal.subcomponents if c.name != "VEVENT" or has_start(c)]
     query = recurring_ical_events.of(cal)
     start, stop = query.to_datetime(window_start), query.to_datetime(window_end)
     rows: list[dict] = []
