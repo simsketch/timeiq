@@ -14,6 +14,8 @@ import { useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { getPref, setPref } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
+import { isoDate, zoneDayStart } from "@/lib/time";
+import { useMe } from "@/lib/use-me";
 
 // Ported from frontend/src/lib/availability-share.ts. The image is drawn by the website's own code on timeiq.app/share-image, in a hidden web view.
 const IMAGE_THEMES = [
@@ -111,8 +113,6 @@ export function buildText(summary: AvailabilitySummary, zones: string[], booking
   return lines.join("\n");
 }
 
-const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 /**
  * "Share availability": a button that opens a sheet with your open times as paste-ready text.
  * `inline` shows the sheet's contents in place instead (the Availability screen on wide windows).
@@ -120,6 +120,7 @@ const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padSt
 export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   const t = useTheme();
   const api = useApi();
+  const me = useMe();
   const [sheetOpen, setOpen] = useState(false);
   const open = inline || sheetOpen;
   const [range, setRange] = useState<number | "custom">(7);
@@ -218,9 +219,10 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   function chooseRange(v: number | "custom") {
     if (v === "custom" && !startDate) {
       const days = summary?.days;
-      const today = new Date();
-      setStartDate(days?.length ? days[0].date : isoDay(today));
-      setEndDate(days?.length ? days[days.length - 1].date : isoDay(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 6)));
+      // The server counts "today" in the account's zone, which can be a day off the phone's.
+      const zone = me?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+      setStartDate(days?.length ? days[0].date : isoDate(new Date(), zone));
+      setEndDate(days?.length ? days[days.length - 1].date : isoDate(zoneDayStart(new Date(), zone, 6), zone));
     }
     setRange(v);
     setLoadError(null);

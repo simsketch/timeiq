@@ -100,12 +100,15 @@ function retitled(history: Message[], titles: Record<string, string>): Message[]
 /** The visible conversation: user text, and each assistant reply with the tools it used. */
 function turnsFrom(history: Message[], stepsByReply: Step[][]): Turn[] {
   const turns: Turn[] = [];
-  let reply = 0;
+  const isReply = (m: Message, i: number) => {
+    const next = history[i + 1];
+    return m.role === "assistant" && Array.isArray(m.content) && (!next || (next.role === "user" && typeof next.content === "string"));
+  };
+  // The server drops the oldest turns of a long chat, so steps are matched to replies from the end.
+  let reply = stepsByReply.length - history.filter(isReply).length;
   history.forEach((m, i) => {
     if (m.role === "user" && typeof m.content === "string") turns.push({ role: "user", text: m.content });
-    const next = history[i + 1];
-    const endsTurn = m.role === "assistant" && (!next || (next.role === "user" && typeof next.content === "string"));
-    if (endsTurn && Array.isArray(m.content)) {
+    if (isReply(m, i) && Array.isArray(m.content)) {
       const text = m.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
       turns.push({ role: "assistant", text, steps: stepsByReply[reply++] });
     }
@@ -226,7 +229,8 @@ export default function Assistant() {
         body: JSON.stringify({ messages: next, confirm_cards: true }),
       });
       setHistory(res.messages);
-      setSteps([...steps, res.steps]);
+      // Typing past a Confirm card cancels it and its reply leaves the chat, so its steps go too.
+      setSteps([...(held ? steps.slice(0, -1) : steps), res.steps]);
     } catch (e) {
       setHistory(history);
       setDraft(message);

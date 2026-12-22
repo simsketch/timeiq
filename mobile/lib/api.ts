@@ -23,17 +23,37 @@ function detailOf(body: unknown, fallback: string): string {
   return fallback;
 }
 
+const TIMED_OUT = "The request timed out. Check your connection and try again.";
+
 export async function apiRequest<T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(init.headers ?? {}),
-    },
-  });
+  // fetch has no time limit of its own, so a dead connection would spin forever.
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 65_000); // the server gives up at 60 seconds; a shorter limit here would retry work it is still doing
+  let res: Response;
+  let body: unknown = null;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(init.headers ?? {}),
+      },
+    });
+    if (res.status !== 204) body = await res.json().catch(() => null);
+  } catch (e) {
+    throw timedOut ? new Error(TIMED_OUT) : e;
+  } finally {
+    clearTimeout(timer);
+  }
+  // A timeout while the body was being read was swallowed above.
+  if (timedOut) throw new Error(TIMED_OUT);
   if (res.status === 204) return undefined as T;
-  const body = await res.json().catch(() => null);
   if (res.status === 402) throw new ApiError(402, "You've used your free meetings, so your booking link is paused. Your bookings and calendars are safe.");
   if (!res.ok) throw new ApiError(res.status, detailOf(body, `Request failed (${res.status})`));
   return body as T;
@@ -61,7 +81,15 @@ export function useApi() {
           () => undefined
         );
       }
-      return apiRequest<T>(token, path, init);
+      try {
+        return await apiRequest<T>(token, path, init);
+      } catch (e) {
+        if (!token || !(e instanceof ApiError) || e.status !== 401) throw e;
+        // The cached token may have just expired: ask Clerk for a new one and try once more.
+        const fresh = await getTokenRef.current({ skipCache: true });
+        if (!fresh) throw e;
+        return apiRequest<T>(fresh, path, init);
+      }
     },
     [userId]
   );

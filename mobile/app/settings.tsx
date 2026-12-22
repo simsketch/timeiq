@@ -8,12 +8,12 @@ import * as Sharing from "expo-sharing";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
-import { Button, Card, FoldSplit, Input, Label, readable, Row, Segmented, ToggleRow } from "@/components/ui";
+import { Button, Card, FoldSplit, Input, Label, Notice, readable, Row, Segmented, ToggleRow } from "@/components/ui";
 import { ZonePicker } from "@/components/zone-picker";
 import { type BillingStatus, type Me, useApi } from "@/lib/api";
 import { API_URL, SITE_URL } from "@/lib/config";
 import { type AppearancePref, appearance, setAppearance, useTheme } from "@/lib/theme";
-import { rememberMe, useMe } from "@/lib/use-me";
+import { rememberMe, useMe, useMeRetry } from "@/lib/use-me";
 
 const SCENES: { id: string; name: string; still?: string }[] = [
   { id: "soft-watches", name: "Soft watches", still: "desert" },
@@ -37,6 +37,7 @@ export default function Settings() {
   const api = useApi();
   const router = useRouter();
   const me = useMe();
+  const profile = useMeRetry();
   const [name, setName] = useState<string | null>(null);
   const [username, setUsername] = useState<string | null>(null);
   const [aliases, setAliases] = useState<string | null>(null);
@@ -136,7 +137,15 @@ export default function Settings() {
     }
   }
 
-  if (!me) return <ActivityIndicator style={{ marginTop: 40 }} />;
+  if (!me)
+    return profile.failed ? (
+      <View style={styles.page}>
+        <Notice tone="error">Couldn&apos;t load your profile. Check your connection.</Notice>
+        <Button title="Try again" kind="secondary" onPress={profile.retry} />
+      </View>
+    ) : (
+      <ActivityIndicator style={{ marginTop: 40 }} />
+    );
   const scene = me.booking_scene ?? "soft-watches";
 
   return (

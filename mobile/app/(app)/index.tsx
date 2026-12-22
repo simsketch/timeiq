@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -67,7 +67,10 @@ export default function Agenda() {
     return Array.from({ length: 7 }, (_, i) => zoneDayStart(selected, zone, i - weekday));
   }, [selected, zone]);
 
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    // Only the newest request counts: a slow answer for another week must not replace this one.
+    const mine = ++loadSeq.current;
     try {
       const range = calendarShown && calRange ? calRange : null;
       const start = range ? new Date(range.start) : weekDays[0];
@@ -84,13 +87,14 @@ export default function Agenda() {
       api<{ name: string; sync_status: string }[]>("/api/calendars")
         .then((cals) => setBroken(cals.filter((c) => c.sync_status === "broken").map((c) => c.name)))
         .catch(() => undefined);
+      if (mine !== loadSeq.current) return;
       setBookings([...confirmed, ...pending]);
       maybeAskForReview(confirmed.length);
       setEvents(cached);
       setTypes(Object.fromEntries(eventTypes.map((e) => [String(e.id), e.name])));
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't load your agenda.");
+      if (mine === loadSeq.current) setError(e instanceof Error ? e.message : "Couldn't load your agenda.");
     }
   }, [api, weekDays, zone, calendarShown, calRange]);
 

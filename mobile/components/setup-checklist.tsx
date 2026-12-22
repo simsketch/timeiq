@@ -10,8 +10,8 @@ import { useTheme } from "@/lib/theme";
 
 type Step = { key: string; title: string; desc: string; href: Href; done: boolean };
 
-/** Three steps to a first booking, for new accounts. Hides once they're all
- * done or when dismissed, like the website's card. */
+/** Two steps to a first booking, for new accounts (every account starts with an
+ * event type). Hides once they're done or when dismissed, like the website's card. */
 export function SetupChecklist() {
   const t = useTheme();
   const api = useApi();
@@ -23,15 +23,13 @@ export function SetupChecklist() {
     useCallback(() => {
       (async () => {
         try {
-          const [gone, eventTypes, calendars, bookings] = await Promise.all([
+          const [gone, calendars, bookings] = await Promise.all([
             getPref("onboarding.dismissed"),
-            api<unknown[]>("/api/event-types"),
             api<unknown[]>("/api/calendars"),
             api<unknown[]>("/api/bookings"),
           ]);
           setDismissed(gone === "1");
           setSteps([
-            { key: "event-type", title: "Create an event type", desc: "A 30-minute intro call is a good first one. Your booking link goes live with it.", href: "/event-types", done: eventTypes.length > 0 },
             { key: "calendar", title: "Connect your calendar", desc: "Google, Outlook or a calendar link, so bookings only land in free time.", href: "/calendars", done: calendars.length > 0 },
             { key: "booking", title: "Get your first booking", desc: "Share your booking link, or add a meeting yourself with +.", href: "/account", done: bookings.length > 0 },
           ]);
@@ -42,7 +40,9 @@ export function SetupChecklist() {
     }, [api])
   );
 
-  if (!steps || dismissed) return null;
+  // Until a calendar is connected the card can't be dismissed: it's the step everything else needs.
+  const calendarDone = steps?.find((s) => s.key === "calendar")?.done ?? false;
+  if (!steps || (dismissed && calendarDone)) return null;
   const done = steps.filter((s) => s.done).length;
   if (done === steps.length) return null;
 
@@ -51,9 +51,9 @@ export function SetupChecklist() {
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.eyebrow, { color: t.muted }]}>Getting set up · {done} of {steps.length}</Text>
-          <Text style={{ color: t.text, fontSize: 18, fontWeight: "700" }}>Three steps to your first booking</Text>
+          <Text style={{ color: t.text, fontSize: 18, fontWeight: "700" }}>Two steps to your first booking</Text>
         </View>
-        <Pressable
+        {calendarDone && <Pressable
           accessibilityLabel="Dismiss setup checklist"
           hitSlop={10}
           onPress={() => {
@@ -62,7 +62,7 @@ export function SetupChecklist() {
           }}
         >
           <Ionicons name="close" size={20} color={t.muted} />
-        </Pressable>
+        </Pressable>}
       </View>
       <View style={[styles.track, { backgroundColor: t.border }]}>
         <View style={[styles.fill, { backgroundColor: t.primary, width: `${(done / steps.length) * 100}%` }]} />

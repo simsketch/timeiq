@@ -159,16 +159,18 @@ export default function EventTypes() {
     const priced = draft.price.trim();
     const cents = priced ? Math.round(Number(priced) * 100) : null;
     if (cents !== null && (!Number.isFinite(cents) || cents < 50)) return Alert.alert("Check the price", "Use at least 0.50, or leave it empty for a free meeting.");
-    if (cents !== null && payments !== "ready") return Alert.alert("Set up payments first", "Finish Stripe setup to charge for bookings, or leave the price empty.");
+    const was = types?.find((x) => String(x.id) === draft.id);
+    const priceChanged = !was || (was.price_cents ?? null) !== cents || (was.currency ?? "usd") !== draft.currency;
+    if (cents !== null && priceChanged && payments !== "ready") return Alert.alert("Set up payments first", "Finish Stripe setup to charge for bookings, or leave the price empty.");
     setSaving(true);
-    const { id: _id, price: _price, ...fields } = draft;
+    const { id: _id, price: _price, currency, ...fields } = draft;
     const body = JSON.stringify({
       ...fields,
       name,
       location: draft.location.trim() || null,
       description: draft.description.trim() || null,
-      price_cents: cents,
-      currency: draft.currency,
+      // The server checks Stripe whenever a price is sent, so an unchanged price stays out.
+      ...(priceChanged ? { price_cents: cents, currency } : {}),
     });
     try {
       if (draft.id) {

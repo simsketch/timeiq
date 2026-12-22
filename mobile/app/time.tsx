@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { Button, Card, Label, Notice, readable } from "@/components/ui";
@@ -81,7 +81,16 @@ export default function Timesheet() {
   const [form, setForm] = useState<Form | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
 
+  const loadSeq = useRef(0);
+  const shownWeek = useRef(weekStart);
+  useLayoutEffect(() => {
+    shownWeek.current = weekStart;
+  });
   const load = useCallback(async () => {
+    // A save that finishes after the week changed asks for its old week: skip it.
+    if (weekStart !== shownWeek.current) return;
+    // Only the newest request counts: a slow answer for another week must not replace this one.
+    const mine = ++loadSeq.current;
     try {
       const [c, e, s, r, m] = await Promise.all([
         api<Client[]>("/api/clients"),
@@ -90,6 +99,7 @@ export default function Timesheet() {
         api<TimesheetRow[]>("/api/timesheet-rows"),
         api<MoneyStats>("/api/dashboard/money").catch(() => null),
       ]);
+      if (mine !== loadSeq.current) return;
       setClients(c);
       setEntries(e);
       setSummary(s);
@@ -97,7 +107,7 @@ export default function Timesheet() {
       if (m) setTarget(m.weekly_hours_target);
       setError(null);
     } catch (err) {
-      setError(errorText(err, "Couldn't load your timesheet."));
+      if (mine === loadSeq.current) setError(errorText(err, "Couldn't load your timesheet."));
     }
   }, [api, weekStart, weekEnd]);
 

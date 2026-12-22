@@ -66,7 +66,9 @@ export default function Availability() {
     if (bad) return Alert.alert("Check your hours", `${DAYS[bad.day_of_week]} ends before it starts.`);
     setSaving(true);
     try {
-      await api("/api/availability-rules", { method: "PUT", body: JSON.stringify({ rules }) });
+      // The server checks every day's times, so a switched-off day with a bad range goes out with the default hours.
+      const sent = rules.map((r) => (!r.is_active && r.end_time <= r.start_time ? { ...r, start_time: "09:00:00", end_time: "17:00:00" } : r));
+      await api("/api/availability-rules", { method: "PUT", body: JSON.stringify({ rules: sent }) });
       setDirty(false);
     } catch (e) {
       Alert.alert("Not saved", e instanceof Error ? e.message : "Try again.");

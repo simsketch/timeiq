@@ -2,9 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Crypto from "expo-crypto";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, View } from "react-native";
-import { Button } from "@/components/ui";
+import { Button, Notice } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 
@@ -27,11 +27,20 @@ export function useCalendarConnect(onConnected: () => void) {
   const api = useApi();
   const [enabled, setEnabled] = useState<Record<Provider, boolean>>({ google: false, microsoft: false });
   const [busy, setBusy] = useState<Provider | null>(null);
+  // Both status calls have answered or failed.
+  const [checked, setChecked] = useState(false);
 
-  useEffect(() => {
-    api<{ enabled: boolean }>("/api/google/status").then((s) => setEnabled((e) => ({ ...e, google: s.enabled }))).catch(() => undefined);
-    api<{ enabled: boolean }>("/api/microsoft/status").then((s) => setEnabled((e) => ({ ...e, microsoft: s.enabled }))).catch(() => undefined);
+  const check = useCallback(() => {
+    setChecked(false);
+    Promise.all([
+      api<{ enabled: boolean }>("/api/google/status").then((s) => setEnabled((e) => ({ ...e, google: s.enabled }))).catch(() => undefined),
+      api<{ enabled: boolean }>("/api/microsoft/status").then((s) => setEnabled((e) => ({ ...e, microsoft: s.enabled }))).catch(() => undefined),
+    ]).then(() => setChecked(true));
   }, [api]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch on mount; `checked` is already false then
+    check();
+  }, [check]);
 
   async function connect(provider: Provider) {
     setBusy(provider);
@@ -58,13 +67,19 @@ export function useCalendarConnect(onConnected: () => void) {
     }
   }
 
-  return { enabled, busy, connect };
+  return { enabled, busy, connect, checked, check };
 }
 
 export function ConnectCalendar({ onConnected }: { onConnected: () => void }) {
   const t = useTheme();
-  const { enabled, busy, connect } = useCalendarConnect(onConnected);
-  if (!enabled.google && !enabled.microsoft) return null;
+  const { enabled, busy, connect, checked, check } = useCalendarConnect(onConnected);
+  if (!enabled.google && !enabled.microsoft)
+    return checked ? (
+      <View style={{ gap: 10 }}>
+        <Notice tone="warn">Google and Outlook sign-in aren&apos;t available right now.</Notice>
+        <Button title="Try again" kind="secondary" onPress={check} />
+      </View>
+    ) : null;
   return (
     <View style={{ gap: 10 }}>
       {enabled.google && (

@@ -3,17 +3,21 @@ import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
 import { useTheme } from "@/lib/theme";
-import { fmt } from "@/lib/time";
+import { fmt, wallParts, zoneTime } from "@/lib/time";
 
 /** A date-and-time picker shown in the account's zone. iOS shows it inline;
  * Android opens the system date dialog, then the time dialog. */
 export function DateTimeField({ value, onChange, zone }: { value: Date; onChange: (d: Date) => void; zone: string }) {
   const t = useTheme();
   const [androidStep, setAndroidStep] = useState<"date" | "time" | null>(null);
-  // The picker works in the phone's zone; shift so its wall clock matches `zone`.
-  const offset = zoneOffsetMs(value, zone) - zoneOffsetMs(value, Intl.DateTimeFormat().resolvedOptions().timeZone);
-  const shown = new Date(value.getTime() + offset);
-  const back = (d: Date) => onChange(new Date(d.getTime() - offset));
+  // The picker works in the phone's zone, so it is handed `zone`'s wall clock as if it were local.
+  const wall = wallParts(value, zone);
+  const shown = new Date(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute);
+  // The picked wall clock is looked up in `zone` on its own day, so a pick across a clock change isn't an hour off.
+  const back = (d: Date) => {
+    const days = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(wall.year, wall.month - 1, wall.day)) / 86_400_000);
+    onChange(zoneTime(value, zone, days, d.getHours() * 60 + d.getMinutes()));
+  };
 
   if (Platform.OS === "ios") {
     return (
@@ -43,14 +47,6 @@ export function DateTimeField({ value, onChange, zone }: { value: Date; onChange
       )}
     </>
   );
-}
-
-function zoneOffsetMs(at: Date, zone: string): number {
-  const p = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
-  }).formatToParts(at);
-  const g = (k: string) => Number(p.find((x) => x.type === k)?.value);
-  return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - Math.floor(at.getTime() / 1000) * 1000;
 }
 
 const styles = StyleSheet.create({
