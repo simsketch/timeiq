@@ -4,7 +4,6 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
 import { Platform } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApi } from "@/lib/api";
 import { pushToken } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
@@ -49,13 +48,12 @@ export default function AppLayout() {
 
   // The system tab bar: a Liquid Glass bar that grows, shows its labels and follows your finger when you touch and hold it.
   // On an iPhone Duo iOS puts it in the status bar's side column, like the system apps, so pages run full height and
-  // nothing sits across the fold; pages are padded by the side insets so they stop short of that column.
-  const { left, right } = useSafeAreaInsets();
-  const pad = { backgroundColor: t.bg, paddingLeft: left, paddingRight: right };
+  // nothing sits across the fold. Each tab pads its own page by the side insets measured inside the tab: in Split View
+  // the bar takes a column the window's own insets don't include.
   return (
     <NativeTabs tintColor={t.text}>
       {TABS.map(({ name, title, sf, md }) => (
-        <NativeTabs.Trigger key={name} name={name} contentStyle={pad}>
+        <NativeTabs.Trigger key={name} name={name} contentStyle={{ backgroundColor: t.bg }}>
           <NativeTabs.Trigger.Icon sf={sf} md={md} />
           <NativeTabs.Trigger.Label>{title}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>

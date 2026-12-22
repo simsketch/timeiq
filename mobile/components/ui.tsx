@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Pressable, ScrollView, type ScrollViewProps, StyleSheet, Switch, TextInput, View, type ViewStyle, useWindowDimensions } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, type KeyboardAvoidingViewProps, Platform, Pressable, ScrollView, type ScrollViewProps, StyleSheet, Switch, TextInput, View, type ViewStyle, useWindowDimensions } from "react-native";
 import { Text } from "@/components/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { face, type Theme, useTheme } from "@/lib/theme";
@@ -234,6 +235,20 @@ export function FoldSplit({ first, second, ...props }: ScrollViewProps & { first
       <ScrollView {...props}>{second}</ScrollView>
     </View>
   );
+}
+
+/**
+ * Keeps a page's fields above the keyboard. Entering, leaving or rotating Split View on the iPhone Duo, iOS announces a
+ * keyboard of zero height, and a plain KeyboardAvoidingView then cuts the page off partway down; this one ignores it.
+ */
+export function KeyboardPad(props: KeyboardAvoidingViewProps) {
+  const [enabled, setEnabled] = useState(true);
+  useEffect(() => {
+    const [show, hide] = Platform.OS === "ios" ? (["keyboardWillShow", "keyboardWillHide"] as const) : (["keyboardDidShow", "keyboardDidHide"] as const);
+    const subs = [Keyboard.addListener(show, (e) => setEnabled(e.endCoordinates.height > 0)), Keyboard.addListener(hide, () => setEnabled(true))];
+    return () => subs.forEach((s) => s.remove());
+  }, []);
+  return <KeyboardAvoidingView behavior="padding" enabled={enabled} {...props} />;
 }
 
 const inputStyles = StyleSheet.create({

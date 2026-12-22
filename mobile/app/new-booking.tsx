@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { DateTimeField } from "@/components/date-time-field";
-import { Button, Label, Notice, readable } from "@/components/ui";
+import { Button, KeyboardPad, Label, Notice, readable } from "@/components/ui";
 import { ApiError, type EventType, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { fmt, nextHalfHour, timeOf } from "@/lib/time";
@@ -90,7 +90,7 @@ export default function NewBooking() {
 
   const input = [styles.input, { borderColor: t.border, color: t.text, backgroundColor: t.card }];
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+    <KeyboardPad style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         {types && types.length === 0 && !error && (
           <Notice>Create an event type on timeiq.app first. It sets the meeting length and link.</Notice>
@@ -148,7 +148,7 @@ export default function NewBooking() {
         {error && <Notice tone="error">{error}</Notice>}
         <Button title="Book and send invite" onPress={() => submit(false)} busy={saving} disabled={!type} />
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardPad>
   );
 }
 

@@ -3,10 +3,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { File, Paths } from "expo-file-system";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
 import { Text } from "@/components/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { block, HINGE, readable, useFold, useWide } from "@/components/ui";
+import { KeyboardPad, block, HINGE, readable, useFold, useWide } from "@/components/ui";
 import { confirmAiConsent } from "@/lib/ai-consent";
 import { useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
@@ -297,8 +297,7 @@ export default function Assistant() {
   );
 
   return (
-    <KeyboardAvoidingView
-      behavior="padding"
+    <KeyboardPad
       // shortcut: assumes the standard 44pt iOS stack header; use the real header height if this screen gets a large title.
       keyboardVerticalOffset={insets.top + 44}
       style={{ flex: 1, backgroundColor: t.bg }}
@@ -443,7 +442,7 @@ export default function Assistant() {
       </View>
       </View>
       </View>
-    </KeyboardAvoidingView>
+    </KeyboardPad>
   );
 }
 

@@ -347,7 +347,7 @@ export default function Agenda() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: t.bg }}>
+    <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: t.bg }}>
       {wide ? (
         <View style={styles.split}>
           <View style={[styles.side, { borderColor: t.border }, fold?.x ? { width: fold.x, flexShrink: 0 } : null]}>
@@ -367,8 +367,8 @@ export default function Agenda() {
         </>
       )}
 
-      {/* Pages run under the glass tab bar; this layer's bottom inset includes the bar, so the button stays above it. */}
-      <SafeAreaView edges={["bottom"]} mode="margin" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+      {/* Pages run under the glass tab bar; this layer's insets include the bar, so the button stays clear of it. */}
+      <SafeAreaView edges={["bottom", "left", "right"]} mode="margin" pointerEvents="box-none" style={StyleSheet.absoluteFill}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="New booking"

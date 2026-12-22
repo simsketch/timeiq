@@ -1,9 +1,9 @@
 import * as Clipboard from "expo-clipboard";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
-import { Button, Card, HINGE, Label, Notice, readable, useFold, useSplit } from "@/components/ui";
+import { Button, Card, HINGE, KeyboardPad, Label, Notice, readable, useFold, useSplit } from "@/components/ui";
 import { confirmAiConsent } from "@/lib/ai-consent";
 import { useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
@@ -132,7 +132,7 @@ export default function Import() {
   }
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+    <KeyboardPad style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={[styles.page, wide && styles.pageWide]} keyboardShouldPersistTaps="handled">
         {/* Keyed so a live switch (rotating or unfolding) lays the columns out from scratch; the paste box keeps its text in state. */}
         <View key={wide ? "cols" : "stack"} style={wide ? [styles.cols, fold?.x ? { gap: HINGE } : null] : styles.stack}>
@@ -238,7 +238,7 @@ export default function Import() {
         </View>
         </View>
       </ScrollView>
-    </KeyboardAvoidingView>
+    </KeyboardPad>
   );
 }
 
