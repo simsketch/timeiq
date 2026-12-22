@@ -7,10 +7,10 @@ import { Button, Chips, Input, Label, ToggleRow, readable } from "@/components/u
 import { useApi } from "@/lib/api";
 import { type MeetingDetail, splitEmails } from "@/lib/group-meetings";
 import { useTheme } from "@/lib/theme";
+import { isoDate, zoneDayStart } from "@/lib/time";
+import { useMe } from "@/lib/use-me";
 
 const LENGTHS = [15, 30, 45, 60, 90, 120];
-
-const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export default function NewMeeting() {
   const t = useTheme();
@@ -19,8 +19,15 @@ export default function NewMeeting() {
   const [title, setTitle] = useState("");
   const [people, setPeople] = useState("");
   const [duration, setDuration] = useState(30);
-  const [start, setStart] = useState(() => isoDay(new Date()));
-  const [end, setEnd] = useState(() => isoDay(new Date(Date.now() + 6 * 86_400_000)));
+  // Days are the account zone's, as the server reads them; the phone's "today" can be a day off.
+  const zone = useMe()?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const today = isoDate(new Date(), zone);
+  const [picked, setPicked] = useState<{ start?: string; end?: string }>({});
+  const start = picked.start && picked.start > today ? picked.start : today;
+  const lastDay = picked.end ?? isoDate(zoneDayStart(new Date(), zone, 6), zone);
+  const end = lastDay < start ? start : lastDay;
+  const setStart = (v: string) => setPicked((p) => ({ ...p, start: v }));
+  const setEnd = (v: string) => setPicked((p) => ({ ...p, end: v }));
   const [location, setLocation] = useState("");
   const [note, setNote] = useState("");
   const [sendInvites, setSendInvites] = useState(true);
@@ -74,7 +81,7 @@ export default function NewMeeting() {
       <View style={styles.dates}>
         <View style={{ flex: 1 }}>
           <Label>From</Label>
-          <DateField value={start} onChange={(v) => { setStart(v); if (end < v) setEnd(v); }} minimum={isoDay(new Date())} />
+          <DateField value={start} onChange={setStart} minimum={today} />
         </View>
         <View style={{ flex: 1 }}>
           <Label>To</Label>

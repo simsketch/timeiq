@@ -15,6 +15,8 @@ const light = {
   primary: "#111318",
   primaryText: "#ffffff",
   primaryEdge: "#000000",
+  /** A switch that is on. Its thumb is always white, so this must stay dark enough to show it. */
+  switchOn: "#111318",
   brand: "#f2690d",
   brandEdge: "#c8500a",
   /** Label on a tangerine block: ink in both modes (white on #f2690d is too faint). */
@@ -37,6 +39,7 @@ const dark: typeof light = {
   primary: "#f2f2f3",
   primaryText: "#111318",
   primaryEdge: "#b8bcc4",
+  switchOn: "#7b808a",
   brand: "#f2690d",
   brandEdge: "#c8500a",
   brandText: "#111318",

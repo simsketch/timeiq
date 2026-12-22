@@ -10,7 +10,8 @@ import { SCREENSHOT_MODE } from "@/lib/config";
 import { screenshotImport } from "@/lib/screenshot-fixtures";
 import { useSharedText } from "@/lib/shared-text";
 import { useTheme } from "@/lib/theme";
-import { fmt, timeOf } from "@/lib/time";
+import { fmtDay } from "@/lib/invoicing";
+import { allDayIso, fmt, timeOf } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 interface PastImport {
@@ -170,7 +171,7 @@ export default function Import() {
                 <View key={i} style={{ opacity: undone ? 0.4 : 1 }}>
                   <Text style={{ color: t.text, fontSize: 16, fontWeight: "600" }}>{e.title}</Text>
                   <Text style={{ color: t.muted, fontSize: 14 }}>
-                    {fmt(s, zone, { weekday: "short", month: "short", day: "numeric" })}
+                    {e.is_all_day ? fmtDay(allDayIso(s), { weekday: "short", month: "short", day: "numeric" }) : fmt(s, zone, { weekday: "short", month: "short", day: "numeric" })}
                     {e.is_all_day ? " · all day" : ` · ${timeOf(s, zone)}`}
                   </Text>
                 </View>

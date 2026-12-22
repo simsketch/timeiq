@@ -7,7 +7,8 @@ import { ZonePicker, zoneLabel } from "@/components/zone-picker";
 import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
-import { dayKey, fmt, isoDate, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
+import { fmtDay } from "@/lib/invoicing";
+import { allDayIso, dayKey, fmt, isoDate, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
 import { onForget } from "@/lib/use-me";
 
 /** One block on the calendar: a booking, or an event synced from a connected calendar. */
@@ -356,12 +357,12 @@ export function WeekCalendar({
     const list = items.filter((i) => i.allDay);
     return isos.map((iso) =>
       list.filter((i) => {
-        const s = isoDate(i.start, zone);
-        const e = isoDate(i.end, zone);
+        const s = allDayIso(i.start);
+        const e = allDayIso(i.end);
         return s <= iso && (e > iso || (e === s && s === iso));
       })
     );
-  }, [items, days, viewZone, zone]);
+  }, [items, days, viewZone]);
   const hasAllDay = allDayFor.some((l) => l.length);
 
   // Scroll to the current time (or the top of the range) when the view changes.
@@ -401,7 +402,7 @@ export function WeekCalendar({
 
   function showSynced(it: CalItem) {
     const when = it.allDay
-      ? `${fmt(it.start, zone, { weekday: "long", month: "long", day: "numeric" })} · all day`
+      ? `${fmtDay(allDayIso(it.start), { weekday: "long", month: "long", day: "numeric" })} · all day`
       : `${fmt(it.start, viewZone, { weekday: "long", month: "long", day: "numeric" })} · ${timeOf(it.start, viewZone)} – ${timeOf(it.end, viewZone)}`;
     const travel = it.travelMinutes ?? 0;
     const body = `${when}\n${it.label ?? "Your calendar"}${travel ? `\nTravel time: ${travel} min before and after` : ""}`;
@@ -611,7 +612,7 @@ export function WeekCalendar({
           <Segmented options={MODES} value={mode} onChange={setMode} />
         </View>
         <Text style={{ color: t.muted, fontSize: 13, fontWeight: "600" }}>All 24h</Text>
-        <Switch value={fullDay} onValueChange={setFullDay} trackColor={{ true: t.primary }} accessibilityLabel="Show all 24 hours" style={styles.switch} />
+        <Switch value={fullDay} onValueChange={setFullDay} trackColor={{ true: t.switchOn }} accessibilityLabel="Show all 24 hours" style={styles.switch} />
       </View>
 
       {!!hint && !timed.length && !hasAllDay && <Text style={[styles.hint, { color: t.muted }]}>{hint}</Text>}
@@ -683,7 +684,7 @@ export function WeekCalendar({
               )}
               {nowVisible && (
                 <View style={[styles.nowTag, { backgroundColor: t.now, top: nowTop - 8 }]}>
-                  <Text style={styles.nowTagText}>{timeOf(now, viewZone).replace(/\s?[AP]M$/, "")}</Text>
+                  <Text style={[styles.nowTagText, { color: t.brandText }]}>{timeOf(now, viewZone).replace(/\s?[AP]M$/, "")}</Text>
                 </View>
               )}
             </View>
@@ -822,7 +823,7 @@ const styles = StyleSheet.create({
   allDayText: { color: "#fff", fontSize: 10, fontWeight: "600" },
   hour: { position: "absolute", right: 6, fontSize: 10, fontWeight: "500" },
   nowTag: { position: "absolute", right: 3, borderRadius: 4, paddingHorizontal: 3, height: 16, justifyContent: "center" },
-  nowTagText: { color: "#fff", fontSize: 10, fontWeight: "700" },
+  nowTagText: { fontSize: 10, fontWeight: "700" },
   todayTint: { position: "absolute", top: 0, bottom: 0, opacity: 0.04 },
   hourLine: { position: "absolute", left: 0, right: 0, borderTopWidth: StyleSheet.hairlineWidth },
   colLine: { position: "absolute", top: 0, bottom: 0, borderLeftWidth: StyleSheet.hairlineWidth },

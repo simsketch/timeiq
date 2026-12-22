@@ -326,7 +326,7 @@ export default function EventTypes() {
                   {e.price_cents ? ` · paid` : ""}
                 </Text>
               </Pressable>
-              <Switch value={e.is_active} onValueChange={(v) => setActive(e, v)} trackColor={{ true: t.primary }} accessibilityLabel={`${e.name} bookable`} />
+              <Switch value={e.is_active} onValueChange={(v) => setActive(e, v)} trackColor={{ true: t.switchOn }} accessibilityLabel={`${e.name} bookable`} />
             </View>
             {wide && (
               <View style={styles.more}>

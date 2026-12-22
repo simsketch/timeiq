@@ -343,9 +343,10 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
               <div key={i} className="flex gap-3">
                 <LogoMark className="mt-0.5 h-7 w-7 shrink-0 text-foreground" />
                 <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
-                  {turn.steps && turn.steps.length > 0 && (
+                  {turn.steps?.some((s) => s.ok) && (
                     <div className="mb-2 flex flex-wrap gap-1.5">
-                      {[...new Set(turn.steps.map((s) => s.tool))].map((tool) => (
+                      {/* Only what worked: a refused Confirm must not read "Booked the meeting". */}
+                      {[...new Set(turn.steps.filter((s) => s.ok).map((s) => s.tool))].map((tool) => (
                         <span key={tool} className="rounded-full bg-[var(--bw-ground)] px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                           {t.has(`steps.${tool}` as Parameters<typeof t>[0]) ? t(`steps.${tool}` as Parameters<typeof t>[0]) : tool.replaceAll("_", " ")}
                         </span>

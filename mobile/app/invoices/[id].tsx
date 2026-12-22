@@ -140,7 +140,10 @@ export default function InvoiceDetail() {
 
   const senderName = inv.sender_name || me?.name || "";
 
-  function openSend(kind: "send" | "remind") {
+  async function openSend(kind: "send" | "remind") {
+    // A draft goes out as saved, so details still in the form are saved first.
+    const was = savedFields.current;
+    if (isDraft && (fields.issue_date !== was.issue_date || fields.due_date !== was.due_date || fields.notes.trim() !== was.notes.trim()) && !(await saveFields(false))) return;
     setChosen(emails);
     setFrom(senderName);
     setRemember(false);
@@ -204,9 +207,12 @@ export default function InvoiceDetail() {
     if (await act(`${base}/lines`, "POST", { description, amount: amount.toFixed(2) })) setExpense({ description: "", amount: "" });
   }
 
-  function saveFields() {
-    if (fields.due_date < fields.issue_date) return Alert.alert("Check the dates", "The due date is before the issue date.");
-    act(base, "PATCH", { ...fields, notes: fields.notes.trim() || null }, "Saved");
+  async function saveFields(tell = true): Promise<boolean> {
+    if (fields.due_date < fields.issue_date) {
+      Alert.alert("Check the dates", "The due date is before the issue date.");
+      return false;
+    }
+    return act(base, "PATCH", { ...fields, notes: fields.notes.trim() || null }, tell ? "Saved" : undefined);
   }
 
   const input = [styles.input, { color: t.text, borderColor: t.border, backgroundColor: t.card }];
@@ -236,7 +242,7 @@ export default function InvoiceDetail() {
           {from.trim() !== "" && from.trim() !== senderName && (
             <View style={styles.switchRow}>
               <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>Use this name for every invoice to {inv.client_name}</Text>
-              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.primary }} accessibilityLabel={`Use this name for every invoice to ${inv.client_name}`} />
+              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.switchOn }} accessibilityLabel={`Use this name for every invoice to ${inv.client_name}`} />
             </View>
           )}
         </Card>
@@ -248,7 +254,7 @@ export default function InvoiceDetail() {
               <Switch
                 value={chosen.includes(email)}
                 onValueChange={(on) => setChosen((c) => (on ? [...c, email] : c.filter((e) => e !== email)))}
-                trackColor={{ true: t.primary }}
+                trackColor={{ true: t.switchOn }}
                 accessibilityLabel={`Send to ${email}`}
               />
             </View>
@@ -259,7 +265,7 @@ export default function InvoiceDetail() {
             <Text style={{ color: t.text, fontSize: 16 }}>Send me a copy</Text>
             {me?.email && <Text style={{ color: t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={1}>BCC to {me.email}</Text>}
           </View>
-          <Switch value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.primary }} accessibilityLabel="Send me a copy" />
+          <Switch value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.switchOn }} accessibilityLabel="Send me a copy" />
         </Card>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" disabled={busy} onPress={() => setSending(null)} /></View>
@@ -307,7 +313,8 @@ export default function InvoiceDetail() {
         <Text style={{ color: t.muted, fontSize: 14 }}>
           Due {fmtDay(inv.due_date)}
           {inv.sent_at ? ` · Sent ${new Date(inv.sent_at).toLocaleDateString("en-US", { timeZone: zone, month: "short", day: "numeric" })}` : ""}
-          {inv.paid_at ? ` · Paid ${new Date(inv.paid_at).toLocaleDateString("en-US", { timeZone: zone, month: "short", day: "numeric" })}` : ""}
+          {/* Paid dates are stored at noon UTC, so the UTC date is the day that was picked (as the picker below and the website read it). */}
+          {inv.paid_at ? ` · Paid ${fmtDay(inv.paid_at.slice(0, 10), { month: "short", day: "numeric" })}` : ""}
         </Text>
       </Card>
 
@@ -389,7 +396,7 @@ export default function InvoiceDetail() {
             placeholderTextColor={t.muted}
             style={[...input, { minHeight: 64, textAlignVertical: "top" }]}
           />
-          <Button title="Save details" kind="secondary" disabled={busy} onPress={saveFields} />
+          <Button title="Save details" kind="secondary" disabled={busy} onPress={() => saveFields()} />
         </Card>
       )}
 
@@ -404,7 +411,7 @@ export default function InvoiceDetail() {
           <Switch
             value={inv.show_weekly_breakdown}
             disabled={busy}
-            trackColor={{ true: t.primary }}
+            trackColor={{ true: t.switchOn }}
             accessibilityLabel="Show daily hours grid"
             onValueChange={(v) => {
               act(base, "PATCH", { show_weekly_breakdown: v });

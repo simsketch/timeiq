@@ -13,7 +13,7 @@ import { type CalItem, WeekCalendar, bookingItems, confirmMove, syncedItems } fr
 import { type BillingStatus, type Booking, type CachedEvent, type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
-import { dayKey, fmt, isoDate, nextHalfHour, timeOf, zoneDayStart, zoneTime } from "@/lib/time";
+import { allDayIso, dayKey, fmt, nextHalfHour, timeOf, zoneDayStart, zoneTime } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 type Item =
@@ -107,7 +107,7 @@ export default function Agenda() {
   const key = dayKey(selected, zone);
   const items: Item[] = [
     ...events
-      .filter((e) => (e.is_all_day ? isoDate(new Date(e.starts_at), zone) <= isoDay(key) && isoDate(new Date(e.ends_at), zone) > isoDay(key) : dayKey(new Date(e.starts_at), zone) === key))
+      .filter((e) => (e.is_all_day ? allDayIso(new Date(e.starts_at)) <= isoDay(key) && allDayIso(new Date(e.ends_at)) > isoDay(key) : dayKey(new Date(e.starts_at), zone) === key))
       .map((e): Item => ({
         kind: "event",
         id: e.id,

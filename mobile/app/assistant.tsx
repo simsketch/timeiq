@@ -348,9 +348,10 @@ export default function Assistant() {
               </View>
             ) : (
               <View key={i} style={{ gap: 8 }}>
-                {turn.steps && turn.steps.length > 0 && (
+                {turn.steps?.some((s) => s.ok) && (
                   <View style={styles.chips}>
-                    {[...new Set(turn.steps.map((s) => s.tool))].map((tool) => (
+                    {/* Only what happened: a refused Confirm (a clash that turned up since the card) must not read "Booked the meeting". */}
+                    {[...new Set(turn.steps.filter((s) => s.ok).map((s) => s.tool))].map((tool) => (
                       <View key={tool} style={[styles.step, { backgroundColor: t.card, borderColor: t.border }]}>
                         <Text style={{ color: t.muted, fontSize: 12 }}>{STEP_LABEL[tool] ?? tool.replaceAll("_", " ")}</Text>
                       </View>
@@ -434,7 +435,7 @@ export default function Assistant() {
             accessibilityState={{ selected: listening }}
             style={[styles.send, { backgroundColor: listening ? t.brand : "transparent", opacity: busy ? 0.35 : 1 }]}
           >
-            <Ionicons name={listening ? "stop" : "mic-outline"} size={20} color={listening ? "#ffffff" : t.muted} />
+            <Ionicons name={listening ? "stop" : "mic-outline"} size={20} color={listening ? t.brandText : t.muted} />
           </Pressable>
           <Pressable
             onPress={() => send(draft)}

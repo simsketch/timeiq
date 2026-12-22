@@ -728,7 +728,7 @@ function ImportForm({ clients, start: start0, end: end0, onClose, onImported }: 
         <Card key={`${r.external_id}-${r.starts_at}`} style={{ gap: 8, opacity: r.checked ? 1 : 0.6 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Text style={{ color: t.text, fontWeight: "600", flex: 1 }}>{fmtDay(r.entry_date, { weekday: "short", month: "short", day: "numeric" })}</Text>
-            <Switch value={r.checked} onValueChange={(checked) => update(i, { checked })} trackColor={{ true: t.primary }} accessibilityLabel={`Import ${r.description}`} />
+            <Switch value={r.checked} onValueChange={(checked) => update(i, { checked })} trackColor={{ true: t.switchOn }} accessibilityLabel={`Import ${r.description}`} />
           </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <TextInput value={r.description} onChangeText={(description) => update(i, { description })} style={[styles.input, { flex: 1, color: t.text, borderColor: t.border, backgroundColor: t.card }]} />
