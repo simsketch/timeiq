@@ -54,4 +54,11 @@ platform :ios do
     build_timeiq
     upload_to_app_store(skip_metadata: true, skip_screenshots: true, submit_for_review: false, precheck_include_in_app_purchases: false)
   end
+
+  desc "Submit a processed TestFlight build for review, e.g. fastlane submit version:1.0.6 build:202612212331"
+  lane :submit do |options|
+    upload_to_app_store(app_identifier: "app.timeiq", app_version: options.fetch(:version), build_number: options.fetch(:build).to_s,
+                        skip_binary_upload: true, skip_screenshots: true, force: true, submit_for_review: true,
+                        automatic_release: true, precheck_include_in_app_purchases: false)
+  end
 end

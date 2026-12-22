@@ -1,7 +1,7 @@
-Neuer Look: TimeIQ ist im Stil der Website neu gestaltet, mit klaren Blöcken, kräftigerer Schrift und einem einzigen Tangerine-Akzent.
+Neue Tab-Leiste mit Liquid Glass: gedrückt halten, zum gewünschten Tab ziehen und loslassen.
 
-Der helle Modus ist jetzt Standard. Lieber dunkel? Öffne Account > Settings > Appearance und wähle Light, Dark oder System.
+Beim Teilen deiner Verfügbarkeit siehst du das Bild jetzt direkt im Fenster. Es passt sich an, wenn du Tage, Zeitzonen oder Design änderst, und du teilst genau das, was du siehst.
 
-Gemacht für das iPhone Duo: Zugeklappt zeigt der Außenbildschirm die Statusspalte und eine schwebende Tab-Leiste am Rand, abseits deiner Inhalte.
+Besser auf dem iPhone Duo: Zugeklappt sitzt die Tab-Leiste in der Seitenspalte, und in Split View bleiben die Seiten frei davon.
 
-Flüssigere Kalender und kleine Verbesserungen.
+Behoben: Seiten, die nach dem Verlassen von Split View abgeschnitten sein konnten.

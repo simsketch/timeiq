@@ -1,7 +1,7 @@
-Un nuevo aspecto: TimeIQ se ha rediseñado al estilo del sitio web, con bloques claros, tipografía más marcada y un solo acento mandarina.
+Nueva barra de pestañas Liquid Glass: mantenla presionada, desliza hasta una pestaña y suelta para abrirla.
 
-El modo claro es ahora el predeterminado. ¿Prefieres el oscuro? Abre Account > Settings > Appearance y elige Light, Dark o System.
+Al compartir tu disponibilidad, la imagen aparece ahora en la misma ventana. Se actualiza cuando cambias los días, las zonas horarias o el tema, y compartes exactamente lo que ves.
 
-Hecho para el iPhone Duo: plegado, la pantalla exterior muestra la columna de estado y una barra de pestañas flotante al costado, junto a tu contenido.
+Mejor en el iPhone Duo: plegado, la barra de pestañas se ubica en la columna lateral, y en Split View las páginas ya no quedan debajo.
 
-Calendarios más fluidos y pequeñas mejoras.
+Corregidas las páginas que podían quedar cortadas al salir de Split View.

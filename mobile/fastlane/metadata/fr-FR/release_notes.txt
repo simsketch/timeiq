@@ -1,7 +1,7 @@
-Un nouveau look : TimeIQ a été redessiné dans le style du site web, avec des blocs nets, une typographie plus affirmée et une seule touche mandarine.
+Une nouvelle barre d'onglets Liquid Glass : touchez-la et maintenez le doigt, glissez jusqu'à un onglet, puis relâchez pour l'ouvrir.
 
-Le mode clair est désormais celui par défaut. Vous préférez le sombre ? Ouvrez Account > Settings > Appearance et choisissez Light, Dark ou System.
+Le partage de vos disponibilités affiche désormais l'image directement dans la fenêtre. Elle se met à jour quand vous changez les jours, les fuseaux horaires ou le thème, et vous partagez exactement ce que vous voyez.
 
-Pensé pour l'iPhone Duo : plié, l'écran extérieur affiche la colonne d'état et une barre d'onglets flottante sur le côté, à l'écart de votre contenu.
+Mieux sur l'iPhone Duo : plié, la barre d'onglets se place dans la colonne latérale, et les pages ne passent plus dessous en Split View.
 
-Des calendriers plus fluides et de petites corrections.
+Correction de pages parfois coupées après avoir quitté Split View.

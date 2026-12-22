@@ -1,7 +1,7 @@
-A fresh look: TimeIQ is redesigned to match the website, with clear blocks, bolder type and a single tangerine accent.
+A new Liquid Glass tab bar: touch and hold it, slide to a tab, and let go to switch.
 
-Light mode is now the default. Prefer dark? Open Account > Settings > Appearance and pick Light, Dark or System.
+Share availability now shows the image right in the sheet. It updates as you change the days, time zones or theme, and you share exactly what you see.
 
-Made for iPhone Duo: folded, the outer screen keeps the status column and a floating tab bar at the side, clear of your content.
+Better on iPhone Duo: the tab bar sits in the side column when folded, and pages stay clear of it in Split View.
 
-Smoother calendars and small fixes throughout.
+Fixed pages that could be cut off after leaving Split View.
