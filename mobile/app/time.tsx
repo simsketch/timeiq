@@ -82,6 +82,7 @@ export default function Timesheet() {
   const [pending, setPending] = useState<Pending | null>(null);
 
   const loadSeq = useRef(0);
+  const loadedWeek = useRef<string | null>(null);
   const shownWeek = useRef(weekStart);
   useLayoutEffect(() => {
     shownWeek.current = weekStart;
@@ -100,6 +101,7 @@ export default function Timesheet() {
         api<MoneyStats>("/api/dashboard/money").catch(() => null),
       ]);
       if (mine !== loadSeq.current) return;
+      loadedWeek.current = weekStart;
       setClients(c);
       setEntries(e);
       setSummary(s);
@@ -142,6 +144,8 @@ export default function Timesheet() {
   const weekTotal = dayTotals.reduce((s, h) => s + h, 0);
 
   async function commitCell(row: Row, d: string, raw: string) {
+    // Until this week's entries arrive, a typed hour can't tell whether to add or update, and would add a duplicate.
+    if (loadedWeek.current !== weekStart) return;
     const hours = parseHours(raw);
     if (hours === null) return Alert.alert("Hours not saved", "Enter hours like 2, 2.5, 1:30 or 2h 30m.");
     const existing = cellOf(row, d);
