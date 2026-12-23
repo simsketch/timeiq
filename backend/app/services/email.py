@@ -275,6 +275,11 @@ def _invite_method(booking: Booking, method: str) -> str:
     return method
 
 
+def _minutes(booking) -> int:
+    """The booked length, which can differ from the event type's."""
+    return int((booking.ends_at - booking.starts_at).total_seconds() // 60)
+
+
 def _name(booking, event_type) -> str:
     """The meeting's name: what the host called it, else its event type's."""
     return getattr(booking, "title", None) or event_type.name
@@ -310,7 +315,7 @@ def _ics(booking: Booking, event_type: EventType, host: User, summary: str, meth
         description=(
             f"Booking with {host.name or host.email}\n"
             f"Event: {_name(booking, event_type)}\n"
-            f"Duration: {event_type.duration_minutes} minutes"
+            f"Duration: {_minutes(booking)} minutes"
         ),
         starts_at=booking.starts_at,
         ends_at=booking.ends_at,
@@ -372,7 +377,7 @@ def render_booking_confirmation_visitor(booking: Booking, event_type: EventType,
                 ("Event", html_escape(_name(booking, event_type))),
                 ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz))),
                 ("Repeats", html_escape(_repeats(booking, tz))),
-                ("Duration", f"{event_type.duration_minutes} minutes"),
+                ("Duration", f"{_minutes(booking)} minutes"),
                 _location_row(event_type),
             ],
             rows_html=True,

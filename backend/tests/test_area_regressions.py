@@ -184,3 +184,10 @@ async def test_google_connect_fails_cleanly_on_an_unreadable_token_answer(monkey
     with pytest.raises(HTTPException) as e:
         await google_auth.connect_google(None, User(id=uuid.uuid4(), email="a@b.c"), "code")
     assert e.value.status_code == 400
+
+
+def test_guest_confirmation_states_the_booked_length_not_the_event_types():
+    booking = NS(id=uuid.uuid4(), title="Call", timezone="America/New_York", cancel_token="t",
+                 starts_at=datetime(2026, 12, 23, 20, tzinfo=timezone.utc), ends_at=datetime(2026, 12, 23, 21, 30, tzinfo=timezone.utc))
+    html = mail.render_booking_confirmation_visitor(booking, NS(name="1 Hour", duration_minutes=60, location=None), User(email="a@b.c", name="Al"))
+    assert "90 minutes" in html and "60 minutes" not in html
