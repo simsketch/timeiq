@@ -104,7 +104,9 @@ async def list_event_types() -> str:
 
 @mcp.tool(annotations=READ)
 async def list_bookings(status: Optional[str] = None) -> str:
-    """Bookings guests have made on the user's booking page. `status`: confirmed or cancelled."""
+    """Bookings guests have made on the user's booking page. `status`: confirmed or cancelled.
+    `guest_responses` holds each person's answer to the calendar invite (accepted, declined or
+    tentative); someone missing from it hasn't answered."""
     return _out(await _api("GET", "/api/bookings", params={"status": status}))
 
 

@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "已接受",
+      "declined": "已拒绝",
+      "tentative": "待定",
+      "none": "尚未回复"
+    },
     "title": "预约",
     "subtitle": "查看和管理已安排的会议",
     "loading": "正在加载预约",

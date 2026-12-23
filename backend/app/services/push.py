@@ -54,8 +54,9 @@ def _when(booking, host) -> str:
     return local.strftime("%a %b %-d, %-I:%M %p")
 
 
-async def booking_event(kind: str, booking, event_type, host) -> None:
-    """kind is "booked", "rescheduled" or "cancelled"."""
-    titles = {"booked": "New booking", "rescheduled": "Booking moved", "cancelled": "Booking cancelled"}
-    body = f"{booking.visitor_name} · {getattr(booking, 'title', None) or event_type.name} · {_when(booking, host)}"
+async def booking_event(kind: str, booking, event_type, host, who: str | None = None) -> None:
+    """kind is "booked", "rescheduled", "cancelled" or "declined" (by the invited address `who`)."""
+    titles = {"booked": "New booking", "rescheduled": "Booking moved", "cancelled": "Booking cancelled", "declined": "Invite declined"}
+    name = who if who and who != booking.visitor_email.lower() else booking.visitor_name
+    body = f"{name} · {getattr(booking, 'title', None) or event_type.name} · {_when(booking, host)}"
     await notify(host.id, titles[kind], body, {"booking_id": str(booking.id), "kind": kind})

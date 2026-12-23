@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Geaccepteerd",
+      "declined": "Afgewezen",
+      "tentative": "Misschien",
+      "none": "Nog geen antwoord"
+    },
     "title": "Boekingen",
     "subtitle": "Bekijk en beheer je geplande meetings",
     "loading": "Boekingen laden",

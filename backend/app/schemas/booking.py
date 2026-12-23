@@ -106,6 +106,8 @@ class BookingResponse(BaseModel):
     visitor_company: Optional[str] = None
     visitor_url: Optional[str] = None
     guest_emails: list[str] = []
+    # Lowercased address -> accepted, declined or tentative. Not there: no answer yet.
+    guest_responses: dict[str, str] = {}
     starts_at: datetime
     ends_at: datetime
     timezone: str
@@ -117,6 +119,11 @@ class BookingResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+    @field_validator("guest_responses", mode="before")
+    @classmethod
+    def answers_only(cls, value):
+        return {email: r["answer"] if isinstance(r, dict) else r for email, r in (value or {}).items()}
 
 
 class SkippedWeek(BaseModel):

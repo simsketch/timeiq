@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "수락함",
+      "declined": "거절함",
+      "tentative": "미정",
+      "none": "아직 응답 없음"
+    },
     "title": "예약",
     "subtitle": "예약된 미팅을 확인하고 관리하세요",
     "loading": "예약 불러오는 중",

@@ -23,6 +23,7 @@ from app.models.booking import Booking
 from app.models.event_type import EventType
 from app.models.user import User
 from app.services import email_templates as t
+from app.services.availability import host_zone
 from app.services.ics_generator import generate_booking_ics, ical_uid_for
 
 logger = logging.getLogger(__name__)
@@ -328,6 +329,7 @@ def _ics(booking: Booking, event_type: EventType, host: User, summary: str, meth
         sequence=booking.ical_sequence or 0,
         method=method,
         guest_emails=list(getattr(booking, "guest_emails", None) or []),
+        zone=host_zone(host),
     )
 
 
@@ -567,6 +569,36 @@ async def send_cancellation_notice(booking: Booking, event_type: EventType, host
         },
         "host cancellation",
         f"booking-cancel/{version}/host",
+    )
+
+
+def render_declined(booking: Booking, event_type: EventType, host: User, who: str) -> str:
+    name = booking.visitor_name if who == booking.visitor_email.lower() else who
+    body = (
+        t.h1(f"{name} declined your invite.")
+        + t.p("The meeting is still booked and the time is still held. Move it or cancel it from Bookings.", muted=True)
+        + t.details([
+            ("Event", _name(booking, event_type)),
+            ("When", _when(booking.starts_at, booking.ends_at, host.timezone or "UTC")),
+            ("Declined by", who),
+        ])
+        + t.buttons(t.button("View bookings", f"{_site()}/bookings"))
+    )
+    return t.layout("declined", f"{name} declined {_name(booking, event_type)}", body)
+
+
+async def send_declined_notice(booking: Booking, event_type: EventType, host: User, who: str, at: datetime) -> None:
+    _init_resend()
+    await _send_durable(
+        {
+            "from": FROM_EMAIL,
+            "to": [host.email],
+            "reply_to": who,
+            "subject": f"Declined: {_name(booking, event_type)} with {booking.visitor_name}",
+            "html": render_declined(booking, event_type, host, who),
+        },
+        "declined notice",
+        f"booking-declined/{booking.id}/{who}/{int(at.timestamp())}",
     )
 
 
@@ -1167,6 +1199,7 @@ def _group_ics(meeting, method: str = "REQUEST") -> dict:
         ends_at=meeting.ends_at,
         attendees=attendees,
         location=meeting.location,
+        zone=host_zone(meeting.organizer),
     )
     return {
         "filename": "cancel.ics" if method == "CANCEL" else "invite.ics",

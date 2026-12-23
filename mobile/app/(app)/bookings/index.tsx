@@ -152,7 +152,7 @@ export default function Bookings() {
                       {b.title ? `${b.title} · ` : ""}{b.visitor_name}{extra}
                     </Text>
                     <Text style={{ color: t.muted, fontSize: 14, marginTop: 2 }} numberOfLines={1}>
-                      {timeOf(start, zone)} – {timeOf(end, zone)} · {types[b.event_type_id] ?? "Meeting"}{b.series_id ? " · Weekly" : ""}
+                      {timeOf(start, zone)} – {timeOf(end, zone)} · {types[b.event_type_id] ?? "Meeting"}{b.series_id ? " · Weekly" : ""}{Object.values(b.guest_responses ?? {}).includes("declined") ? " · Declined" : ""}
                       {b.price_cents ? ` · ${(b.price_cents / 100).toLocaleString("en-US", { style: "currency", currency: b.currency.toUpperCase() })}` : ""}
                     </Text>
                   </View>

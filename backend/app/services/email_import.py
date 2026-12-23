@@ -432,10 +432,13 @@ async def process_inbound(payload: dict, now: datetime | None = None) -> EmailIm
     shared = has_agent_recipient(recipients)
     from app.models.booking import Booking
     from app.services.booking_agent import booking_id_from_recipients
-    from app.services import email_aliases, meeting_agent
+    from app.services import email_aliases, meeting_agent, rsvp
 
     booking_id = booking_id_from_recipients(recipients)
     sender = parseaddr(data.get("from") or "")[1].strip().lower()
+    if email_id and rsvp.is_reply_recipient(recipients):
+        await rsvp.process_reply(email_id)
+        return None
     if not email_id or not (token or booking_id or shared):
         return None
     if sender.endswith("@" + settings.INBOUND_DOMAIN.lower()):

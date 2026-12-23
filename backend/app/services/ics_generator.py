@@ -38,12 +38,14 @@ def generate_booking_ics(
     method: str = "REQUEST",
     guest_emails: list[str] | None = None,
     repeat: dict | None = None,
+    zone: tzinfo | None = None,
 ) -> str:
     """
     Generate an .ics file content string for a booking.
     `repeat` ({"zone", "interval", "count", "exdates"}) makes it a weekly series: DTSTART
     carries the zone's TZID (with a VTIMEZONE) so the weeks keep their wall-clock time.
     ORGANIZER must match the email sender for Gmail to render the inline event.
+    `zone` is the host's: times written in UTC make Apple Calendar show "(8 PM GMT)" beside them.
 
     method="REQUEST" creates or (same uid, higher sequence) updates the event;
     method="CANCEL" removes it from the attendee's calendar.
@@ -65,6 +67,8 @@ def generate_booking_ics(
         event.add("rrule", {"freq": "weekly", "interval": repeat.get("interval", 1), "count": repeat["count"]})
         if repeat.get("exdates"):
             event.add("exdate", [datetime.fromisoformat(d).astimezone(zone) for d in repeat["exdates"]])
+    elif zone:
+        starts_at, ends_at = starts_at.astimezone(zone), ends_at.astimezone(zone)
     event.add("dtstart", starts_at)
     event.add("dtend", ends_at)
     event.add("dtstamp", datetime.now(timezone.utc))
@@ -113,8 +117,7 @@ def generate_booking_ics(
     )
 
     cal.add_component(event)
-    if repeat:
-        cal.add_missing_timezones()
+    cal.add_missing_timezones()
     return cal.to_ical().decode("utf-8")
 
 
@@ -129,6 +132,7 @@ def generate_group_ics(
     ends_at: datetime,
     attendees: list[tuple[str | None, str]],
     location: str | None = None,
+    zone: tzinfo | None = None,
 ) -> str:
     """Invite for a group meeting: one event, every person as an attendee.
     ORGANIZER is the sending address so Gmail renders it inline."""
@@ -142,8 +146,8 @@ def generate_group_ics(
     event = Event()
     event.add("uid", uid)
     event.add("sequence", sequence)
-    event.add("dtstart", starts_at)
-    event.add("dtend", ends_at)
+    event.add("dtstart", starts_at.astimezone(zone) if zone else starts_at)
+    event.add("dtend", ends_at.astimezone(zone) if zone else ends_at)
     event.add("dtstamp", datetime.now(timezone.utc))
     event.add("summary", summary)
     event.add("description", description)
@@ -160,6 +164,7 @@ def generate_group_ics(
             parameters={"CN": name or email, "ROLE": "REQ-PARTICIPANT", "RSVP": "TRUE"},
         )
     cal.add_component(event)
+    cal.add_missing_timezones()
     return cal.to_ical().decode("utf-8")
 
 
@@ -201,8 +206,8 @@ def generate_feed_ics(
     for booking in bookings:
         event = Event()
         event.add("uid", f"booking-{booking.id}@timeiq.app")
-        event.add("dtstart", booking.starts_at)
-        event.add("dtend", booking.ends_at)
+        event.add("dtstart", booking.starts_at.astimezone(tz) if tz else booking.starts_at)
+        event.add("dtend", booking.ends_at.astimezone(tz) if tz else booking.ends_at)
         event.add("dtstamp", now)
         event.add("status", "CONFIRMED" if booking.status == "confirmed" else "CANCELLED")
 
@@ -230,8 +235,8 @@ def generate_feed_ics(
             event.add("dtstart", first)
             event.add("dtend", last if last > first else first + timedelta(days=1))
         else:
-            event.add("dtstart", ev.starts_at)
-            event.add("dtend", ev.ends_at)
+            event.add("dtstart", ev.starts_at.astimezone(tz) if tz else ev.starts_at)
+            event.add("dtend", ev.ends_at.astimezone(tz) if tz else ev.ends_at)
 
         event.add("dtstamp", now)
         event.add("status", "CONFIRMED")
@@ -244,4 +249,5 @@ def generate_feed_ics(
 
         cal.add_component(event)
 
+    cal.add_missing_timezones()
     return cal.to_ical().decode("utf-8")

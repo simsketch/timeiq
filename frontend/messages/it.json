@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Accettato",
+      "declined": "Rifiutato",
+      "tentative": "Forse",
+      "none": "Ancora nessuna risposta"
+    },
     "title": "Prenotazioni",
     "subtitle": "Visualizza e gestisci le riunioni in programma",
     "loading": "Caricamento delle prenotazioni",

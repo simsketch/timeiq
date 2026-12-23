@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Zugesagt",
+      "declined": "Abgesagt",
+      "tentative": "Vielleicht",
+      "none": "Noch keine Antwort"
+    },
     "title": "Buchungen",
     "subtitle": "Sieh dir deine geplanten Termine an und verwalte sie",
     "loading": "Buchungen werden geladen",

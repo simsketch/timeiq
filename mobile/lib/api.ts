@@ -124,6 +124,8 @@ export interface Booking {
   visitor_phone?: string | null;
   visitor_company?: string | null;
   guest_emails?: string[];
+  /** Lowercased address -> answer to the calendar invite; missing means no answer yet. */
+  guest_responses?: Record<string, "accepted" | "declined" | "tentative">;
   starts_at: string;
   ends_at: string;
   timezone: string;

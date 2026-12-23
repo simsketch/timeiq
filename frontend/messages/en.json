@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "tentative": "Maybe",
+      "none": "No reply yet"
+    },
     "title": "Bookings",
     "subtitle": "View and manage your scheduled meetings",
     "loading": "Loading bookings",

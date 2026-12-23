@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Accepté",
+      "declined": "Refusé",
+      "tentative": "Peut-être",
+      "none": "Pas encore de réponse"
+    },
     "title": "Réservations",
     "subtitle": "Consultez et gérez vos rendez-vous planifiés",
     "loading": "Chargement des réservations",

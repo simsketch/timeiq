@@ -103,6 +103,11 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
     }
   }
 
+  const answer = (email: string) => {
+    const a = booking.guest_responses?.[email.toLowerCase()];
+    if (a) return ` · ${{ accepted: "Accepted", declined: "Declined", tentative: "Maybe" }[a]}`;
+    return booking.status === "confirmed" && end > new Date() ? " · No reply yet" : "";
+  };
   const guestZone = booking.timezone && booking.timezone !== zone ? booking.timezone : null;
   return (
     <ScrollView contentContainerStyle={styles.page}>
@@ -127,8 +132,8 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
       </Card>
 
       <Card style={{ gap: 12 }}>
-        <Detail label="Email" value={booking.visitor_email} onPress={() => Linking.openURL(`mailto:${booking.visitor_email}`)} />
-        {!!booking.guest_emails?.length && <Detail label="Other guests" value={booking.guest_emails.join(", ")} />}
+        <Detail label="Email" value={booking.visitor_email + answer(booking.visitor_email)} onPress={() => Linking.openURL(`mailto:${booking.visitor_email}`)} />
+        {!!booking.guest_emails?.length && <Detail label="Other guests" value={booking.guest_emails.map((e) => e + answer(e)).join("\n")} />}
         {booking.visitor_phone && <Detail label="Phone" value={booking.visitor_phone} onPress={() => Linking.openURL(`tel:${booking.visitor_phone}`)} />}
         {booking.visitor_company && <Detail label="Company" value={booking.visitor_company} />}
         {booking.visitor_notes && <Detail label="Note" value={booking.visitor_notes} />}

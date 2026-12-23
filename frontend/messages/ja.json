@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "承諾",
+      "declined": "辞退",
+      "tentative": "未定",
+      "none": "未返信"
+    },
     "title": "予約",
     "subtitle": "予定されたミーティングの確認と管理",
     "loading": "予約を読み込み中",

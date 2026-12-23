@@ -47,6 +47,8 @@ class Booking(Base):
     # More people invited alongside the visitor (host bookings only). They get
     # the visitor's confirmation and cancellation on Cc, and are on the invite.
     guest_emails: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default="[]")
+    # Answers to the calendar invite: {"sam@x.com": {"answer": "accepted", "at": iso}}. See services/rsvp.py.
+    guest_responses: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default="{}")
     starts_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )

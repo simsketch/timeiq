@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Aceitou",
+      "declined": "Recusou",
+      "tentative": "Talvez",
+      "none": "Ainda sem resposta"
+    },
     "title": "Agendamentos",
     "subtitle": "Veja e gerencie suas reuniões agendadas",
     "loading": "Carregando agendamentos",

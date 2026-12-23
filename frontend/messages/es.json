@@ -405,6 +405,12 @@
     }
   },
   "bookings": {
+    "rsvp": {
+      "accepted": "Aceptó",
+      "declined": "Rechazó",
+      "tentative": "Quizás",
+      "none": "Sin respuesta aún"
+    },
     "title": "Reservas",
     "subtitle": "Consulta y gestiona tus reuniones programadas",
     "loading": "Cargando reservas",

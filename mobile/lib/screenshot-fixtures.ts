@@ -36,7 +36,7 @@ const booking = (id: string, type: string, name: string, email: string, start: s
 const bookings: Booking[] = [
   booking("b1", "et_intro", "Jordan Patel", "jordan@northwind.io", at(today, 11), at(today, 11, 30), "confirmed", "Excited to talk about the new site."),
   booking("b2", "et_strategy", "Priya Raman", "priya@lumen.studio", at(today, 14), at(today, 15)),
-  booking("b3", "et_coffee", "Sam Okafor", "sam@okafor.design", at(tomorrow, 10), at(tomorrow, 10, 45)),
+  { ...booking("b3", "et_coffee", "Sam Okafor", "sam@okafor.design", at(tomorrow, 10), at(tomorrow, 10, 45)), guest_responses: { "sam@okafor.design": "accepted" } },
   booking("b4", "et_intro", "Elena García", "elena@brightpath.org", at(3, 13), at(3, 13, 30)),
   booking("b5", "et_strategy", "Chris Novak", "chris@novak.co", at(4, 10), at(4, 11), "pending_payment"),
   booking("b6", "et_intro", "Aisha Bello", "aisha@kindred.app", at(-3, 15), at(-3, 15, 30)),

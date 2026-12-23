@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
+import { cn } from "@/lib/utils";
 import { format, startOfWeek } from "date-fns";
 import { allDayDate } from "@/lib/calendar-time";
 import { TravelTime } from "@/components/travel-time";
@@ -32,6 +33,7 @@ interface Booking {
   visitor_company: string | null;
   visitor_url: string | null;
   guest_emails?: string[];
+  guest_responses?: Record<string, "accepted" | "declined" | "tentative">;
   rescheduled_from_id?: string | null;
   series_id?: string | null;
   event_type_id: number;
@@ -51,6 +53,15 @@ interface CachedEvent {
 }
 
 const SYNCED = "synced-";
+
+/** Everyone invited, with their answer to the calendar invite. "none" only while it still matters. */
+function guestAnswers(b: Booking) {
+  const open = b.status === "confirmed" && new Date(b.ends_at) > new Date();
+  return [b.visitor_email, ...(b.guest_emails ?? [])].map((email) => ({
+    email,
+    answer: b.guest_responses?.[email.toLowerCase()] ?? (open ? ("none" as const) : null),
+  }));
+}
 
 function BookingCard({
   booking,
@@ -75,10 +86,18 @@ function BookingCard({
               <h3 className="font-semibold">{booking.title ? `${booking.title} · ${booking.visitor_name}` : booking.visitor_name}</h3>
               {booking.series_id && <span className="rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
             </div>
-            <p className="text-sm text-muted-foreground mb-1">
-              {booking.visitor_email}
-              {booking.guest_emails?.length ? `, ${booking.guest_emails.join(", ")}` : ""}
-            </p>
+            <ul className="mb-1 space-y-1 text-sm text-muted-foreground">
+              {guestAnswers(booking).map(({ email, answer }) => (
+                <li key={email} className="flex flex-wrap items-center gap-x-2">
+                  <span className="min-w-0 break-all">{email}</span>
+                  {answer && (
+                    <span className={cn("rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs", answer === "declined" && "font-semibold text-destructive", answer === "accepted" && "font-semibold text-foreground")}>
+                      {t(`rsvp.${answer}`)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
             {booking.status === "pending_payment" && <p className="text-sm text-muted-foreground">{t("waitingForPayment")}</p>}
             {booking.price_cents != null && <p className="text-sm">{bookingPrice(booking.price_cents, booking.currency, locale)}</p>}
             <p className="text-sm font-medium">
@@ -362,7 +381,7 @@ export default function BookingsPage() {
                   faded: b.status === "cancelled",
                   movable: b.status === "confirmed" && new Date(b.starts_at) > now,
                   calendarId: "bookings",
-                  details: [b.visitor_email, ...(b.visitor_notes ? [t("note", { value: b.visitor_notes })] : [])],
+                  details: [...guestAnswers(b).map(({ email, answer }) => (answer ? `${email} · ${t(`rsvp.${answer}`)}` : email)), ...(b.visitor_notes ? [t("note", { value: b.visitor_notes })] : [])],
                 })),
             ]}
             onSelect={(ev: CalEvent) => setSelectedId(ev.id)}
