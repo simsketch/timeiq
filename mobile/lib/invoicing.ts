@@ -1,6 +1,7 @@
 /** Time tracking, clients and invoices: API shapes (mirroring
  * backend/app/schemas) and date/money helpers shared by those screens.
  * Decimals arrive from FastAPI as strings. */
+import { MONTH_FIRST, fmt } from "./time";
 
 export interface Client {
   id: string;
@@ -203,7 +204,7 @@ export function monthRange(iso: string, monthsAgo: number): { period_start: stri
 
 /** Format a yyyy-MM-dd day; defaults to "Nov 3, 2026". */
 export function fmtDay(iso: string, opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" }): string {
-  return new Intl.DateTimeFormat("en-US", { timeZone: "UTC", ...opts }).format(toUtc(iso));
+  return fmt(toUtc(iso), "UTC", opts);
 }
 
 /** yyyy-MM-dd <-> a local Date at noon, for the platform date picker. */
@@ -218,8 +219,8 @@ export function fmtSpan(first: string, last: string): string {
   const short = (iso: string) => fmtDay(iso, { month: "short", day: "numeric" });
   if (first === last) return short(first);
   const [a, b] = [toUtc(first), toUtc(last)];
-  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${short(first)}, ${a.getUTCFullYear()} - ${short(last)}, ${b.getUTCFullYear()}`;
-  if (a.getUTCMonth() === b.getUTCMonth()) return `${short(first)} - ${b.getUTCDate()}`;
+  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${fmtDay(first)} - ${fmtDay(last)}`;
+  if (MONTH_FIRST && a.getUTCMonth() === b.getUTCMonth()) return `${short(first)} - ${b.getUTCDate()}`;
   return `${short(first)} - ${short(last)}`;
 }
 

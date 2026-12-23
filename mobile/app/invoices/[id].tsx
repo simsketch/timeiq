@@ -31,6 +31,7 @@ import {
   weeklyBreakdown,
 } from "@/lib/invoicing";
 import { type Theme, useTheme } from "@/lib/theme";
+import { LOCALE } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 const DAYS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -312,7 +313,7 @@ export default function InvoiceDetail() {
         <Text style={{ color: t.text, fontSize: 28, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{fmtMoney(inv.subtotal, inv.currency)}</Text>
         <Text style={{ color: t.muted, fontSize: 14 }}>
           Due {fmtDay(inv.due_date)}
-          {inv.sent_at ? ` · Sent ${new Date(inv.sent_at).toLocaleDateString("en-US", { timeZone: zone, month: "short", day: "numeric" })}` : ""}
+          {inv.sent_at ? ` · Sent ${new Date(inv.sent_at).toLocaleDateString(LOCALE, { timeZone: zone, month: "short", day: "numeric" })}` : ""}
           {/* Paid dates are stored at noon UTC, so the UTC date is the day that was picked (as the picker below and the website read it). */}
           {inv.paid_at ? ` · Paid ${fmtDay(inv.paid_at.slice(0, 10), { month: "short", day: "numeric" })}` : ""}
         </Text>

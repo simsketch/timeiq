@@ -63,7 +63,7 @@ export default function Agenda() {
 
   // The Monday-to-Sunday week around the selected day, in the account's zone.
   const weekDays = useMemo(() => {
-    const weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(fmt(selected, zone, { weekday: "short" }));
+    const weekday = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(fmt(selected, zone, { weekday: "short" }, "en-US"));
     return Array.from({ length: 7 }, (_, i) => zoneDayStart(selected, zone, i - weekday));
   }, [selected, zone]);
 

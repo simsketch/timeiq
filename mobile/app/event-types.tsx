@@ -11,6 +11,7 @@ import { type EventType, useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { dotDecimal } from "@/lib/invoicing";
 import { colorFor, type Theme, useTheme } from "@/lib/theme";
+import { LOCALE } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 const LENGTHS = [15, 30, 45, 60, 90];
@@ -87,6 +88,8 @@ export default function EventTypes() {
   const [payments, setPayments] = useState<"ready" | "needs_setup" | "off" | null>(null);
   const [connect, setConnect] = useState<{ status: string; charges_enabled: boolean; payouts_enabled: boolean } | null>(null);
 
+  const [country, setCountry] = useState(/^en-([A-Z]{2})\b/.exec(LOCALE)?.[1] ?? "US");
+
   const load = useCallback(async () => {
     try {
       setTypes(await api<EventType[]>("/api/event-types"));
@@ -118,13 +121,29 @@ export default function EventTypes() {
   }
 
   async function setUpPayments() {
+    if (!/^[A-Z]{2}$/.test(country)) return Alert.alert("Check the country", "Enter its two-letter code, such as US, GB or DE.");
     try {
-      const { url } = await api<{ url: string }>("/api/connect/onboarding", { method: "POST", body: JSON.stringify({ country: "US" }) });
+      const { url } = await api<{ url: string }>("/api/connect/onboarding", { method: "POST", body: JSON.stringify({ country }) });
       await WebBrowser.openBrowserAsync(url);
     } catch (e) {
       Alert.alert("Couldn't open Stripe", e instanceof Error ? e.message : "Try again.");
     }
   }
+
+  // Stripe fixes the country when the account is made, so it's only asked before that.
+  const countryField = connect?.status === "not_connected" && (
+    <View style={{ gap: 6 }}>
+      <Text style={hint(t)}>Country where your business is based, as a two-letter code. It can&apos;t be changed later.</Text>
+      <Input
+        value={country}
+        onChangeText={(c) => setCountry(c.toUpperCase())}
+        maxLength={2}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        accessibilityLabel="Country code"
+      />
+    </View>
+  );
 
   const linkFor = (e: EventType) => (me ? `${SITE_URL}/book/${me.username}/${e.slug}` : null);
 
@@ -279,9 +298,12 @@ export default function EventTypes() {
               <Chips options={CURRENCIES.map((c) => ({ value: c, label: c.toUpperCase() }))} value={draft.currency} onChange={(currency) => set({ currency })} />
             )}
             {payments === "needs_setup" ? (
-              <Pressable onPress={setUpPayments}>
-                <Text style={{ color: t.primary, fontWeight: "600" }}>Set up Stripe to charge for bookings</Text>
-              </Pressable>
+              <>
+                {countryField}
+                <Pressable onPress={setUpPayments}>
+                  <Text style={{ color: t.primary, fontWeight: "600" }}>Set up Stripe to charge for bookings</Text>
+                </Pressable>
+              </>
             ) : (
               <Text style={hint(t)}>Leave empty for free bookings. TimeIQ takes no platform fee.</Text>
             )}
@@ -383,7 +405,10 @@ export default function EventTypes() {
           {connect.status === "ready" ? (
             <Button title="Open Stripe dashboard" kind="secondary" onPress={openStripe} />
           ) : (
-            <Button title={connect.status === "needs_info" ? "Finish Stripe setup" : "Set up payments"} kind="secondary" onPress={setUpPayments} />
+            <>
+              {countryField}
+              <Button title={connect.status === "needs_info" ? "Finish Stripe setup" : "Set up payments"} kind="secondary" onPress={setUpPayments} />
+            </>
           )}
         </Card>
       )}

@@ -13,6 +13,7 @@ import { ZonePicker } from "@/components/zone-picker";
 import { type BillingStatus, type Me, useApi } from "@/lib/api";
 import { API_URL, SITE_URL } from "@/lib/config";
 import { type AppearancePref, appearance, setAppearance, useTheme } from "@/lib/theme";
+import { LOCALE } from "@/lib/time";
 import { rememberMe, useMe, useMeRetry } from "@/lib/use-me";
 
 const SCENES: { id: string; name: string; still?: string }[] = [
@@ -291,7 +292,7 @@ export default function Settings() {
             {billing.current_period_end && (
               <Text style={{ color: t.muted, fontSize: 14 }}>
                 {billing.status === "canceled" ? "Access until " : "Renews "}
-                {new Date(billing.current_period_end).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+                {new Date(billing.current_period_end).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" })}
               </Text>
             )}
             {/* No plan or billing links: App Store rule 3.1.1 forbids pointing to web purchases outside the US. */}

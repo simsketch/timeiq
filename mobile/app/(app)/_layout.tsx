@@ -3,9 +3,8 @@ import { type Href, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
-import { Platform } from "react-native";
 import { useApi } from "@/lib/api";
-import { pushToken } from "@/lib/push";
+import { registerPush } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
 
@@ -20,9 +19,7 @@ export default function AppLayout() {
 
   // Register this phone for booking notifications.
   useEffect(() => {
-    pushToken()
-      .then((token) => token && api("/api/me/push-devices", { method: "POST", body: JSON.stringify({ token, platform: Platform.OS }) }))
-      .catch(() => undefined);
+    registerPush(api).catch(() => undefined);
   }, [api]);
 
   // Tapping a notification opens its booking, or the screen a tip is about.

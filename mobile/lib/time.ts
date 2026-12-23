@@ -1,22 +1,46 @@
+/**
+ * The locale for dates and times people read: English text in the phone region's formats
+ * ("en-GB": 24-hour clock, day before month). Never the phone's language: the app is English only.
+ * Anything code reads back (wallParts, dayKey, time zone names) stays on "en-US".
+ */
+export const LOCALE = (() => {
+  try {
+    const region = /[-_]([A-Z]{2}|\d{3})(?![A-Za-z0-9])/.exec(Intl.DateTimeFormat().resolvedOptions().locale)?.[1];
+    // Thailand and Saudi Arabia, for two, default to another calendar or other digits.
+    const locale = region ? `en-${region}-u-ca-gregory-nu-latn` : "en-US";
+    new Intl.DateTimeFormat(locale);
+    return locale;
+  } catch {
+    return "en-US";
+  }
+})();
+
 // Formatters are slow to build on Hermes, and a calendar grid formats hundreds of times per render.
 const formatters = new Map<string, Intl.DateTimeFormat>();
-function formatter(zone: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = zone + JSON.stringify(opts);
+function formatter(zone: string, opts: Intl.DateTimeFormatOptions, locale: string): Intl.DateTimeFormat {
+  const key = locale + zone + JSON.stringify(opts);
   let f = formatters.get(key);
   if (!f) {
-    f = new Intl.DateTimeFormat("en-US", { timeZone: zone, ...opts });
+    f = new Intl.DateTimeFormat(locale, { timeZone: zone, ...opts });
     formatters.set(key, f);
   }
   return f;
 }
 
-/** Formatting in a given IANA zone (the account's), whatever the phone's zone is. */
-export function fmt(date: Date, zone: string, opts: Intl.DateTimeFormatOptions): string {
-  return formatter(zone, opts).format(date);
+/** Formatting in a given IANA zone (the account's), whatever the phone's zone is. Pass "en-US" when code reads the result. */
+export function fmt(date: Date, zone: string, opts: Intl.DateTimeFormatOptions, locale = LOCALE): string {
+  return formatter(zone, opts, locale).format(date);
 }
 
 export const timeOf = (d: Date, zone: string) => fmt(d, zone, { hour: "numeric", minute: "2-digit" });
-export const dayKey = (d: Date, zone: string) => fmt(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" });
+/** "Nov 3" rather than "3 Nov": only then can a range in one month shorten to "Nov 3 – 9". */
+export const MONTH_FIRST = /^\D/.test(fmt(new Date(0), "UTC", { month: "short", day: "numeric" }));
+/** "9 AM" and "9:30 AM", or "9:00" on a 24-hour clock: the ":00" goes only where am/pm follows. */
+export const trimHour = (time: string) => time.replace(/:00(?=\s*[ap]\.?m)/i, "");
+/** "9:41" from "9:41 AM", "9:41 pm" or "21:41". */
+export const dropAmPm = (time: string) => time.replace(/\s*[ap]\.?m\.?$/i, "");
+/** "MM/DD/YYYY", for comparing days; always en-US. */
+export const dayKey = (d: Date, zone: string) => fmt(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" }, "en-US");
 
 /** "2026-12-25" for the calendar day in `zone`. For an all-day event's date use allDayIso. */
 export function isoDate(d: Date, zone: string): string {
@@ -37,7 +61,7 @@ const WALL: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", da
 
 /** The wall clock in `zone` at an instant. */
 export function wallParts(d: Date, zone: string): { year: number; month: number; day: number; hour: number; minute: number } {
-  const parts = formatter(zone, WALL).formatToParts(d);
+  const parts = formatter(zone, WALL, "en-US").formatToParts(d);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour") % 24, minute: get("minute") };
 }

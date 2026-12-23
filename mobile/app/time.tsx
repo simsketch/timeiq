@@ -28,6 +28,7 @@ import {
   weekdayOf,
 } from "@/lib/invoicing";
 import { useTheme } from "@/lib/theme";
+import { MONTH_FIRST } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 const rowKey = (clientId: string, description: string) => `${clientId}::${description.trim().toLowerCase()}`;
@@ -418,7 +419,7 @@ export default function Timesheet() {
   }
 
   const isThisWeek = weekStart === weekStartOf(today);
-  const sameMonth = weekStart.slice(0, 7) === weekEnd.slice(0, 7);
+  const sameMonth = MONTH_FIRST && weekStart.slice(0, 7) === weekEnd.slice(0, 7);
   return (
     <ScrollView automaticallyAdjustKeyboardInsets
       contentContainerStyle={styles.page}
@@ -456,7 +457,7 @@ export default function Timesheet() {
               </Pressable>
               <Pressable style={{ flex: 1, alignItems: "center" }} onPress={() => setWeekPick(null)} disabled={isThisWeek}>
                 <Text style={{ color: t.text, fontSize: 16, fontWeight: "600" }}>
-                  {fmtDay(weekStart, { month: "short", day: "numeric" })} – {fmtDay(weekEnd, sameMonth ? { day: "numeric", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" })}
+                  {fmtDay(weekStart, { month: "short", day: "numeric" })} – {sameMonth ? `${fmtDay(weekEnd, { day: "numeric" })}, ${weekEnd.slice(0, 4)}` : fmtDay(weekEnd, { month: "short", day: "numeric", year: "numeric" })}
                 </Text>
                 {!isThisWeek && <Text style={{ color: t.primary, fontSize: 13, marginTop: 2 }}>Back to this week</Text>}
               </Pressable>

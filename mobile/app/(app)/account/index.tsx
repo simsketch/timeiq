@@ -11,7 +11,7 @@ import { Text } from "@/components/text";
 import { Button, Card, FoldSplit, Label, Row, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
-import { pushToken } from "@/lib/push";
+import { releasePush } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { forgetMe, useMe } from "@/lib/use-me";
 
@@ -28,8 +28,7 @@ export default function Account() {
 
   async function leave() {
     // Stop this phone getting the account's notifications.
-    const token = await pushToken().catch(() => null);
-    if (token) await api("/api/me/push-devices/remove", { method: "POST", body: JSON.stringify({ token }) }).catch(() => undefined);
+    await releasePush();
     await Notifications.setBadgeCountAsync(0).catch(() => undefined);
     forgetMe();
     await signOut();

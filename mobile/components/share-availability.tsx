@@ -14,7 +14,7 @@ import { useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { getPref, setPref } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
-import { isoDate, zoneDayStart } from "@/lib/time";
+import { dropAmPm, isoDate, trimHour, zoneDayStart } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 // Ported from frontend/src/lib/availability-share.ts. The image is drawn by the website's own code on timeiq.app/share-image, in a hidden web view.
@@ -53,13 +53,14 @@ function zoneAbbr(zone: string, at: Date = new Date()): string {
   return part?.value ?? zone;
 }
 
-/** "9–11 AM", "11 AM–1:30 PM". Built by hand because Hermes lacks formatRange. */
+/** "9–11 AM", "11 AM–1:30 PM". Built by hand because Hermes lacks formatRange. en-US like the website's English text: other people read this. */
 function timeRange(start: Date, end: Date, zone: string): string {
   const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: zone });
-  const one = (d: Date) => fmt.format(d).replace(/[  ]/g, " ").replace(/:00(?=\s|$)/, "");
+  const one = (d: Date) => trimHour(fmt.format(d).replace(/[  ]/g, " "));
   const [a, b] = [one(start), one(end)];
-  const [aSuffix, bSuffix] = [a.slice(-2), b.slice(-2)];
-  return aSuffix === bSuffix && /[AP]M/.test(aSuffix) ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`;
+  const bare = dropAmPm(a);
+  // One am/pm for both ends when they share it; a 24-hour time has none to share.
+  return bare !== a && a.slice(bare.length) === b.slice(dropAmPm(b).length) ? `${bare}–${b}` : `${a}–${b}`;
 }
 
 function dayKey(d: Date, zone: string): string {

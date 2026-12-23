@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
 import { useTheme } from "@/lib/theme";
-import { fmt, wallParts, zoneTime } from "@/lib/time";
+import { LOCALE, fmt, wallParts, zoneTime } from "@/lib/time";
 
 /** A date-and-time picker shown in the account's zone. iOS shows it inline;
  * Android opens the system date dialog, then the time dialog. */
@@ -74,7 +74,7 @@ export function DateField({ value, onChange, minimum }: { value: string; onChang
   return (
     <>
       <Pressable onPress={() => setOpen(true)} style={[styles.android, { borderColor: t.border, backgroundColor: t.card }]}>
-        <Text style={{ color: t.text, fontSize: 16 }}>{asDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</Text>
+        <Text style={{ color: t.text, fontSize: 16 }}>{asDate.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric" })}</Text>
       </Pressable>
       {open && (
         <DateTimePicker

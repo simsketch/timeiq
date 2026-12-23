@@ -6,6 +6,7 @@ import { ShareAvailability } from "@/components/share-availability";
 import { Button, Card, Notice, readable, useFold, useSplit } from "@/components/ui";
 import { type AvailabilityRule, useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
+import { LOCALE } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -21,7 +22,7 @@ const toDate = (hms: string) => {
 };
 const toHms = (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:00`;
 const label = (hms: string) =>
-  toDate(hms).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  toDate(hms).toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit" });
 
 export default function Availability() {
   const t = useTheme();

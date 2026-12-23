@@ -6,10 +6,11 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
-import { LogBox, useColorScheme } from "react-native";
+import { AppState, LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
+import { releasePush } from "@/lib/push";
 import { forgetMe } from "@/lib/use-me";
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -28,7 +29,11 @@ function Routes() {
   }, [isLoaded]);
   // A session can end without the Sign out button (expired, or ended from another device): the next account must not get this one's profile.
   useEffect(() => {
-    if (!SCREENSHOT_MODE && auth.isLoaded && !auth.isSignedIn) forgetMe();
+    if (SCREENSHOT_MODE || !auth.isLoaded || auth.isSignedIn) return;
+    forgetMe();
+    releasePush();
+    const sub = AppState.addEventListener("change", (state) => { if (state === "active") releasePush(); });
+    return () => sub.remove();
   }, [auth.isLoaded, auth.isSignedIn]);
   if (!isLoaded) return null;
   return (

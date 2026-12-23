@@ -1,4 +1,5 @@
 /** Group meetings: find a time with several people (mirrors the website's types). */
+import { fmt, timeOf, trimHour } from "./time";
 
 export interface MeetingParticipant {
   id: string;
@@ -45,8 +46,9 @@ export const personLabel = (p: { name: string | null; email: string }) => p.name
 export function whenLabel(iso: string, minutes: number, zone: string): string {
   const start = new Date(iso);
   const end = new Date(start.getTime() + minutes * 60_000);
-  const time = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "numeric", minute: "2-digit" }).format(d).replace(":00", "");
-  const day = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", month: "short", day: "numeric" }).format(start);
+  const time = (d: Date) => trimHour(timeOf(d, zone));
+  const day = fmt(start, zone, { weekday: "short", month: "short", day: "numeric" });
+  // The zone's name stays en-US: other regions say "GMT-5" for "EST".
   const abbr = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" }).formatToParts(start).find((p) => p.type === "timeZoneName")?.value ?? "";
   return `${day}, ${time(start)}–${time(end)} ${abbr}`;
 }

@@ -8,12 +8,13 @@ import { Button, Card, Input, Label, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { API_URL } from "@/lib/config";
 import { useTheme } from "@/lib/theme";
+import { LOCALE } from "@/lib/time";
 
 type Token = { id: string; name: string; prefix: string; created_at: string; last_used_at: string | null };
 type App = { id: string; client_name: string; created_at: string; last_used_at: string | null };
 
 const MCP_URL = `${API_URL.replace(/\/$/, "")}/mcp`;
-const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "never");
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(LOCALE, { month: "short", day: "numeric", year: "numeric" }) : "never");
 
 export default function ApiTokens() {
   const t = useTheme();

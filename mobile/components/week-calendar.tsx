@@ -8,7 +8,7 @@ import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
 import { colorFor, useTheme } from "@/lib/theme";
 import { fmtDay } from "@/lib/invoicing";
-import { allDayIso, dayKey, fmt, isoDate, timeOf, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
+import { MONTH_FIRST, allDayIso, dayKey, dropAmPm, fmt, isoDate, timeOf, trimHour, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
 import { onForget } from "@/lib/use-me";
 
 /** One block on the calendar: a booking, or an event synced from a connected calendar. */
@@ -173,7 +173,8 @@ interface Press {
   dMin: number;
 }
 
-const hourLabel = (h: number) => (h === 0 || h === 24 ? "12 AM" : h < 12 ? `${h} AM` : h === 12 ? "12 PM" : `${h - 12} PM`);
+/** "9 AM", or "9:00" where the phone's region uses the 24-hour clock. */
+const hourLabel = (h: number) => trimHour(timeOf(new Date(Date.UTC(2000, 0, 1, h)), "UTC"));
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** A scrolling Day / 3-day / Week time grid in any IANA zone. Tap an empty half hour
@@ -263,7 +264,7 @@ export function WeekCalendar({
   const days = useMemo(() => {
     if (mode === "day") return [zoneDayStart(anchor, viewZone)];
     if (mode === "3day") return [0, 1, 2].map((i) => zoneDayStart(anchor, viewZone, i));
-    const weekday = WEEKDAYS.indexOf(fmt(anchor, viewZone, { weekday: "short" }));
+    const weekday = WEEKDAYS.indexOf(fmt(anchor, viewZone, { weekday: "short" }, "en-US"));
     return Array.from({ length: 7 }, (_, i) => zoneDayStart(anchor, viewZone, i - weekday));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, anchorKey, viewZone]);
@@ -544,11 +545,12 @@ export function WeekCalendar({
   const label =
     days.length === 1
       ? fmt(days[0], viewZone, { weekday: "short", month: "short", day: "numeric", ...(otherYear ? { year: "numeric" } : {}) })
-      : `${fmt(days[0], viewZone, { month: "short", day: "numeric" })} – ${fmt(last, viewZone, {
-          ...(wallParts(days[0], viewZone).month === wallParts(last, viewZone).month ? {} : { month: "short" }),
-          day: "numeric",
-          ...(otherYear ? { year: "numeric" } : {}),
-        })}`;
+      : `${fmt(days[0], viewZone, { month: "short", day: "numeric" })} – ${
+          // The year is added by hand in the short form: a day and a year alone format as "2026 (day: 9)".
+          MONTH_FIRST && wallParts(days[0], viewZone).month === wallParts(last, viewZone).month
+            ? fmt(last, viewZone, { day: "numeric" }) + (otherYear ? `, ${wallParts(last, viewZone).year}` : "")
+            : fmt(last, viewZone, { month: "short", day: "numeric", ...(otherYear ? { year: "numeric" } : {}) })
+        }`;
   const todayKey = dayKey(now, viewZone);
   const showsToday = nowCol >= 0 && (mode !== "3day" || nowCol === 0);
   const zoneChanged = viewZone !== zone;
@@ -684,7 +686,7 @@ export function WeekCalendar({
               )}
               {nowVisible && (
                 <View style={[styles.nowTag, { backgroundColor: t.now, top: nowTop - 8 }]}>
-                  <Text style={[styles.nowTagText, { color: t.brandText }]}>{timeOf(now, viewZone).replace(/\s?[AP]M$/, "")}</Text>
+                  <Text style={[styles.nowTagText, { color: t.brandText }]}>{dropAmPm(timeOf(now, viewZone))}</Text>
                 </View>
               )}
             </View>
