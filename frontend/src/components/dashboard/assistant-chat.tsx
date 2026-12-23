@@ -412,7 +412,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
             rows={1}
             placeholder={listening ? t("listening") : t("placeholder")}
             aria-label={t("messageLabel")}
-            className="max-h-[200px] min-h-[40px] flex-1 resize-none bg-transparent px-1 py-2 text-[15px] outline-none placeholder:text-muted-foreground"
+            className="max-h-[200px] min-h-[40px] flex-1 resize-none !border-0 bg-transparent px-1 py-2 text-[15px] !shadow-none outline-none placeholder:text-muted-foreground"
           />
           {canListen && (
             <button

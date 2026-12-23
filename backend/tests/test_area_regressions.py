@@ -113,9 +113,29 @@ def _fake_api(monkeypatch, types=None):
 
 async def test_book_meeting_tool_picks_the_event_type_of_the_asked_length(monkeypatch):
     # /api/event-types names the length "duration" (EventTypeResponse), not "duration_minutes".
-    mcp_server, calls = _fake_api(monkeypatch, [{"id": "hour", "duration": 60}, {"id": "half", "duration": 30}])
+    mcp_server, calls = _fake_api(monkeypatch, [
+        {"id": "hour", "duration": 60, "is_active": True}, {"id": "half", "duration": 30, "is_active": True}])
     await mcp_server.book_meeting(email="a@example.com", starts_at="2030-01-07T14:00:00-05:00", duration_minutes=30)
     assert calls[-1][3]["event_type_id"] == "half"
+
+
+async def test_book_meeting_tool_never_uses_a_switched_off_event_type(monkeypatch):
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    vip = {"id": "vip", "duration": 90, "is_active": False}
+    args = {"email": "a@example.com", "starts_at": "2030-01-07T14:00:00-05:00"}
+    mcp_server, calls = _fake_api(monkeypatch, [
+        vip, {"id": "half", "duration": 30, "is_active": True}, {"id": "hour", "duration": 60, "is_active": True}])
+    await mcp_server.book_meeting(**args, duration_minutes=90)  # nothing active is 90 minutes: the closest one
+    assert calls[-1][3]["event_type_id"] == "hour" and calls[-1][3]["duration_minutes"] == 90
+    await mcp_server.book_meeting(**args)
+    assert calls[-1][3]["event_type_id"] == "half"
+    with pytest.raises(ToolError, match="switched off"):
+        await mcp_server.book_meeting(**args, event_type_id="vip")
+    mcp_server, calls = _fake_api(monkeypatch, [vip])
+    with pytest.raises(ToolError, match="switched off"):
+        await mcp_server.book_meeting(**args)
+    assert not [c for c in calls if c[0] == "POST"]
 
 
 async def test_calendar_events_tool_covers_whole_days_in_the_users_zone(monkeypatch):

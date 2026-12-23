@@ -93,7 +93,8 @@ async def get_free_times(days: int = 7, min_minutes: int = 30) -> str:
 
 @mcp.tool(annotations=READ)
 async def list_event_types() -> str:
-    """The user's meeting types (name, length, location) with each one's booking link."""
+    """The user's meeting types (name, length, location) with each one's booking link. One with
+    is_active false is switched off: never book with it or offer it."""
     me = await _api("GET", "/api/me")
     types = await _api("GET", "/api/event-types")
     for t in types:
@@ -128,18 +129,22 @@ async def book_meeting(
     week, so 12 meetings every other week span 24 weeks): everyone gets one
     repeating invite, and weeks that clash with the user's calendar are skipped unless
     `allow_conflict`. `starts_at` is ISO 8601 with an offset. The meeting uses `event_type_id`, or
-    else the event type whose length matches `duration_minutes`, or else the first one. Any future
+    else the switched-on event type closest in length to `duration_minutes`. Any future
     time works, or one up to 10 minutes ago; a time that overlaps the user's calendar is refused unless `allow_conflict` (ask the
     user first). To change the time of an existing booking, use reschedule_booking instead. Confirm
     the person, time and length with the user first."""
     types = await _api("GET", "/api/event-types")
     if not types:
         raise ToolError("Create an event type first (Event types in the app).")
-    chosen = (
-        next((t for t in types if str(t["id"]) == event_type_id), None)
-        or next((t for t in types if t.get("duration") == duration_minutes), None)  # the API's name for the length
-        or types[0]
-    )
+    types = [t for t in types if t["is_active"]]
+    if not types:
+        raise ToolError("Every event type is switched off. Ask the user to switch one on (Event types in the app).")
+    if event_type_id:
+        chosen = next((t for t in types if str(t["id"]) == event_type_id), None)
+        if chosen is None:
+            raise ToolError("That event type is switched off or doesn't exist. Pick an active one from list_event_types.")
+    else:  # the API calls the length "duration"; with no length asked for, the first one wins
+        chosen = min(types, key=lambda t: abs(t["duration"] - (duration_minutes or types[0]["duration"])))
     me = await _api("GET", "/api/me")
     body = {
         "event_type_id": str(chosen["id"]),

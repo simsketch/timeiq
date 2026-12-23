@@ -496,7 +496,7 @@ async def test_book_meeting_with_repeat_weeks_books_a_series(monkeypatch):
 
     async def api(method, path, *, params=None, body=None):
         calls.append((method, path, body))
-        return [{"id": "et1", "duration_minutes": 45}] if path == "/api/event-types" else {"timezone": "America/New_York"}
+        return [{"id": "et1", "duration": 45, "is_active": True}] if path == "/api/event-types" else {"timezone": "America/New_York"}
 
     monkeypatch.setattr(mcp_server, "_api", api)
     await mcp_server.book_meeting(email="a@example.com", starts_at="2030-01-07T14:00:00-05:00", duration_minutes=45,
