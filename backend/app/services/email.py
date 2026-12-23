@@ -1580,7 +1580,7 @@ def send_alias_confirmation(email: str, token: str, owner: User) -> None:
     subject = "Confirm your email address for TimeIQ"
     body = (
         t.h1(subject)
-        + t.p(f"Confirm this address for the TimeIQ account {owner.email} to cc or forward email to its scheduling assistant. This link expires in 7 days.")
+        + t.p(f"Confirm this address for the TimeIQ account {owner.email} to cc or forward email to its scheduling assistant. You'll be asked to sign in to that account. This link expires in 7 days.")
         + t.buttons(t.button("Confirm email address", url))
         + t.p("If you did not request this, you can leave this email unanswered.", muted=True)
     )

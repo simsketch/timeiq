@@ -1,4 +1,4 @@
-"""Manage verified sender addresses; confirmation links work without sign-in."""
+"""Manage verified sender addresses; a confirmation link works only for the account that asked for it."""
 from __future__ import annotations
 
 import uuid
@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user
+from app.auth import get_current_user, get_current_user_unrestricted
 from app.config import settings
 from app.database import get_db
 from app.models.user import User
@@ -90,12 +90,14 @@ async def add_alias(data: AliasIn, user: User = Depends(get_current_user), db: A
 
 
 @router.post("/confirm", response_model=AliasOut)
-async def confirm_alias(data: ConfirmIn, db: AsyncSession = Depends(get_db)):
+async def confirm_alias(data: ConfirmIn, user: User = Depends(get_current_user_unrestricted), db: AsyncSession = Depends(get_db)):
     alias = await db.scalar(select(UserEmailAlias).where(
         UserEmailAlias.verify_token_hash == aliases.token_hash(data.token)
     ).with_for_update())
     if alias is None:
         raise HTTPException(400, "This confirmation link is invalid or already used. Request another from Calendars.")
+    if alias.user_id != user.id:
+        raise HTTPException(403, "This link was requested by a different TimeIQ account. Sign in to the account named in the email to use it.")
     now = datetime.now(timezone.utc)
     if alias.verification_sent_at <= now - aliases.TOKEN_LIFETIME:
         raise HTTPException(400, "This confirmation link expired. Request another from Calendars.")

@@ -21,6 +21,7 @@ const isProtectedRoute = createRouteMatcher([
   "/time",
   "/billing/success",
   "/oauth/consent",
+  "/email-addresses/confirm",
 ].flatMap((path) => [path, `${path}/(.*)`]));
 
 // An embedded booking page loads in a third-party iframe, where Clerk's

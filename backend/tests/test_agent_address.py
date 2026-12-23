@@ -243,13 +243,16 @@ async def test_alias_add_confirm_single_use_list_delete_and_ownership(agent):
         row = await db.get(UserEmailAlias, uuid.UUID(alias["id"]))
         assert row.verify_token_hash == email_aliases.token_hash(token) and token not in row.verify_token_hash
     assert (await agent.client.post(f"/api/email-aliases/{alias['id']}/resend")).status_code == 429
-    # Confirm is public, independent of the signed-in account.
+    # Another account can't manage the address or use its link.
     agent.as_user(agent.users[1])
     assert (await agent.client.delete(f"/api/email-aliases/{alias['id']}")).status_code == 404
     assert (await agent.client.post(f"/api/email-aliases/{alias['id']}/resend")).status_code == 404
+    assert (await agent.client.post("/api/email-aliases/confirm", json={"token": token})).status_code == 403
+    agent.as_user(agent.owner)
     confirmed = await agent.client.post("/api/email-aliases/confirm", json={"token": token})
     assert confirmed.status_code == 200 and confirmed.json()["verified_at"]
     assert (await agent.client.post("/api/email-aliases/confirm", json={"token": token})).status_code == 400
+    agent.as_user(agent.users[1])
     assert (await agent.client.post("/api/email-aliases", json={"email": email})).status_code == 409
     agent.as_user(agent.owner)
     assert len((await agent.client.get("/api/email-aliases")).json()) == 1
@@ -302,13 +305,14 @@ async def test_another_accounts_pending_claim_neither_blocks_nor_captures_the_ow
     assert token_b != token_a and b.email in agent.mail[-1]["html"]  # the email names B's account
     assert (await agent.client.post("/api/email-aliases", json={"email": email})).status_code == 409  # B's own duplicate
 
-    # B's link, pressed while signed in as A (or as nobody), still links the address to B.
-    agent.as_user(a)
+    # A's link does nothing for B, who gets the mail for this address; B's own link works.
+    assert (await agent.client.post("/api/email-aliases/confirm", json={"token": token_a})).status_code == 403
     confirmed = await agent.client.post("/api/email-aliases/confirm", json={"token": token_b})
     assert confirmed.status_code == 200, confirmed.text
     async with async_session() as db:
         assert (await email_aliases.sender_user(db, email)).id == b.id
     # A's older link can't take the address over, and A can't claim it again.
+    agent.as_user(a)
     assert (await agent.client.post("/api/email-aliases/confirm", json={"token": token_a})).status_code == 409
     assert (await agent.client.post(f"/api/email-aliases/{claimed.json()['id']}/resend")).status_code == 409
     async with async_session() as db:
@@ -327,8 +331,19 @@ async def test_two_claims_confirmed_at_once_link_the_address_to_one_account(agen
         async with async_session() as db:
             (await db.get(EmailAddressNotice, f"verify:{email}")).sent_at -= timedelta(minutes=2)
             await db.commit()
-    results = await asyncio.gather(*(agent.client.post("/api/email-aliases/confirm", json={"token": t}) for t in tokens))
-    assert sorted(r.status_code for r in results) == [200, 409], [r.text for r in results]
+    from fastapi import HTTPException
+    from app.routers.email_aliases import ConfirmIn, confirm_alias
+
+    async def confirm(user, token):
+        async with async_session() as db:
+            try:
+                await confirm_alias(ConfirmIn(token=token), user, db)
+                await db.commit()
+                return 200
+            except HTTPException as e:
+                return e.status_code
+    results = await asyncio.gather(*(confirm(u, t) for u, t in zip((agent.owner, agent.users[1]), tokens)))
+    assert sorted(results) == [200, 409]
     async with async_session() as db:
         verified = (await db.execute(select(UserEmailAlias).where(
             UserEmailAlias.email == email, UserEmailAlias.verified_at.is_not(None)))).scalars().all()

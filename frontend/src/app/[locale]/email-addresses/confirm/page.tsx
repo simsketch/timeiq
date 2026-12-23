@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,7 @@ import { apiFetch, errorMessage } from "@/lib/api";
 
 function ConfirmInner() {
   const token = useSearchParams().get("token");
+  const { getToken } = useAuth();
   const t = useTranslations("misc");
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
@@ -19,7 +21,7 @@ function ConfirmInner() {
     setBusy(true);
     try {
       const result = await apiFetch<{ email: string }>("/api/email-aliases/confirm", {
-        method: "POST", body: JSON.stringify({ token }),
+        method: "POST", headers: { Authorization: `Bearer ${await getToken()}` }, body: JSON.stringify({ token }),
       });
       setEmail(result.email);
     } catch (e) {

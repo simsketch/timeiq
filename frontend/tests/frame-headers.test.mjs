@@ -104,7 +104,7 @@ test("pages rewrite to a per-locale internal path; the address bar and route han
 // Pages anyone may open. A new page must be listed here or protected in src/middleware.ts.
 // /bookings covers guests' cancel and reschedule links; the dashboard layout guards the list page itself.
 const PUBLIC_PAGES = ["/", "/lp", "/sign-in", "/sign-up", "/book", "/bookings", "/invoice", "/pricing", "/mcp", "/billing/checkout", "/billing/welcome",
-  "/imports/undo", "/email-addresses/confirm", "/meet", "/tools", "/blog", "/compare", "/privacy", "/terms", "/support", "/share-image"];
+  "/imports/undo", "/meet", "/tools", "/blog", "/compare", "/privacy", "/terms", "/support", "/share-image"];
 
 test("signed-in pages are protected, public pages are open, and unknown paths reach the 404", async () => {
   const protectedCalls = async (path) => (await response(path)).calls.protected;

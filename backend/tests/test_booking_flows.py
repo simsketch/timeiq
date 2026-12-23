@@ -448,7 +448,11 @@ async def test_guest_booking_pushes_to_host_phone_and_drops_dead_tokens(env, mon
     assert (await env["client"].post(f"/api/public/bookings/{booking.id}/cancel?token={booking.cancel_token}")).status_code == 200
     assert sent[-1][0]["title"] == "Booking cancelled"
 
+    # The phone can stop its pushes after its session has ended.
+    signed_in = dict(app.dependency_overrides)
+    app.dependency_overrides.clear()
     assert (await env["client"].post("/api/me/push-devices/remove", json={"token": live})).status_code == 204
+    app.dependency_overrides.update(signed_in)
     async with async_session() as db:
         assert not (await db.execute(select(PushDevice).where(PushDevice.user_id == env["host"].id))).first()
 
@@ -745,6 +749,26 @@ async def test_cancelling_two_weeks_at_once_takes_both_off_the_series(env):
         series = await db.get(BookingSeries, uuid.UUID(body["series_id"]))
     gone = {datetime.fromisoformat(d) for d in series.exdates}
     assert gone == {datetime.fromisoformat(b["starts_at"]) for b in (one, two)}
+
+
+async def test_closing_an_account_while_a_guest_cancels_takes_every_week_off_the_series(env, monkeypatch):
+    from app.models.booking import BookingSeries
+    from app.services import booking_payments
+
+    monkeypatch.setattr(booking_payments, "datetime", FrozenDatetime)
+
+    body = await _series(env)
+    one = body["bookings"][1]
+
+    async def close():
+        async with async_session() as db:
+            await booking_payments.cancel_upcoming_bookings(db, await db.get(User, env["host"].id))
+    guest, _ = await asyncio.gather(
+        env["client"].post(f"/api/public/bookings/{one['id']}/cancel?token={one['cancel_token']}"), close())
+    assert guest.status_code < 500, guest.text
+    async with async_session() as db:
+        series = await db.get(BookingSeries, uuid.UUID(body["series_id"]))
+    assert {datetime.fromisoformat(d) for d in series.exdates} == {datetime.fromisoformat(b["starts_at"]) for b in body["bookings"]}
 
 
 async def test_saving_hours_twice_at_once_never_errors(env):

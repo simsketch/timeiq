@@ -43,8 +43,9 @@ class DeviceOut(BaseModel):
 
 
 @router.post("/remove", status_code=status.HTTP_204_NO_CONTENT)
-async def remove_device(data: DeviceOut, user: User = Depends(get_current_user_unrestricted), db: AsyncSession = Depends(get_db)):
-    """Called on sign-out, so the phone stops getting this account's pushes."""
-    await db.execute(delete(PushDevice).where(PushDevice.token == data.token, PushDevice.user_id == user.id))
+async def remove_device(data: DeviceOut, db: AsyncSession = Depends(get_db)):
+    """Stop this phone getting pushes. No sign-in: the session may already have ended,
+    and only the phone knows its token."""
+    await db.execute(delete(PushDevice).where(PushDevice.token == data.token))
     await db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

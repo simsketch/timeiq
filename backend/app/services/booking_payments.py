@@ -228,6 +228,9 @@ async def cancel_upcoming_bookings(db: AsyncSession, host: User) -> int:
         )
         .with_for_update()
     )).scalars().all()
+    from app.services.booking_series import lock_series
+    for booking in {b.series_id: b for b in bookings}.values():
+        await lock_series(db, booking)
     confirmed = []
     for booking in bookings:
         if booking.status == "confirmed":

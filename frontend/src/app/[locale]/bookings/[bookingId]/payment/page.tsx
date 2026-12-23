@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, errorKind } from "@/lib/api";
 import { bookingPrice } from "@/lib/booking-payments";
 import { Button } from "@/components/ui/button";
 
@@ -23,6 +23,7 @@ export default function BookingPaymentPage() {
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations("manageBooking.payment");
   const tb = useTranslations("booking");
+  const tc = useTranslations("common.errors");
   const locale = useLocale();
 
   useEffect(() => {
@@ -37,12 +38,15 @@ export default function BookingPaymentPage() {
         setError(null);
         if (data.status === "pending_payment") timer = setTimeout(poll, 3000);
       } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : t("loadFailed"));
+        if (!active) return;
+        const invalid = errorKind(e) === "linkInvalid";
+        setError(invalid ? tc("linkInvalid") : t("loadFailed"));
+        if (!invalid) timer = setTimeout(poll, 3000);
       }
     }
     poll();
     return () => { active = false; clearTimeout(timer); };
-  }, [bookingId, token, t]);
+  }, [bookingId, token, t, tc]);
 
   const confirmed = payment?.status === "confirmed";
   const pending = payment?.status === "pending_payment";
