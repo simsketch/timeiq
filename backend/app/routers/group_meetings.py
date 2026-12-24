@@ -78,6 +78,8 @@ class ParticipantOut(BaseModel):
     responded: bool
     uses_calendar: bool
     link: str
+    # Their answer to the calendar invite: accepted, declined or tentative. None: no answer yet.
+    invite_answer: Optional[str] = None
 
 
 class SlotOut(BaseModel):
@@ -197,6 +199,7 @@ async def _detail(db: AsyncSession, meeting: GroupMeeting) -> MeetingDetail:
                 responded=bool(p.responded_at),
                 uses_calendar=p.uses_calendar,
                 link=_link(p),
+                invite_answer=(meeting.guest_responses or {}).get(p.email.lower(), {}).get("answer"),
             )
             for p in meeting.participants
         ],

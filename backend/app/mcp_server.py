@@ -227,7 +227,9 @@ async def list_group_meetings() -> str:
 
 @mcp.tool(annotations=READ)
 async def get_group_meeting(meeting_id: str) -> str:
-    """One group meeting: who has answered, and the candidate times ranked by how many can make them."""
+    """One group meeting: who has answered, and the candidate times ranked by how many can make them.
+    Once booked, each participant's `invite_answer` is their answer to the calendar invite
+    (accepted, declined or tentative; null means they haven't answered it)."""
     return _out(await _api("GET", f"/api/group-meetings/{meeting_id}"))
 
 

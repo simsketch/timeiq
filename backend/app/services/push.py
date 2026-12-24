@@ -60,3 +60,10 @@ async def booking_event(kind: str, booking, event_type, host, who: str | None = 
     name = who if who and who != booking.visitor_email.lower() else booking.visitor_name
     body = f"{name} · {getattr(booking, 'title', None) or event_type.name} · {_when(booking, host)}"
     await notify(host.id, titles[kind], body, {"booking_id": str(booking.id), "kind": kind})
+
+
+async def group_declined(meeting, who: str) -> None:
+    """`path` rather than an id of its own: apps already installed open it."""
+    name = next((p.name for p in meeting.participants if p.email.lower() == who and p.name), who)
+    await notify(meeting.organizer_id, "Invite declined", f"{name} · {meeting.title} · {_when(meeting, meeting.organizer)}",
+                 {"path": f"/meeting/{meeting.id}", "kind": "declined"})

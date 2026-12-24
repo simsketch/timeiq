@@ -230,3 +230,61 @@ async def test_links_and_limits(env):
     r = await c.post(f"/api/group-meetings/{m['id']}/remind")
     assert r.json() == {"reminded": 3}
     assert all(x["subject"].startswith("Reminder:") for x in env["mail"][-3:])
+
+
+async def test_answers_to_the_invite_of_a_booked_meeting(env, monkeypatch):
+    """Accept / Decline / Maybe in a participant's calendar, as on bookings (see test_rsvp.py)."""
+    from app.services import email_import, push, rsvp
+    from tests.test_rsvp import INBOX, reply
+
+    monkeypatch.setattr(rsvp, "datetime", FrozenDatetime)
+    pushes = []
+
+    async def notify(user_id, title, body, data=None):
+        pushes.append((user_id, title, body, data))
+
+    monkeypatch.setattr(push, "notify", notify)
+    c, fran = env["client"], env["friend"].email
+    m = await create(env)
+    uid = f"group-{m['id']}@timeiq.app"
+
+    async def deliver(data, sender):
+        async def fetch(_id):
+            ics = email_import.Attachment(filename="invite.ics", content_type="application/ics", data=data)
+            return {"from": sender, "authentication": {"dmarc": "pass"}}, [ics]
+
+        monkeypatch.setattr(email_import, "fetch_email", fetch)
+        await email_import.process_inbound({"data": {"email_id": "e1", "from": sender, "to": [INBOX]}})
+
+    async def answers():
+        return {p["email"]: p["invite_answer"] for p in (await c.get(f"/api/group-meetings/{m['id']}")).json()["participants"]}
+
+    await deliver(reply(uid, "ann@example.com", "ACCEPTED"), "ann@example.com")  # nothing is booked yet
+    assert await answers() == {"ann@example.com": None, fran: None}
+    assert (await c.post(f"/api/group-meetings/{m['id']}/book", json={"starts_at": MON_9})).status_code == 200
+    env["mail"].clear()
+
+    await deliver(reply(uid, "ann@example.com", "TENTATIVE"), "ann@example.com")
+    await deliver(reply(uid, fran, "ACCEPTED"), fran)
+    await deliver(reply(uid, env["org"].email, "DECLINED"), env["org"].email)  # the organizer's own copy
+    await deliver(reply(uid, "ann@example.com", "DECLINED", at="20261024T130000Z"), fran)  # Fran answering for Ann
+    assert await answers() == {"ann@example.com": "tentative", fran: "accepted"} and not env["mail"] and not pushes
+
+    declined = reply(uid, "ann@example.com", "DECLINED", at="20261024T140000Z")
+    await deliver(declined, "Ann <ann@example.com>")
+    await deliver(declined, "Ann <ann@example.com>")  # redelivered
+    assert await answers() == {"ann@example.com": "declined", fran: "accepted"}
+    [notice] = env["mail"]
+    assert notice["to"] == [env["org"].email] and notice["subject"] == "Declined: Kickoff"
+    assert "Ann declined your invite" in notice["html"] and f"/meetings/{m['id']}" in notice["html"]
+    [(user_id, title, body, data)] = pushes
+    assert user_id == env["org"].id and title == "Invite declined" and body == "Ann · Kickoff · Mon Nov 2, 9:00 AM"
+    assert data["path"] == f"/meeting/{m['id']}"
+
+    # The link a participant holds says nothing about anyone's answer.
+    link = next(p["link"] for p in m["participants"] if p["email"] == fran)
+    assert "declined" not in (await c.get(f"/api/meet/{token(link)}")).text
+
+    await c.post(f"/api/group-meetings/{m['id']}/cancel")
+    await deliver(reply(uid, fran, "DECLINED", at="20261024T150000Z"), fran)
+    assert (await answers())[fran] == "accepted" and len(pushes) == 1

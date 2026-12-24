@@ -33,6 +33,8 @@ class GroupMeeting(Base):
     starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     ends_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     ical_sequence: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    # Answers to the calendar invite, as on Booking. A booked meeting can't move, so they are never reset.
+    guest_responses: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict, server_default="{}")
     # app | email ("cc TimeIQ" on a thread; see services/meeting_agent.py)
     source: Mapped[str] = mapped_column(String(20), nullable=False, default="app", server_default="app")
     # Optional limits on candidate times, in the organizer's zone: minutes from
