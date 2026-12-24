@@ -18,6 +18,7 @@ class Booking(Base):
             postgresql_where=text("status = 'confirmed'"),
         ),
         Index("ix_bookings_source_ip_hash_created_at", "source_ip_hash", "created_at"),
+        Index("ix_bookings_visitor_email_lower", text("lower(visitor_email)")),
         {"schema": "timeiq"},
     )
 
