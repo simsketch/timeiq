@@ -194,7 +194,7 @@ async def _handle_user_deleted(data: dict) -> None:
     user is kept and the webhook answers 502, so Clerk redelivers it and the
     cancellation is retried instead of the subscription charging on unseen.
     """
-    from app.services import billing, booking_payments
+    from app.services import billing, booking_payments, email_aliases
 
     clerk_id = data.get("id")
     if not clerk_id:
@@ -216,6 +216,7 @@ async def _handle_user_deleted(data: dict) -> None:
                     status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Could not cancel the subscription; retry later",
                 )
+            await email_aliases.forget_addresses(db, user)
             await db.delete(user)
             await db.commit()
             logger.info(f"Deleted user (clerk_id={clerk_id})")

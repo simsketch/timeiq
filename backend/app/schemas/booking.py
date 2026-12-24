@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import uuid
 from datetime import datetime
 from typing import Optional
@@ -25,15 +26,27 @@ def validate_start(value: datetime) -> datetime:
     return value
 
 
+# Longer than any real note; it is stored and emailed for every booking.
+MAX_NOTES = 10_000
+
+
 class BookingCreate(BaseModel):
     visitor_name: str = Field(..., min_length=1, max_length=255)
     visitor_email: EmailStr
-    visitor_notes: Optional[str] = None
+    visitor_notes: Optional[str] = Field(default=None, max_length=MAX_NOTES)
     visitor_phone: Optional[str] = Field(default=None, max_length=50)
     visitor_company: Optional[str] = Field(default=None, max_length=255)
     visitor_url: Optional[str] = Field(default=None, max_length=500)
     starts_at: datetime
     timezone: str = Field(..., min_length=1, max_length=100)
+
+    @field_validator("visitor_url")
+    @classmethod
+    def check_url(cls, value: Optional[str]) -> Optional[str]:
+        # The host clicks this link. Browsers skip whitespace and control characters in a scheme.
+        if value and re.sub(r"[\x00-\x20]", "", value).lower().startswith(("javascript:", "data:", "vbscript:")):
+            raise ValueError("Enter a web address, like https://example.com.")
+        return value
 
     @field_validator("timezone")
     @classmethod

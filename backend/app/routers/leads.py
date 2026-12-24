@@ -11,7 +11,7 @@ from urllib.parse import parse_qs
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -70,7 +70,7 @@ def lead_id_from_token(token: str) -> uuid.UUID | None:
         lead_id = uuid.UUID(hex=hex_id)
     except (ValueError, AttributeError):
         return None
-    return lead_id if hmac.compare_digest(unsubscribe_token(lead_id), token) else None
+    return lead_id if hmac.compare_digest(unsubscribe_token(lead_id).encode(), token.encode()) else None
 
 
 def _money(v: float) -> str:
@@ -123,6 +123,8 @@ def _ip_hash(request: Request) -> str | None:
 async def create_lead(body: LeadRequest, request: Request, db: AsyncSession = Depends(get_db)):
     email = body.email.strip().lower()
     ip = _ip_hash(request)
+    # Requests sent at the same moment must count each other.
+    await db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('timeiq-leads', 0))"))
     since = datetime.now(timezone.utc) - timedelta(hours=1)
     recent = await db.scalar(
         select(func.count()).select_from(Lead).where(Lead.created_at >= since, (Lead.email == email) | (Lead.ip_hash == ip))

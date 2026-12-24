@@ -61,11 +61,11 @@ def read_state(state: str, cookie_nonce: str | None, now: float | None = None) -
         expires_at = int(expires)
     except ValueError:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid state parameter")
-    if not hmac.compare_digest(sig, _sign(f"{user_id}.{nonce}.{expires}")):
+    if not hmac.compare_digest(sig.encode(), _sign(f"{user_id}.{nonce}.{expires}").encode()):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid state parameter")
     if expires_at < (now or time.time()):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Sign-in link expired; try again")
-    if not cookie_nonce or not hmac.compare_digest(nonce, cookie_nonce):
+    if not cookie_nonce or not hmac.compare_digest(nonce.encode(), cookie_nonce.encode()):
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
             "This Google sign-in was started in a different browser",

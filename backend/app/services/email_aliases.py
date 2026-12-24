@@ -5,10 +5,11 @@ import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.email_import import EmailImport
 from app.models.user import User
 from app.models.user_email_alias import EmailAddressNotice, UserEmailAlias
 
@@ -44,6 +45,18 @@ async def reserve_notice(db: AsyncSession, key: str, now: datetime, cooldown: ti
         index_elements=["key"], set_={"sent_at": now}, where=EmailAddressNotice.sent_at <= now - cooldown,
     ).returning(EmailAddressNotice.key))
     return won is not None
+
+
+async def forget_addresses(db: AsyncSession, user: User) -> None:
+    """Before deleting an account: rows that hold its addresses without belonging to it."""
+    addresses = {(user.email or "").lower(), *(await db.scalars(
+        select(UserEmailAlias.email).where(UserEmailAlias.user_id == user.id)))}
+    await db.execute(delete(EmailAddressNotice).where(
+        EmailAddressNotice.key.in_([f"{kind}:{a}" for a in addresses for kind in ("verify", "unknown")])
+        | EmailAddressNotice.key.startswith(f"invite:{user.id}:")
+    ))
+    # Mail to agent@ from an address that wasn't linked yet.
+    await db.execute(delete(EmailImport).where(EmailImport.user_id.is_(None), func.lower(EmailImport.sender).in_(addresses)))
 
 
 def issue_token(alias: UserEmailAlias, now: datetime | None = None) -> str:

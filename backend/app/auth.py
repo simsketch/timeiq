@@ -17,24 +17,32 @@ from app.models.user import User
 # Cache for Clerk JWKS
 _jwks_cache: dict[str, Any] = {"keys": None, "fetched_at": 0}
 _JWKS_CACHE_TTL = 3600  # 1 hour
+_JWKS_REFRESH_EVERY = 60  # at most one refresh a minute for key IDs we don't know
 
 
-async def _get_clerk_jwks() -> dict[str, Any]:
-    """Fetch and cache Clerk's JWKS."""
+async def _get_clerk_jwks(max_age: int = _JWKS_CACHE_TTL) -> dict[str, Any]:
+    """Fetch and cache Clerk's JWKS. A failed refresh keeps the keys in hand, so a Clerk
+    outage or rate limit doesn't sign everyone out."""
     now = time.time()
     if (
         _jwks_cache["keys"] is not None
-        and now - _jwks_cache["fetched_at"] < _JWKS_CACHE_TTL
+        and now - _jwks_cache["fetched_at"] < max_age
     ):
         return _jwks_cache["keys"]
 
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(
-            "https://api.clerk.com/v1/jwks",
-            headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
-        )
-        resp.raise_for_status()
-        data = resp.json()
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(
+                "https://api.clerk.com/v1/jwks",
+                headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
+            )
+            resp.raise_for_status()
+            data = resp.json()
+    except (httpx.HTTPError, ValueError):
+        if _jwks_cache["keys"] is None:
+            raise
+        _jwks_cache["fetched_at"] = now  # a key ID we don't know tries again in a minute
+        return _jwks_cache["keys"]
 
     _jwks_cache["keys"] = data
     _jwks_cache["fetched_at"] = now
@@ -104,9 +112,8 @@ async def get_current_user_clerk_id(request: Request, db: AsyncSession = Depends
         jwks = await _get_clerk_jwks()
         rsa_key_data = _find_rsa_key(jwks, kid)
         if rsa_key_data is None:
-            # Refresh JWKS cache in case keys rotated
-            _jwks_cache["keys"] = None
-            jwks = await _get_clerk_jwks()
+            # Keys may have rotated. The key ID is the caller's claim, so don't refresh on every one.
+            jwks = await _get_clerk_jwks(max_age=_JWKS_REFRESH_EVERY)
             rsa_key_data = _find_rsa_key(jwks, kid)
             if rsa_key_data is None:
                 raise HTTPException(

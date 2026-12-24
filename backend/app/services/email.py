@@ -142,7 +142,10 @@ def html_to_text(html: str) -> str:
 
 def with_text(payload: dict) -> dict:
     """Every message carries a plain-text part next to its HTML; HTML-only mail
-    scores worse with Outlook.com and Gmail filters."""
+    scores worse with Outlook.com and Gmail filters. Resend refuses a line break
+    in a subject, which can hold a guest's name, so it becomes a space."""
+    if payload.get("subject"):
+        payload["subject"] = " ".join(payload["subject"].split())
     if payload.get("html") and not payload.get("text"):
         payload["text"] = html_to_text(payload["html"])
     return payload

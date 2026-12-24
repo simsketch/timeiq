@@ -3,7 +3,9 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
 from starlette.routing import Route
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -74,6 +76,16 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(DBAPIError)
+async def unstorable_text(request: Request, exc: DBAPIError):
+    """Postgres text can't hold a NUL or half a surrogate pair. Such a value is the caller's
+    mistake wherever it was sent; every other database error stays a 500."""
+    if "CharacterNotInRepertoireError" in str(exc.orig) or "surrogates not allowed" in str(exc.orig):
+        return JSONResponse({"detail": "That contains a character TimeIQ can't read. Remove it and try again."}, status_code=400)
+    raise exc
+
 
 # CORS middleware
 app.add_middleware(

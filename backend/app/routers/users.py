@@ -31,8 +31,8 @@ from app.models.event_type import EventType, starter_event_types
 from app.models.booking import Booking
 from app.services.email import send_welcome
 from app.services.branding import validate_booking_logo
-from app.services import push_tips
-from sqlalchemy import func, and_
+from app.services import email_aliases, push_tips
+from sqlalchemy import func, and_, text
 
 logger = logging.getLogger(__name__)
 
@@ -302,6 +302,9 @@ async def update_me(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Weekly target must be between 0 and 168 hours")
         user.weekly_hours_target = payload.weekly_hours_target
 
+    if payload.username is not None or payload.username_aliases is not None:
+        # One claim at a time: two accounts holding the same link would break it for both.
+        await db.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('timeiq-handles', 0))"))
     if payload.username is not None:
         # Validate username format
         if not re.match(r'^[a-zA-Z0-9_-]+$', payload.username):
@@ -549,9 +552,18 @@ async def regenerate_feed_token(
 # ---------------------------------------------------------------------------
 
 
+def _cell(value):
+    """Spreadsheets run a cell starting with one of these as a formula, and guests write some
+    of the cells. A leading ' makes it text; plain numbers stay numbers."""
+    if isinstance(value, str) and value[:1] in ("=", "+", "-", "@", "\t", "\r") and not re.fullmatch(r"[+-][\d ().-]*", value):
+        return "'" + value
+    return value
+
+
 def _csv(rows: list[dict]) -> str:
     buf = io.StringIO()
     if rows:
+        rows = [{k: _cell(v) for k, v in row.items()} for row in rows]
         w = csv.DictWriter(buf, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
@@ -623,7 +635,7 @@ async def delete_my_account(
     try:
         billing.cancel_before_account_deletion(user)
     except Exception as exc:
-        logger.error("Stripe cancel during account deletion failed for %s: %s", user.email, exc)
+        logger.error("Stripe cancel during account deletion failed for %s: %s", user.id, exc)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="We couldn't cancel your subscription, so your account was not deleted. Please try again in a few minutes.",
@@ -635,9 +647,10 @@ async def delete_my_account(
             headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
         )
     if resp.status_code not in (200, 204, 404):
-        logger.error("Clerk delete failed for %s: %s %s", user.email, resp.status_code, resp.text[:200])
+        logger.error("Clerk delete failed for %s: %s %s", user.id, resp.status_code, resp.text[:200])
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Could not remove sign-in account")
 
+    await email_aliases.forget_addresses(db, user)
     await db.delete(user)
     await db.flush()
-    logger.info("Deleted account %s", user.email)
+    logger.info("Deleted account %s", user.id)

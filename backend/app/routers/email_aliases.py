@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user, get_current_user_unrestricted
+from app.auth import get_current_user, get_current_user_unrestricted, require_session_auth
 from app.config import settings
 from app.database import get_db
 from app.models.user import User
@@ -18,6 +18,9 @@ from app.models.user_email_alias import UserEmailAlias
 from app.services import email as mail, email_aliases as aliases
 
 router = APIRouter(prefix="/api/email-aliases", tags=["email-aliases"])
+
+# A linked address can command the agent by email, so linking needs a sign-in: an address
+# added with a leaked API token would keep working after the token is revoked.
 
 
 class AliasIn(BaseModel):
@@ -68,7 +71,8 @@ async def list_aliases(user: User = Depends(get_current_user), db: AsyncSession 
 
 
 @router.post("", response_model=AliasOut, status_code=201)
-async def add_alias(data: AliasIn, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def add_alias(data: AliasIn, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db),
+        _session: None = Depends(require_session_auth)):
     email = str(data.email).strip().lower()
     if email.endswith("@" + settings.INBOUND_DOMAIN.lower()):
         raise HTTPException(400, "You can't link TimeIQ addresses. Add an address you send email from.")
@@ -90,7 +94,8 @@ async def add_alias(data: AliasIn, user: User = Depends(get_current_user), db: A
 
 
 @router.post("/confirm", response_model=AliasOut)
-async def confirm_alias(data: ConfirmIn, user: User = Depends(get_current_user_unrestricted), db: AsyncSession = Depends(get_db)):
+async def confirm_alias(data: ConfirmIn, user: User = Depends(get_current_user_unrestricted), db: AsyncSession = Depends(get_db),
+        _session: None = Depends(require_session_auth)):
     alias = await db.scalar(select(UserEmailAlias).where(
         UserEmailAlias.verify_token_hash == aliases.token_hash(data.token)
     ).with_for_update())
@@ -113,7 +118,8 @@ async def confirm_alias(data: ConfirmIn, user: User = Depends(get_current_user_u
 
 
 @router.post("/{alias_id}/resend", response_model=AliasOut)
-async def resend_alias(alias_id: uuid.UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+async def resend_alias(alias_id: uuid.UUID, user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db),
+        _session: None = Depends(require_session_auth)):
     alias = await _owned(db, alias_id, user)
     if alias.verified_at is not None:
         raise HTTPException(400, "This address is already verified. You can send email to the agent now.")
