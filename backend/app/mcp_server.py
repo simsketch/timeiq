@@ -57,7 +57,11 @@ async def _api(method: str, path: str, *, params: dict | None = None, body: Any 
             method, path, params=params, json=body, headers={"Authorization": f"Bearer {_token.get()}"}
         )
     if response.status_code == 402:
-        raise ToolError("This TimeIQ account doesn't have an active subscription. Renew it at https://timeiq.app/pricing.")
+        from app.services import assistant
+
+        # The in-app assistant also runs in the iPhone app, where Apple bars pointing to a web purchase.
+        where = "" if assistant.looks_like_token(_token.get()) else " Pick a plan at https://timeiq.app/pricing."
+        raise ToolError(f"This TimeIQ account has used its free meetings and has no active subscription.{where}")
     if response.status_code >= 400:
         try:
             detail = response.json().get("detail")

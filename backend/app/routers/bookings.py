@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 import stripe
 from sqlalchemy import and_, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.auth import get_current_user
+from app.auth import get_current_user, get_current_user_unrestricted
 from app.config import settings
 from app.database import get_db
 from app.models.booking import Booking, BookingSeries
@@ -166,7 +166,7 @@ async def list_bookings(
     status_filter: str | None = Query(
         default=None, alias="status", description="Filter by status"
     ),
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user_unrestricted),
     db: AsyncSession = Depends(get_db),
 ):
     """List all bookings for the authenticated host user."""
@@ -208,6 +208,8 @@ async def create_booking_as_host(
     # Sync calendars first: it can take seconds and must not hold the lock.
     await freshen_host_calendars(user)
     await lock_host_bookings(db, user.id)
+    if not await billing.has_access(db, user):  # again under the lock: parallel requests all passed the first check
+        raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="subscription_required")
     if not payload.allow_conflict:
         conflicts = await find_conflicts(db, user, starts_at, ends_at)
         if conflicts:
@@ -267,6 +269,8 @@ async def create_series_as_host(
 
     await freshen_host_calendars(user)
     await lock_host_bookings(db, user.id)
+    if not await billing.has_access(db, user):  # again under the lock: parallel requests all passed the first check
+        raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="subscription_required")
     skipped = []
     if not payload.allow_conflict:
         for start in starts:
@@ -301,7 +305,7 @@ async def create_series_as_host(
 @router.post("/api/bookings/{booking_id}/cancel-series", response_model=list[BookingResponse])
 async def cancel_series_as_host(
     booking_id: uuid.UUID,
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user_unrestricted),
     db: AsyncSession = Depends(get_db),
 ):
     """End the weekly meeting a booking belongs to: every upcoming week is cancelled.
@@ -432,7 +436,7 @@ async def reschedule_booking_as_host(
 @router.patch("/api/bookings/{booking_id}", response_model=BookingResponse)
 async def cancel_booking_as_host(
     booking_id: uuid.UUID,
-    user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user_unrestricted),
     db: AsyncSession = Depends(get_db),
 ):
     """Cancel a booking as the host."""

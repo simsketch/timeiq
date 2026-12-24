@@ -82,8 +82,7 @@ How to work:
 - Use the tools to look things up rather than guessing. Read before you write.
 - {confirm_rule}
 - Keep replies short: a sentence or two, then a short list if it helps. No tables, no headings.
-- If something needs the app (connecting a calendar, payment), say where: Calendars, Settings, \
-Pricing.
+- If something needs the app (connecting a calendar), say where: Calendars or Settings.
 - Someone new may have no calendars connected yet. If their calendar comes back empty, answer what \
 you can, then say that connecting Google, Outlook or iCloud on Calendars lets you see their real \
 free time.
