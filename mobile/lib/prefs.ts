@@ -10,6 +10,15 @@ export async function getPref(key: string): Promise<string | null> {
   }
 }
 
+/** The same, for a choice needed before the first render. */
+export function getPrefNow(key: string): string | null {
+  try {
+    return SecureStore.getItem(`pref.${key}`);
+  } catch {
+    return null;
+  }
+}
+
 export function setPref(key: string, value: string): void {
   SecureStore.setItemAsync(`pref.${key}`, value).catch(() => undefined);
 }

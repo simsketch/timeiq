@@ -3,11 +3,13 @@ import { type Href, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
-import { useApi } from "@/lib/api";
+import { AppState } from "react-native";
+import { onChanged, useApi } from "@/lib/api";
 import { useDeviceCalendarSync } from "@/lib/device-calendars";
 import { registerPush } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
+import { saveWidgets, widgets } from "@/lib/widget-snapshot";
 
 // The system keeps the last tapped notification for the whole run, so signing out and in again would open it a second time.
 let openedNotification: string | null = null;
@@ -38,6 +40,37 @@ export default function AppLayout() {
     Notifications.getLastNotificationResponseAsync().then(open).catch(() => undefined);
     const sub = Notifications.addNotificationResponseReceivedListener(open);
     return () => sub.remove();
+  }, [router]);
+
+  // Keep the Home Screen widgets and Siri current: on opening the app, after any change, and when a booking notification arrives.
+  useEffect(() => {
+    const save = (ifOlderThan?: number) => saveWidgets(api, ifOlderThan).catch(() => undefined);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const soon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(save, 1500); // several changes in a row make one save
+    };
+    soon(); // after the first screen has loaded
+    const offChanged = onChanged(soon);
+    const active = AppState.addEventListener("change", (state) => { if (state === "active") save(5 * 60_000); });
+    const received = Notifications.addNotificationReceivedListener(soon);
+    return () => {
+      clearTimeout(timer);
+      offChanged();
+      active.remove();
+      received.remove();
+    };
+  }, [api]);
+
+  // "Share my availability" said to Siri or run from Shortcuts opens the share sheet.
+  useEffect(() => {
+    const open = () => {
+      const link = widgets?.takeLink();
+      if (link) router.navigate(link as Href);
+    };
+    open();
+    const sub = widgets?.addListener("onLink", open);
+    return () => sub?.remove();
   }, [router]);
 
   // Text shared from another app ("Share → TimeIQ") goes to Import.

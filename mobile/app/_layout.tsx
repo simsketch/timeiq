@@ -13,6 +13,10 @@ import { THIS_DEVICE } from "@/lib/device-calendars";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
 import { releasePush } from "@/lib/push";
 import { forgetMe } from "@/lib/use-me";
+import "@/lib/widget-snapshot"; // so forgetMe clears the widgets even when the app opens already signed out
+
+// A link straight to a screen (tapping a widget) keeps the tabs underneath, so there is a way back.
+export const unstable_settings = { anchor: "(app)" };
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 if (SCREENSHOT_MODE) LogBox.ignoreAllLogs();

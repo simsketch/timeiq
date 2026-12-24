@@ -4,8 +4,9 @@ import { Alert, type GestureResponderEvent, Pressable, type RefreshControlProps,
 import { Text } from "@/components/text";
 import { block, Segmented, useWide } from "@/components/ui";
 import { ZonePicker, zoneLabel } from "@/components/zone-picker";
-import { ApiError, type Booking, type CachedEvent, useApi } from "@/lib/api";
+import { ApiError, type Booking, type CachedEvent, changed, useApi } from "@/lib/api";
 import { SCREENSHOT_MODE } from "@/lib/config";
+import { getPrefNow, setPref } from "@/lib/prefs";
 import { colorFor, useTheme } from "@/lib/theme";
 import { fmtDay } from "@/lib/invoicing";
 import { MONTH_FIRST, allDayIso, dayKey, dropAmPm, fmt, isoDate, timeOf, trimHour, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
@@ -42,14 +43,19 @@ const MODES: { value: CalMode; label: string }[] = [
   { value: "week", label: "Week" },
 ];
 
-// Choices last for the app session; the app has no persistent storage.
+// Choices last for the app session.
 // mode stays null until picked, so it follows the window: a week when wide, 3 days on a phone.
 const prefs: { mode: CalMode | null; fullDay: boolean; zone: string | null } = { mode: null, fullDay: false, zone: null };
-const hiddenCalendars = new Set<string>();
+const HIDDEN_KEY = "hidden-calendars";
+// Kept across launches: the Home Screen widgets leave these out too, and must not bring one back after a restart.
+const hiddenCalendars = new Set<string>(JSON.parse(getPrefNow(HIDDEN_KEY) ?? "[]"));
+const saveHidden = () => setPref(HIDDEN_KEY, JSON.stringify([...hiddenCalendars]));
+export const isCalendarHidden = (id?: string) => id != null && hiddenCalendars.has(id);
 // The next account to sign in starts in its own zone with every calendar shown.
 onForget(() => {
   prefs.zone = null;
   hiddenCalendars.clear();
+  saveHidden();
 });
 
 const HOUR_PX = 48;
@@ -234,6 +240,8 @@ export function WeekCalendar({
   const toggleCalendar = (id: string) => {
     if (!hiddenCalendars.delete(id)) hiddenCalendars.add(id);
     setHiddenState(new Set(hiddenCalendars));
+    saveHidden();
+    changed();
   };
   const calendars = useMemo(() => {
     const seen = new Map<string, { name: string; color: string }>();

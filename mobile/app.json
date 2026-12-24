@@ -94,6 +94,7 @@
         }
       ],
       "./plugins/with-android-accent",
+      "./plugins/with-widgets",
       [
         "expo-speech-recognition",
         {
@@ -124,6 +125,25 @@
                 {
                   "targetName": "ShareExtension",
                   "bundleIdentifier": "app.timeiq.share-extension",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.app.timeiq"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "TimeIQWidgets",
+                  "bundleIdentifier": "app.timeiq.widgets",
+                  "entitlements": {
+                    "com.apple.developer.default-data-protection": "NSFileProtectionComplete",
+                    "com.apple.security.application-groups": [
+                      "group.app.timeiq"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "TimeIQLockWidgets",
+                  "bundleIdentifier": "app.timeiq.lock-widgets",
                   "entitlements": {
                     "com.apple.security.application-groups": [
                       "group.app.timeiq"

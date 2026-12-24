@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 import { File, Paths } from "expo-file-system";
+import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import { WebView } from "react-native-webview";
 import { useEffect, useMemo, useState } from "react";
@@ -123,6 +124,13 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   const api = useApi();
   const me = useMe();
   const [sheetOpen, setOpen] = useState(false);
+  // "/availability?share=…" (Siri's "Share my availability") opens the sheet, once for each new value.
+  const { share } = useLocalSearchParams<{ share?: string }>();
+  const [asked, setAsked] = useState<string>();
+  if (share && share !== asked) {
+    setAsked(share);
+    setOpen(true);
+  }
   const open = inline || sheetOpen;
   const [range, setRange] = useState<number | "custom">(7);
   const [startDate, setStartDate] = useState("");

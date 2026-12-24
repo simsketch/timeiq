@@ -63,6 +63,14 @@ export async function apiRequest<T>(token: string | null, path: string, init: Re
  * account on first use (as the website does). */
 const screenshotApi = async <T,>(path: string, init?: RequestInit): Promise<T> => screenshotResponse(path, init) as T;
 
+// What the widgets show may have changed: a request that wrote something, or a calendar shown or hidden.
+const changeListeners = new Set<() => void>();
+export const changed = () => changeListeners.forEach((l) => l());
+export function onChanged(l: () => void): () => void {
+  changeListeners.add(l);
+  return () => void changeListeners.delete(l);
+}
+
 export function useApi() {
   const { getToken, userId } = useAuth();
   // @clerk/expo returns a new getToken every render; keeping it out of the deps
@@ -81,14 +89,19 @@ export function useApi() {
           () => undefined
         );
       }
+      const send = async (t: string | null) => {
+        const body = await apiRequest<T>(t, path, init);
+        if (init?.method && init.method !== "GET") changed();
+        return body;
+      };
       try {
-        return await apiRequest<T>(token, path, init);
+        return await send(token);
       } catch (e) {
         if (!token || !(e instanceof ApiError) || e.status !== 401) throw e;
         // The cached token may have just expired: ask Clerk for a new one and try once more.
         const fresh = await getTokenRef.current({ skipCache: true });
         if (!fresh) throw e;
-        return apiRequest<T>(fresh, path, init);
+        return send(fresh);
       }
     },
     [userId]
