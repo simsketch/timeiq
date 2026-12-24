@@ -5,14 +5,15 @@ import logging
 import time
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import or_, select, text
+from sqlalchemy import delete, or_, select, text
 
 from app.config import settings
 from app.database import async_session
-from app.models.calendar_source import LOCAL_SOURCE_TYPES, CalendarSource
+from app.models.calendar_source import DEVICE_SOURCE_TYPE, LOCAL_SOURCE_TYPES, CalendarSource
+from app.models.cached_event import CachedEvent
 from app.models.user import User
 from app.services.calendar_health import classify, is_due, record_failure, record_success
-from app.services.calendar_sync import sync_calendar_source
+from app.services.calendar_sync import SYNC_DAYS_BEHIND, sync_calendar_source
 from app.services.email import send_calendar_broken
 
 logger = logging.getLogger(__name__)
@@ -132,6 +133,14 @@ async def sync_all_active_calendars() -> dict[str, int]:
             .order_by(CalendarSource.last_sync_attempt_at.asc().nulls_first())
         )
         source_ids = list(result.scalars().all())
+        # Other calendars drop past events at each sync; an iPhone that stops uploading never would.
+        await db.execute(
+            delete(CachedEvent).where(
+                CachedEvent.calendar_source_id.in_(select(CalendarSource.id).where(CalendarSource.type == DEVICE_SOURCE_TYPE)),
+                CachedEvent.ends_at < datetime.now(timezone.utc) - timedelta(days=SYNC_DAYS_BEHIND),
+            )
+        )
+        await db.commit()
 
     return await _sync_source_ids(source_ids, budget_seconds=CRON_BUDGET_SECONDS)
 

@@ -1027,7 +1027,7 @@ async def send_connect_nudges(now: datetime | None = None) -> dict[str, int]:
     from sqlalchemy import exists, select
 
     from app.database import async_session
-    from app.models.calendar_source import CalendarSource
+    from app.models.calendar_source import CONNECTED_SOURCE_TYPES, CalendarSource
 
     now = now or datetime.now(timezone.utc)
     sent = 0
@@ -1042,7 +1042,7 @@ async def send_connect_nudges(now: datetime | None = None) -> dict[str, int]:
                     User.created_at > now - timedelta(hours=hours + 1),
                     User.created_at <= now - timedelta(hours=hours),
                     User.email.is_not(None),
-                    ~exists().where(CalendarSource.user_id == User.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))),
+                    ~exists().where(CalendarSource.user_id == User.id, CalendarSource.type.in_(CONNECTED_SOURCE_TYPES)),
                 )
             )).scalars().all()
         for user in users:

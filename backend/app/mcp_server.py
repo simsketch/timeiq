@@ -260,7 +260,9 @@ async def cancel_group_meeting(meeting_id: str) -> str:
 
 @mcp.tool(annotations=READ)
 async def list_calendars() -> str:
-    """Connected calendars and their sync health (ok, retrying, or not syncing, with the reason)."""
+    """Connected calendars and their sync health (ok, retrying, or not syncing, with the reason).
+    One of type "device" is read from an iPhone, and only while its owner uses the TimeIQ app there:
+    if its last_synced_at is over a day old, say newer events may be missing."""
     return _out(await _api("GET", "/api/calendars"))
 
 

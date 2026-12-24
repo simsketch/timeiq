@@ -15,6 +15,7 @@ from app.models.booking import Booking
 from app.models.cached_event import CachedEvent
 from app.models.event_type import EventType
 from app.models.user import User, handle_is
+from app.services.availability import not_device_duplicate
 from app.services.calendar_sync import host_zone
 from app.services.ics_generator import generate_feed_ics
 from app.services.booking_payments import require_payments
@@ -118,6 +119,7 @@ async def get_user_feed(
                 CachedEvent.user_id == user.id,
                 CachedEvent.ends_at > window_start,
                 CachedEvent.starts_at < window_end,
+                not_device_duplicate(user.id),
             )
         )
         .order_by(CachedEvent.starts_at.asc())

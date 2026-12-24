@@ -25,6 +25,9 @@ from app.models.user import User
 from app.config import settings
 from app.services.calendar_health import CalendarSyncError, error_for_status
 
+if typing.TYPE_CHECKING:
+    from app.schemas.calendar import DeviceEvent
+
 logger = logging.getLogger(__name__)
 
 # How far ahead calendars are cached. Bookings are capped at the same horizon,
@@ -442,6 +445,32 @@ async def _replace_cached_events(db: AsyncSession, source: CalendarSource, rows:
     source.last_synced_at = datetime.now(timezone.utc)
     await db.flush()
     return len(rows)
+
+
+# Events of the user's own TimeIQ feed (ics_generator.generate_feed_ics).
+_FEED_UID = re.compile(r"(?:booking|cached)-[0-9a-f-]{36}@timeiq\.app", re.IGNORECASE)
+
+
+async def store_device_events(db: AsyncSession, source: CalendarSource, events: list[DeviceEvent]) -> int:
+    """Replace what a phone shared with what it shows now. A phone subscribed to the
+    user's TimeIQ feed shows every other calendar again, so those are dropped."""
+    now = datetime.now(timezone.utc)
+    window_start, window_end = now - timedelta(days=SYNC_DAYS_BEHIND), now + timedelta(days=SYNC_DAYS_AHEAD)
+    tz = await _owner_zone(db, source)
+    rows = []
+    for e in events:
+        if e.ends_at <= window_start or e.starts_at >= window_end or _FEED_UID.fullmatch(e.uid or ""):
+            continue
+        starts_at, ends_at = e.starts_at, e.ends_at
+        if e.is_all_day:
+            first = starts_at.astimezone(timezone.utc).date()
+            last = max(ends_at.astimezone(timezone.utc).date(), first + timedelta(days=1))
+            starts_at, ends_at = _local_midnight(first, tz), _local_midnight(last, tz)
+        rows.append(dict(
+            title=e.title or None, starts_at=starts_at, ends_at=ends_at, is_all_day=e.is_all_day,
+            external_id=e.uid or None, ical_uid=e.uid or None, meeting_url=meeting_url(e.meeting_url),
+        ))
+    return await _replace_cached_events(db, source, rows)
 
 
 async def sync_ics_source(db: AsyncSession, source: CalendarSource, cal: Calendar | None = None) -> int:

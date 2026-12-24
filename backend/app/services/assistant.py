@@ -340,12 +340,12 @@ Don't present times as free."""
 
 async def _has_calendar(user: User) -> bool:
     from app.database import async_session
-    from app.models.calendar_source import CalendarSource
+    from app.models.calendar_source import CONNECTED_SOURCE_TYPES, CalendarSource
 
     async with async_session() as db:
         found = await db.scalar(
             select(CalendarSource.id).where(
-                CalendarSource.user_id == user.id, CalendarSource.type.in_(("google", "microsoft", "ics_url"))
+                CalendarSource.user_id == user.id, CalendarSource.type.in_(CONNECTED_SOURCE_TYPES)
             ).limit(1)
         )
     return found is not None

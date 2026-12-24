@@ -4,9 +4,10 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from app.services.availability import MAX_BUFFER_MINUTES
+from app.services.calendar_sync import MAX_OCCURRENCES
 
 
 class CalendarSourceCreate(BaseModel):
@@ -28,6 +29,7 @@ class CalendarSourceResponse(BaseModel):
     name: str
     google_calendar_id: Optional[str]
     ics_url: Optional[str]
+    device_id: Optional[uuid.UUID] = None
     is_active: bool
     color: Optional[str] = None
     last_synced_at: Optional[datetime]
@@ -38,6 +40,33 @@ class CalendarSourceResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class DeviceEvent(BaseModel):
+    """One occurrence read from a phone. An all-day event gives its dates as midnight UTC
+    (the end is the day after the last), since the phone can be in another zone than the account."""
+
+    uid: Optional[str] = Field(default=None, max_length=500)
+    title: Optional[str] = Field(default=None, max_length=500)
+    starts_at: AwareDatetime
+    ends_at: AwareDatetime
+    is_all_day: bool = False
+    meeting_url: Optional[str] = Field(default=None, max_length=1000)
+
+    @model_validator(mode="after")
+    def _in_order(self):
+        if self.ends_at < self.starts_at:
+            raise ValueError("ends_at is before starts_at")
+        return self
+
+
+class DeviceCalendarsUpload(BaseModel):
+    # The Clerk user the phone read these events for; refused for anyone else.
+    clerk_user_id: str = Field(..., max_length=100)
+    name: str = Field(..., min_length=1, max_length=255)
+    # True only when the person just chose to share, so a refresh can't bring back a removed calendar.
+    connect: bool = False
+    events: list[DeviceEvent] = Field(..., max_length=MAX_OCCURRENCES)
 
 
 class TravelTimeUpdate(BaseModel):

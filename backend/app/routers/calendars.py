@@ -7,24 +7,26 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from icalendar import Calendar
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.auth import get_current_user
 from app.database import get_db
 from app.models.cached_event import CachedEvent
-from app.models.calendar_source import LOCAL_SOURCE_TYPES, CalendarSource
+from app.models.calendar_source import DEVICE_SOURCE_TYPE, LOCAL_SOURCE_TYPES, CalendarSource
 from app.models.user import User
 from app.schemas.calendar import (
     CachedEventResponse,
     CalendarSourceCreate,
     CalendarSourceResponse,
     CalendarSourceUpdate,
+    DeviceCalendarsUpload,
     TravelTimeUpdate,
 )
-from app.services.availability import not_own_invite
+from app.services.availability import not_device_duplicate, not_own_invite
 from app.services.calendar_health import CalendarSyncError, classify, record_failure, record_success
-from app.services.calendar_sync import fetch_ics, sync_calendar_source
+from app.services.calendar_sync import fetch_ics, store_device_events, sync_calendar_source
 from app.tasks import sync_source
 
 router = APIRouter(prefix="/api/calendars", tags=["calendars"])
@@ -152,6 +154,41 @@ async def add_ics_calendar(
     return await _create_ics_calendar(payload, user, db)
 
 
+@router.put("/device/{device_id}", response_model=CalendarSourceResponse)
+async def upload_device_calendars(
+    device_id: uuid.UUID,
+    payload: DeviceCalendarsUpload,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Replace the events a phone shares with everything it shows now, all or nothing.
+    Sending the same upload again changes nothing."""
+    if payload.clerk_user_id != user.clerk_id:
+        # The phone switched accounts between reading its calendars and sending them.
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="These calendars were read for another account.")
+    if payload.connect:
+        await db.execute(
+            insert(CalendarSource)
+            .values(user_id=user.id, type=DEVICE_SOURCE_TYPE, name=payload.name, device_id=device_id)
+            .on_conflict_do_nothing(constraint="uq_calendar_sources_user_device")
+        )
+    # The row lock queues uploads from one phone, and a removal, behind each other.
+    source = (
+        await db.execute(
+            select(CalendarSource)
+            .where(CalendarSource.user_id == user.id, CalendarSource.device_id == device_id)
+            .with_for_update()
+        )
+    ).scalar_one_or_none()
+    if source is None:
+        # 410, since a missing account also answers 404: the app forgets its choice only on this.
+        raise HTTPException(status_code=status.HTTP_410_GONE, detail="This phone's calendars were disconnected.")
+    await store_device_events(db, source, payload.events)
+    record_success(source, source.last_synced_at)
+    await db.flush()
+    return source
+
+
 @router.delete("/{source_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_calendar_source(
     source_id: uuid.UUID,
@@ -201,6 +238,7 @@ async def list_cached_events(
             CachedEvent.user_id == user.id,
             CachedEvent.ends_at > window_start,
             CachedEvent.starts_at < window_end,
+            not_device_duplicate(user.id),
         )
         .options(selectinload(CachedEvent.calendar_source))
         .order_by(CachedEvent.starts_at.asc())
@@ -265,7 +303,7 @@ async def sync_all_calendars(
         select(CalendarSource.id).where(
             CalendarSource.user_id == user.id,
             CalendarSource.is_active.is_(True),
-            # "From email" and "Meetings" have no feed; counting them inflated "synced".
+            # Local calendars have no feed; counting them inflated "synced".
             CalendarSource.type.notin_(LOCAL_SOURCE_TYPES),
         )
     )
@@ -297,6 +335,11 @@ async def sync_calendar(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Calendar source is not active",
+        )
+    if source.type == DEVICE_SOURCE_TYPE:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="These events come from your iPhone or iPad. Open TimeIQ on it to update them.",
         )
 
     outcome = await sync_source(source.id, force=True)

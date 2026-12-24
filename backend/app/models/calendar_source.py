@@ -3,20 +3,26 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
-# Calendars TimeIQ fills itself (emailed schedules, booked group meetings).
-# They have no feed, so sync and health checks skip them.
-LOCAL_SOURCE_TYPES = ("email", "meetings")
+# Calendars with no feed to fetch, so sync and health checks skip them: the ones TimeIQ
+# fills itself (emailed schedules, booked group meetings) and the ones an iPhone uploads.
+DEVICE_SOURCE_TYPE = "device"
+LOCAL_SOURCE_TYPES = ("email", "meetings", DEVICE_SOURCE_TYPE)
+# The user's own calendars, however they were connected.
+CONNECTED_SOURCE_TYPES = ("google", "microsoft", "ics_url", DEVICE_SOURCE_TYPE)
 
 
 class CalendarSource(Base):
     __tablename__ = "calendar_sources"
-    __table_args__ = {"schema": "timeiq"}
+    __table_args__ = (
+        UniqueConstraint("user_id", "device_id", name="uq_calendar_sources_user_device"),
+        {"schema": "timeiq"},
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
@@ -29,7 +35,7 @@ class CalendarSource(Base):
     )
     type: Mapped[str] = mapped_column(
         String(20), nullable=False
-    )  # 'google', 'microsoft' or 'ics_url'
+    )  # one of CONNECTED_SOURCE_TYPES, 'email' or 'meetings'
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     google_access_token: Mapped[str | None] = mapped_column(Text, nullable=True)
     google_refresh_token: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -46,6 +52,8 @@ class CalendarSource(Base):
     )
     microsoft_account_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     ics_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # The phone a 'device' source comes from: an id the app makes up per account.
+    device_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     color: Mapped[str | None] = mapped_column(String(7), nullable=True)  # "#rrggbb"; null = derived from id
     last_synced_at: Mapped[datetime | None] = mapped_column(

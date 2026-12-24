@@ -19,6 +19,7 @@ from app.models.time_entry import TimeEntry
 from app.models.timesheet_row import TimesheetRow
 from app.models.user import User
 from app.routers.clients import get_owned_client, unbilled_by_client
+from app.services.availability import not_device_duplicate
 from app.services.invoicing_ops import (
     attach_to_open_draft,
     lock_billing,
@@ -195,6 +196,7 @@ async def suggest_entries(
                     CachedEvent.is_all_day.is_(False),
                     CachedEvent.starts_at >= range_start,
                     CachedEvent.starts_at <= range_end,
+                    not_device_duplicate(user.id),
                 )
                 .order_by(CachedEvent.starts_at.asc())
             )

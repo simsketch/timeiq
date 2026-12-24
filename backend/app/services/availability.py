@@ -3,12 +3,14 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
 
-from sqlalchemy import and_, or_, select, func, union
+from sqlalchemy import and_, or_, select, func, tuple_, union
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.models.availability_rule import AvailabilityRule
 from app.models.booking import Booking, BookingSeries
 from app.models.cached_event import CachedEvent
+from app.models.calendar_source import DEVICE_SOURCE_TYPE, CalendarSource
 from app.models.event_type import EventType
 from app.models.user import User
 
@@ -33,6 +35,31 @@ def not_own_invite(host_id: uuid.UUID):
         select(BookingSeries.ical_uid).where(BookingSeries.host_user_id == host_id),
     )
     return or_(CachedEvent.ical_uid.is_(None), CachedEvent.ical_uid.not_in(own))
+
+
+def not_device_duplicate(user_id: uuid.UUID):
+    """Leave out an iPhone's copy of an event that also comes from a working direct connection,
+    or from another phone that was read more recently. Matched by invite UID whatever the time,
+    so the old copy of a moved meeting goes too."""
+    copy, source = aliased(CachedEvent), aliased(CalendarSource)
+    best = (
+        select(copy.calendar_source_id, copy.ical_uid)
+        .join(source, source.id == copy.calendar_source_id)
+        .where(copy.user_id == user_id, copy.ical_uid.is_not(None))
+        .distinct(copy.ical_uid)
+        .order_by(
+            copy.ical_uid,
+            or_(source.type == DEVICE_SOURCE_TYPE, source.sync_status == "broken"),  # false sorts first
+            source.last_synced_at.desc().nulls_last(),
+        )
+    )
+    devices = select(source.id).where(source.user_id == user_id, source.type == DEVICE_SOURCE_TYPE)
+    return or_(
+        CachedEvent.ical_uid.is_(None),
+        CachedEvent.calendar_source_id.not_in(devices),
+        tuple_(CachedEvent.calendar_source_id, CachedEvent.ical_uid).in_(best),
+    )
+
 
 def booking_horizon(now: datetime | None = None) -> datetime:
     """The latest instant a booking may start."""
@@ -156,6 +183,7 @@ async def get_available_slots(
                 CachedEvent.starts_at < window_end_utc,
                 CachedEvent.ends_at > window_start_utc,
                 not_own_invite(host.id),
+                not_device_duplicate(host.id),
             )
         )
     )
@@ -346,6 +374,7 @@ async def find_conflicts(
             CachedEvent.starts_at < ends_at + reach,
             CachedEvent.ends_at > starts_at - reach,
             not_own_invite(host.id),
+            not_device_duplicate(host.id),
         ).order_by(CachedEvent.starts_at)
     )).scalars().all()
     bookings = (await db.execute(
