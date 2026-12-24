@@ -46,6 +46,10 @@ interface CachedEvent {
   travel_minutes: number;
 }
 
+// Filled by TimeIQ or by a phone, so there is no feed to sync from here.
+const NO_FEED = ["email", "meetings", "device"];
+const olderThanADay = (iso: string | null) => Date.now() - new Date(iso ?? 0).getTime() > 24 * 60 * 60_000;
+
 export default function CalendarsPage() {
   const t = useTranslations("calendars");
   const [icloud, setIcloud] = useState(false);
@@ -437,7 +441,7 @@ export default function CalendarsPage() {
             {t("syncExplainer")}
           </p>
         </div>
-        {calendars.length > 0 && (
+        {calendars.some((c) => !NO_FEED.includes(c.type)) && (
           <Button
             variant="outline"
             onClick={handleSyncAll}
@@ -659,7 +663,7 @@ export default function CalendarsPage() {
                         aria-label={t("changeColor")} aria-expanded={coloring === calendar.id} title={t("changeColor")} />
                       <h3 className="font-semibold">{calendar.name}</h3>
                       <Badge variant="secondary">
-                        {calendar.type === "microsoft" ? "Outlook" : calendar.type === "ics_url" ? "ICS" : calendar.type === "email" ? t("typeEmail") : calendar.type === "meetings" ? t("typeMeetings") : calendar.type.toUpperCase()}
+                        {calendar.type === "microsoft" ? "Outlook" : calendar.type === "ics_url" ? "ICS" : calendar.type === "email" ? t("typeEmail") : calendar.type === "meetings" ? t("typeMeetings") : calendar.type === "device" ? t("typeDevice") : calendar.type.toUpperCase()}
                       </Badge>
                       {calendar.sync_status === "broken" && (
                         <Badge variant="destructive">{t("notSyncing")}</Badge>
@@ -689,13 +693,16 @@ export default function CalendarsPage() {
                     )}
                     <p className="text-sm text-muted-foreground">
                       {calendar.last_synced_at
-                        ? t("lastSynced", {
+                        ? t(calendar.type === "device" ? "lastUpdated" : "lastSynced", {
                             when: new Date(calendar.last_synced_at).toLocaleString(locale, {
                               month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
                             }),
                           })
                         : t("neverSynced")}
                     </p>
+                    {calendar.type === "device" && (
+                      <p className={`mt-1 text-sm ${olderThanADay(calendar.last_synced_at) ? "text-amber-800" : "text-muted-foreground"}`}>{t("deviceNote")}</p>
+                    )}
                     {calendar.sync_status !== "ok" && calendar.last_sync_error && (
                       <p className="text-sm mt-2 flex items-start gap-2 text-red-700">
                         <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
@@ -744,7 +751,7 @@ export default function CalendarsPage() {
                         {calendar.sync_status === "broken" && <span className="ml-2">{t("replaceLink")}</span>}
                       </Button>
                     )}
-                    {calendar.type !== "email" && calendar.type !== "meetings" && (
+                    {!NO_FEED.includes(calendar.type) && (
                       <Button
                         size="sm"
                         variant="outline"

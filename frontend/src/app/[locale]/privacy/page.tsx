@@ -5,7 +5,7 @@ import { pageMeta } from "@/lib/site-metadata";
 
 export const metadata = pageMeta("/privacy", "Privacy Policy - TimeIQ", "What TimeIQ collects, why, and how to remove it.");
 
-const UPDATED = "December 1, 2026";
+const UPDATED = "December 24, 2026";
 const CONTACT = "simsketch@gmail.com";
 
 export default function PrivacyPage() {
@@ -41,6 +41,7 @@ export default function PrivacyPage() {
             <ul className="list-disc pl-5 space-y-2">
               <li><strong>Account details.</strong> Your name, email address, and profile image, provided through our sign-in provider, Clerk. If you sign in with Google, we receive the basic profile Google shares.</li>
               <li><strong>Calendar data.</strong> If you connect a calendar, we store event start and end times, and titles where available, so we can show accurate availability and suggest time entries. We never write to your calendar without an action you take.</li>
+              <li><strong>Calendars on your iPhone or iPad.</strong> If you choose to share them in the TimeIQ app, the app sends us the title, start and end time, event identifier, and video call link of events in the calendars you pick, from two weeks back to 90 days ahead. Notes, guests, and locations stay on your device. The app updates them while you use it. We delete them when you remove that calendar in TimeIQ or delete your account. Turning off calendar access in iOS Settings stops new updates; remove the calendar in TimeIQ to delete what was already shared.</li>
               <li><strong>Bookings.</strong> When someone books time with you, we store their name, email, and any details they enter in the booking form, and we email both of you a confirmation.</li>
               <li><strong>Time and invoicing data.</strong> Clients, hourly rates, time entries, and invoices you create. Invoices you send are emailed to your client and available at a private link you control.</li>
               <li><strong>Free reports.</strong> If you ask us to email you a free report, such as the meeting cost report, we store your email address, the numbers you entered, and a one-way hash of your IP address to limit abuse. We email you the report and the occasional scheduling tip. Every email has a one-click unsubscribe link.</li>
@@ -70,7 +71,7 @@ export default function PrivacyPage() {
               <li><strong>Encryption in transit.</strong> All traffic to TimeIQ, and between TimeIQ and its providers, uses HTTPS (TLS 1.2 or later).</li>
               <li><strong>Encryption at rest.</strong> Our database (Neon) and hosting (Vercel) encrypt stored data with AES-256.</li>
               <li><strong>Calendar credentials.</strong> Google and Microsoft access tokens stay on our servers. They are never sent to your browser or the mobile app, and they are deleted when you disconnect a calendar or delete your account.</li>
-              <li><strong>Least privilege.</strong> We request read-only calendar access, and our own staff access production data only to resolve a support request or a security issue.</li>
+              <li><strong>Least privilege.</strong> We request read-only access to Google and Outlook calendars. iOS has no read-only option for the calendars on your device, so the app asks for full access and only reads them. Our own staff access production data only to resolve a support request or a security issue.</li>
               <li><strong>Account security.</strong> Sign-in is handled by Clerk. Every request is checked against your session, so each account can see only its own data.</li>
               <li><strong>Incidents.</strong> If a breach affects your data, we will notify you and the relevant authorities as the law requires.</li>
             </ul>
