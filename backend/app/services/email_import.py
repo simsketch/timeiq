@@ -19,7 +19,6 @@ from typing import Any, Optional
 from zoneinfo import ZoneInfo
 
 import httpx
-from icalendar import Calendar
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
@@ -31,7 +30,7 @@ from app.models.cached_event import CachedEvent
 from app.models.calendar_source import CalendarSource
 from app.models.email_import import EmailImport
 from app.models.user import User
-from app.services.calendar_sync import _expand_ics, host_zone
+from app.services.calendar_sync import MAX_FEED_BYTES, _expand_ics, host_zone, parse_ics
 
 logger = logging.getLogger(__name__)
 
@@ -181,8 +180,9 @@ def _image_type(a: Attachment) -> str | None:
 
 
 def rows_from_ics(data: bytes, tz: ZoneInfo, now: datetime) -> list[dict]:
-    cal = Calendar.from_ical(data)
-    return _expand_ics(cal, tz, now - timedelta(days=1), now + timedelta(days=ICS_DAYS_AHEAD))
+    if len(data) > MAX_FEED_BYTES:
+        raise ValueError("calendar file over the feed size limit")
+    return _expand_ics(parse_ics(data), tz, now - timedelta(days=1), now + timedelta(days=ICS_DAYS_AHEAD))
 
 
 # ---------------------------------------------------------------------------

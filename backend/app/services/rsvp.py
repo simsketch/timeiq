@@ -24,6 +24,9 @@ from app.services.ics_generator import SERVICE_EMAIL
 logger = logging.getLogger(__name__)
 
 ANSWERS = ("accepted", "declined", "tentative")
+# A real reply is one small event; anyone can mail this address.
+MAX_REPLY_BYTES = 256 * 1024
+MAX_REPLIES = 60
 # Calendar services that mail a guest's own answer from an address of theirs.
 SENDS_FOR_GUESTS = ("calendar-notification@google.com", "noreply@email.apple.com")
 
@@ -41,6 +44,8 @@ def is_reply_recipient(recipients: list[str]) -> bool:
 def parse_replies(data: bytes) -> list[dict]:
     """The answers in a METHOD:REPLY calendar, or a METHOD:COUNTER one (Propose New Time is sent as
     Maybe or Decline); empty for anything else."""
+    if len(data) > MAX_REPLY_BYTES:
+        raise ValueError("too large for a calendar reply")
     if b"METHOD:COUNTER" in data and b"RECURRENCE-ID" not in data:
         # Outlook's proposals name the week they're about only here.
         data = data.replace(b"X-MS-OLK-ORIGINALSTART", b"RECURRENCE-ID")
@@ -69,7 +74,7 @@ def parse_replies(data: bytes) -> list[dict]:
                     "week": week.dt if week else None,
                     "counter": method == "COUNTER",
                 })
-    return out
+    return out[:MAX_REPLIES]
 
 
 def parse_winmail(data: bytes, sender: str) -> list[dict]:
@@ -205,7 +210,7 @@ async def process_reply(email_id: str) -> None:
     for part in parts:
         try:
             replies += parse_winmail(part.data, sender) if _is_winmail(part) else parse_replies(part.data)
-        except ValueError as exc:
+        except Exception as exc:  # strangers' files: any shape of broken
             logger.info("Skipping unreadable calendar reply: %s", exc)
     # Google attaches the same reply twice.
     for reply in {(r["uid"], r["email"], r["week"]): r for r in replies}.values():

@@ -5,6 +5,7 @@ import ipaddress
 import logging
 import re
 import socket
+import time as clock
 import typing
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
@@ -35,6 +36,14 @@ MAX_FEED_BYTES = 5 * 1024 * 1024
 MAX_OCCURRENCES = 5000
 MAX_REDIRECTS = 5
 GOOGLE_MAX_PAGES = 20
+# Whole-download and whole-expansion limits. Expanding is plain CPU work that nothing can
+# interrupt, and one calendar must not use up a cron run every other calendar shares.
+FETCH_SECONDS = 20
+EXPAND_SECONDS = 10
+# The most often a rule may repeat in a day (every half hour), and the most steps from its
+# start to today (every half hour for 60 years).
+MAX_REPEATS_PER_DAY = 48
+MAX_REPEAT_STEPS = 48 * 366 * 60
 DEFAULT_TIMEZONE = "America/New_York"
 
 
@@ -74,6 +83,7 @@ def is_public_ip(ip: str) -> bool:
         or addr.is_multicast
         or addr.is_reserved
         or addr.is_unspecified
+        or getattr(addr, "is_site_local", False)
         or not addr.is_global
     )
 
@@ -190,6 +200,35 @@ def _too_big() -> CalendarSyncError:
     )
 
 
+_PER_DAY = {"MINUTELY": 1440, "HOURLY": 24, "DAILY": 1, "WEEKLY": 1, "MONTHLY": 1, "YEARLY": 1}
+
+
+def _runs_away(component, rule) -> bool:
+    """Whether stepping through this repeat rule could take minutes, or forever."""
+    try:
+        freq = str(rule["FREQ"][0]).upper()
+        per_day = _PER_DAY[freq] / max(int((rule.get("INTERVAL") or [1])[0]), 1)
+        # Each BY list finer than FREQ multiplies the times in a day.
+        for name in {"MINUTELY": ("BYSECOND",), "HOURLY": ("BYMINUTE", "BYSECOND")}.get(freq, ("BYHOUR", "BYMINUTE", "BYSECOND")):
+            per_day *= len(rule.get(name) or [0])
+        years = max(datetime.now().year - component["DTSTART"].dt.year, 1)
+        return per_day > MAX_REPEATS_PER_DAY or per_day * 366 * years > MAX_REPEAT_STEPS
+    except Exception:  # SECONDLY, or unreadable
+        return True
+
+
+def parse_ics(data: str | bytes) -> Calendar:
+    """Parse a calendar from outside. A rule repeating all day long is dropped (its event
+    stays, once): stepping through one second by second from 1970 would never finish."""
+    cal = Calendar.from_ical(data)
+    for component in cal.walk():
+        for name in ("RRULE", "EXRULE"):
+            rules = component.get(name)
+            if rules is not None and any(_runs_away(component, r) for r in (rules if isinstance(rules, list) else [rules])):
+                del component[name]
+    return cal
+
+
 async def fetch_ics(ics_url: str) -> Calendar:
     """Download and parse an ICS feed, raising CalendarSyncError with a reason
     the calendar's owner can act on."""
@@ -205,6 +244,21 @@ async def fetch_ics(ics_url: str) -> Calendar:
     except httpx.InvalidURL:
         raise CalendarSyncError("That calendar link isn't a valid web address.", permanent=True)
 
+    try:
+        text = await asyncio.wait_for(_download(url), FETCH_SECONDS)
+    except asyncio.TimeoutError:
+        raise CalendarSyncError("The calendar's server took too long to answer. TimeIQ will retry.", permanent=False)
+    if "BEGIN:VCALENDAR" not in text[:2000].upper():
+        raise CalendarSyncError(
+            "That link opens a web page, not a calendar file. Copy the ICS (iCal) link instead.", permanent=True
+        )
+    try:
+        return parse_ics(text)
+    except Exception:
+        raise CalendarSyncError("The calendar file at that link couldn't be read.", permanent=True)
+
+
+async def _download(url: httpx.URL) -> str:
     seen: list[httpx.URL] = []
     async with _feed_client() as client:
         for _ in range(MAX_REDIRECTS + 1):
@@ -220,6 +274,9 @@ async def fetch_ics(ics_url: str) -> Calendar:
                 length = resp.headers.get("content-length", "")
                 if length.isdigit() and int(length) > MAX_FEED_BYTES:
                     raise _too_big()
+                if "," in resp.headers.get("content-encoding", ""):
+                    # Compressed more than once, a few KB can unpack to gigabytes in a single chunk.
+                    raise CalendarSyncError("The calendar file at that link couldn't be read.", permanent=True)
                 body = bytearray()
                 async for chunk in resp.aiter_bytes():
                     body += chunk
@@ -231,17 +288,9 @@ async def fetch_ics(ics_url: str) -> Calendar:
             raise CalendarSyncError("That calendar link redirects too many times.", permanent=True)
 
     try:
-        text = bytes(body).decode(encoding, errors="replace")
+        return bytes(body).decode(encoding, errors="replace")
     except LookupError:
-        text = bytes(body).decode("utf-8", errors="replace")
-    if "BEGIN:VCALENDAR" not in text[:2000].upper():
-        raise CalendarSyncError(
-            "That link opens a web page, not a calendar file. Copy the ICS (iCal) link instead.", permanent=True
-        )
-    try:
-        return Calendar.from_ical(text)
-    except Exception:
-        raise CalendarSyncError("The calendar file at that link couldn't be read.", permanent=True)
+        return bytes(body).decode("utf-8", errors="replace")
 
 
 # ---------------------------------------------------------------------------
@@ -300,6 +349,7 @@ def meeting_url(*texts: str | None, link: str | None = None) -> str | None:
 
 def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end: datetime) -> list[dict]:
     """Busy intervals in the window, with at most MAX_OCCURRENCES expanded."""
+    deadline = clock.monotonic() + EXPAND_SECONDS
     # An event with no readable start (a game "TBD") makes the expansion raise;
     # drop it so the rest of the calendar still syncs.
     def has_start(c) -> bool:
@@ -314,6 +364,8 @@ def _expand_ics(cal: Calendar, tz: ZoneInfo, window_start: datetime, window_end:
     rows: list[dict] = []
     seen = 0
     for series in query.series:
+        if clock.monotonic() > deadline:
+            raise CalendarSyncError("That calendar's repeating events are too complex for TimeIQ to import.", permanent=True)
         for occurrence in series.between(start, stop):
             seen += 1
             if seen > MAX_OCCURRENCES:
