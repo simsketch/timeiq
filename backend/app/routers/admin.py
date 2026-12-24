@@ -4,17 +4,21 @@ from datetime import datetime, timedelta, timezone
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, Query
 from typing import Literal
-from sqlalchemy import func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user_unrestricted, require_session_auth
 from app.config import settings
 from app.database import get_db
 from app.models import AssistantTurn, AvailabilityRule, Booking, CalendarSource, EmailImport, EventType, GroupMeeting, User
+from app.models.calendar_source import LOCAL_SOURCE_TYPES
+from app.services.billing import FREE_MEETINGS
 
 STARTER_SLUGS = ("30-minute-meeting", "1-hour-meeting")  # every account starts with these
 
 ADMIN_EMAIL = "simsketch@gmail.com"
+ATTRIBUTION_SINCE = datetime(2026, 11, 9, tzinfo=timezone.utc)  # sign-ups before this have no stored source
+FUNNEL_WEEKS = 12
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
@@ -114,6 +118,71 @@ async def analytics(response: Response, db: AsyncSession = Depends(get_db)):
         ).group_by(
             "source", "campaign", "ad",
         ).order_by(func.count().desc()).limit(100))).mappings()],
+    }
+
+
+@router.get("/funnel", dependencies=[Depends(require_admin)])
+async def funnel(response: Response, db: AsyncSession = Depends(get_db)):
+    """Signed up -> calendar -> first booking -> paid, by signup week and source, plus who stalled."""
+    response.headers["Cache-Control"] = "private, no-store"
+    now = datetime.now(timezone.utc)
+    source = User.signup_attribution
+    p = select(
+        User.id, User.name, User.email, User.username, User.created_at, User.subscription_status,
+        source["utm_source"].astext.label("source"),
+        source["utm_campaign"].astext.label("campaign"),
+        source["utm_content"].astext.label("ad"),
+        func.date_trunc("week", func.timezone("UTC", User.created_at)).label("week"),
+        # Removing a calendar deletes its row, so this is "has one now", including ones that stopped syncing.
+        User.id.in_(select(CalendarSource.user_id).where(CalendarSource.type.not_in(LOCAL_SOURCE_TYPES))).label("calendar"),
+        # Cancelled meetings count; a paid booking counts only once its guest has paid.
+        User.id.in_(select(Booking.host_user_id).where(
+            or_(Booking.price_cents.is_(None), Booking.stripe_payment_intent_id.is_not(None))
+        )).label("booking"),
+        (User.subscription_status == "active").label("paid"),
+    ).where(func.lower(User.email) != ADMIN_EMAIL).subquery().c
+    # The first step someone hasn't done; complimentary accounts are never asked to pay.
+    stalled_before = case(
+        (p.paid, None), (~p.calendar, "calendar"), (~p.booking, "booking"),
+        (p.subscription_status == "complimentary", None), else_="paid",
+    )
+
+    def count(name, *conditions):
+        return func.count().filter(*conditions).label(name) if conditions else func.count().label(name)
+
+    counts = (
+        count("signed_up"), count("calendar", p.calendar), count("booking", p.booking), count("paid", p.paid),
+        # People can skip a step, so conversion needs those who did both it and the one before.
+        count("booking_after_calendar", p.calendar, p.booking), count("paid_after_booking", p.booking, p.paid),
+        *(count(f"stalled_{step}", stalled_before == step) for step in ("calendar", "booking", "paid")),
+        count("complimentary", p.subscription_status == "complimentary"),
+        count("canceled", p.subscription_status == "canceled"),
+    )
+
+    totals = dict((await db.execute(select(*counts))).mappings().one())
+    monday = (now - timedelta(days=now.weekday())).date()
+    weeks = [monday - timedelta(weeks=i) for i in range(FUNNEL_WEEKS)]
+    by_week = {row["week"].date(): dict(row) for row in (await db.execute(
+        select(p.week, *counts).where(p.week >= datetime.combine(weeks[-1], datetime.min.time())).group_by(p.week)
+    )).mappings()}
+    sources = (await db.execute(
+        select(p.source, p.campaign, p.ad, *counts).where(p.created_at >= ATTRIBUTION_SINCE)
+        .group_by(p.source, p.campaign, p.ad).order_by(func.count().desc()).limit(100)
+    )).mappings().all()
+    # shortcut: newest 200 stalled accounts only, add paging once there are more to follow up
+    stalled = (await db.execute(select(
+        p.name, p.email, p.username, p.created_at, p.subscription_status, p.source, p.campaign, p.ad,
+        stalled_before.label("stalled_before"),
+        select(func.count()).select_from(Booking).where(Booking.host_user_id == p.id).scalar_subquery().label("bookings"),
+    ).where(stalled_before.is_not(None)).order_by(p.created_at.desc()).limit(200))).mappings().all()
+    return {
+        "generated_at": now,
+        "sources_since": ATTRIBUTION_SINCE.date(),
+        "free_meetings": FREE_MEETINGS,
+        "totals": totals,
+        "weeks": [{**dict.fromkeys(totals, 0), **by_week.get(week, {}), "week": week} for week in weeks],
+        "sources": [dict(row) for row in sources],
+        "stalled": [dict(row) for row in stalled],
     }
 
 

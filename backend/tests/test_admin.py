@@ -48,6 +48,8 @@ async def test_admin_refuses_other_unverified_or_secondary_email(env, monkeypatc
     assert "recent_users" not in r.text
     assert (await env.client.get("/api/admin/ads")).status_code == 403
     assert (await env.client.get("/api/admin/chats")).status_code == 403
+    r = await env.client.get("/api/admin/funnel")
+    assert r.status_code == 403 and "stalled" not in r.text
 
 
 @pytest.mark.asyncio
@@ -79,9 +81,11 @@ async def test_admin_refuses_api_tokens_and_anonymous(env):
         request.state.auth_method = "token"
         return env.users[0].clerk_id
     app.dependency_overrides[get_current_user_clerk_id] = token
-    assert (await env.client.get("/api/admin/analytics")).status_code == 403
+    for path in ("analytics", "funnel"):
+        assert (await env.client.get(f"/api/admin/{path}")).status_code == 403
     app.dependency_overrides.clear()
-    assert (await env.client.get("/api/admin/analytics")).status_code == 401
+    for path in ("analytics", "funnel"):
+        assert (await env.client.get(f"/api/admin/{path}")).status_code == 401
 
 
 @pytest.mark.asyncio
@@ -128,3 +132,72 @@ async def test_ads_endpoint_periods_ownership_and_error_isolation(env, monkeypat
         assert r.json()["totals"]["attributed_users"] == 0
     assert periods == [7, 30, 0]
     assert (await env.client.get("/api/admin/ads?days=8")).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_funnel_counts_steps_stalls_and_leaves_out_the_owner(env, monkeypatch):
+    import uuid
+    from datetime import datetime, timedelta, timezone
+    from sqlalchemy import delete, event
+    from app.database import engine
+    from app.models import Booking, CalendarSource, EventType
+
+    env.client._transport.raise_app_exceptions = True
+    clerk(monkeypatch)
+    key = f"funnel_{uuid.uuid4().hex[:10]}"
+    now = datetime.now(timezone.utc)
+    # name: (plan, calendar type, booking fields, step they stalled before)
+    people = {
+        "new": ("none", None, None, "calendar"),
+        "emailed": ("none", "email", None, "calendar"),  # TimeIQ's own calendar is not a connected one
+        "calendar": ("none", "ics_url", None, "booking"),
+        "unpaid_hold": ("none", "google", {"status": "expired", "price_cents": 500}, "booking"),
+        "booked": ("none", "google", {"status": "cancelled"}, "paid"),
+        "guest_paid": ("canceled", "google", {"status": "confirmed", "price_cents": 500, "stripe_payment_intent_id": "pi"}, "paid"),
+        "skipped": ("none", None, {"status": "confirmed"}, "calendar"),
+        "comp": ("complimentary", "google", {"status": "confirmed"}, None),
+        "paid": ("active", "google", {"status": "confirmed"}, None),
+        "paid_first": ("active", None, None, None),
+        "owner": ("none", None, None, None),
+    }
+    async with async_session() as db:
+        for name, (plan, calendar, booking, _) in people.items():
+            user = User(clerk_id=f"{key}_{name}", username=f"{key}_{name}", subscription_status=plan,
+                        email="Simsketch@gmail.com" if name == "owner" else f"{key}_{name}@example.com",
+                        signup_attribution={"utm_source": "facebook", "utm_campaign": key})
+            db.add(user)
+            await db.flush()
+            if calendar:
+                db.add(CalendarSource(user_id=user.id, type=calendar, name="Cal", is_active=name != "calendar"))
+            if booking:
+                kind = EventType(user_id=user.id, slug="call", name="Call", duration_minutes=30)
+                db.add(kind)
+                await db.flush()
+                db.add(Booking(event_type_id=kind.id, host_user_id=user.id, visitor_name="V", visitor_email="v@example.com",
+                               starts_at=now, ends_at=now + timedelta(minutes=30), timezone="UTC", **booking))
+        await db.commit()
+    statements = []
+    listen = lambda conn, cursor, statement, *rest: statements.append(statement)  # noqa: E731
+    event.listen(engine.sync_engine, "before_cursor_execute", listen)
+    try:
+        r = await env.client.get("/api/admin/funnel")
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", listen)
+        async with async_session() as db:
+            await db.execute(delete(User).where(User.clerk_id.like(f"{key}_%")))
+            await db.commit()
+    assert r.status_code == 200, r.text
+    assert r.headers["cache-control"] == "private, no-store"
+    assert len(statements) <= 6  # the signed-in user, then four fixed queries: never one per account
+    data = r.json()
+    row = next(source for source in data["sources"] if source["campaign"] == key)
+    assert {k: v for k, v in row.items() if isinstance(v, int)} == {
+        "signed_up": 10, "calendar": 6, "booking": 5, "paid": 2,
+        "booking_after_calendar": 4, "paid_after_booking": 1,
+        "stalled_calendar": 3, "stalled_booking": 2, "stalled_paid": 2, "complimentary": 1, "canceled": 1,
+    }
+    assert {u["username"].removeprefix(f"{key}_"): u["stalled_before"] for u in data["stalled"] if u["campaign"] == key} == {
+        name: step for name, (*_, step) in people.items() if step}
+    assert len(data["weeks"]) == 12 and data["weeks"][0]["signed_up"] >= 10
+    assert data["totals"]["signed_up"] >= sum(week["signed_up"] for week in data["weeks"])
+    assert "clerk_id" not in r.text
