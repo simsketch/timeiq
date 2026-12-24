@@ -245,13 +245,14 @@ def _moment(value: Any) -> datetime:
 
 async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
     """The confirm card's text, built from the held calls themselves so it always matches what
-    Confirm will do. Empty when a held tool isn't one this knows how to describe.
+    Confirm will do. Every held call gets a line: the model's own words can be steered by a
+    calendar title or an email it read, so they never stand in for one.
 
     Also settles allow_conflict on the held one-off bookings and moves: set when this card names
     the overlap, removed otherwise. So Confirm books over a clash the user was shown, and one
     that turns up between the card and Confirm is refused and comes back to them."""
     from app.database import async_session
-    from app.models import Booking
+    from app.models import Booking, GroupMeeting, Invoice
 
     zone = ZoneInfo(user.timezone or "UTC")
     shown: list[dict[str, Any]] = []  # held calls whose overlap this card names
@@ -270,17 +271,21 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             shown.append(a)
         return text
 
-    async def booking(booking_id: Any) -> Booking | None:
+    async def own(model, owner, row_id: Any):
         try:
             async with async_session() as db:
-                return (await db.execute(select(Booking).where(
-                    Booking.id == uuid.UUID(str(booking_id)), Booking.host_user_id == user.id))).scalar_one_or_none()
+                return (await db.execute(select(model).where(model.id == uuid.UUID(str(row_id)), owner == user.id))).scalar_one_or_none()
         except ValueError:
             return None
+
+    def extra(a: dict[str, Any]) -> str:
+        """What else the email says, which the user may not have written."""
+        return "".join(f"\n{label}: \u201c{a[key]}\u201d" for key, label in (("location", "Where"), ("note", "Note")) if a.get(key))
 
     lines = []
     for p in pending:
         a, tool = p.get("input") or {}, p["tool"]
+        m = await own(GroupMeeting, GroupMeeting.organizer_id, a.get("meeting_id")) if tool.endswith("_group_meeting") else None
         if tool == "book_meeting":
             who = f"{a['name']} ({a.get('email')})" if a.get("name") else a.get("email")
             if guests := a.get("guest_emails"):
@@ -290,11 +295,12 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
             length = f" for {a['duration_minutes']} minutes" if a.get("duration_minutes") else ""
             invite = "Everyone gets" if a.get("guest_emails") else "They get"
             if a.get("repeat_weeks"):
-                lines.append(await _describe_series(user, a, who, length, invite))
+                lines.append(await _describe_series(user, a, who, length, invite) or f"Book {who} as a repeating meeting.")
             else:
                 lines.append(f"Book {who} on {when(a.get('starts_at'))}{length}. {invite} a calendar invite."
                              + await overlap(a, a.get("duration_minutes")))
-        elif tool in ("reschedule_booking", "cancel_booking") and (b := await booking(a.get("booking_id"))):
+            lines[-1] += extra(a)
+        elif tool in ("reschedule_booking", "cancel_booking") and (b := await own(Booking, Booking.host_user_id, a.get("booking_id"))):
             if tool == "cancel_booking" and a.get("whole_series") and b.series_id:
                 lines.append(f"Cancel every upcoming week of {b.visitor_name}'s weekly meeting. They're emailed.")
             elif tool == "cancel_booking":
@@ -306,9 +312,19 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
                              + await overlap(a, (b.ends_at - b.starts_at).total_seconds() // 60, b.id))
         elif tool == "find_time_with":
             lines.append(f"Email {', '.join(a.get('emails') or [])} a link to pick a time for "
-                         f"\u201c{a.get('title')}\u201d ({a.get('duration_minutes') or 30} minutes).")
+                         f"\u201c{a.get('title')}\u201d ({a.get('duration_minutes') or 30} minutes)." + extra(a))
+        elif tool == "add_calendar":
+            lines.append(f"Connect the calendar at {a.get('ics_url')}")
+        elif m and tool == "book_group_meeting":
+            lines.append(f"Book \u201c{m.title}\u201d on {when(a.get('starts_at'))}. Everyone gets a calendar invite.")
+        elif m and tool == "remind_group_meeting":
+            lines.append(f"Email a reminder to everyone who hasn't answered \u201c{m.title}\u201d.")
+        elif m and tool == "cancel_group_meeting":
+            lines.append(f"Cancel \u201c{m.title}\u201d. Anyone already invited is told.")
+        elif tool == "send_invoice" and (i := await own(Invoice, Invoice.user_id, a.get("invoice_id"))):
+            lines.append(f"Email invoice {i.number} ({i.currency} {i.subtotal:,.2f}) to {i.client_billing_email or i.client_name}.")
         else:
-            return ""
+            lines.append(f"{tool.replace('_', ' ').capitalize()}: " + ", ".join(f"{k} {v}" for k, v in a.items()))
     for a in shown:
         a["allow_conflict"] = True
     return "\n".join(lines)

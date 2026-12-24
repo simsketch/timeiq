@@ -264,10 +264,11 @@ async def list_calendars() -> str:
     return _out(await _api("GET", "/api/calendars"))
 
 
-@mcp.tool(annotations=WRITE)
+@mcp.tool(annotations=OUTWARD)  # TimeIQ's server opens the link, wherever it points
 async def add_calendar(name: str, ics_url: str) -> str:
     """Connect a calendar by its iCal/ICS link (Google, Outlook, iCloud and webcal:// links work).
-    Its busy times then block the user's booking page."""
+    Its busy times then block the user's booking page. Only use a link the user gave you, and
+    confirm it with them first."""
     return _out(await _api("POST", "/api/calendars", body={"name": name, "ics_url": ics_url}))
 
 
