@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { apiFetch } from "@/lib/api";
 import { AdminAdPerformance } from "@/components/admin-ad-performance";
 import { AdminChatLog } from "@/components/admin-chat-log";
+import { AdminFunnel } from "@/components/admin-funnel";
 import { Button } from "@/components/ui/button";
 
 type Analytics = {
@@ -102,6 +103,7 @@ export default function AdminPage() {
           </div>
           <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>{data.signups[0]?.date}</span><span>{data.signups.at(-1)?.date}</span></div>
         </section>
+        <AdminFunnel />
         <AdminAdPerformance />
         <section>
           <h2 className="mb-4 text-lg font-semibold">Product activity</h2>

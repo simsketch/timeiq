@@ -614,6 +614,48 @@ test("ad report loads separate from analytics and clears stale results when the 
   assert.equal(find(tree, (node) => node.props?.role === "alert").props.children, "Meta connection needs renewing");
 });
 
+test("admin funnel follows people step by step, says what it can't know, and hides stalled users on errors", async () => {
+  let fail = false;
+  const counts = {signed_up: 10, calendar: 5, booking: 5, paid: 2, booking_after_calendar: 4, paid_after_booking: 1, stalled_calendar: 4, stalled_booking: 1, stalled_paid: 2, complimentary: 1, canceled: 1};
+  const none = Object.fromEntries(Object.keys(counts).map((key) => [key, 0]));
+  const panel = harness("components/admin-funnel.tsx", "AdminFunnel", {}, {
+    effects: true,
+    modules: {
+      "@clerk/nextjs": {useAuth: () => ({getToken: async () => "owner"})},
+      "@/lib/api": {apiFetch: async (path, options) => {
+        assert.equal(path, "/api/admin/funnel");
+        assert.equal(options.headers.Authorization, "Bearer owner");
+        if (fail) throw new Error("Admin access is restricted to the owner.");
+        const user = {name: "Sam", created_at: "2026-12-20T00:00:00Z", subscription_status: "none", source: null, campaign: null, ad: null, stalled_before: "calendar", bookings: 0};
+        return {generated_at: "2026-12-24T12:00:00Z", sources_since: "2026-11-09", free_meetings: 3, totals: counts,
+          weeks: [{...none, week: "2026-12-21"}, {...counts, week: "2026-12-14"}], sources: [{...counts, source: "facebook", campaign: "founder100", ad: null}],
+          stalled: [{...user, username: "sam", email: "sam@example.com"}, {...user, username: "old", email: "old@example.com", created_at: "2026-10-01T00:00:00Z"}]};
+      }},
+    },
+  });
+  await panel.mount();
+  let tree = panel.render();
+  const totals = nodes(tree, (node) => node.type === "li").map(visibleText);
+  assert.ok(totals[1].includes("5 · 50% of sign-ups") && totals[1].includes("4 stalled before this step"));
+  assert.ok(totals[2].includes("5 · 80% of people with a calendar"));
+  assert.ok(totals[3].includes("2 · 20% of people with a booking"));
+  assert.ok(visibleText(tree).includes("later removed it appears as never connected"));
+  assert.ok(visibleText(tree).includes("Newest 2 of 7"));
+  const cells = nodes(tree, (node) => node.type === "td").map(visibleText);
+  assert.ok(cells.includes("sam@example.com") && cells.includes("No ad tag") && cells.includes("Not recorded"));
+  const [weeks, sources] = nodes(tree, (node) => typeof node.type === "function").map((node) => node.type(node.props));
+  assert.deepEqual(nodes(weeks, (node) => node.type === "td").map(visibleText), [
+    "2026-12-21 (so far)", "0", "0 · —", "0 · —", "0 · —", "—",
+    "2026-12-14", "10", "5 · 50%", "5 · 80%", "2 · 20%", "Connecting a calendar (4)"]);
+  assert.equal(visibleText(find(sources, (node) => node.type === "td")), "facebook / founder100");
+  find(tree, (node) => node.type === "Button").props.onClick();
+  fail = true;
+  await panel.mount();
+  tree = panel.render();
+  assert.equal(nodes(tree, (node) => node.type === "td").length, 0);
+  assert.equal(find(tree, (node) => node.props?.role === "alert").props.children, "Admin access is restricted to the owner.");
+});
+
 function visibleText(tree) {
   if (tree == null || typeof tree === "boolean") return "";
   if (Array.isArray(tree)) return tree.map(visibleText).join("");
