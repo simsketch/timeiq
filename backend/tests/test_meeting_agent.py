@@ -482,3 +482,30 @@ def test_dates_no_meeting_is_on_are_set_aside_instead_of_overflowing():
     from zoneinfo import ZoneInfo
 
     assert meeting_agent._proposed_datetimes(offered, ZoneInfo("America/New_York")) == [datetime(2026, 11, 2, 14, tzinfo=timezone.utc)]
+
+
+async def test_an_unverified_reply_is_not_recorded_or_joined(env):
+    """Anyone can write a guest's address in From. The guest is told once, and can still use their link."""
+    owner, mail, deliver = env["owner"], env["mail"], env["deliver"]
+    _, first_id = await deliver("dana@client.test", [owner.email], cc=[env["address"]], text="Find a time?")
+    mail.clear()
+    env["answers"]["reply"] = meeting_agent.ThreadReply(none_work=True)
+    unknown = {"spf": "pass", "dkim": "gray", "dmarc": "gray"}
+    for _ in range(2):
+        record, forged = await deliver("dana@client.test", [env["address"], owner.email], text="None work", refs=[first_id], auth=unknown)
+        assert record.status == "ignored"
+    await deliver("mallory@evil.test", [env["address"], owner.email], text="None work", refs=[first_id], auth=unknown)
+    m = await meeting_for(owner)
+    assert [(p.email, p.responded_at) for p in m.participants] == [("dana@client.test", None)]
+    assert forged not in m.thread_ids
+    assert [x["to"] for x in mail] == [["dana@client.test"]] and "couldn&#x27;t confirm" in mail[0]["html"]
+
+    # The same reply, verified, counts.
+    record, _ = await deliver("dana@client.test", [env["address"], owner.email], text="None work", refs=[first_id])
+    assert record.status == "meeting_reply" and (await meeting_for(owner)).participants[0].responded_at
+
+
+async def test_a_forged_request_starts_no_meeting(env):
+    record, _ = await env["deliver"](env["owner"].email, ["dana@client.test"], cc=[env["address"]], text="Find a time?",
+                                     auth={"spf": "fail", "dkim": "gray", "dmarc": "fail"})
+    assert record.status == "ignored" and env["mail"] == [] and await meeting_for(env["owner"]) is None

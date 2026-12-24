@@ -143,7 +143,7 @@ async def test_guest_reply_to_agent_message_routes_to_organizer(agent):
     assert outgoing["reply_to"] == email_import.agent_address()
     assert email_import.agent_address() in outgoing["from"]
     # In-Reply-To alone, to a message the agent sent, with no owner in To/Cc.
-    record, _ = await agent.deliver("guest@example.com", auth={"dkim": "fail"},
+    record, _ = await agent.deliver("guest@example.com", auth={"dkim": "pass", "dmarc": "gray"},
                                     headers={"in-reply-to": outgoing["headers"]["Message-ID"]})
     assert record.user_id == agent.owner.id and record.status == "meeting_reply"
     assert agent.extract.await_count == 0

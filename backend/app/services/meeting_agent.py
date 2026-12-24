@@ -12,6 +12,8 @@ Safety rules:
 - The owner must be on the thread (sender or recipient); otherwise ignored.
 - Booking by email only happens when the owner's message passes DMARC (or
   DKIM), so a forged "book it" can't book anything.
+- A guest's reply counts only when it passes the same check; otherwise they are
+  told (once a day) to use their link.
 - Auto-replies and TimeIQ's own mail are ignored, so there are no reply loops.
 - No email to the thread carries a participant's link (the link is that
   person's credential): each guest gets their own email with their own link.
@@ -38,7 +40,7 @@ from app.database import async_session
 from app.models.group_meeting import AgentMessageClaim, GroupMeeting, GroupMeetingParticipant
 from app.models.user import User
 from app.services import group_meetings as gm
-from app.services.email_aliases import owner_addresses, sender_user
+from app.services.email_aliases import owner_addresses, reserve_notice, sender_user
 from app.schemas.booking import validate_start
 from app.services.availability import host_zone
 
@@ -116,9 +118,18 @@ def sender_address(detail: dict) -> str:
     return parseaddr(_header(detail, "from") or detail.get("from") or "")[1].strip().lower()
 
 
+_ADDRESS = re.compile(r'[^\s<>(),;:"]+@[^\s<>(),;:"]+')
+
+
 def sender_verified(detail: dict) -> bool:
+    """Whether the mail really comes from sender_address(). Resend's results are for the From
+    domain its server read, so a From naming a second address (outside a quoted name) proves
+    nothing about the one we read."""
     auth = detail.get("authentication") or {}
-    return auth.get("dmarc") == "pass" or auth.get("dkim") == "pass"
+    if auth.get("dmarc") == "fail" or not (auth.get("dmarc") == "pass" or auth.get("dkim") == "pass"):
+        return False
+    raw = re.sub(r'"(?:\\.|[^"\\])*"', "", _header(detail, "from") or detail.get("from") or "")
+    return {a.lower() for a in _ADDRESS.findall(raw)} == {sender_address(detail)}
 
 
 def newest_text(text: str) -> str:
@@ -455,6 +466,8 @@ async def handle(user_id, detail: dict, now: datetime | None = None) -> str | No
             return await booking_agent.handle(db, owner, detail, sender, refs, now, request=req)
         if req is None or req.intent not in ("find_time", "proposed_times"):
             return None
+        if (detail.get("authentication") or {}).get("dmarc") == "fail":
+            return "ignored"  # forged; answering would email everyone it names
 
         recent = await db.scalar(
             select(func.count()).select_from(GroupMeeting).where(
@@ -513,6 +526,18 @@ async def _handle_reply(db: AsyncSession, owner: User, meeting: GroupMeeting, de
     from app.services import email as mail
 
     own_id = detail.get("message_id")
+    if not sender_verified(detail) and sender not in await owner_addresses(db, owner):
+        # Anyone can write a guest's address in From. (The owner's branch below has its own answer.)
+        guest = next((p for p in meeting.participants if p.email == sender), None)
+        if guest and meeting.status == "open" and await reserve_notice(db, f"unverified:{guest.id}", now, timedelta(days=1)):
+            prepare_thread(meeting)
+            await db.commit()
+            mail.send_agent_note(
+                meeting, detail, [guest.email],
+                "I couldn't confirm that reply came from you, so I didn't record it. "
+                "Tap your link in my earlier email to answer.",
+            )
+        return "ignored"
     # The same message delivered twice (two Resend-hosted recipients): handled already.
     if own_id and own_id in (meeting.thread_ids or []):
         return "ignored"
