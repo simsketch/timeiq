@@ -7,6 +7,8 @@ export interface MeetingParticipant {
   responded: boolean;
   uses_calendar: boolean;
   link: string;
+  /** Answer to the calendar invite of a booked meeting; null means none yet. */
+  invite_answer?: "accepted" | "declined" | "tentative" | null;
 }
 
 export interface MeetingSlot {
@@ -37,6 +39,12 @@ export interface MeetingDetail extends MeetingSummary {
   timezone: string;
   participants: MeetingParticipant[];
   slots: MeetingSlot[];
+}
+
+/** A participant's answer to the calendar invite. "none" only while it still matters, and only when TimeIQ sent the invite. */
+export function inviteAnswer(m: MeetingSummary, p: MeetingParticipant) {
+  const open = m.status === "booked" && m.source !== "accepted" && !!m.starts_at && new Date(m.starts_at).getTime() + m.duration_minutes * 60_000 > Date.now();
+  return p.invite_answer ?? (open ? ("none" as const) : null);
 }
 
 export interface PublicSlot {

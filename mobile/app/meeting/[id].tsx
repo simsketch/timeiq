@@ -6,7 +6,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, Vie
 import { Text } from "@/components/text";
 import { block, Button, Card, Input, Label, Notice, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
-import { type MeetingDetail, personLabel, whenLabel } from "@/lib/group-meetings";
+import { inviteAnswer, type MeetingDetail, personLabel, whenLabel } from "@/lib/group-meetings";
 import { useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
 
@@ -192,7 +192,9 @@ export default function Meeting() {
                 <Text style={{ color: t.muted, fontSize: 13 }}>Your calendars, live</Text>
               </View>
             </View>
-            {m.participants.map((p) => (
+            {m.participants.map((p) => {
+              const answer = inviteAnswer(m, p);
+              return (
               <View key={p.id} style={styles.person}>
                 <Ionicons name={p.responded ? "checkmark-circle" : "help-circle-outline"} size={20} color={p.responded ? "#10b981" : t.muted} />
                 <View style={{ flex: 1 }}>
@@ -202,6 +204,11 @@ export default function Meeting() {
                     {p.name ? ` · ${p.email}` : ""}
                   </Text>
                 </View>
+                {answer && (
+                  <Text style={{ color: answer === "declined" ? t.danger : answer === "accepted" ? t.text : t.muted, fontSize: 13 }}>
+                    {{ accepted: "Accepted", declined: "Declined", tentative: "Maybe", none: "No reply yet" }[answer]}
+                  </Text>
+                )}
                 {m.status === "open" && (
                   <>
                     <Pressable
@@ -230,7 +237,8 @@ export default function Meeting() {
                   </>
                 )}
               </View>
-            ))}
+              );
+            })}
             {m.status === "open" && (
               <View style={styles.add}>
                 <Input

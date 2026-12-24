@@ -24,7 +24,8 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/use-toast";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { apiFetch } from "@/lib/api";
-import { personLabel, viewerZone, whenLabel, type MeetingDetail, type MeetingSlot } from "@/lib/group-meetings";
+import { cn } from "@/lib/utils";
+import { inviteAnswer, personLabel, viewerZone, whenLabel, type MeetingDetail, type MeetingSlot } from "@/lib/group-meetings";
 
 const SHOWN = 8;
 
@@ -57,6 +58,7 @@ export default function MeetingPage() {
   const t = useTranslations("meetings");
   const td = useTranslations("meetings.detail");
   const tc = useTranslations("common");
+  const tr = useTranslations("bookings.rsvp");
   const locale = useLocale();
   const [m, setM] = useState<MeetingDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -305,7 +307,9 @@ export default function MeetingPage() {
                 <div className="text-xs text-muted-foreground">{td("yourCalendars")}</div>
               </div>
             </div>
-            {m.participants.map((p) => (
+            {m.participants.map((p) => {
+              const answer = inviteAnswer(m, p);
+              return (
               <div key={p.id} className="flex items-center gap-3 text-sm">
                 {p.responded ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -319,6 +323,11 @@ export default function MeetingPage() {
                     {p.name ? ` · ${p.email}` : ""}
                   </div>
                 </div>
+                {answer && (
+                  <span className={cn("shrink-0 rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs text-muted-foreground", answer === "declined" && "font-semibold text-destructive", answer === "accepted" && "font-semibold text-foreground")}>
+                    {tr(answer)}
+                  </span>
+                )}
                 {m.status === "open" && (
                   <>
                     <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => copy(p.link, personLabel(p))} aria-label={td("copyLink", { who: personLabel(p) })}>
@@ -339,7 +348,8 @@ export default function MeetingPage() {
                   </>
                 )}
               </div>
-            ))}
+              );
+            })}
             {m.status === "open" && (
               <form
                 className="flex gap-2 pt-2"
