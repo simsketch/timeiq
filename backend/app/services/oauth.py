@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -257,6 +257,14 @@ async def revoke(db: AsyncSession, client_id: str, raw: str) -> None:
     grant = await _locked_grant(db, token.grant_id) if token else None
     if grant is not None and grant.client_id == client_id and grant.revoked_at is None:
         grant.revoked_at = now()
+
+
+async def delete_expired(db: AsyncSession) -> None:
+    """Drop codes, tokens and connections that ran out over a day ago. A connection takes its tokens with it;
+    until then its used tokens stay, since a replayed one has to be recognised."""
+    cutoff = now() - timedelta(days=1)
+    for model in (OAuthAuthorizationCode, OAuthAccessToken, OAuthGrant):
+        await db.execute(delete(model).where(model.expires_at < cutoff))
 
 
 async def user_for(db: AsyncSession, raw: str) -> User | None:

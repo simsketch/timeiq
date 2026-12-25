@@ -11,7 +11,7 @@ from app.services.booking_reminders import send_due_booking_reminders
 from app.database import get_db
 from app.services.booking_payments import expire_holds
 from app.tasks import create_monthly_invoice_drafts, send_overdue_invoice_digests, sync_all_active_calendars
-from app.services import push, push_tips, weekly_summary
+from app.services import oauth, push, push_tips, weekly_summary
 
 logger = logging.getLogger(__name__)
 
@@ -58,12 +58,15 @@ def _require_cron_secret(authorization: str) -> None:
 @router.get("/api/cron/sync-calendars")
 async def cron_sync_calendars(
     authorization: str = Header(..., description="Bearer <CRON_SECRET>"),
+    db: AsyncSession = Depends(get_db),
 ):
     """
-    Sync all active calendar sources.
-    Called by Vercel Cron every 6 hours.
+    Sync all active calendar sources, and drop expired app connections.
+    Called by Vercel Cron every hour.
     """
     _require_cron_secret(authorization)
+    await oauth.delete_expired(db)
+    await db.commit()
 
     results = await sync_all_active_calendars()
     logger.info(f"Cron sync completed: {results}")

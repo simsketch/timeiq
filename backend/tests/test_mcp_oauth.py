@@ -300,6 +300,31 @@ async def test_expired_consent_and_code(env, monkeypatch):
     assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
 
 
+async def test_expired_rows_are_deleted_and_live_ones_kept(env, monkeypatch):
+    client_id = await register(env)
+    out = await tokens(env, client_id)
+    grant = (await session(env, "GET", "/api/me/connections")).json()[0]["id"]
+    models = (OAuthAuthorizationCode, OAuthAccessToken, OAuthRefreshToken, OAuthGrant)
+
+    async def left():
+        async with async_session() as db:
+            await oauth.delete_expired(db)
+            await db.commit()
+            return [(await db.execute(select(m).where((m.id if m is OAuthGrant else m.grant_id) == uuid.UUID(grant)))).first() is not None
+                    for m in models]
+
+    start = oauth.now()
+    assert await left() == [True] * 4
+    monkeypatch.setattr(oauth, "now", lambda: start + timedelta(days=2))  # the code and access token ran out
+    assert await left() == [False, False, True, True]
+    out = (await refresh(env, client_id, out["refresh_token"])).json()
+    assert (await rpc(env, out["access_token"])).status_code == 200
+    monkeypatch.setattr(oauth, "now", lambda: start + timedelta(days=62))
+    assert await left() == [False] * 4
+    async with async_session() as db:
+        assert await db.get(OAuthClient, client_id) is not None  # it can connect again without registering
+
+
 async def test_oauth_and_personal_tokens_cannot_manage_credentials_or_consent(env):
     client_id = await register(env)
     out = await tokens(env, client_id)
