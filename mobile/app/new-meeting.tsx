@@ -36,6 +36,9 @@ export default function NewMeeting() {
 
   async function create() {
     if (!title.trim()) return Alert.alert("Name the meeting", "For example: Project kickoff.");
+    // Pasted names are skipped, but a mistyped address must not leave someone out unnoticed.
+    const bad = people.split(/[\s,;]+/).find((s) => s.includes("@") && !splitEmails(s).length);
+    if (bad) return Alert.alert("Check the addresses", `${bad} isn't an email address.`);
     if (!emails.length) return Alert.alert("Add someone", "Type or paste at least one email address.");
     if (end < start) return Alert.alert("Check the dates", "The last day comes before the first.");
     setSaving(true);
