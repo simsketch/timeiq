@@ -1,13 +1,13 @@
 """Index for the per-email booking limits, which every public booking checks.
 
 Revision ID: 054_booking_email_index
-Revises: 050_guest_responses
+Revises: 051_group_responses
 """
 import sqlalchemy as sa
 from alembic import op
 
 revision = "054_booking_email_index"
-down_revision = "050_guest_responses"
+down_revision = "051_group_responses"
 branch_labels = None
 depends_on = None
 
