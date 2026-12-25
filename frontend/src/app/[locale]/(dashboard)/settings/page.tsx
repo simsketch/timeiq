@@ -8,16 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
+import { timeZones } from "@/lib/calendar-time";
 import { CreditCard, Download, Trash2 } from "lucide-react";
 import { API_BASE } from "@/lib/invoicing";
 import Link from "next/link";
@@ -33,24 +27,6 @@ interface UserSettings {
   weekly_summary_enabled: boolean;
   invoicing_enabled?: boolean;
 }
-
-const TIMEZONES = [
-  "America/New_York",
-  "America/Chicago",
-  "America/Denver",
-  "America/Los_Angeles",
-  "America/Phoenix",
-  "America/Anchorage",
-  "Pacific/Honolulu",
-  "Europe/London",
-  "Europe/Paris",
-  "Europe/Berlin",
-  "Asia/Tokyo",
-  "Asia/Shanghai",
-  "Asia/Dubai",
-  "Australia/Sydney",
-  "UTC",
-];
 
 export default function SettingsPage() {
   const { getToken } = useAuth();
@@ -223,23 +199,17 @@ export default function SettingsPage() {
 
             <div>
               <Label htmlFor="timezone">{t("timezone")}</Label>
-              <Select
+              <select
+                id="timezone"
                 value={settings.timezone}
-                onValueChange={(value) =>
-                  setSettings({ ...settings, timezone: value })
-                }
+                onChange={(e) => setSettings({ ...settings, timezone: e.target.value })}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               >
-                <SelectTrigger id="timezone">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {(TIMEZONES.includes(settings.timezone) ? TIMEZONES : [settings.timezone, ...TIMEZONES]).map((tz) => (
-                    <SelectItem key={tz} value={tz}>
-                      {tz}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                {/* The saved zone can go by another name than this browser's list has. */}
+                {[...new Set([settings.timezone, ...timeZones()])].map((tz) => (
+                  <option key={tz} value={tz}>{tz.replace(/_/g, " ")}</option>
+                ))}
+              </select>
             </div>
           </CardContent>
         </Card>

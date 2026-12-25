@@ -22,13 +22,19 @@ export function calendarInstant(date: Date, timezone: string): Date {
 }
 
 /**
- * The calendar date of an all-day event's start or end. Those are saved as midnight in the zone
- * the calendar was synced in (the account's, or UTC for Outlook), so the date is read from UTC,
- * never from the zone being viewed: 11:00 UTC or later is the next date's midnight east of UTC,
- * anything earlier is that date's midnight west of it.
- * shortcut: wrong by a day for zones at UTC+14 and UTC-11/-12; exact once the API sends all-day events as dates.
+ * A synced event's start and end. An all-day event is dates, in whatever zone it's viewed: start is its
+ * first day and end the day after its last, both as midnight here, so format them without a time zone.
  */
-export function allDayDate(instant: Date): Date {
-  const d = new Date(instant.getTime() + 13 * 3_600_000);
-  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+export function eventSpan(e: { starts_at: string; ends_at: string; start_date?: string | null; end_date?: string | null }): { start: Date; end: Date } {
+  const [start, end] = e.start_date && e.end_date ? [`${e.start_date}T00:00`, `${e.end_date}T00:00`] : [e.starts_at, e.ends_at];
+  return { start: new Date(start), end: new Date(end) };
+}
+
+/** Every IANA zone the browser knows, UTC included. */
+export function timeZones(): string[] {
+  try {
+    return [...new Set([...Intl.supportedValuesOf("timeZone"), "UTC"])];
+  } catch {
+    return ["UTC"]; // an old browser: the zones already chosen are still listed beside this
+  }
 }

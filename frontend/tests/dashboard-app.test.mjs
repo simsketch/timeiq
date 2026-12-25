@@ -97,23 +97,23 @@ test("an event's popup shows its time in the zone the calendar grid is in", () =
   assert.match(when, /11:00/);
 });
 
-test("settings can show a saved time zone that is not in the short list", async () => {
+test("settings offers every time zone, and the saved one whatever name it goes by", async () => {
   const settings = harness("app/[locale]/(dashboard)/settings/page.tsx", "default", {}, {
     modules: {
       "@clerk/nextjs": { ...auth, useUser: () => ({ user: null }), useClerk: () => ({ signOut() {} }) },
       "next/navigation": { useRouter: () => ({ replace() {} }) },
       "@/components/ui/use-toast": quietToast,
-      "@/lib/api": { apiFetch: async () => ({ name: "Ana", timezone: "Europe/Amsterdam", weekly_hours_target: 40, weekly_summary_enabled: true }) },
+      "@/lib/api": { apiFetch: async () => ({ name: "Ana", timezone: "US/Eastern", weekly_hours_target: 40, weekly_summary_enabled: true }) },
       "@/lib/billing": { fetchBillingStatus: async () => null, openPortal: async () => "" },
     },
     globals: { window: { location: { search: "" } } },
   });
   await settings.mount();
   const tree = settings.render();
-  assert.equal(find(tree, (node) => node.type === "Select").props.value, "Europe/Amsterdam");
-  const offered = nodes(tree, (node) => node.type === "SelectItem").map((node) => node.props.value);
-  assert.ok(offered.includes("Europe/Amsterdam"), "the saved zone is one of the options, so the field is not blank");
-  assert.ok(offered.includes("America/New_York"));
+  assert.equal(find(tree, (node) => node.type === "select").props.value, "US/Eastern");
+  const offered = nodes(tree, (node) => node.type === "option").map((node) => node.props.value);
+  assert.equal(offered[0], "US/Eastern", "the saved zone is one of the options, so the field is not blank");
+  for (const zone of ["America/New_York", "Europe/Amsterdam", "Asia/Karachi", "America/Sao_Paulo", "Pacific/Kiritimati", "UTC"]) assert.ok(offered.includes(zone), zone);
 });
 
 test("a save that finishes after switching weeks does not replace the shown week with the old one", async () => {
