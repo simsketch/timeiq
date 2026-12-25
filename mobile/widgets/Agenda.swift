@@ -176,7 +176,7 @@ struct Agenda: Codable {
   /// Siri's answer to "What's my next free hour?". No event titles: it can be spoken on a locked phone or watch.
   static func nextFreeHour(_ agenda: Agenda?, at now: Date) -> String {
     guard let a = agenda else { return "Open \(app) and sign in, then ask again." }
-    if a.isStale(at: now) { return "TimeIQ last updated \(a.date(a.savedAt)) at \(a.time(a.savedAt)), so I can't tell. Open \(app) to refresh it." }
+    if a.isStale(at: now) { return "TimeIQ last updated \(a.date(a.savedAt)) at \(a.time(a.savedAt)), so I can't tell. Open \(app)." }
     guard a.free != nil else { return "One of your calendars stopped syncing, so I can't tell when you're free. Open \(app) to fix it." }
     let zone = a.zoneNote(at: now).map { " \($0) time" } ?? ""
     let asOf = now.timeIntervalSince(a.savedAt) > 3600 ? " \(a.asOf(now))\(zone)." : ""

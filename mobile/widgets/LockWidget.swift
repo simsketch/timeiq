@@ -101,7 +101,7 @@ struct LockView: View {
 
   private var details: [String] {
     #if os(watchOS)
-    let open = "on your iPhone", refresh = "Refresh on your iPhone"
+    let open = "on your iPhone", refresh = "Open on your iPhone"
     #else
     let open = "to see your day here", refresh = "Open TimeIQ"
     #endif

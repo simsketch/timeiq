@@ -58,7 +58,7 @@ struct Check {
     // Siri: only openings of a full hour count, and an answer it can't know is never made up.
     same(Agenda.nextFreeHour(a, at: at("2026-12-24T13:30:00Z")), "Your next free hour is tomorrow at 10:00 AM. You're free until 12:00 PM.")
     same(Agenda.nextFreeHour(a, at: at("2026-12-24T15:30:00Z")), "Your next free hour is tomorrow at 10:00 AM. You're free until 12:00 PM. As of 8:02 AM.")
-    same(Agenda.nextFreeHour(a, at: expiry), "TimeIQ last updated Thu, Dec 24 at 8:02 AM, so I can't tell. Open TimeIQ it.")
+    same(Agenda.nextFreeHour(a, at: expiry), "TimeIQ last updated Thu, Dec 24 at 8:02 AM, so I can't tell. Open TimeIQ.")
     same(Agenda.nextFreeHour(nil, at: expiry), "Open TimeIQ and sign in, then ask again.")
     a.free = []
     same(Agenda.nextFreeHour(a, at: a.savedAt), "You have no free hour through Wed, Dec 30.")
