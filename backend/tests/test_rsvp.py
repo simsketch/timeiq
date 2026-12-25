@@ -33,7 +33,7 @@ def inbox(env, monkeypatch):  # noqa: F811
     monkeypatch.setattr(rsvp, "datetime", FrozenDatetime)
     pushes = []
 
-    async def notify(user_id, title, body, data=None):
+    async def notify(user_id, title, body, data=None, refresh=False):
         pushes.append((title, body))
 
     monkeypatch.setattr(push, "notify", notify)

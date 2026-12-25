@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
@@ -18,11 +19,11 @@ from app.schemas.availability import (
     AvailabilityRuleResponse,
     AvailableSlot,
 )
-from app.services import billing
+from app.services import billing, push
 from app.services.booking_lock import lock_host_bookings
 from app.services.availability import BOOKING_HORIZON_DAYS, get_available_slots, host_zone
 from app.services.free_time import free_windows
-from app.tasks import freshen_user_calendars
+from app.tasks import STALE_AFTER, freshen_user_calendars
 from app.services.booking_payments import expire_holds, require_payments
 
 router = APIRouter(tags=["availability"])
@@ -227,7 +228,10 @@ async def refresh_public_calendars(username: str, db: AsyncSession = Depends(get
     host = (await db.execute(select(User).where(handle_is(username)))).scalar_one_or_none()
     if host is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-    synced = await freshen_user_calendars(host.id, budget_seconds=20)
+    # Calendars on the host's iPhone can only be asked for: what it sends back counts from then on.
+    synced, _ = await asyncio.gather(
+        freshen_user_calendars(host.id, budget_seconds=20), push.refresh_visited_host(host.id, STALE_AFTER)
+    )
     return {"refreshed": synced > 0}
 
 

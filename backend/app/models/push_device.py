@@ -28,3 +28,6 @@ class PushDevice(Base):
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
     )
+    # The last silent push, and the pace for the next ones (services/push.py).
+    silent_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    silent_busy_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

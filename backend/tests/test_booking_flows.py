@@ -439,6 +439,7 @@ async def test_guest_booking_pushes_to_host_phone_and_drops_dead_tokens(env, mon
     assert len(sent) == 1
     assert {m["to"] for m in sent[0]} == {live, dead}
     assert sent[0][0]["title"] == "New booking"
+    assert {m["to"] for m in sent[0] if m.get("contentAvailable") and "title" not in m} == {live, dead}  # wakes the app too
     assert sent[0][0]["body"] == "Guest · Call · Mon Nov 2, 9:00 AM"
     assert sent[0][0]["data"]["booking_id"] == str(booking.id)
     async with async_session() as db:

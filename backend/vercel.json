@@ -25,6 +25,10 @@
       "schedule": "*/10 * * * *"
     },
     {
+      "path": "/api/cron/refresh-phones",
+      "schedule": "*/10 * * * *"
+    },
+    {
       "path": "/api/cron/weekly-summary-east",
       "schedule": "0 * * * 0"
     },
