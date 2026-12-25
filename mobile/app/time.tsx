@@ -488,9 +488,9 @@ export default function Timesheet() {
                     accessibilityLabel={`${fmtDay(d, { weekday: "long", month: "long", day: "numeric" })}, ${fmtHm(dayTotals[i]) || "no hours"}`}
                     style={[styles.day, { backgroundColor: on ? t.primary : "transparent", borderColor: on ? t.primary : t.border }]}
                   >
-                    <Text style={{ color: fg, fontSize: 11, fontWeight: "600" }}>{fmtDay(d, { weekday: "narrow" })}</Text>
-                    <Text style={{ color: fg, fontSize: 17, fontWeight: "700" }}>{fmtDay(d, { day: "numeric" })}</Text>
-                    <Text style={{ color: on ? t.primaryText : t.muted, fontSize: 11 }} numberOfLines={1}>{fmtHm(dayTotals[i]) || " "}</Text>
+                    <Text style={{ color: fg, fontSize: 11, fontWeight: "600" }} maxFontSizeMultiplier={1.3}>{fmtDay(d, { weekday: "narrow" })}</Text>
+                    <Text style={{ color: fg, fontSize: 17, fontWeight: "700" }} maxFontSizeMultiplier={1.3}>{fmtDay(d, { day: "numeric" })}</Text>
+                    <Text style={{ color: on ? t.primaryText : t.muted, fontSize: 11 }} numberOfLines={1} maxFontSizeMultiplier={1.1}>{fmtHm(dayTotals[i]) || " "}</Text>
                   </Pressable>
                 );
               })}
@@ -560,6 +560,7 @@ function HourCell({ value, saving, label, onCommit }: { value: number; saving: b
   return (
     <TextInput
       accessibilityLabel={label}
+      maxFontSizeMultiplier={1.3}
       value={draft ?? fmtHm(value)}
       placeholder="0h"
       placeholderTextColor={t.muted}

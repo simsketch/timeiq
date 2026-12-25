@@ -99,7 +99,7 @@ export default function Availability() {
         {rules.map((r, i) => (
           <View key={r.day_of_week} style={[styles.day, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }]}>
             <Switch style={{ alignSelf: "center" }} value={r.is_active} onValueChange={(v) => update(r.day_of_week, { is_active: v })} trackColor={{ true: t.switchOn }} accessibilityLabel={DAYS[r.day_of_week]} />
-            <Text style={[styles.dayName, { color: r.is_active ? t.text : t.muted }]}>{DAYS[r.day_of_week].slice(0, 3)}</Text>
+            <Text style={[styles.dayName, { color: r.is_active ? t.text : t.muted }]} maxFontSizeMultiplier={1.1}>{DAYS[r.day_of_week].slice(0, 3)}</Text>
             {r.is_active ? (
               <View style={styles.times}>
                 <TimeChip text={label(r.start_time)} active={editing?.day === r.day_of_week && editing.field === "start_time"} onPress={() => setEditing({ day: r.day_of_week, field: "start_time" })} />
@@ -153,7 +153,7 @@ function TimeChip({ text, onPress, active }: { text: string; onPress: () => void
   const t = useTheme();
   return (
     <Pressable onPress={onPress} style={[styles.chip, { borderColor: active ? t.primary : t.border, backgroundColor: t.bg }]}>
-      <Text style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"] }}>{text}</Text>
+      <Text style={{ color: t.text, fontSize: 15, fontVariant: ["tabular-nums"] }} maxFontSizeMultiplier={1.1}>{text}</Text>
     </Pressable>
   );
 }

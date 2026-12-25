@@ -286,8 +286,8 @@ const styles = StyleSheet.create({
   segment: { flexDirection: "row", alignSelf: "flex-start", borderWidth: 1, borderRadius: 11, padding: 3 },
   segmentItem: { borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   dates: { flexDirection: "row", gap: 12 },
-  line: { flexDirection: "row", alignItems: "center", gap: 10 },
+  line: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
   number: { fontSize: 16, fontWeight: "700", fontFamily: Platform.select({ ios: "Menlo", default: "monospace" }) },
-  amount: { flex: 1, textAlign: "right", fontSize: 16, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  amount: { flexGrow: 1, textAlign: "right", fontSize: 16, fontWeight: "600", fontVariant: ["tabular-nums"] },
   badge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
 });

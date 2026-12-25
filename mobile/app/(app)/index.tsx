@@ -145,7 +145,7 @@ export default function Agenda() {
         </View>
         {(wide || view === "list") && key !== today && (
           <Pressable onPress={() => setSelected(new Date())} hitSlop={8} style={[styles.pill, { borderColor: t.border }]}>
-            <Text style={{ color: t.text, fontWeight: "600" }}>Today</Text>
+            <Text style={{ color: t.text, fontWeight: "600" }} maxFontSizeMultiplier={1.1}>Today</Text>
           </Pressable>
         )}
         {!wide && (
@@ -210,7 +210,7 @@ export default function Agenda() {
 
   const banner = broken.length > 0 && (
         <Pressable accessibilityRole="button" onPress={() => router.push("/calendars")} style={styles.banner}>
-          <Notice tone="error">
+          <Notice tone="error" maxScale={1.3}>
             {broken.length === 1 ? broken[0] : `${broken.length} calendars`} {broken.length === 1 ? "has" : "have"} stopped syncing, so new events there
             aren&apos;t blocking your booking page. Tap to fix it.
           </Notice>
@@ -258,8 +258,8 @@ export default function Agenda() {
               onPress={() => setSelected(d)}
               style={[styles.day, on && { backgroundColor: t.primary }]}
             >
-              <Text style={[styles.dow, { color: on ? t.primaryText : t.muted }]}>{fmt(d, zone, { weekday: "narrow" })}</Text>
-              <Text style={[styles.dom, { color: on ? t.primaryText : k === today ? t.primary : t.text }]}>{fmt(d, zone, { day: "numeric" })}</Text>
+              <Text style={[styles.dow, { color: on ? t.primaryText : t.muted }]} maxFontSizeMultiplier={1.3}>{fmt(d, zone, { weekday: "narrow" })}</Text>
+              <Text style={[styles.dom, { color: on ? t.primaryText : k === today ? t.primary : t.text }]} maxFontSizeMultiplier={1.3}>{fmt(d, zone, { day: "numeric" })}</Text>
               <View style={[styles.dot, { backgroundColor: busy ? (on ? t.primaryText : t.primary) : "transparent" }]} />
             </Pressable>
           );

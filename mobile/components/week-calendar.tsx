@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Alert, type GestureResponderEvent, Pressable, type RefreshControlProps, ScrollView, type ScrollViewInstance, StyleSheet, Switch, View } from "react-native";
-import { Text } from "@/components/text";
+import { Text as AppText } from "@/components/text";
 import { block, Segmented, useWide } from "@/components/ui";
 import { ZonePicker, zoneLabel } from "@/components/zone-picker";
 import { ApiError, type Booking, type CachedEvent, changed, useApi } from "@/lib/api";
@@ -11,6 +11,9 @@ import { colorFor, useTheme } from "@/lib/theme";
 import { fmtDay } from "@/lib/invoicing";
 import { MONTH_FIRST, allDayIso, dayKey, dropAmPm, fmt, isoDate, timeOf, trimHour, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
 import { onForget } from "@/lib/use-me";
+
+/** The grid's rows and columns have fixed sizes, so its text grows only a little with the phone's text size. */
+const Text = (props: React.ComponentProps<typeof AppText>) => <AppText maxFontSizeMultiplier={1.2} {...props} />;
 
 /** One block on the calendar: a booking, or an event synced from a connected calendar. */
 export interface CalItem {

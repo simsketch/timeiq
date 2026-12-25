@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  actions: { flexDirection: "row", gap: 20, paddingLeft: 22 },
+  actions: { flexDirection: "row", flexWrap: "wrap", columnGap: 20, paddingLeft: 22 },
   action: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32 },
   colors: { flexDirection: "row", gap: 12 },
   swatch: { width: 34, height: 34, borderRadius: 17, borderWidth: 3 },

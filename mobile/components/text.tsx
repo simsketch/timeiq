@@ -14,6 +14,7 @@ export function Text(props: TextProps) {
   const s = StyleSheet.flatten(props.style) ?? {};
   const plain = !fonts.on || !!s.fontFamily || (nested && !s.fontWeight);
   const heading = s.fontWeight === "800" || s.fontWeight === "900" || ((s.fontWeight === "700" || s.fontWeight === "bold") && (s.fontSize ?? 14) >= 18);
-  const el = <RNText {...props} style={plain ? props.style : [props.style, { fontFamily: face(s.fontWeight, heading), fontWeight: undefined }]} />;
+  // The largest accessibility sizes (3x) left one sentence per screen and clipped amounts; twice the size still fits.
+  const el = <RNText maxFontSizeMultiplier={2} {...props} style={plain ? props.style : [props.style, { fontFamily: face(s.fontWeight, heading), fontWeight: undefined }]} />;
   return nested ? el : <Nested.Provider value>{el}</Nested.Provider>;
 }

@@ -65,12 +65,12 @@ export function Label({ children }: { children: React.ReactNode }) {
   return <Text style={[styles.label, { color: t.muted }]}>{children}</Text>;
 }
 
-export function Notice({ children, tone = "info" }: { children: React.ReactNode; tone?: "info" | "warn" | "error" }) {
+export function Notice({ children, tone = "info", maxScale }: { children: React.ReactNode; tone?: "info" | "warn" | "error"; maxScale?: number }) {
   const t = useTheme();
   const colors = tone === "warn" ? { bg: t.warnBg, fg: t.warnText } : tone === "error" ? { bg: t.warnBg, fg: t.danger } : { bg: t.tray, fg: t.muted };
   return (
     <View style={[styles.notice, { backgroundColor: colors.bg }]}>
-      <Text style={{ color: colors.fg, fontSize: 15, lineHeight: 21 }}>{children}</Text>
+      <Text style={{ color: colors.fg, fontSize: 15, lineHeight: 21 }} maxFontSizeMultiplier={maxScale ?? 2}>{children}</Text>
     </View>
   );
 }
@@ -108,6 +108,7 @@ export function Input(props: React.ComponentProps<typeof TextInput>) {
   const t = useTheme();
   return (
     <TextInput
+      maxFontSizeMultiplier={2}
       placeholderTextColor={t.muted}
       {...props}
       style={[inputStyles.input, props.multiline && { minHeight: 88, textAlignVertical: "top" }, { color: t.text, borderColor: t.border, backgroundColor: t.card, fontFamily: face(400) }, props.style]}
@@ -130,7 +131,7 @@ export function Segmented<T extends string | number>({ options, value, onChange 
             onPress={() => onChange(o.value)}
             style={[inputStyles.segment, on && { ...block(t), borderBottomWidth: 2.5 }]}
           >
-            <Text style={{ color: on ? t.text : t.muted, fontWeight: "600", fontSize: 14 }} numberOfLines={1}>{o.label}</Text>
+            <Text style={{ color: on ? t.text : t.muted, fontWeight: "600", fontSize: 14 }} numberOfLines={1} maxFontSizeMultiplier={1.2}>{o.label}</Text>
           </Pressable>
         );
       })}
