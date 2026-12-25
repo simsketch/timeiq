@@ -489,6 +489,42 @@ async def test_confirm_card_describes_a_weekly_series(env):
     assert "only checked through" in card  # 2030 is past the calendar sync horizon
 
 
+async def test_confirm_card_says_a_series_will_book_over_clashes(env):
+    """allow_conflict books the clashing weeks too, so the card can't stay silent about them."""
+    await _busy(env["user"])
+    card = await assistant._describe(env["user"], [{"tool": "book_meeting", "input": {
+        "email": "a@example.com", "starts_at": "2030-01-07T19:00:00+00:00", "repeat_weeks": 3, "allow_conflict": True}}])
+    assert "Jan 7 (Dentist)" in card and "books" in card and "Skipped" not in card
+
+
+async def test_confirm_card_says_when_nobody_is_emailed():
+    from types import SimpleNamespace
+
+    card = await assistant._describe(SimpleNamespace(id=uuid.uuid4(), timezone="UTC"), [{"tool": "find_time_with", "input": {
+        "title": "Plan", "emails": ["a@example.com"], "send_invites": False}}])
+    assert not card.startswith("Email") and "a@example.com" in card and "Plan" in card
+
+
+async def test_confirm_card_names_the_refund(env):
+    """Cancelling a paid booking as the host sends the money back."""
+    from datetime import datetime, timezone
+
+    from app.database import async_session
+    from app.models import Booking, EventType
+
+    async with async_session() as db:
+        event = EventType(user_id=env["user"].id, name="Call", slug="call-paid", duration_minutes=30)
+        db.add(event)
+        await db.flush()
+        booking = Booking(event_type_id=event.id, host_user_id=env["user"].id, visitor_name="Emad", visitor_email="emad@example.com",
+                          starts_at=datetime(2030, 1, 8, 19, tzinfo=timezone.utc), ends_at=datetime(2030, 1, 8, 20, tzinfo=timezone.utc),
+                          timezone="UTC", status="confirmed", cancel_token=uuid.uuid4().hex, price_cents=5000, currency="usd",
+                          stripe_payment_intent_id="pi_card")
+        db.add(booking)
+        await db.commit()
+    assert "refunded in full" in await assistant._describe(env["user"], [{"tool": "cancel_booking", "input": {"booking_id": str(booking.id)}}])
+
+
 async def test_book_meeting_with_repeat_weeks_books_a_series(monkeypatch):
     from app import mcp_server
 

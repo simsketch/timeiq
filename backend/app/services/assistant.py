@@ -305,11 +305,15 @@ async def _describe(user: User, pending: list[dict[str, Any]]) -> str:
                 lines.append(f"Cancel every upcoming week of {b.visitor_name}'s weekly meeting. They're emailed.")
             elif tool == "cancel_booking":
                 week = " (just this week of the weekly meeting)" if b.series_id else ""
-                lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}{week}. They're emailed.")
+                lines.append(f"Cancel {b.visitor_name}'s meeting on {when(b.starts_at)}{week}. They're emailed"
+                             + (" and refunded in full." if b.stripe_payment_intent_id else "."))
             else:
                 lines.append(f"Move {b.visitor_name}'s meeting from {when(b.starts_at)} to "
                              f"{when(a.get('starts_at'))}. Their calendar invite moves too."
                              + await overlap(a, (b.ends_at - b.starts_at).total_seconds() // 60, b.id))
+        elif tool == "find_time_with" and a.get("send_invites") is False:
+            lines.append(f"Start \u201c{a.get('title')}\u201d with {', '.join(a.get('emails') or [])} "
+                         f"({a.get('duration_minutes') or 30} minutes). Nobody is emailed yet." + extra(a))
         elif tool == "find_time_with":
             lines.append(f"Email {', '.join(a.get('emails') or [])} a link to pick a time for "
                          f"\u201c{a.get('title')}\u201d ({a.get('duration_minutes') or 30} minutes)." + extra(a))
@@ -391,11 +395,10 @@ async def _describe_series(user: User, a: dict[str, Any], who: str, length: str,
     # shortcut: without duration_minutes the clash check assumes 30 minutes, not the event type's length
     minutes = int(a.get("duration_minutes") or 30)
     clashes = []
-    if not a.get("allow_conflict"):
-        async with async_session() as db:
-            for start in starts:
-                if found := await find_conflicts(db, user, start, start + timedelta(minutes=minutes)):
-                    clashes.append(f"{start.astimezone(zone).strftime('%b %-d')} ({found[0]})")
+    async with async_session() as db:
+        for start in starts:
+            if found := await find_conflicts(db, user, start, start + timedelta(minutes=minutes)):
+                clashes.append(f"{start.astimezone(zone).strftime('%b %-d')} ({found[0]})")
     local = starts[0].astimezone(zone)
     every_text = "every" if every == 1 else f"every {every} weeks on"
     text = (f"Book {who} {every_text} {local.strftime('%A')} at {local.strftime('%-I:%M %p')}{length}, "
@@ -405,6 +408,8 @@ async def _describe_series(user: User, a: dict[str, Any], who: str, length: str,
     if starts[-1] > synced_until:
         text += (f" Your calendars are only checked through {synced_until.astimezone(zone).strftime('%b %-d')}, "
                  "so later clashes won't be caught.")
+    if clashes and a.get("allow_conflict"):
+        return text + f" Clashes with your calendar: {', '.join(clashes)}. Confirm books those weeks anyway."
     if len(clashes) == len(starts):
         return text + " Every week clashes with your calendar, so this will be refused."
     if clashes:
