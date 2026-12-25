@@ -551,7 +551,7 @@
     "loading": "Kalender werden geladen",
     "title": "Kalenderverbindungen",
     "subtitle": "Verbinde Kalender, um deine Verfügbarkeit zu prüfen und Doppelbuchungen zu vermeiden",
-    "syncExplainer": "Kalender synchronisieren sich stündlich und sofort, wenn du einen hinzufügst. Öffnet jemand deine Buchungsseite, wird jeder Kalender, der älter als 10 Minuten ist, zuerst synchronisiert, damit nur freie Zeiten erscheinen. Mit „Alle synchronisieren“ aktualisierst du sofort.",
+    "syncExplainer": "Kalender synchronisieren sich stündlich und sofort, wenn du einen hinzufügst. Öffnet jemand deine Buchungsseite, wird jeder Kalender, der älter als 10 Minuten ist, zuerst synchronisiert, damit nur freie Zeiten erscheinen. Mit „Alle synchronisieren“ aktualisierst du sofort. Kalender von einem iPhone oder iPad aktualisieren sich nach eigenem Rhythmus, wie jeweils darunter beschrieben.",
     "syncing": "Wird synchronisiert…",
     "syncAll": "Alle synchronisieren",
     "syncedEvents": "Synchronisierte Termine",

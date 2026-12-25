@@ -551,7 +551,7 @@
     "loading": "Caricamento dei calendari",
     "title": "Collegamenti dei calendari",
     "subtitle": "Collega i calendari per verificare la disponibilità ed evitare doppie prenotazioni",
-    "syncExplainer": "I calendari si sincronizzano ogni ora, e subito quando ne aggiungi uno. Quando qualcuno apre la tua pagina di prenotazione, i calendari non aggiornati da più di 10 minuti si sincronizzano prima, così vede solo gli orari in cui sei libero. Usa Sincronizza tutto per aggiornare ora.",
+    "syncExplainer": "I calendari si sincronizzano ogni ora, e subito quando ne aggiungi uno. Quando qualcuno apre la tua pagina di prenotazione, i calendari non aggiornati da più di 10 minuti si sincronizzano prima, così vede solo gli orari in cui sei libero. Usa Sincronizza tutto per aggiornare ora. I calendari di un iPhone o iPad si aggiornano con tempi propri, indicati sotto ciascuno.",
     "syncing": "Sincronizzazione…",
     "syncAll": "Sincronizza tutto",
     "syncedEvents": "Eventi sincronizzati",

@@ -551,7 +551,7 @@
     "loading": "Loading calendars",
     "title": "Calendar connections",
     "subtitle": "Connect calendars to check availability and prevent double bookings",
-    "syncExplainer": "Calendars sync every hour, and right away when you add one. When someone opens your booking page, any calendar more than 10 minutes out of date syncs first, so they only see times you’re free. Use Sync all to update now.",
+    "syncExplainer": "Calendars sync every hour, and right away when you add one. When someone opens your booking page, any calendar more than 10 minutes out of date syncs first, so they only see times you’re free. Use Sync all to update now. Calendars from an iPhone or iPad update on their own schedule, as noted below them.",
     "syncing": "Syncing…",
     "syncAll": "Sync all",
     "syncedEvents": "Synced events",

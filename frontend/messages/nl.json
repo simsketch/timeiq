@@ -551,7 +551,7 @@
     "loading": "Agenda’s laden",
     "title": "Agendakoppelingen",
     "subtitle": "Koppel agenda’s om je beschikbaarheid te checken en dubbele boekingen te voorkomen",
-    "syncExplainer": "Agenda’s synchroniseren elk uur, en meteen zodra je er een toevoegt. Opent iemand je boekingspagina, dan wordt elke agenda die meer dan 10 minuten achterloopt eerst gesynchroniseerd, zodat diegene alleen tijden ziet waarop je vrij bent. Gebruik Alles synchroniseren om nu bij te werken.",
+    "syncExplainer": "Agenda’s synchroniseren elk uur, en meteen zodra je er een toevoegt. Opent iemand je boekingspagina, dan wordt elke agenda die meer dan 10 minuten achterloopt eerst gesynchroniseerd, zodat diegene alleen tijden ziet waarop je vrij bent. Gebruik Alles synchroniseren om nu bij te werken. Agenda’s van een iPhone of iPad worden op eigen momenten bijgewerkt, zoals eronder staat.",
     "syncing": "Synchroniseren…",
     "syncAll": "Alles synchroniseren",
     "syncedEvents": "Gesynchroniseerde afspraken",

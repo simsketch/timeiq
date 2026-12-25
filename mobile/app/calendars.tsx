@@ -217,7 +217,7 @@ export default function Calendars() {
       {error && <Notice tone="error">{error}</Notice>}
       {!sources && !error && <ActivityIndicator style={{ marginTop: 24 }} />}
       <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>
-        Calendars sync every hour, and right away when you add one. When someone opens your booking page, any calendar more than 10 minutes out of date syncs first. Pull down to sync now.
+        Calendars sync every hour, and right away when you add one. When someone opens your booking page, any calendar more than 10 minutes out of date syncs first. Pull down to sync now. Calendars from an iPhone or iPad update on their own schedule, as noted below them.
       </Text>
       {!wide && synced}
 

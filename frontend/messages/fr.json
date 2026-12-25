@@ -551,7 +551,7 @@
     "loading": "Chargement des calendriers",
     "title": "Connexions de calendrier",
     "subtitle": "Connectez vos calendriers pour vérifier vos disponibilités et éviter les doubles réservations",
-    "syncExplainer": "Les calendriers se synchronisent toutes les heures, et immédiatement quand vous en ajoutez un. Quand quelqu’un ouvre votre page de réservation, tout calendrier non mis à jour depuis plus de 10 minutes se synchronise d’abord : seuls vos créneaux libres s’affichent. Utilisez Tout synchroniser pour mettre à jour maintenant.",
+    "syncExplainer": "Les calendriers se synchronisent toutes les heures, et immédiatement quand vous en ajoutez un. Quand quelqu’un ouvre votre page de réservation, tout calendrier non mis à jour depuis plus de 10 minutes se synchronise d’abord : seuls vos créneaux libres s’affichent. Utilisez Tout synchroniser pour mettre à jour maintenant. Les calendriers d’un iPhone ou iPad se mettent à jour à leur propre rythme, indiqué sous chacun d’eux.",
     "syncing": "Synchronisation…",
     "syncAll": "Tout synchroniser",
     "syncedEvents": "Événements synchronisés",

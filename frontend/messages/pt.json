@@ -551,7 +551,7 @@
     "loading": "Carregando calendários",
     "title": "Conexões de calendário",
     "subtitle": "Conecte calendários para verificar a disponibilidade e evitar agendamentos duplicados",
-    "syncExplainer": "Os calendários sincronizam a cada hora e imediatamente quando você adiciona um. Quando alguém abre sua página de agendamento, qualquer calendário desatualizado há mais de 10 minutos sincroniza antes, para que vejam só os horários em que você está livre. Use Sincronizar tudo para atualizar agora.",
+    "syncExplainer": "Os calendários sincronizam a cada hora e imediatamente quando você adiciona um. Quando alguém abre sua página de agendamento, qualquer calendário desatualizado há mais de 10 minutos sincroniza antes, para que vejam só os horários em que você está livre. Use Sincronizar tudo para atualizar agora. Os calendários de um iPhone ou iPad têm seu próprio ritmo de atualização, indicado abaixo de cada um.",
     "syncing": "Sincronizando…",
     "syncAll": "Sincronizar tudo",
     "syncedEvents": "Eventos sincronizados",

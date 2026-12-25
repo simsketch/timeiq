@@ -551,7 +551,7 @@
     "loading": "Cargando calendarios",
     "title": "Calendarios conectados",
     "subtitle": "Conecta calendarios para comprobar tu disponibilidad y evitar reservas duplicadas",
-    "syncExplainer": "Los calendarios se sincronizan cada hora y al instante cuando agregas uno. Cuando alguien abre tu página de reservas, cualquier calendario con más de 10 minutos de retraso se sincroniza primero, así solo ve los horarios en que estás libre. Usa Sincronizar todo para actualizar ahora.",
+    "syncExplainer": "Los calendarios se sincronizan cada hora y al instante cuando agregas uno. Cuando alguien abre tu página de reservas, cualquier calendario con más de 10 minutos de retraso se sincroniza primero, así solo ve los horarios en que estás libre. Usa Sincronizar todo para actualizar ahora. Los calendarios de un iPhone o iPad se actualizan a su propio ritmo, como se indica debajo de cada uno.",
     "syncing": "Sincronizando…",
     "syncAll": "Sincronizar todo",
     "syncedEvents": "Eventos sincronizados",
