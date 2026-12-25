@@ -512,6 +512,11 @@
   .hero-shadow, .hero-halo { animation: none !important; }
 }
 
+/* iPhone Safari zooms the whole page into any field with text under 16px, and doesn't zoom back. Only iOS supports this property. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px; }
+}
+
 /* Homepage demos */
 @keyframes demo-drop {
   0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
