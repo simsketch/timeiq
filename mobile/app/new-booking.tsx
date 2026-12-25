@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { Text } from "@/components/text";
 import { DateTimeField } from "@/components/date-time-field";
 import { Button, KeyboardPad, Label, Notice, readable } from "@/components/ui";
@@ -90,8 +90,9 @@ export default function NewBooking() {
 
   const input = [styles.input, { borderColor: t.border, color: t.text, backgroundColor: t.card }];
   return (
-    <KeyboardPad style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+    // iOS: the scroll view makes room itself, and unlike the pad it also brings the tapped field above the keyboard.
+    <KeyboardPad style={{ flex: 1 }} enabled={Platform.OS !== "ios"}>
+      <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         {types && types.length === 0 && !error && (
           <Notice>Create an event type on timeiq.app first. It sets the meeting length and link.</Notice>
         )}
