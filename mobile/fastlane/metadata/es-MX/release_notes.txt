@@ -1,7 +1,9 @@
-Nueva barra de pestañas Liquid Glass: mantenla presionada, desliza hasta una pestaña y suelta para abrirla.
+Usa los calendarios que ya tienes en tu iPhone o iPad. Da permiso una vez y elige cuáles bloquean tus horas de reserva. Se actualizan cuando usas TimeIQ.
 
-Al compartir tu disponibilidad, la imagen aparece ahora en la misma ventana. Se actualiza cuando cambias los días, las zonas horarias o el tema, y compartes exactamente lo que ves.
+Widgets para la pantalla de inicio y la pantalla de bloqueo: tu día y tu próximo horario libre.
 
-Mejor en el iPhone Duo: plegado, la barra de pestañas se ubica en la columna lateral, y en Split View las páginas ya no quedan debajo.
+Pregúntale a Siri en inglés: "What's my next free hour in TimeIQ" o "Share my availability with TimeIQ".
 
-Corregidas las páginas que podían quedar cortadas al salir de Split View.
+En cada reserva y reunión ves quién aceptó, rechazó o respondió "quizás" a tu invitación de calendario. Te avisamos si alguien la rechaza.
+
+Corregido: en algunas zonas horarias, los eventos de todo el día podían aparecer en el día equivocado, y en el iPhone Duo plegado la ventana para compartir disponibilidad quedaba en parte bajo la columna de estado.

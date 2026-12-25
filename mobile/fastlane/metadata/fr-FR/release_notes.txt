@@ -1,7 +1,9 @@
-Une nouvelle barre d'onglets Liquid Glass : touchez-la et maintenez le doigt, glissez jusqu'à un onglet, puis relâchez pour l'ouvrir.
+Utilisez les calendriers déjà présents sur votre iPhone ou iPad. Donnez l'autorisation une fois, puis choisissez ceux qui bloquent vos heures de réservation. Ils se mettent à jour quand vous utilisez TimeIQ.
 
-Le partage de vos disponibilités affiche désormais l'image directement dans la fenêtre. Elle se met à jour quand vous changez les jours, les fuseaux horaires ou le thème, et vous partagez exactement ce que vous voyez.
+Des widgets pour l'écran d'accueil et l'écran verrouillé : votre journée et votre prochain moment libre.
 
-Mieux sur l'iPhone Duo : plié, la barre d'onglets se place dans la colonne latérale, et les pages ne passent plus dessous en Split View.
+Demandez à Siri, en anglais : « What's my next free hour in TimeIQ » ou « Share my availability with TimeIQ ».
 
-Correction de pages parfois coupées après avoir quitté Split View.
+Pour chaque réservation et réunion, voyez qui a accepté, refusé ou répondu « peut-être » à votre invitation. Vous êtes prévenu quand quelqu'un refuse.
+
+Corrigé : dans certains fuseaux horaires, les événements d'une journée entière pouvaient s'afficher le mauvais jour, et sur l'iPhone Duo plié, la fenêtre de partage des disponibilités passait en partie sous la colonne d'état.

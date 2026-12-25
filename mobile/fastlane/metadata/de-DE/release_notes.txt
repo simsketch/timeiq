@@ -1,7 +1,9 @@
-Neue Tab-Leiste mit Liquid Glass: gedrückt halten, zum gewünschten Tab ziehen und loslassen.
+Nutze die Kalender, die schon auf deinem iPhone oder iPad sind. Einmal erlauben und auswählen, welche deine Buchungszeiten blockieren. Sie werden aktualisiert, sobald du TimeIQ verwendest.
 
-Beim Teilen deiner Verfügbarkeit siehst du das Bild jetzt direkt im Fenster. Es passt sich an, wenn du Tage, Zeitzonen oder Design änderst, und du teilst genau das, was du siehst.
+Widgets für Home-Bildschirm und Sperrbildschirm: dein Tag und deine nächste freie Zeit.
 
-Besser auf dem iPhone Duo: Zugeklappt sitzt die Tab-Leiste in der Seitenspalte, und in Split View bleiben die Seiten frei davon.
+Frag Siri auf Englisch: „What's my next free hour in TimeIQ“ oder „Share my availability with TimeIQ“.
 
-Behoben: Seiten, die nach dem Verlassen von Split View abgeschnitten sein konnten.
+Bei jeder Buchung und jedem Meeting siehst du, wer deine Kalendereinladung angenommen, abgelehnt oder mit „Vielleicht“ beantwortet hat. Lehnt jemand ab, erfährst du es.
+
+Behoben: Ganztägige Termine konnten in manchen Zeitzonen am falschen Tag erscheinen, und auf dem zugeklappten iPhone Duo lag das Fenster zum Teilen der Verfügbarkeit teilweise unter der Statusspalte.

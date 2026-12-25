@@ -1,7 +1,9 @@
-A new Liquid Glass tab bar: touch and hold it, slide to a tab, and let go to switch.
+Use the calendars already on your iPhone or iPad. Give permission once and pick which ones block your booking times. They update whenever you use TimeIQ.
 
-Share availability now shows the image right in the sheet. It updates as you change the days, time zones or theme, and you share exactly what you see.
+Widgets for your Home Screen and Lock Screen: your day, and when you're free next.
 
-Better on iPhone Duo: the tab bar sits in the side column when folded, and pages stay clear of it in Split View.
+Ask Siri "What's my next free hour in TimeIQ" or "Share my availability with TimeIQ".
 
-Fixed pages that could be cut off after leaving Split View.
+See who accepted, declined or answered maybe to your calendar invites, on each booking and meeting. You're told when someone declines.
+
+Fixed: all-day events could show on the wrong day in some time zones, and on a folded iPhone Duo the Share availability sheet ran under the status column.

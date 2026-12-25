@@ -1,0 +1,89 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- App Store screenshots in the Block week look (tokens from frontend/src/components/landing/bw/bw.css).
+     store.html?d=iphone|ipad|duo&i=1..6, rendered by render.cjs. The device is a plain ink frame of our own, never an Apple bezel. -->
+<style>
+  @font-face { font-family: Bricolage; font-weight: 800; src: url(../node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf); }
+  * { box-sizing: border-box; margin: 0; }
+  body { --ink: #111318; --muted: #666d7a; --base: #f4f5f7; --line: #e5e7eb; background: #fff; color: var(--ink); overflow: hidden; }
+  #shot { position: relative; background: #fff; overflow: hidden; }
+  .copy { position: absolute; }
+  .brand { display: flex; align-items: center; font: 800 1em/1 Bricolage; letter-spacing: -0.04em; }
+  .brand svg { width: 1.6em; height: 1.6em; margin-right: .4em; }
+  h1 { font: 800 1em/.96 Bricolage; letter-spacing: -0.05em; white-space: nowrap; }
+  h1 span { display: block; }
+  h1 span + span { color: var(--muted); }
+  p { font: 500 1em/1.34 Inter; letter-spacing: -0.01em; color: var(--muted); text-wrap: balance; }
+  .tray { position: absolute; background: var(--base); display: flex; box-shadow: inset 0 0 0 calc(var(--u) * 3) var(--line), inset 0 calc(var(--u) * -14) 0 var(--line); }
+  .tray.flip { flex-direction: row-reverse; }
+  /* One day beside the device: busy time in the calendars' colors, free time in tangerine. */
+  .day { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .b { flex: var(--h, 1) 1 0; min-height: 0; border-radius: calc(var(--u) * 30); background: var(--f); box-shadow: inset 0 calc(var(--u) * -12) 0 var(--e); display: flex; flex-direction: column; font-family: Bricolage; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+  .b small { font: 500 .62em/1.25 Inter; letter-spacing: -0.01em; margin-top: .25em; }
+  .work { --f: #5b8def; --e: #3f6fd1; } .home { --f: #4cc38a; --e: #2fa26c; } .busy { --f: #d9dce3; --e: #bfc3cc; } .free { --f: #f2690d; --e: #c8500a; }
+  .dev { flex: none; background: var(--ink); box-shadow: inset 0 calc(var(--u) * -10) 0 #000; position: relative; }
+  .dev img { display: block; width: 100%; height: 100%; }
+  /* The real Lock Screen, cropped to its clock and widgets, over the empty part of the Home Screen. */
+  .lock { position: absolute; overflow: hidden; background: #1c1c1c; box-shadow: 0 0 0 calc(var(--u) * 12) var(--ink), 0 calc(var(--u) * 24) 0 calc(var(--u) * 4) #000; }
+  .lock img { position: absolute; left: 0; width: 100%; height: auto; }
+</style></head>
+<body><div id="shot"></div>
+<script>
+  const q = new URLSearchParams(location.search), d = q.get("d"), i = +q.get("i") - 1;
+  const phone = d === "ipad" ? "iPad" : "iPhone";
+  // [capture, headline, second line, sub, the day beside it: [color, label, detail, height]]
+  const SHOTS = [
+    ["01-calendars", "Every calendar.", "One view.", "Work, family and school together, so you can see when you’re really free.",
+      [["work", "Work"], ["home", "Family"], ["free", "Free", "", 1.5], ["busy", "School"]]],
+    ["02-yours", "Use your", `${phone} calendars.`, "Give permission once, then pick the ones that block your booking times.",
+      [["home", "Home"], ["home", "Family"], ["work", "Work"], ["free", "Free", "", 1.6]]],
+    ["03-widgets", "See when", "you’re free next.", d === "iphone" ? "Widgets for your Home&nbsp;Screen and your Lock&nbsp;Screen." : "Your day and your next opening, on your Home&nbsp;Screen.",
+      [["busy", "Busy"], ["free", "Free", "now", 2.4], ["busy", ""]]],
+    ["04-link", "Share one link.", "Get booked.", "People pick a time you’re free. Charge up front if you like.",
+      [["busy", "Intro", "30 min"], ["busy", "Strategy", "60 min"], ["busy", "Coffee", "45 min"], ["free", "Book", "a time", 1.3]]],
+    ["05-share", "“When are you", "free?” Answered.", "Send your open times as an image or as text, with your booking link.",
+      [["free", "Tue", "9:45 AM"], ["free", "Wed", "10:45 AM", 1.5], ["free", "Thu", "9:30 AM", 1.3], ["busy", "Fri"]]],
+    ["06-ask", "Just ask.", "It finds the time.", "Type or say who you need to meet. You confirm, and TimeIQ sends the invite.",
+      [["free", "Tue", "10:00 AM"], ["free", "Wed", "1:30 PM"], ["free", "Thu", "10:00 AM"], ["busy", "Fri"]]],
+  ];
+  // Canvas, tray and device sizes in pixels; r = the screen's corner radii (tl tr br bl) at capture size.
+  const D = {
+    iphone: { w: 1320, h: 2868, cap: [1320, 2868], u: 1, copy: [84, 96, 1152], brand: 62, h1: 168, gap: 78, sub: 50, tray: [48, 838, 1224, 1978], pad: 48, screen: 814, rim: 20, r: [186, 186, 186, 186], day: 46 },
+    ipad: { w: 2064, h: 2752, cap: [2064, 2752], u: 1.35, copy: [120, 96, 1824], brand: 80, h1: 192, gap: 56, sub: 54, tray: [72, 864, 1920, 1824], pad: 60, screen: 1236, rim: 26, r: [60, 60, 60, 60], day: 76 },
+    duo: { w: 2853, h: 2007, cap: [1398, 2034], u: 1.2, copy: [130, 130, 1080], brand: 80, h1: 172, gap: 340, sub: 60, tray: [1270, 104, 1511, 1780], pad: 60, screen: 1086, rim: 24, r: [60, 210, 210, 60], day: 42 },
+  }[d];
+  const [cap, a, b, sub, day] = SHOTS[i], px = (n) => n + "px";
+  const k = D.screen / D.cap[0], [tx, ty, tw, th] = D.tray;
+  const shot = document.getElementById("shot");
+  shot.style.cssText = `width:${D.w}px;height:${D.h}px;--u:${D.u}px`;
+  const radii = (add) => D.r.map((r) => px(r * k + add)).join(" ");
+  // The same tile as frontend/src/components/logo.tsx.
+  const logo = '<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#141414"/><g transform="translate(10 10) scale(.8)"><path fill="#F4EFE3" d="M69.691 69.962 A31.5 31.5 0 1 1 69.962 69.691 L65.900 60.578 A22.5 22.5 0 1 0 60.578 65.900 Z"/><circle cx="77.747" cy="77.747" r="6.2" fill="#F2690D"/></g></svg>';
+  // iPad: its own medium widget again, larger, over the empty part of the Home Screen (it sits at 278,110, 713 x 319 in the capture).
+  const lock = cap === "03-widgets" && d === "ipad"
+    ? `<div class="lock" style="width:1000px;height:447px;left:120px;top:560px;border-radius:92px"><img src="captures/ipad/03-widgets.png" style="width:${2064 * 1000 / 713}px;left:${-278 * 1000 / 713}px;top:${-110 * 1000 / 713}px"></div>`
+    : cap === "03-widgets" && d === "iphone"
+    ? `<div class="lock" style="width:760px;height:480px;left:-140px;top:990px;border-radius:72px"><img src="captures/iphone/03-lock.png" style="top:-116px"></div>` : "";
+  shot.innerHTML = `
+    <div class="copy" style="left:${D.copy[0]}px;top:${D.copy[1]}px;width:${D.copy[2]}px">
+      <div class="brand" style="font-size:${D.brand}px">${logo}TimeIQ</div>
+      <h1 style="font-size:${D.h1}px;margin-top:${D.gap}px"><span>${a}</span><span>${b}</span></h1>
+      <p style="font-size:${D.sub}px;margin-top:${D.sub * 0.7}px">${sub}</p>
+    </div>
+    <div class="tray${i % 2 ? " flip" : ""}" style="left:${tx}px;top:${ty}px;width:${tw}px;height:${th}px;border-radius:${84 * D.u}px;padding:${D.pad}px;gap:${D.pad * 0.8}px">
+      <div class="day" style="gap:${16 * D.u}px;font-size:${D.day}px">${day.map(([c, t, s, h]) => `<div class="b ${c}" style="--h:${h || 1};padding:${D.day * 0.5}px ${D.day * 0.5}px">${t}${s ? `<small>${s}</small>` : ""}</div>`).join("")}</div>
+      <div class="dev" style="width:${D.screen + D.rim * 2}px;height:${D.cap[1] * k + D.rim * 2}px;padding:${D.rim}px;border-radius:${radii(D.rim)}"><img src="captures/${d}/${cap}.png" style="border-radius:${radii(0)}">${lock}</div>
+    </div>`;
+  // Longest headlines shrink to the column; render.cjs fails the shot if anything still overflows.
+  const h1 = shot.querySelector("h1");
+  Promise.all([document.fonts.load("800 10px Bricolage"), document.fonts.load("500 10px Inter"), ...[...document.images].map((m) => m.complete || new Promise((ok, no) => { m.onload = ok; m.onerror = () => no("missing " + m.src); }))]).then(() => {
+    let size = D.h1;
+    while (h1.scrollWidth > D.copy[2] && size > 60) h1.style.fontSize = --size + "px";
+    const over = [...shot.querySelectorAll(".b, .day, h1")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight * 1.12).map((e) => e.className + ":" + e.textContent);
+    const copy = shot.querySelector(".copy").getBoundingClientRect(), dev = shot.querySelector(".dev").getBoundingClientRect(), tray = shot.querySelector(".tray").getBoundingClientRect();
+    if (d !== "duo" && copy.bottom > ty - 20) over.push("copy runs into the tray by " + (copy.bottom - ty));
+    if (copy.bottom > D.h - 60 || dev.bottom > tray.bottom - 20 || dev.right > tray.right || dev.left < tray.left) over.push("off the canvas");
+    document.body.dataset.ready = over.join(" | ") || "ok";
+  }, (e) => { document.body.dataset.ready = String(e); });
+</script></body></html>
