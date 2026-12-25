@@ -423,3 +423,17 @@ async def test_an_api_token_cannot_link_an_address(env):
     for path, body in (("", {"email": "x@evil.test"}), ("/confirm", {"token": "x" * 43}), (f"/{uuid.uuid4()}/resend", None)):
         assert (await env.client.post(f"/api/email-aliases{path}", json=body, headers=bearer)).status_code == 403, path
     assert env.mail == []
+
+
+@pytest.mark.parametrize("value, found", [
+    ("sam@x.com <sam@x.com>, Bo <b@y.com>", ["sam@x.com", "b@y.com"]),
+    ("Sam@X.com <sam@x.com>", ["sam@x.com"]),
+    ('"Smith, Jo" <j@x.com>, b@y.com', ["j@x.com", "b@y.com"]),
+])
+def test_an_address_used_as_its_own_name_hides_nobody_on_the_line(value, found):
+    """Python 3.11.10+ reads such a line as empty."""
+    assert [e for _, e in meeting_agent._addresses(value)] == found
+
+
+def test_a_reply_to_the_organizer_named_by_its_address_is_read():
+    assert rsvp.is_reply_recipient([f"{rsvp.SERVICE_EMAIL} <{rsvp.SERVICE_EMAIL}>"])

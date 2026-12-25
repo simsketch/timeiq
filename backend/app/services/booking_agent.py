@@ -4,7 +4,6 @@ from __future__ import annotations
 import re
 import uuid
 from datetime import datetime, timedelta
-from email.utils import getaddresses
 from typing import Literal, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -21,6 +20,7 @@ from app.models.group_meeting import AgentMessageClaim
 from app.services import email as mail
 from app.schemas.booking import validate_iana_timezone
 from app.services.availability import booking_horizon, freshen_host_calendars, get_available_slots, host_zone
+from app.services.email_aliases import address_pairs
 
 MAX_REPLIES_PER_DAY = 50
 MAX_CANDIDATES = 20
@@ -38,7 +38,7 @@ def booking_id_from_recipients(recipients) -> uuid.UUID | None:
     values = [recipients] if isinstance(recipients, str) else recipients or []
     # One value at a time: strict getaddresses (Python 3.11.10+) discards the
     # whole list when any value in it is empty or malformed.
-    for _, address in (pair for value in values if value for pair in getaddresses([value])):
+    for _, address in (pair for value in values if value for pair in address_pairs(value)):
         local, _, domain = address.lower().partition("@")
         if domain == settings.INBOUND_DOMAIN.lower() and local.startswith("booking-"):
             try:

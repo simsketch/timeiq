@@ -27,7 +27,6 @@ import re
 import uuid
 from datetime import date, datetime, time as dtime, timedelta, timezone
 from zoneinfo import ZoneInfo
-from email.utils import getaddresses, parseaddr
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
@@ -40,7 +39,7 @@ from app.database import async_session
 from app.models.group_meeting import AgentMessageClaim, GroupMeeting, GroupMeetingParticipant
 from app.models.user import User
 from app.services import group_meetings as gm
-from app.services.email_aliases import owner_addresses, reserve_notice, sender_user
+from app.services.email_aliases import address_of, address_pairs, addresses_in, owner_addresses, reserve_notice, sender_user
 from app.schemas.booking import validate_start
 from app.services.availability import host_zone
 
@@ -70,7 +69,7 @@ def _addresses(*fields) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     # One value at a time: strict getaddresses (Python 3.11.10+) discards the
     # whole list when any value in it is malformed.
-    for name, email in (pair for value in raw if value for pair in getaddresses([value])):
+    for name, email in (pair for value in raw if value for pair in address_pairs(value)):
         email = email.strip().lower()
         if email and "@" in email and all(e != email for _, e in out):
             out.append((name.strip().strip('"'), email))
@@ -115,10 +114,7 @@ def is_auto_reply(detail: dict) -> bool:
 
 
 def sender_address(detail: dict) -> str:
-    return parseaddr(_header(detail, "from") or detail.get("from") or "")[1].strip().lower()
-
-
-_ADDRESS = re.compile(r'[^\s<>(),;:"]+@[^\s<>(),;:"]+')
+    return address_of(_header(detail, "from") or detail.get("from") or "")
 
 
 def sender_verified(detail: dict) -> bool:
@@ -128,8 +124,7 @@ def sender_verified(detail: dict) -> bool:
     auth = detail.get("authentication") or {}
     if auth.get("dmarc") == "fail" or not (auth.get("dmarc") == "pass" or auth.get("dkim") == "pass"):
         return False
-    raw = re.sub(r'"(?:\\.|[^"\\])*"', "", _header(detail, "from") or detail.get("from") or "")
-    return {a.lower() for a in _ADDRESS.findall(raw)} == {sender_address(detail)}
+    return addresses_in(_header(detail, "from") or detail.get("from") or "") == {sender_address(detail)}
 
 
 def newest_text(text: str) -> str:

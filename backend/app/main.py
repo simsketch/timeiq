@@ -82,7 +82,7 @@ app = FastAPI(
 async def unstorable_text(request: Request, exc: DBAPIError):
     """Postgres text can't hold a NUL or half a surrogate pair. Such a value is the caller's
     mistake wherever it was sent; every other database error stays a 500."""
-    if "CharacterNotInRepertoireError" in str(exc.orig) or "surrogates not allowed" in str(exc.orig):
+    if any(m in str(exc.orig) for m in ("CharacterNotInRepertoireError", "invalid byte sequence for encoding", "surrogates not allowed")):
         return JSONResponse({"detail": "That contains a character TimeIQ can't read. Remove it and try again."}, status_code=400)
     raise exc
 

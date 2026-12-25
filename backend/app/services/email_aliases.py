@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
+from email.utils import getaddresses, parseaddr
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -15,6 +17,27 @@ from app.models.user_email_alias import EmailAddressNotice, UserEmailAlias
 
 TOKEN_LIFETIME = timedelta(days=7)
 MAX_ALIASES = 10
+
+
+_ADDRESS = re.compile(r'[^\s<>(),;:"]+@[^\s<>(),;:"]+')
+
+
+def addresses_in(raw: str) -> set[str]:
+    """Every address a From or To names, outside a quoted display name."""
+    return {a.lower() for a in _ADDRESS.findall(re.sub(r'"(?:\\.|[^"\\])*"', "", raw))}
+
+
+def address_of(raw: str) -> str:
+    """The address in one From or To. Newer Pythons' parseaddr gives nothing for
+    "sam@x.com <sam@x.com>", which some mail apps send, so a lone address is taken as it is."""
+    found = addresses_in(raw)
+    return found.pop() if len(found) == 1 else parseaddr(raw)[1].strip().lower()
+
+
+def address_pairs(value: str) -> list[tuple[str, str]]:
+    """(name, address) of everyone in one To or Cc value. An address used as its own unquoted
+    name makes newer Pythons' getaddresses drop the whole value, so the repeat goes first."""
+    return getaddresses([re.sub(rf"({_ADDRESS.pattern})\s*<\s*\1\s*>", r"<\1>", value, flags=re.I)])
 
 
 def token_hash(token: str) -> str:

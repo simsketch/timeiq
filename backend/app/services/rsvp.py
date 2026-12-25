@@ -6,7 +6,6 @@ import logging
 import re
 from datetime import date, datetime, timezone, tzinfo
 from email import message_from_bytes
-from email.utils import parseaddr
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -19,6 +18,7 @@ from app.models.booking import Booking, BookingSeries
 from app.models.group_meeting import GroupMeeting
 from app.services import push
 from app.services.calendar_sync import parse_ics
+from app.services.email_aliases import address_of
 from app.services.ics_generator import SERVICE_EMAIL
 
 logger = logging.getLogger(__name__)
@@ -38,7 +38,7 @@ TNEF_UID = re.compile(bytes.fromhex("040000008200E00074C5B7101A82E008") + rb"(..
 
 
 def is_reply_recipient(recipients: list[str]) -> bool:
-    return any(parseaddr(raw)[1].strip().lower() == SERVICE_EMAIL for raw in recipients or [])
+    return any(address_of(raw) == SERVICE_EMAIL for raw in recipients or [])
 
 
 def parse_replies(data: bytes) -> list[dict]:
