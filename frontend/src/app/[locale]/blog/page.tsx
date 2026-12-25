@@ -20,7 +20,7 @@ export default function BlogIndex() {
   const posts = publishedPosts();
   return (
     <MarketingShell>
-      <div className="container mx-auto px-6 pb-20 pt-8 lg:px-10">
+      <div lang="en" className="container mx-auto px-6 pb-20 pt-8 lg:px-10">
         <PageIntro eyebrow="Blog" title="Calendars, scheduling and your time.">
           Practical guides for people who book their days: connecting every calendar, sharing availability across time
           zones, and getting paid for the hours.

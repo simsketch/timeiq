@@ -10,7 +10,7 @@ const CONTACT = "simsketch@gmail.com";
 
 export default function TermsPage() {
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div lang="en" className="relative min-h-screen overflow-hidden">
       <div className="aurora-bg aurora-bg-soft" aria-hidden />
       <div className="grain" aria-hidden />
       <header className="relative container mx-auto px-6 lg:px-10 py-5 flex items-center justify-between">

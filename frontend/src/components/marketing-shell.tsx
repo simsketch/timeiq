@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages -- full page loads into the Clerk sign-up page are deliberate */
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { BwFooter } from "@/components/landing/bw/bw-footer";
 import { BwHeader } from "@/components/landing/bw/bw-header";
 import { bwFonts } from "@/components/landing/bw/fonts";
@@ -20,7 +20,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 export function TimeIQCta({ heading, body }: { heading?: string; body?: string }) {
   const t = useTranslations("shell.cta");
   return (
-    <div className="bw-tray p-8 text-center sm:p-12">
+    <div lang={useLocale()} className="bw-tray p-8 text-center sm:p-12">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-4">
         <h2 className="bw-h3">{heading ?? t("heading")}</h2>
         <p className="bw-sub">{body ?? t("body")}</p>
