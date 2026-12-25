@@ -98,7 +98,7 @@ export default function Availability() {
       <Card style={{ paddingVertical: 4 }}>
         {rules.map((r, i) => (
           <View key={r.day_of_week} style={[styles.day, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }]}>
-            <Switch value={r.is_active} onValueChange={(v) => update(r.day_of_week, { is_active: v })} trackColor={{ true: t.switchOn }} accessibilityLabel={DAYS[r.day_of_week]} />
+            <Switch style={{ alignSelf: "center" }} value={r.is_active} onValueChange={(v) => update(r.day_of_week, { is_active: v })} trackColor={{ true: t.switchOn }} accessibilityLabel={DAYS[r.day_of_week]} />
             <Text style={[styles.dayName, { color: r.is_active ? t.text : t.muted }]}>{DAYS[r.day_of_week].slice(0, 3)}</Text>
             {r.is_active ? (
               <View style={styles.times}>

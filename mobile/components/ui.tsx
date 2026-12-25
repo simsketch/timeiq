@@ -170,7 +170,8 @@ export function ToggleRow({ title, detail, value, onChange, disabled }: { title:
         <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }}>{title}</Text>
         {detail ? <Text style={{ color: t.muted, fontSize: 13, marginTop: 2, lineHeight: 18 }}>{detail}</Text> : null}
       </View>
-      <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.switchOn }} accessibilityLabel={title} />
+      {/* React Native pins a switch to the top of its row unless told otherwise. */}
+      <Switch style={{ alignSelf: "center" }} value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: t.switchOn }} accessibilityLabel={title} />
     </View>
   );
 }

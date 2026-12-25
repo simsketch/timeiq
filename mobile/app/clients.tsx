@@ -214,7 +214,7 @@ export default function Clients() {
             <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }}>Auto-draft monthly invoice</Text>
             <Text style={[styles.hint, { color: t.muted, marginTop: 2 }]}>On the 1st, last month&apos;s unbilled hours become a draft invoice for you to review and send.</Text>
           </View>
-          <Switch value={draft.auto_invoice_monthly} onValueChange={(auto_invoice_monthly) => set({ auto_invoice_monthly })} trackColor={{ true: t.switchOn }} accessibilityLabel="Auto-draft monthly invoice" />
+          <Switch style={{ alignSelf: "center" }} value={draft.auto_invoice_monthly} onValueChange={(auto_invoice_monthly) => set({ auto_invoice_monthly })} trackColor={{ true: t.switchOn }} accessibilityLabel="Auto-draft monthly invoice" />
         </Card>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" onPress={() => setDraft(null)} /></View>

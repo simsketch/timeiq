@@ -243,7 +243,7 @@ export default function InvoiceDetail() {
           {from.trim() !== "" && from.trim() !== senderName && (
             <View style={styles.switchRow}>
               <Text style={{ color: t.text, fontSize: 15, flex: 1 }}>Use this name for every invoice to {inv.client_name}</Text>
-              <Switch value={remember} onValueChange={setRemember} trackColor={{ true: t.switchOn }} accessibilityLabel={`Use this name for every invoice to ${inv.client_name}`} />
+              <Switch style={{ alignSelf: "center" }} value={remember} onValueChange={setRemember} trackColor={{ true: t.switchOn }} accessibilityLabel={`Use this name for every invoice to ${inv.client_name}`} />
             </View>
           )}
         </Card>
@@ -252,7 +252,7 @@ export default function InvoiceDetail() {
           {emails.map((email) => (
             <View key={email} style={styles.switchRow}>
               <Text style={{ color: t.text, fontSize: 16, flex: 1 }} numberOfLines={1}>{email}</Text>
-              <Switch
+              <Switch style={{ alignSelf: "center" }}
                 value={chosen.includes(email)}
                 onValueChange={(on) => setChosen((c) => (on ? [...c, email] : c.filter((e) => e !== email)))}
                 trackColor={{ true: t.switchOn }}
@@ -266,7 +266,7 @@ export default function InvoiceDetail() {
             <Text style={{ color: t.text, fontSize: 16 }}>Send me a copy</Text>
             {me?.email && <Text style={{ color: t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={1}>BCC to {me.email}</Text>}
           </View>
-          <Switch value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.switchOn }} accessibilityLabel="Send me a copy" />
+          <Switch style={{ alignSelf: "center" }} value={copyMe} onValueChange={setCopyMe} trackColor={{ true: t.switchOn }} accessibilityLabel="Send me a copy" />
         </Card>
         <View style={{ flexDirection: "row", gap: 10, marginTop: 8 }}>
           <View style={{ flex: 1 }}><Button title="Cancel" kind="secondary" disabled={busy} onPress={() => setSending(null)} /></View>
@@ -409,7 +409,7 @@ export default function InvoiceDetail() {
               Adds a day-by-day grid of hours above the services. Hours only, with no amounts.
             </Text>
           </View>
-          <Switch
+          <Switch style={{ alignSelf: "center" }}
             value={inv.show_weekly_breakdown}
             disabled={busy}
             trackColor={{ true: t.switchOn }}
