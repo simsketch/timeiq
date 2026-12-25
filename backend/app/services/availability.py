@@ -46,15 +46,21 @@ def not_device_duplicate(user_id: uuid.UUID):
     A group meeting TimeIQ put on this user's calendar itself is never read from a phone."""
     source = CalendarSource
     copy = aliased(CachedEvent)
-    # Best first. False sorts first. An emailed schedule or a group meeting is no live copy, so it doesn't count.
-    better = (or_(source.type == DEVICE_SOURCE_TYPE, source.sync_status == "broken"), source.last_synced_at.desc().nulls_last(), source.id)
+    # Best first, false sorts first: a working connection, then what a phone shows, then a calendar link, whose publisher
+    # can be hours behind. Read before the phone, a failing connection knows less than it.
+    # An emailed schedule or a group meeting is no live copy, so it doesn't count.
+    link = source.type == "ics_url"
+    newest = (source.last_synced_at.desc().nulls_last(), source.id)
+    better = (or_(source.type == DEVICE_SOURCE_TYPE, link, source.sync_status != "ok"), link, *newest)
     has_device = select(source.id).where(source.user_id == user_id, source.type == DEVICE_SOURCE_TYPE)
     copies = (
         select(
             copy.id, copy.ical_uid, source.type,
             func.dense_rank().over(partition_by=copy.ical_uid, order_by=better).label("place"),
             func.count().over(partition_by=(copy.calendar_source_id, copy.ical_uid)).label("times"),
-            func.row_number().over(partition_by=(copy.ical_uid, copy.starts_at), order_by=(*better, copy.id)).label("nth_at_start"),
+            func.row_number().over(
+                partition_by=(copy.ical_uid, copy.starts_at, copy.ends_at), order_by=(source.type == DEVICE_SOURCE_TYPE, *newest, copy.id)
+            ).label("nth_at_time"),
         )
         .join(source, source.id == copy.calendar_source_id)
         .where(copy.user_id == user_id, copy.ical_uid.is_not(None), source.type.in_(CONNECTED_SOURCE_TYPES),
@@ -68,7 +74,7 @@ def not_device_duplicate(user_id: uuid.UUID):
         GroupMeeting.organizer_id == user_id, GroupMeeting.participants.any(GroupMeetingParticipant.user_id == user_id)))
     return CachedEvent.id.not_in(select(ranked.c.id).where(
         ranked.c.type == DEVICE_SOURCE_TYPE,
-        or_(ranked.c.ical_uid.in_(own_groups), ranked.c.nth_at_start > 1, and_(ranked.c.place > 1, ranked.c.times <= ranked.c.best_times)),
+        or_(ranked.c.ical_uid.in_(own_groups), ranked.c.nth_at_time > 1, and_(ranked.c.place > 1, ranked.c.times <= ranked.c.best_times)),
     ))
 
 

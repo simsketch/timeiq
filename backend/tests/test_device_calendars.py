@@ -187,6 +187,37 @@ async def test_directly_connected_copy_wins_even_after_a_move(env):  # noqa: F81
     assert ("iPhone 17", 10) in await shown(env)
 
 
+async def test_a_newer_reading_from_the_phone_outranks_a_connection_that_is_failing(env):  # noqa: F811
+    """A connection that can't be reached is only called broken after three days. A meeting moved meanwhile is known from the phone alone."""
+    user, et = await host_with_type(env)
+    now = datetime.now(timezone.utc)
+    await add_source(user, "google", [("moved@corp.com", at(10))], last_synced_at=now - timedelta(hours=6), sync_status="failing")
+    await send(env, [event(at(14), uid="moved@corp.com")], connect=True)
+    assert 14 not in await slots(user, et)
+    # One read after the phone's still knows better, failing since or not.
+    async with async_session() as db:
+        await db.execute(update(CalendarSource).where(CalendarSource.user_id == user.id, CalendarSource.type == "google").values(last_synced_at=now + timedelta(hours=1)))
+        await db.commit()
+    assert 14 in await slots(user, et)
+
+
+async def test_a_calendar_link_never_hides_a_meeting_the_phone_shows_at_another_time(env):  # noqa: F811
+    """Google and Outlook refresh their published links hours late, so a sync that worked can still bring the old time."""
+    user, et = await host_with_type(env)
+    await send(env, [event(at(14), uid="moved@corp.com"), event(at(16), uid="same@corp.com")], connect=True)
+    await add_source(user, "ics_url", [("moved@corp.com", at(10)), ("same@corp.com", at(16))], last_synced_at=datetime.now(timezone.utc) + timedelta(minutes=5))
+    assert not {10, 14, 16} & set(await slots(user, et))
+    assert await shown(env) == [("Ics_Url", 10), ("iPhone 17", 14), ("Ics_Url", 16)]
+
+
+async def test_a_meeting_made_longer_blocks_its_whole_length(env):  # noqa: F811
+    user, et = await host_with_type(env)
+    now = datetime.now(timezone.utc)
+    await add_source(user, "google", [("long@corp.com", at(10))], last_synced_at=now - timedelta(hours=6), sync_status="failing")
+    await send(env, [event(at(10), 120, uid="long@corp.com")], connect=True)
+    assert not {10, 11} & set(await slots(user, et))
+
+
 async def test_two_phones_show_a_shared_event_once_from_the_newest(env):  # noqa: F811
     old, new = uuid.uuid4(), uuid.uuid4()
     await send(env, [event(at(10), uid="shared"), event(at(12), uid="old-only")], old, connect=True, name="Old iPhone")
