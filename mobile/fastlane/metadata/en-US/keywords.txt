@@ -1,1 +1,1 @@
-booking link,appointments,availability,time zones,meetings,planner,family,invoicing,time tracking
+booking link,appointments,availability,time zones,meetings,planner,family,widget,scheduling

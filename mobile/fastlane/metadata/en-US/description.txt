@@ -1,7 +1,7 @@
 TimeIQ puts every calendar in one view and does the scheduling for you.
 
 EVERY CALENDAR. ONE VIEW.
-Connect Google, Outlook and any calendar link, like a school or team feed. Work, family and school land in one day, and TimeIQ checks all of them before anyone books, so double bookings stop.
+Use the calendars already on your iPhone, or connect Google, Outlook and any calendar link, like a school or team feed. Work, family and school land in one day, and TimeIQ checks them before anyone books.
 
 JUST SAY IT. IT'S SCHEDULED.
 Type or speak what you need: "find an hour with Sam next week", "when am I free Thursday?" or "cancel tomorrow's 3 pm". Ask TimeIQ reads your calendars, finds the time and sends the invite.
@@ -22,7 +22,7 @@ AND THE REST
 - Day, 3-day and week views with drag to reschedule
 - Booking notifications on your phone
 - Group meetings that find a time for everyone
-- Time tracking, clients and invoices for freelancers
+- Home Screen and Lock Screen widgets with your day and your next free time
 - Export all your data whenever you like
 
 Sign in with Apple, Google or email. Your first 3 meetings are free.

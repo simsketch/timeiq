@@ -1,7 +1,7 @@
 TimeIQ zeigt alle deine Kalender in einer Ansicht und übernimmt die Terminplanung für dich.
 
 ALLE KALENDER. EINE ANSICHT.
-Verbinde Google, Outlook und jeden Kalenderlink, etwa von Schule oder Verein. Arbeit, Familie und Schule erscheinen an einem Tag, und TimeIQ prüft alles, bevor jemand bucht. Doppelbuchungen gehören der Vergangenheit an.
+Nutze die Kalender, die schon auf deinem iPhone sind, oder verbinde Google, Outlook und jeden Kalenderlink, etwa von Schule oder Verein. Arbeit, Familie und Schule erscheinen an einem Tag, und TimeIQ prüft sie, bevor jemand bucht.
 
 SAG ES EINFACH. SCHON GEPLANT.
 Schreib oder sag, was du brauchst: „Finde nächste Woche eine Stunde mit Sam“, „Wann bin ich am Donnerstag frei?“ oder „Sag den Termin morgen um 15 Uhr ab“. Ask TimeIQ liest deine Kalender, findet die Zeit und verschickt die Einladung.
@@ -22,7 +22,7 @@ UND AUSSERDEM
 - Tages-, 3-Tages- und Wochenansicht, Termine per Ziehen verschieben
 - Buchungsbenachrichtigungen auf dem Handy
 - Gruppenmeetings, die eine Zeit für alle finden
-- Zeiterfassung, Kunden und Rechnungen für Selbstständige
+- Widgets für Home- und Sperrbildschirm mit deinem Tag und deiner nächsten freien Zeit
 - Exportiere jederzeit alle deine Daten
 
 Anmeldung mit Apple, Google oder E-Mail. Deine ersten 3 Meetings sind kostenlos.

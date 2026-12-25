@@ -1,1 +1,1 @@
-citas,reservas,disponibilidad,zonas horarias,reuniones,agenda,familia,facturas,control horario
+citas,reservas,disponibilidad,zonas horarias,reuniones,agenda,familia,widget,planificar

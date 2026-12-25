@@ -1,7 +1,7 @@
 TimeIQ réunit tous vos agendas en une seule vue et s'occupe de vos rendez-vous.
 
 TOUS VOS AGENDAS. UNE SEULE VUE.
-Connectez Google, Outlook et n'importe quel lien d'agenda, comme celui de l'école ou du club. Travail, famille et école se retrouvent dans la même journée, et TimeIQ vérifie tout avant chaque réservation : fini les doublons.
+Utilisez les agendas déjà présents sur votre iPhone, ou connectez Google, Outlook et n'importe quel lien d'agenda, comme celui de l'école ou du club. Travail, famille et école se retrouvent dans la même journée, et TimeIQ les vérifie avant chaque réservation.
 
 DITES-LE. C'EST PLANIFIÉ.
 Écrivez ou dites ce qu'il vous faut : « trouve une heure avec Sam la semaine prochaine », « quand suis-je libre jeudi ? » ou « annule le rendez-vous de demain à 15 h ». Ask TimeIQ lit vos agendas, trouve le créneau et envoie l'invitation.
@@ -22,7 +22,7 @@ ET AUSSI
 - Vues jour, 3 jours et semaine, avec glisser-déposer pour déplacer
 - Notifications de réservation sur votre téléphone
 - Réunions de groupe qui trouvent un créneau pour tous
-- Suivi du temps, clients et factures pour les indépendants
+- Widgets pour l'écran d'accueil et l'écran verrouillé, avec votre journée et votre prochain moment libre
 - Exportez toutes vos données quand vous voulez
 
 Connexion avec Apple, Google ou e-mail. Vos 3 premières réunions sont offertes.
