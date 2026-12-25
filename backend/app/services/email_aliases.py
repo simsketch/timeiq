@@ -24,7 +24,9 @@ MAX_ALIASES = 10
 MAX_INVITES_PER_DAY = 500
 
 
-_ADDRESS = re.compile(r'[^\s<>(),;:"]+@[^\s<>(),;:"]+')
+# Both start only where a word does: tried from every letter, a long crafted line takes minutes.
+_ADDRESS = re.compile(r'(?<![^\s<>(),;:"])[^\s<>(),;:"]+@[^\s<>(),;:"]+')
+_REPEATED = re.compile(r'(?<![^\s<>(),;:"])([^\s<>(),;:"@]+@[^\s<>(),;:"@]+)\s*<\s*\1\s*>', re.I)
 
 
 def addresses_in(raw: str) -> set[str]:
@@ -42,7 +44,7 @@ def address_of(raw: str) -> str:
 def address_pairs(value: str) -> list[tuple[str, str]]:
     """(name, address) of everyone in one To or Cc value. An address used as its own unquoted
     name makes newer Pythons' getaddresses drop the whole value, so the repeat goes first."""
-    return getaddresses([re.sub(rf"({_ADDRESS.pattern})\s*<\s*\1\s*>", r"<\1>", value, flags=re.I)])
+    return getaddresses([_REPEATED.sub(r"<\1>", value)])
 
 
 def token_hash(token: str) -> str:

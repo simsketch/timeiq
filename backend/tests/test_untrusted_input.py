@@ -437,3 +437,17 @@ def test_an_address_used_as_its_own_name_hides_nobody_on_the_line(value, found):
 
 def test_a_reply_to_the_organizer_named_by_its_address_is_read():
     assert rsvp.is_reply_recipient([f"{rsvp.SERVICE_EMAIL} <{rsvp.SERVICE_EMAIL}>"])
+
+
+def test_a_crafted_recipient_line_is_read_at_once():
+    """Anyone can write to agent@ or bookings@. Each doubling of such a line used to take eight times as long: 4 KB, over a minute."""
+    import time
+
+    from app.services.email_aliases import address_of, address_pairs
+
+    began = time.monotonic()
+    for value in ("a@" * 600, "a" * 20_000, "a@b" + "c" * 20_000 + " " * 20_000):
+        address_pairs(value)
+        address_of(value)
+    assert time.monotonic() - began < 1
+    assert address_pairs("Sam@x.com <sam@X.com>, Jo <jo@y.com>") == [("", "Sam@x.com"), ("Jo", "jo@y.com")]
