@@ -9,7 +9,7 @@ import { SCREENSHOT_MODE } from "@/lib/config";
 import { getPrefNow, setPref } from "@/lib/prefs";
 import { colorFor, useTheme } from "@/lib/theme";
 import { fmtDay } from "@/lib/invoicing";
-import { MONTH_FIRST, allDayIso, dayKey, dropAmPm, fmt, isoDate, timeOf, trimHour, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
+import { MONTH_FIRST, dayKey, dropAmPm, fmt, isoDate, timeOf, trimHour, wallMinutes, wallParts, zoneDayStart, zoneTime } from "@/lib/time";
 import { onForget } from "@/lib/use-me";
 
 /** The grid's rows and columns have fixed sizes, so its text grows only a little with the phone's text size. */
@@ -22,8 +22,10 @@ export interface CalItem {
   title: string;
   start: Date;
   end: Date;
-  /** All-day items cover the UTC dates from start up to (not including) end, as the API sends them. */
+  /** All-day items cover the dates from startDate up to (not including) endDate ("2026-12-25"), in any zone. */
   allDay?: boolean;
+  startDate?: string;
+  endDate?: string;
   color: string;
   /** Small second line, e.g. the calendar it came from. */
   label?: string;
@@ -102,6 +104,8 @@ export function syncedItems(events: CachedEvent[]): CalItem[] {
     start: new Date(e.starts_at),
     end: new Date(e.ends_at),
     allDay: e.is_all_day,
+    startDate: e.start_date ?? undefined,
+    endDate: e.end_date ?? undefined,
     color: e.source_color ?? colorFor(e.calendar_source_id),
     label: e.source_name ?? undefined,
     faded: true,
@@ -369,13 +373,7 @@ export function WeekCalendar({
   const allDayFor = useMemo(() => {
     const isos = days.map((d) => isoDate(d, viewZone));
     const list = items.filter((i) => i.allDay);
-    return isos.map((iso) =>
-      list.filter((i) => {
-        const s = allDayIso(i.start);
-        const e = allDayIso(i.end);
-        return s <= iso && (e > iso || (e === s && s === iso));
-      })
-    );
+    return isos.map((iso) => list.filter((i) => i.startDate! <= iso && i.endDate! > iso));
   }, [items, days, viewZone]);
   const hasAllDay = allDayFor.some((l) => l.length);
 
@@ -416,7 +414,7 @@ export function WeekCalendar({
 
   function showSynced(it: CalItem) {
     const when = it.allDay
-      ? `${fmtDay(allDayIso(it.start), { weekday: "long", month: "long", day: "numeric" })} · all day`
+      ? `${fmtDay(it.startDate!, { weekday: "long", month: "long", day: "numeric" })} · all day`
       : `${fmt(it.start, viewZone, { weekday: "long", month: "long", day: "numeric" })} · ${timeOf(it.start, viewZone)} – ${timeOf(it.end, viewZone)}`;
     const travel = it.travelMinutes ?? 0;
     const body = `${when}\n${it.label ?? "Your calendar"}${travel ? `\nTravel time: ${travel} min before and after` : ""}`;

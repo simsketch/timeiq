@@ -43,7 +43,7 @@ const bookings: Booking[] = [
 ];
 
 const event = (id: string, src: string, srcName: string, title: string, start: string, end: string): CachedEvent => ({
-  id, calendar_source_id: src, title, starts_at: start, ends_at: end, is_all_day: false, source_name: srcName,
+  id, calendar_source_id: src, title, starts_at: start, ends_at: end, is_all_day: false, start_date: null, end_date: null, source_name: srcName,
 });
 
 const events: CachedEvent[] = [0, 1, 2, 3, 4].flatMap((d) => [
@@ -66,7 +66,7 @@ export const screenshotImport = {
   name: "Spring soccer schedule",
   events: events
     .filter((e) => e.calendar_source_id === "cal_email")
-    .map((e) => ({ title: e.title ?? "", starts_at: e.starts_at, ends_at: e.ends_at, is_all_day: false })),
+    .map((e) => ({ title: e.title ?? "", starts_at: e.starts_at, ends_at: e.ends_at, is_all_day: false, start_date: null })),
 };
 
 const imports = [

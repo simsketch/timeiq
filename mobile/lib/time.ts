@@ -48,20 +48,11 @@ export const zoneName = (zone: string, at = new Date(), style: "short" | "shortO
 /** "MM/DD/YYYY", for comparing days; always en-US. */
 export const dayKey = (d: Date, zone: string) => fmt(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" }, "en-US");
 
-/** "2026-12-25" for the calendar day in `zone`. For an all-day event's date use allDayIso. */
+/** "2026-12-25" for the calendar day in `zone`. For an all-day event use its own start_date. */
 export function isoDate(d: Date, zone: string): string {
   const p = wallParts(d, zone);
   return `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`;
 }
-
-/**
- * "2026-12-25" for an all-day event's start or end (the website's allDayDate). Those are saved as
- * midnight in the zone the calendar was synced in (the account's, or UTC for Outlook), so the date
- * is read from UTC, never from a zone: 11:00 UTC or later is the next date's midnight east of UTC,
- * anything earlier is that date's midnight west of it.
- * shortcut: wrong by a day for zones at UTC+14 and UTC-11/-12; exact once the API sends all-day events as dates.
- */
-export const allDayIso = (d: Date) => new Date(d.getTime() + 13 * 3_600_000).toISOString().slice(0, 10);
 
 const WALL: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
 

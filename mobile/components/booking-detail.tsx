@@ -105,7 +105,9 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
 
   const answer = (email: string) => {
     const a = booking.guest_responses?.[email.toLowerCase()];
-    if (a) return ` · ${{ accepted: "Accepted", declined: "Declined", tentative: "Maybe" }[a]}`;
+    const at = booking.proposed_times?.[email.toLowerCase()];
+    const suggested = at ? `, suggested ${fmt(new Date(at), zone, { weekday: "short", month: "short", day: "numeric" })} at ${timeOf(new Date(at), zone)}` : "";
+    if (a) return ` · ${{ accepted: "Accepted", declined: "Declined", tentative: "Maybe" }[a]}${suggested}`;
     return booking.status === "confirmed" && end > new Date() ? " · No reply yet" : "";
   };
   const guestZone = booking.timezone && booking.timezone !== zone ? booking.timezone : null;

@@ -27,7 +27,7 @@ export function SetupChecklist() {
           const [gone, calendars, bookings] = await Promise.all([
             getPref("onboarding.dismissed"),
             api<unknown[]>("/api/calendars"),
-            api<unknown[]>("/api/bookings"),
+            api<unknown[]>("/api/bookings?limit=1"),
           ]);
           setDismissed(gone === "1");
           setSteps([

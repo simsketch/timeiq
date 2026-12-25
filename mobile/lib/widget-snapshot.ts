@@ -2,7 +2,7 @@ import { NativeModule, requireOptionalNativeModule } from "expo";
 import { type AvailabilitySummary } from "@/components/share-availability";
 import { bookingItems, isCalendarHidden, syncedItems } from "@/components/week-calendar";
 import type { Booking, CachedEvent, CalendarSource, useApi } from "@/lib/api";
-import { allDayIso, isoDate, zoneDayStart } from "@/lib/time";
+import { isoDate, zoneDayStart } from "@/lib/time";
 import { onForget } from "@/lib/use-me";
 
 declare class WidgetSnapshot extends NativeModule<{ onLink: () => void }> {
@@ -43,13 +43,13 @@ export async function saveWidgets(api: ReturnType<typeof useApi>, ifOlderThan = 
   if (mine !== session || +now < savedAt) return;
   const zone = summary.timezone;
   /** Midnight in `zone` at the start of an all-day event's date. */
-  const midnight = (d: Date) => zoneDayStart(now, zone, (Date.parse(allDayIso(d)) - Date.parse(isoDate(now, zone))) / DAY);
+  const midnight = (date: string) => zoneDayStart(now, zone, (Date.parse(date) - Date.parse(isoDate(now, zone))) / DAY);
   const items = [...bookingItems([...confirmed, ...pending]), ...syncedItems(events)]
     .filter((i) => !isCalendarHidden(i.calendarId))
     .map((i) => ({
       title: i.title,
-      start: +(i.allDay ? midnight(i.start) : i.start),
-      end: +(i.allDay ? midnight(i.end) : i.end),
+      start: +(i.allDay ? midnight(i.startDate!) : i.start),
+      end: +(i.allDay ? midnight(i.endDate!) : i.end),
       allDay: Boolean(i.allDay),
       booking: i.kind === "booking" ? i.id : undefined,
     }))
