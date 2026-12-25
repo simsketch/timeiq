@@ -65,11 +65,11 @@ async def cron_sync_calendars(
     Called by Vercel Cron every hour.
     """
     _require_cron_secret(authorization)
-    await oauth.delete_expired(db)
-    await db.commit()
-
     results = await sync_all_active_calendars()
     logger.info(f"Cron sync completed: {results}")
+    # After the sync, so a failure here can't stop anyone's calendars.
+    await oauth.delete_expired(db)
+    await db.commit()
     return {"status": "ok", "results": results}
 
 
