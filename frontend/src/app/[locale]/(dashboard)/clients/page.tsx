@@ -251,7 +251,7 @@ export default function ClientsPage() {
               <CardContent className="py-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold truncate">{c.name}</h3>
+                    <h2 className="font-semibold truncate">{c.name}</h2>
                     {c.contact_name && <p className="text-sm text-muted-foreground truncate">{c.contact_name}</p>}
                     {c.billing_email && (
                       <p className="text-sm text-muted-foreground truncate">{c.billing_email}</p>
