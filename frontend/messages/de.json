@@ -935,6 +935,8 @@
       "meeting_reply": "Antwort auf Meeting",
       "meeting_booked": "Meeting gebucht",
       "meeting_accepted": "Zeit angenommen",
+      "meeting_cancelled": "Meeting abgesagt",
+      "meeting_rescheduled": "Meeting verschoben",
       "meeting_error": "Fehler",
       "ignored": "Ignoriert",
       "skipped": "Nicht gelesen: Abo inaktiv"

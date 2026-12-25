@@ -184,3 +184,11 @@ test("hours carry each language's own unit", () => {
   const { fmtHours } = load("lib/invoicing.ts");
   assert.deepEqual(["en", "de", "nl", "ko", "zh"].map((locale) => fmtHours("2.5", locale).replace(/\s/g, " ")), ["2.50h", "2,50h", "2,50 u", "2.50시간", "2.50小时"]);
 });
+
+test("every status an emailed schedule can end in has a label", () => {
+  const services = new URL("../../backend/app/services/", import.meta.url);
+  const source = ["email_import.py", "booking_agent.py", "meeting_agent.py"].map((file) => readFileSync(new URL(file, services), "utf8")).join("\n");
+  const statuses = new Set([...source.matchAll(/"(meeting_(?:reply|error|[a-z]+ed))"/g)].map((match) => match[1]));
+  assert.ok(statuses.size >= 6);
+  assert.deepEqual([...statuses].filter((status) => !en.emailSchedules.status[status]), []);
+});

@@ -935,6 +935,8 @@
       "meeting_reply": "Respuesta a una reunión",
       "meeting_booked": "Reservó una reunión",
       "meeting_accepted": "Aceptó una hora",
+      "meeting_cancelled": "Canceló una reunión",
+      "meeting_rescheduled": "Cambió la hora de una reunión",
       "meeting_error": "Error",
       "ignored": "Ignorado",
       "skipped": "No leído: suscripción inactiva"

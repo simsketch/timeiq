@@ -935,6 +935,8 @@
       "meeting_reply": "Antwoord op meeting",
       "meeting_booked": "Meeting geboekt",
       "meeting_accepted": "Tijdstip geaccepteerd",
+      "meeting_cancelled": "Meeting geannuleerd",
+      "meeting_rescheduled": "Meeting verzet",
       "meeting_error": "Fout",
       "ignored": "Genegeerd",
       "skipped": "Niet gelezen: abonnement niet actief"

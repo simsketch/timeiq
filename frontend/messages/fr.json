@@ -935,6 +935,8 @@
       "meeting_reply": "Réponse à une réunion",
       "meeting_booked": "Réunion réservée",
       "meeting_accepted": "Créneau accepté",
+      "meeting_cancelled": "Réunion annulée",
+      "meeting_rescheduled": "Réunion déplacée",
       "meeting_error": "Erreur",
       "ignored": "Ignoré",
       "skipped": "Non lu : abonnement inactif"

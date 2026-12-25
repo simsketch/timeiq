@@ -935,6 +935,8 @@
       "meeting_reply": "会议回复",
       "meeting_booked": "预约了会议",
       "meeting_accepted": "接受了一个时间",
+      "meeting_cancelled": "取消了会议",
+      "meeting_rescheduled": "更改了会议时间",
       "meeting_error": "错误",
       "ignored": "已忽略",
       "skipped": "未读取：订阅未激活"

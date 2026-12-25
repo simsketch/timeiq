@@ -935,6 +935,8 @@
       "meeting_reply": "미팅 답장",
       "meeting_booked": "미팅 예약함",
       "meeting_accepted": "시간 수락함",
+      "meeting_cancelled": "미팅 취소함",
+      "meeting_rescheduled": "미팅 시간 변경함",
       "meeting_error": "오류",
       "ignored": "무시됨",
       "skipped": "읽지 않음: 구독 비활성"

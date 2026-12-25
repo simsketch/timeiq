@@ -935,6 +935,8 @@
       "meeting_reply": "Resposta da reunião",
       "meeting_booked": "Agendou uma reunião",
       "meeting_accepted": "Aceitou um horário",
+      "meeting_cancelled": "Cancelou uma reunião",
+      "meeting_rescheduled": "Mudou o horário de uma reunião",
       "meeting_error": "Erro",
       "ignored": "Ignorado",
       "skipped": "Não lido: assinatura inativa"

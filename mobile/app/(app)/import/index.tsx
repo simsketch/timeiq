@@ -34,6 +34,8 @@ const STATUS: Record<string, string> = {
   meeting_reply: "Meeting reply",
   meeting_booked: "Booked a meeting",
   meeting_accepted: "Accepted a time",
+  meeting_cancelled: "Cancelled a meeting",
+  meeting_rescheduled: "Moved a meeting",
   meeting_error: "Meeting error",
   ignored: "Ignored",
   skipped: "Skipped",

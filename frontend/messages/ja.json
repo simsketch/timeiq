@@ -935,6 +935,8 @@
       "meeting_reply": "ミーティングへの返信",
       "meeting_booked": "ミーティングを予約しました",
       "meeting_accepted": "時間を承諾しました",
+      "meeting_cancelled": "ミーティングをキャンセルしました",
+      "meeting_rescheduled": "ミーティングの時間を変更しました",
       "meeting_error": "エラー",
       "ignored": "無視",
       "skipped": "未読: サブスクリプションが無効です"
