@@ -48,6 +48,7 @@ export default function Invoices() {
   const [refreshing, setRefreshing] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [preview, setPreview] = useState<{ key: string; data: InvoicePreview | null } | null>(null);
+  const [tries, setTries] = useState(0);
   const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
@@ -68,7 +69,8 @@ export default function Invoices() {
   );
 
   const previewKey = draft && draft.client_id && draft.period_end >= draft.period_start ? `${draft.client_id}|${draft.period_start}|${draft.period_end}` : null;
-  const shown = previewKey && preview?.key === previewKey ? preview.data : null;
+  const answered = !!previewKey && preview?.key === previewKey;
+  const shown = answered ? preview.data : null;
 
   useEffect(() => {
     if (!previewKey || !draft) return;
@@ -81,7 +83,7 @@ export default function Invoices() {
     };
     // previewKey carries every field of the draft the request uses.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, previewKey]);
+  }, [api, previewKey, tries]);
 
   function start() {
     if (!clients.length) {
@@ -186,6 +188,11 @@ export default function Invoices() {
                 <Text style={{ color: t.text, fontSize: 24, fontWeight: "800", fontVariant: ["tabular-nums"] }}>{fmtMoney(shown.subtotal, shown.currency)}</Text>
               </View>
             )
+          ) : answered ? (
+            <View style={{ gap: 10 }}>
+              <Text style={{ color: t.danger, fontSize: 15 }}>Couldn&apos;t add up this period.</Text>
+              <Button title="Try again" kind="secondary" onPress={() => { setPreview(null); setTries((n) => n + 1); }} />
+            </View>
           ) : (
             <ActivityIndicator />
           )}

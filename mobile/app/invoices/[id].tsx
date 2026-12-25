@@ -508,7 +508,7 @@ function InvoiceView({ invoice: inv, sender, senderEmail }: { invoice: Invoice; 
           <Text style={{ color: t.text, fontSize: 15, fontWeight: "600" }}>{inv.client_name}</Text>
           {inv.client_contact_name && <Text style={{ color: t.text, fontSize: 14 }}>{inv.client_contact_name}</Text>}
           {inv.client_address && <Text style={{ color: t.text, fontSize: 14 }}>{inv.client_address}</Text>}
-          {inv.client_billing_email && <Text style={{ color: t.muted, fontSize: 14 }}>{inv.client_billing_email}</Text>}
+          {inv.client_billing_email && <Text style={{ color: t.muted, fontSize: 14 }}>{splitEmails(inv.client_billing_email).join("\n")}</Text>}
         </View>
         <View style={{ flex: 1 }}>
           <Text style={cap}>Period</Text>
