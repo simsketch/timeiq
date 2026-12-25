@@ -107,11 +107,12 @@ async def list_event_types() -> str:
 
 
 @mcp.tool(annotations=READ)
-async def list_bookings(status: Optional[str] = None) -> str:
+async def list_bookings(status: Optional[str] = None, limit: Optional[int] = None, offset: int = 0) -> str:
     """Bookings guests have made on the user's booking page. `status`: confirmed or cancelled.
+    Earliest first. `limit` gives only that many of the latest start times; add `offset` to page further back.
     `guest_responses` holds each person's answer to the calendar invite (accepted, declined or
-    tentative); someone missing from it hasn't answered."""
-    return _out(await _api("GET", "/api/bookings", params={"status": status}))
+    tentative); someone missing from it hasn't answered. `proposed_times` holds any new time they suggested with it."""
+    return _out(await _api("GET", "/api/bookings", params={"status": status, "limit": limit, "offset": offset}))
 
 
 @mcp.tool(annotations=OUTWARD)
@@ -284,7 +285,8 @@ async def sync_calendars() -> str:
 @mcp.tool(annotations=READ)
 async def list_calendar_events(start: Optional[date] = None, end: Optional[date] = None) -> str:
     """Events from the user's connected calendars from `start` through `end`, both whole days in the
-    user's time zone (default: the next 7 days; only `start`: the week from then)."""
+    user's time zone (default: the next 7 days; only `start`: the week from then). TimeIQ bookings
+    aren't among them: list_bookings has those. An all-day event runs from start_date to the day before end_date."""
     if not start and not end:
         return _out(await _api("GET", "/api/calendars/cached-events", params={"days": 7}))
     try:

@@ -310,9 +310,9 @@ async def test_reminders_have_a_pause_between_them(env):
 
 @needs_db
 async def test_invites_are_capped_per_day(env, monkeypatch):
-    from app.routers import group_meetings
+    from app.services import email_aliases
 
-    monkeypatch.setattr(group_meetings, "MAX_INVITES_PER_DAY", 4)
+    monkeypatch.setattr(email_aliases, "MAX_INVITES_PER_DAY", 4)
     m = await _meeting(env, 3)
     path = f"/api/group-meetings/{m['id']}/participants"
     added = (await env.client.post(path, json={"email": "x@example.com"})).json()

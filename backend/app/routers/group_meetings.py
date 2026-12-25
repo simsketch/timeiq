@@ -8,14 +8,13 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user, get_current_user_unrestricted
 from app.database import get_db
 from app.models.group_meeting import GroupMeeting, GroupMeetingParticipant
 from app.models.user import User
-from app.models.user_email_alias import EmailAddressNotice
 from app.schemas.booking import validate_start
 from app.services import email as mail
 from app.services import email_aliases
@@ -27,8 +26,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(tags=["group-meetings"])
 
 MAX_MEETINGS_PER_DAY = 25
-# Invites and reminders one account can send in 24 hours, to anyone.
-MAX_INVITES_PER_DAY = 500
 REMIND_EVERY = timedelta(minutes=10)
 
 
@@ -178,18 +175,6 @@ async def _own_meeting(db: AsyncSession, user: User, meeting_id: uuid.UUID) -> G
     return meeting
 
 
-async def _count_invites(db: AsyncSession, user: User, n: int) -> None:
-    """Reserve n emails from today's allowance, or 429. Removing a person doesn't give one back."""
-    now = datetime.now(timezone.utc)
-    mine = EmailAddressNotice.key.startswith(f"invite:{user.id}:")
-    await db.execute(select(User.id).where(User.id == user.id).with_for_update())
-    await db.execute(delete(EmailAddressNotice).where(mine, EmailAddressNotice.sent_at <= now - timedelta(days=1)))
-    sent = await db.scalar(select(func.count()).select_from(EmailAddressNotice).where(mine))
-    if (sent or 0) + n > MAX_INVITES_PER_DAY:
-        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="That's a lot of invites for one day. Try again tomorrow.")
-    db.add_all([EmailAddressNotice(key=f"invite:{user.id}:{uuid.uuid4().hex}", sent_at=now) for _ in range(n)])
-
-
 async def _suggestions(db: AsyncSession, meeting: GroupMeeting) -> list[datetime]:
     """Three times to lead invites with."""
     return gm.suggest(await gm.candidate_slots(db, meeting), {}, host_zone(meeting.organizer))
@@ -266,7 +251,7 @@ async def create_meeting(payload: MeetingCreate, user: User = Depends(get_curren
     if not people:
         raise HTTPException(status_code=422, detail="Add at least one person besides you")
     if payload.send_invites:
-        await _count_invites(db, user, len(people))
+        await email_aliases.count_invites(db, user, len(people))
 
     meeting = GroupMeeting(
         organizer_id=user.id,
@@ -318,7 +303,7 @@ async def add_participant(
         raise HTTPException(status_code=409, detail="That person is already in this meeting")
     if len(meeting.participants) >= gm.MAX_PARTICIPANTS:
         raise HTTPException(status_code=400, detail=f"A meeting can have up to {gm.MAX_PARTICIPANTS} people")
-    await _count_invites(db, user, 1)
+    await email_aliases.count_invites(db, user, 1)
     p = GroupMeetingParticipant(email=email, name=(payload.name or "").strip() or None, token=gm.new_token())
     meeting.participants.append(p)
     meeting.all_answered_notified_at = None
@@ -352,7 +337,7 @@ async def remind(meeting_id: uuid.UUID, user: User = Depends(get_current_user), 
         raise HTTPException(status_code=400, detail="This meeting is no longer open")
     waiting = [p for p in meeting.participants if not p.responded_at]
     if waiting:
-        await _count_invites(db, user, len(waiting))
+        await email_aliases.count_invites(db, user, len(waiting))
         if not await email_aliases.reserve_notice(db, f"remind:{meeting.id}", datetime.now(timezone.utc), REMIND_EVERY):
             raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail="Reminders just went out. Try again in ten minutes.")
         await db.commit()

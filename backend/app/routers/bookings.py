@@ -30,6 +30,7 @@ from app.services.email import send_booking_confirmation, send_cancellation_noti
 from app.services.ics_generator import ical_uid_for
 from app.services.booking_series import drop_week, live_starts, lock_series, week_starts
 from app.services import billing
+from app.services.email_aliases import count_invites
 from app.services import booking_payments as payments
 from app.services import push
 from app.services.booking_lock import lock_host_bookings
@@ -54,6 +55,8 @@ def require_visitor_fields(event_type: EventType, payload) -> None:
 # request gets past its limit; these hold regardless of the address given.
 MAX_BOOKINGS_PER_SOURCE = 10
 MAX_BOOKINGS_PER_HOST = 30
+# Bookings in one answer: more than most hosts ever have, and small enough for the 4.5 MB a Vercel response may be.
+MAX_BOOKINGS_LISTED = 2000
 
 
 def source_ip_hash(request: Request | None) -> str | None:
@@ -166,20 +169,25 @@ async def list_bookings(
     status_filter: str | None = Query(
         default=None, alias="status", description="Filter by status"
     ),
+    limit: int | None = Query(default=None, ge=1, description="Only this many, those with the latest start times"),
+    offset: int = Query(default=0, ge=0, description="Skip this many of the latest start times first"),
     user: User = Depends(get_current_user_unrestricted),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all bookings for the authenticated host user."""
+    """The host's bookings, earliest first. A list too long for one answer keeps the latest start times,
+    so what is left out is the oldest history; `limit` and `offset` page back to it."""
     query = (
         select(Booking)
         .where(Booking.host_user_id == user.id)
-        .order_by(Booking.starts_at.asc())
+        .order_by(Booking.starts_at.desc(), Booking.id.desc())
+        .limit(min(limit or MAX_BOOKINGS_LISTED, MAX_BOOKINGS_LISTED))
+        .offset(offset)
     )
     if status_filter:
         query = query.where(Booking.status == status_filter)
 
     result = await db.execute(query)
-    return result.scalars().all()
+    return result.scalars().all()[::-1]
 
 
 @router.post("/api/bookings", response_model=BookingResponse, status_code=status.HTTP_201_CREATED)
@@ -218,6 +226,8 @@ async def create_booking_as_host(
                 detail="This time overlaps: " + ", ".join(conflicts[:3]) + (f" and {len(conflicts) - 3} more" if len(conflicts) > 3 else ""),
             )
 
+    guests = list(dict.fromkeys(str(e) for e in payload.guest_emails if str(e).lower() != str(payload.visitor_email).lower()))
+    await count_invites(db, user, 1 + len(guests))
     booking_id = uuid.uuid4()
     booking = Booking(
         id=booking_id,
@@ -227,9 +237,7 @@ async def create_booking_as_host(
         visitor_name=payload.visitor_name,
         visitor_email=payload.visitor_email,
         visitor_notes=payload.visitor_notes,
-        guest_emails=list(dict.fromkeys(
-            str(e) for e in payload.guest_emails if str(e).lower() != str(payload.visitor_email).lower()
-        )),
+        guest_emails=guests,
         starts_at=starts_at,
         ends_at=ends_at,
         timezone=payload.timezone,
@@ -288,6 +296,7 @@ async def create_series_as_host(
     )
     db.add(series)
     guests = list(dict.fromkeys(str(e) for e in payload.guest_emails if str(e).lower() != str(payload.visitor_email).lower()))
+    await count_invites(db, user, 1 + len(guests))
     bookings = [Booking(
         event_type_id=event_type.id, host_user_id=user.id, series=series, title=(payload.title or "").strip() or None,
         visitor_name=payload.visitor_name, visitor_email=payload.visitor_email, visitor_notes=payload.visitor_notes,
