@@ -24,11 +24,17 @@ struct LockView: View {
   var body: some View {
     let slot = entry.current?.nextFree(at: entry.date)
     switch family {
-    case .accessoryInline: Label(free(slot), systemImage: slot == nil ? "calendar" : "clock")
+    case .accessoryInline: Label(free(slot, short: true), systemImage: slot == nil ? "calendar" : "clock")
     case .accessoryCircular: circle(slot)
     default:
       VStack(alignment: .leading, spacing: 1) {
-        Text(free(slot)).font(.headline).widgetAccentable()
+        // The start alone beats a whole range too small to read.
+        ViewThatFits(in: .horizontal) {
+          Text(free(slot))
+          Text(free(slot, short: true))
+        }
+        .font(.headline)
+        .widgetAccentable()
         ForEach(details, id: \.self) { Text($0).font(.caption) }
       }
       .lineLimit(1)
@@ -37,13 +43,14 @@ struct LockView: View {
     }
   }
 
-  private func free(_ slot: Agenda.Slot?) -> String {
+  private func free(_ slot: Agenda.Slot?, short: Bool = false) -> String {
     guard let agenda = entry.agenda else { return "Open TimeIQ" }
     if entry.stale { return "Out of date" }
     guard agenda.free != nil else { return "Free time unknown" }
     guard let slot else { return "No free time" }
     if slot.start == entry.date { return "Free until \(agenda.time(slot.end))" }
-    return ["Free", agenda.dayName(slot.start, at: entry.date), agenda.range(slot.start, slot.end)].compactMap { $0 }.joined(separator: " ")
+    let day = agenda.dayName(slot.start, at: entry.date) == nil ? "" : agenda.weekday(slot.start) + " "
+    return "Free \(day)" + (short ? agenda.time(slot.start) : agenda.range(slot.start, slot.end))
   }
 
   private var details: [String] {
@@ -61,7 +68,7 @@ struct LockView: View {
       VStack(spacing: 0) {
         if let agenda = entry.current, let slot {
           let isNow = slot.start == entry.date
-          Text(isNow ? "Free to" : agenda.dayName(slot.start, at: entry.date) == nil ? "Free" : agenda.day(slot.start)).font(.caption2)
+          Text(isNow ? "Free to" : agenda.dayName(slot.start, at: entry.date) == nil ? "Free" : agenda.weekday(slot.start)).font(.caption2)
           Text(agenda.time(isNow ? slot.end : slot.start)).font(.headline).widgetAccentable()
         } else {
           Image(systemName: entry.stale ? "arrow.clockwise" : "calendar").font(.headline)

@@ -114,16 +114,21 @@ struct Agenda: Codable {
     d.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated).month(.abbreviated).day())
   }
 
+  /// "Mon"
+  func weekday(_ d: Date) -> String {
+    d.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated))
+  }
+
   /// nil today, then "Tomorrow", then "Mon".
   func dayName(_ d: Date, at now: Date) -> String? {
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: d)).day ?? 0
     if days == 0 { return nil }
-    return days == 1 ? "Tomorrow" : d.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated))
+    return days == 1 ? "Tomorrow" : weekday(d)
   }
 
   /// "As of 8:02 AM", or "As of Wed 8:02 AM" once that was another day.
   func asOf(_ now: Date) -> String {
-    let day = calendar.isDate(savedAt, inSameDayAs: now) ? "" : savedAt.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated)) + " "
+    let day = calendar.isDate(savedAt, inSameDayAs: now) ? "" : weekday(savedAt) + " "
     return "As of \(day)\(time(savedAt))"
   }
 
