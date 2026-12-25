@@ -17,8 +17,9 @@ function detailOf(body: unknown, fallback: string): string {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && detail.length) {
     const first = detail[0] as { msg?: string; loc?: unknown[] };
-    const field = Array.isArray(first.loc) ? String(first.loc[first.loc.length - 1]) : "";
-    return [field, first.msg].filter(Boolean).join(": ") || fallback;
+    // "billing_email" and "Value error, x is not…" as "Billing email: x is not…", like the website.
+    const field = Array.isArray(first.loc) ? String(first.loc[first.loc.length - 1]).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "";
+    return [field, first.msg?.replace(/^Value error, /, "")].filter(Boolean).join(": ") || fallback;
   }
   return fallback;
 }
