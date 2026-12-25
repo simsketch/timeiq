@@ -581,7 +581,7 @@
     "typeMeetings": "Gruppenmeetings",
     "typeDevice": "iPhone oder iPad",
     "lastUpdated": "Zuletzt aktualisiert: {when}",
-    "deviceNote": "Wird nur aktualisiert, während du TimeIQ auf diesem iPhone oder iPad nutzt. Neuere Termine können deshalb überbucht werden. Verbinde Google oder Outlook direkt, um immer auf dem neuesten Stand zu sein.",
+    "deviceNote": "Wird aktualisiert, während du TimeIQ auf diesem iPhone oder iPad nutzt, und im Hintergrund, wenn iOS es zulässt. Das kann Stunden dauern. Bis dahin können neuere Termine überbucht werden. Verbinde Google oder Outlook direkt, um immer auf dem neuesten Stand zu sein.",
     "notSyncing": "Synchronisiert nicht",
     "retrying": "Neuer Versuch",
     "lastSynced": "Zuletzt synchronisiert: {when}",

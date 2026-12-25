@@ -581,7 +581,7 @@
     "typeMeetings": "Groepsmeetings",
     "typeDevice": "iPhone of iPad",
     "lastUpdated": "Laatst bijgewerkt: {when}",
-    "deviceNote": "Wordt alleen bijgewerkt terwijl je TimeIQ op die iPhone of iPad gebruikt, dus over nieuwere afspraken heen kan geboekt worden. Koppel Google of Outlook rechtstreeks om altijd bij te blijven.",
+    "deviceNote": "Wordt bijgewerkt terwijl je TimeIQ op die iPhone of iPad gebruikt, en op de achtergrond wanneer iOS dat toestaat. Dat kan uren duren. Tot die tijd kan er over nieuwere afspraken heen geboekt worden. Koppel Google of Outlook rechtstreeks om altijd bij te blijven.",
     "notSyncing": "Synchroniseert niet",
     "retrying": "Opnieuw proberen",
     "lastSynced": "Laatst gesynchroniseerd: {when}",

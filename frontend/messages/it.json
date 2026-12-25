@@ -581,7 +581,7 @@
     "typeMeetings": "Riunioni di gruppo",
     "typeDevice": "iPhone o iPad",
     "lastUpdated": "Ultimo aggiornamento: {when}",
-    "deviceNote": "Si aggiorna solo mentre usi TimeIQ su quell’iPhone o iPad, quindi qualcuno può prenotare sopra gli eventi più recenti. Collega direttamente Google o Outlook per averlo sempre aggiornato.",
+    "deviceNote": "Si aggiorna mentre usi TimeIQ su quell’iPhone o iPad e in background quando iOS lo consente, il che può richiedere ore. Fino ad allora qualcuno può prenotare sopra gli eventi più recenti. Collega direttamente Google o Outlook per averlo sempre aggiornato.",
     "notSyncing": "Non sincronizzato",
     "retrying": "Nuovo tentativo",
     "lastSynced": "Ultima sincronizzazione: {when}",

@@ -581,7 +581,7 @@
     "typeMeetings": "グループミーティング",
     "typeDevice": "iPhone・iPad",
     "lastUpdated": "最終更新: {when}",
-    "deviceNote": "その iPhone または iPad で TimeIQ を使っている間だけ更新されます。それ以降に追加した予定の時間には予約が入ることがあります。常に最新の状態にするには、Google または Outlook を直接接続してください。",
+    "deviceNote": "その iPhone または iPad で TimeIQ を使っている間に更新されます。iOS が許可したときはバックグラウンドでも更新されますが、数時間かかることがあります。それまでは、新しく追加した予定の時間に予約が入ることがあります。常に最新の状態にするには、Google または Outlook を直接接続してください。",
     "notSyncing": "同期停止中",
     "retrying": "再試行中",
     "lastSynced": "最終同期: {when}",

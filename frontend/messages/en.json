@@ -581,7 +581,7 @@
     "typeMeetings": "Group meetings",
     "typeDevice": "iPhone or iPad",
     "lastUpdated": "Last updated: {when}",
-    "deviceNote": "Updates only while you use TimeIQ on that iPhone or iPad, so newer events can be booked over. Connect Google or Outlook directly for live updates.",
+    "deviceNote": "Updates while you use TimeIQ on that iPhone or iPad, and in the background when iOS allows it, which can take hours. Newer events can be booked over until then. Connect Google or Outlook directly for live updates.",
     "notSyncing": "Not syncing",
     "retrying": "Retrying",
     "lastSynced": "Last synced: {when}",

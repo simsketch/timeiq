@@ -95,7 +95,7 @@ export default function DeviceCalendars() {
           )}
           <Button kind="cta" title={on.size === 1 ? "Use 1 calendar" : `Use ${on.size} calendars`} busy={busy} disabled={!on.size} onPress={share} />
           <Text style={[styles.small, { color: t.muted }]}>
-            They update while you use TimeIQ on this {THIS_DEVICE}. An event added when TimeIQ is closed can be booked over until you open it. For live updates, connect Google or Outlook directly as well.
+            They update while you use TimeIQ on this {THIS_DEVICE}, and in the background when iOS allows it. That can take hours, and it stops if you swipe TimeIQ away, so a new event can be booked over until the next update. For live updates, connect Google or Outlook directly as well.
           </Text>
           <Text style={[styles.small, { color: t.muted }]}>
             TimeIQ gets each event&apos;s title, times and video call link, from two weeks back to 90 days ahead. Notes, guests and places stay on your {THIS_DEVICE}.

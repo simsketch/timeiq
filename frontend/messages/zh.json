@@ -581,7 +581,7 @@
     "typeMeetings": "群组会议",
     "typeDevice": "iPhone 或 iPad",
     "lastUpdated": "上次更新：{when}",
-    "deviceNote": "仅当你在该 iPhone 或 iPad 上使用 TimeIQ 时才会更新，因此之后新增的活动时间仍可能被预约。直接连接 Google 或 Outlook 即可实时更新。",
+    "deviceNote": "当你在该 iPhone 或 iPad 上使用 TimeIQ 时会更新，iOS 允许时也会在后台更新，但可能需要数小时。在此之前，新增的活动时间仍可能被预约。直接连接 Google 或 Outlook 即可实时更新。",
     "notSyncing": "未同步",
     "retrying": "正在重试",
     "lastSynced": "上次同步：{when}",

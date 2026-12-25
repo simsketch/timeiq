@@ -288,7 +288,10 @@ export default function Calendars() {
                     </>
                   ) : (
                     <Text style={{ color: stale ? t.warnText : t.muted, fontSize: 13, lineHeight: 18 }}>
-                      Updates only while you use TimeIQ on {here ? `this ${THIS_DEVICE}` : "that device"}, so newer events can be booked over. Connect Google or Outlook below for live updates.
+                      {here && phone && !phone.background
+                        ? "Updates only while you use TimeIQ, because Low Power Mode is on or Background App Refresh is off in iOS Settings. Newer events can be booked over."
+                        : `Updates while you use TimeIQ on ${here ? `this ${THIS_DEVICE}` : "that device"}, and in the background when iOS allows it, which can take hours. Newer events can be booked over until then.`}
+                      {" "}Connect Google or Outlook below for live updates.
                     </Text>
                   )}
                 </View>
