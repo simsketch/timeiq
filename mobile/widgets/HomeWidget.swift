@@ -50,9 +50,10 @@ struct HomeView: View {
     if let agenda = entry.current {
       if family == .systemSmall {
         VStack(alignment: .leading, spacing: 6) {
-          DayTitle(agenda: agenda, now: entry.date)
+          DayTitle(agenda: agenda, now: entry.date).fixedSize(horizontal: false, vertical: true)
           Rows(agenda: agenda, now: entry.date, most: 2, footer: false)
-          FreeBlock(agenda: agenda, now: entry.date)
+          // At large text sizes the rows give way, not this.
+          FreeBlock(agenda: agenda, now: entry.date).fixedSize(horizontal: false, vertical: true)
         }
       } else {
         HStack(alignment: .top, spacing: 14) {
@@ -117,7 +118,7 @@ struct Rows: View {
 
   private func list(_ items: [Agenda.Item], _ count: Int) -> some View {
     let more = items.count - count
-    let asOf = footer ? "As of \(agenda.time(agenda.savedAt))" : nil
+    let asOf = footer ? agenda.asOf(now) : nil
     // The small widget has room for either a row or the count.
     let left = items.isEmpty ? "Nothing else today" : count == 0 ? "\(more) left today" : more > 0 && footer ? "\(more) more" : nil
     return VStack(alignment: .leading, spacing: 6) {
@@ -129,7 +130,7 @@ struct Rows: View {
         }
       }
       if left != nil || asOf != nil {
-        Text([left, asOf].compactMap { $0 }.joined(separator: " · ")).font(.caption2).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.7)
+        Text([left, asOf].compactMap { $0 }.joined(separator: " · ")).font(.caption2).foregroundStyle(Color.muted).lineLimit(2)
       }
     }
   }
@@ -188,7 +189,7 @@ struct FreeBlock: View {
       Text(value).font(.display(16, .callout))
     }
     .lineLimit(1)
-    .minimumScaleFactor(0.55)
+    .minimumScaleFactor(0.45)
     .foregroundStyle(solid ? ink : .primary)
     .padding(.horizontal, 10)
     .padding(.vertical, 7)

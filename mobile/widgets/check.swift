@@ -44,13 +44,18 @@ struct Check {
 
     // Siri: only openings of a full hour count, and an answer it can't know is never made up.
     same(Agenda.nextFreeHour(a, at: at("2026-12-24T13:30:00Z")), "Your next free hour is tomorrow at 10:00 AM. You're free until 12:00 PM.")
-    same(Agenda.nextFreeHour(a, at: at("2026-12-24T15:30:00Z")), "Your next free hour is tomorrow at 10:00 AM. You're free until 12:00 PM. That's as of 8:02 AM.")
+    same(Agenda.nextFreeHour(a, at: at("2026-12-24T15:30:00Z")), "Your next free hour is tomorrow at 10:00 AM. You're free until 12:00 PM. As of 8:02 AM.")
     same(Agenda.nextFreeHour(a, at: expiry), "TimeIQ last updated Thu, Dec 24 at 8:02 AM, so I can't tell. Open the app to refresh it.")
     same(Agenda.nextFreeHour(nil, at: expiry), "Open TimeIQ and sign in, then ask again.")
     a.free = []
     same(Agenda.nextFreeHour(a, at: a.savedAt), "You have no free hour through Wed, Dec 30.")
     a.free = nil
     same(Agenda.nextFreeHour(a, at: a.savedAt), "One of your calendars stopped syncing, so I can't tell when you're free. Open TimeIQ to fix it.")
+
+    same(a.range(at("2026-12-24T18:30:00Z"), at("2026-12-24T20:00:00Z")), "1:30 – 3:00 PM")
+    same(a.range(at("2026-12-25T03:30:00Z"), at("2026-12-25T05:00:00Z")), "10:30 PM – 12:00 AM")
+
+    same(a.asOf(at("2026-12-25T12:00:00Z")), "As of Thu 8:02 AM")
 
     // The account's zone, not the phone's; and the region's clock.
     a.zone = "Europe/London"

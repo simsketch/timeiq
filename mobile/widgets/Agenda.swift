@@ -99,7 +99,9 @@ struct Agenda: Codable {
   }
 
   func range(_ start: Date, _ end: Date) -> String {
-    (start..<end).formatted(Date.IntervalFormatStyle(date: .omitted, time: .shortened, locale: Self.locale, calendar: calendar, timeZone: timeZone))
+    // The system style adds both dates as soon as the end is another day, even midnight.
+    guard calendar.isDate(start, inSameDayAs: end) else { return "\(time(start)) – \(time(end))" }
+    return (start..<max(start, end)).formatted(Date.IntervalFormatStyle(date: .omitted, time: .shortened, locale: Self.locale, calendar: calendar, timeZone: timeZone))
   }
 
   /// "Thu 24"
@@ -119,6 +121,12 @@ struct Agenda: Codable {
     return days == 1 ? "Tomorrow" : d.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated))
   }
 
+  /// "As of 8:02 AM", or "As of Wed 8:02 AM" once that was another day.
+  func asOf(_ now: Date) -> String {
+    let day = calendar.isDate(savedAt, inSameDayAs: now) ? "" : savedAt.formatted(Date.FormatStyle(locale: Self.locale, calendar: calendar, timeZone: timeZone).weekday(.abbreviated)) + " "
+    return "As of \(day)\(time(savedAt))"
+  }
+
   /// "London" when the account's clock differs from the phone's, or nil.
   func zoneNote(at now: Date) -> String? {
     timeZone.secondsFromGMT(for: now) == TimeZone.current.secondsFromGMT(for: now) ? nil
@@ -131,7 +139,7 @@ struct Agenda: Codable {
     if a.isStale(at: now) { return "TimeIQ last updated \(a.date(a.savedAt)) at \(a.time(a.savedAt)), so I can't tell. Open the app to refresh it." }
     guard a.free != nil else { return "One of your calendars stopped syncing, so I can't tell when you're free. Open TimeIQ to fix it." }
     let zone = a.zoneNote(at: now).map { " \($0) time" } ?? ""
-    let asOf = now.timeIntervalSince(a.savedAt) > 3600 ? " That's as of \(a.time(a.savedAt))\(zone)." : ""
+    let asOf = now.timeIntervalSince(a.savedAt) > 3600 ? " \(a.asOf(now))\(zone)." : ""
     guard let slot = a.nextFree(at: now, length: 3600) else {
       return "You have no free hour through \(a.date(a.freeThrough.addingTimeInterval(-1)))." + asOf
     }

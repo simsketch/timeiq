@@ -50,9 +50,9 @@ struct LockView: View {
     guard let old = entry.agenda else { return ["to see your day here"] }
     guard let agenda = entry.current else { return ["Updated \(old.date(old.savedAt))", "Open TimeIQ to refresh"] }
     let items = agenda.today(at: entry.date)
-    guard let next = items.first else { return ["Nothing else today", "As of \(agenda.time(agenda.savedAt))"] }
+    guard let next = items.first else { return ["Nothing else today", agenda.asOf(entry.date)] }
     let busy = next.allDay ? "All-day event" : "Busy \(agenda.range(next.start, next.end))"
-    return [busy, [items.count > 1 ? "\(items.count - 1) more today" : nil, "as of \(agenda.time(agenda.savedAt))"].compactMap { $0 }.joined(separator: ", ")]
+    return [busy, [items.count > 1 ? "\(items.count - 1) more" : nil, agenda.asOf(entry.date)].compactMap { $0 }.joined(separator: " · ")]
   }
 
   private func circle(_ slot: Agenda.Slot?) -> some View {
