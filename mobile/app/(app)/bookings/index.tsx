@@ -33,9 +33,12 @@ export default function Bookings() {
 
   const load = useCallback(async () => {
     try {
-      const [bookings, ets] = await Promise.all([api<Booking[]>("/api/bookings"), api<EventType[]>("/api/event-types")]);
-      setAll(bookings);
+      // Out of free meetings the server still lists bookings but not event types: show them, with its message above.
+      const named = api<EventType[]>("/api/event-types");
+      named.catch(() => undefined);
+      setAll(await api<Booking[]>("/api/bookings"));
       setNow(Date.now());
+      const ets = await named;
       setTypes(Object.fromEntries(ets.map((e) => [String(e.id), e.name])));
       setError(null);
     } catch (e) {
