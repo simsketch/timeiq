@@ -57,12 +57,12 @@ async function present(choice: Choice): Promise<string[] | null> {
   return (await deviceCalendars()).map((c) => c.id).filter((id) => choice.calendarIds.includes(id));
 }
 
-/** This phone's shared calendar, if any, and what stops it updating. */
-export async function deviceStatus(userId: string): Promise<{ deviceId: string; problem: Problem } | null> {
+/** This phone's shared calendar, if any, what stops it updating, and whether iOS lets it update with TimeIQ closed. */
+export async function deviceStatus(userId: string): Promise<{ deviceId: string; problem: Problem; background: boolean } | null> {
   const choice = CAN_SHARE_CALENDARS ? await getChoice(userId) : null;
   if (!choice) return null;
-  const found = await present(choice);
-  return { deviceId: choice.deviceId, problem: !found ? "permission" : found.length < choice.calendarIds.length ? "missing" : null };
+  const [found, background] = await Promise.all([present(choice), DeviceCalendar!.canUpdateInBackground()]);
+  return { deviceId: choice.deviceId, problem: !found ? "permission" : found.length < choice.calendarIds.length ? "missing" : null, background };
 }
 
 function toUpload(e: DeviceEvent) {

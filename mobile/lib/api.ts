@@ -71,6 +71,28 @@ export function onChanged(l: () => void): () => void {
   return () => void changeListeners.delete(l);
 }
 
+type GetToken = (options?: { skipCache?: boolean }) => Promise<string | null>;
+
+/** Signed requests for one session, outside React (lib/background.ts) or through useApi. */
+export const apiFor = (getToken: GetToken) =>
+  async <T,>(path: string, init?: RequestInit): Promise<T> => {
+    const token = await getToken();
+    const send = async (t: string | null) => {
+      const body = await apiRequest<T>(t, path, init);
+      if (init?.method && init.method !== "GET") changed();
+      return body;
+    };
+    try {
+      return await send(token);
+    } catch (e) {
+      if (!token || !(e instanceof ApiError) || e.status !== 401) throw e;
+      // The cached token may have just expired: ask Clerk for a new one and try once more.
+      const fresh = await getToken({ skipCache: true });
+      if (!fresh) throw e;
+      return send(fresh);
+    }
+  };
+
 export function useApi() {
   const { getToken, userId } = useAuth();
   // @clerk/expo returns a new getToken every render; keeping it out of the deps
@@ -89,20 +111,7 @@ export function useApi() {
           () => undefined
         );
       }
-      const send = async (t: string | null) => {
-        const body = await apiRequest<T>(t, path, init);
-        if (init?.method && init.method !== "GET") changed();
-        return body;
-      };
-      try {
-        return await send(token);
-      } catch (e) {
-        if (!token || !(e instanceof ApiError) || e.status !== 401) throw e;
-        // The cached token may have just expired: ask Clerk for a new one and try once more.
-        const fresh = await getTokenRef.current({ skipCache: true });
-        if (!fresh) throw e;
-        return send(fresh);
-      }
+      return apiFor((options) => getTokenRef.current(options))<T>(path, init);
     },
     [userId]
   );

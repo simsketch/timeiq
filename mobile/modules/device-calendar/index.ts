@@ -13,6 +13,7 @@ export type DeviceEvent = {
 declare class DeviceCalendarModule extends NativeModule<{ onChange: () => void }> {
   confirmAccess(): Promise<void>;
   refreshSources(): Promise<void>;
+  canUpdateInBackground(): Promise<boolean>;
   listEvents(calendarIds: string[], start: number, end: number): Promise<DeviceEvent[]>;
 }
 

@@ -1,5 +1,6 @@
 import EventKit
 import ExpoModulesCore
+import UIKit
 
 /// What expo-calendar leaves out: the invite UID (it tells apart copies of one meeting)
 /// and a signal when a calendar changes.
@@ -39,6 +40,11 @@ public class DeviceCalendarModule: Module {
       self.store.refreshSourcesIfNecessary()
     }
 
+    /// Whether iOS lets the app update in the background: Background App Refresh is on and Low Power Mode is off.
+    AsyncFunction("canUpdateInBackground") { () -> Bool in
+      UIApplication.shared.backgroundRefreshStatus == .available && !ProcessInfo.processInfo.isLowPowerModeEnabled
+    }.runOnQueue(.main)
+
     /// Busy events between two times (ms), oldest first, repeats included.
     AsyncFunction("listEvents") { (calendarIds: [String], start: Double, end: Double) -> [[String: Any?]] in
       if !self.hasRead {
@@ -46,7 +52,8 @@ public class DeviceCalendarModule: Module {
         self.hasRead = true
       }
       let calendars = self.store.calendars(for: .event).filter { calendarIds.contains($0.calendarIdentifier) }
-      guard !calendars.isEmpty else { return [] }  // an empty list would mean every calendar
+      // An empty list would mean every calendar, and no events would clear the ones TimeIQ already has.
+      guard !calendars.isEmpty else { throw CalendarsUnavailable() }
       let range = self.store.predicateForEvents(
         withStart: Date(timeIntervalSince1970: start / 1000), end: Date(timeIntervalSince1970: end / 1000), calendars: calendars)
       return self.store.events(matching: range)
@@ -54,6 +61,10 @@ public class DeviceCalendarModule: Module {
         .sorted { $0.startDate < $1.startDate }
         .map(Self.record)
     }
+  }
+
+  private final class CalendarsUnavailable: Exception, @unchecked Sendable {
+    override var reason: String { "The chosen calendars can't be read right now" }
   }
 
   private static func isBusy(_ event: EKEvent) -> Bool {

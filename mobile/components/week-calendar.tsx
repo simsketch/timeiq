@@ -48,13 +48,15 @@ const MODES: { value: CalMode; label: string }[] = [
 const prefs: { mode: CalMode | null; fullDay: boolean; zone: string | null } = { mode: null, fullDay: false, zone: null };
 const HIDDEN_KEY = "hidden-calendars";
 // Kept across launches: the Home Screen widgets leave these out too, and must not bring one back after a restart.
-const hiddenCalendars = new Set<string>(JSON.parse(getPrefNow(HIDDEN_KEY) ?? "[]"));
-const saveHidden = () => setPref(HIDDEN_KEY, JSON.stringify([...hiddenCalendars]));
-export const isCalendarHidden = (id?: string) => id != null && hiddenCalendars.has(id);
+// Read on first use: iOS can load this before the phone's first unlock, when nothing saved can be read yet.
+let hiddenLoaded: Set<string> | null = null;
+const hiddenCalendars = () => (hiddenLoaded ??= new Set<string>(JSON.parse(getPrefNow(HIDDEN_KEY) ?? "[]")));
+const saveHidden = () => setPref(HIDDEN_KEY, JSON.stringify([...hiddenCalendars()]));
+export const isCalendarHidden = (id?: string) => id != null && hiddenCalendars().has(id);
 // The next account to sign in starts in its own zone with every calendar shown.
 onForget(() => {
   prefs.zone = null;
-  hiddenCalendars.clear();
+  hiddenCalendars().clear();
   saveHidden();
 });
 
@@ -236,10 +238,10 @@ export function WeekCalendar({
     setFullDayState(v);
   };
   // Show/hide per calendar, like the website; the switches list every calendar with items loaded.
-  const [hidden, setHiddenState] = useState(() => new Set(hiddenCalendars));
+  const [hidden, setHiddenState] = useState(() => new Set(hiddenCalendars()));
   const toggleCalendar = (id: string) => {
-    if (!hiddenCalendars.delete(id)) hiddenCalendars.add(id);
-    setHiddenState(new Set(hiddenCalendars));
+    if (!hiddenCalendars().delete(id)) hiddenCalendars().add(id);
+    setHiddenState(new Set(hiddenCalendars()));
     saveHidden();
     changed();
   };

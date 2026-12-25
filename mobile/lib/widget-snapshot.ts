@@ -39,7 +39,8 @@ export async function saveWidgets(api: ReturnType<typeof useApi>, ifOlderThan = 
     api<CachedEvent[]>(`/api/calendars/cached-events?${range}`),
     api<CalendarSource[]>("/api/calendars"),
   ]);
-  if (mine !== session) return;
+  // Signed out meanwhile, or a save that started later has finished (the app and a background update can overlap).
+  if (mine !== session || +now < savedAt) return;
   const zone = summary.timezone;
   /** Midnight in `zone` at the start of an all-day event's date. */
   const midnight = (d: Date) => zoneDayStart(now, zone, (Date.parse(allDayIso(d)) - Date.parse(isoDate(now, zone))) / DAY);
