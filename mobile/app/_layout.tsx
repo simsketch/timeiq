@@ -96,17 +96,7 @@ export default function RootLayout() {
     const id = setTimeout(() => setLate(true), 3000);
     return () => clearTimeout(id);
   }, []);
-  // Started by iOS in the background: lib/background.ts does the work, and the screens wait until someone opens the app.
-  // Mounted there, a sign-in check that failed offline would leave the app on its splash screen.
-  const [opened, setOpened] = useState(AppState.currentState !== "background");
-  useEffect(() => {
-    if (opened) return;
-    const check = () => { if (AppState.currentState !== "background") setOpened(true); };
-    const sub = AppState.addEventListener("change", check);
-    check();
-    return () => sub.remove();
-  }, [opened]);
-  if (!opened || (((!loaded && !error) || !schemeReady) && !late)) return null;
+  if (((!loaded && !error) || !schemeReady) && !late) return null;
   // Decided once, so a load that lands after the timeout doesn't switch faces mid-session.
   if (!fonts.settled) Object.assign(fonts, { on: loaded, settled: true });
   return (

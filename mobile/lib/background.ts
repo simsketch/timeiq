@@ -3,7 +3,8 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import * as BackgroundTask from "expo-background-task";
 import * as Notifications from "expo-notifications";
 import * as TaskManager from "expo-task-manager";
-import { Platform } from "react-native";
+import { type ReactNode, useEffect, useState } from "react";
+import { AppRegistry, AppState, Platform } from "react-native";
 import DeviceCalendar from "@/modules/device-calendar";
 import { apiFor } from "./api";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "./config";
@@ -70,7 +71,24 @@ async function run(): Promise<boolean> {
   }
 }
 
+/** Started by iOS in the background, the screens wait until someone opens the app. Mounted there, they would repeat all of
+ * this, and a sign-in check that failed offline would leave the app on its splash screen. The router waits too, so the
+ * link of a tapped widget is still its first screen. */
+function WhenOpened({ children }: { children?: ReactNode }) {
+  const [opened, setOpened] = useState(AppState.currentState !== "background");
+  useEffect(() => {
+    if (opened) return;
+    const check = () => { if (AppState.currentState !== "background") setOpened(true); };
+    const sub = AppState.addEventListener("change", check);
+    check();
+    return () => sub.remove();
+  }, [opened]);
+  return opened ? children : null;
+}
+
 if (Platform.OS === "ios" && !SCREENSHOT_MODE) {
+  AppRegistry.setWrapperComponentProvider(() => WhenOpened);
+
   const { NewData, Failed } = Notifications.BackgroundNotificationTaskResult;
   TaskManager.defineTask("silent-push", async () => ((await run()) ? NewData : Failed));
   Notifications.registerTaskAsync("silent-push").catch(() => undefined);
