@@ -25,7 +25,7 @@ function detailOf(body: unknown, fallback: string): string {
 }
 
 const TIMED_OUT = "The request timed out. Check your connection and try again.";
-const OFFLINE = "Can't reach TimeIQ. Check your connection and try again.";
+export const OFFLINE = "Can't reach TimeIQ. Check your connection and try again.";
 
 export async function apiRequest<T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> {
   // fetch has no time limit of its own, so a dead connection would spin forever.
@@ -151,6 +151,8 @@ export interface Booking {
   guest_emails?: string[];
   /** Lowercased address -> answer to the calendar invite; missing means no answer yet. */
   guest_responses?: Record<string, "accepted" | "declined" | "tentative">;
+  /** Lowercased address -> the start of the new time they suggested with that answer. */
+  proposed_times?: Record<string, string>;
   starts_at: string;
   ends_at: string;
   timezone: string;
@@ -169,6 +171,9 @@ export interface CachedEvent {
   starts_at: string;
   ends_at: string;
   is_all_day: boolean;
+  /** All-day events only: the first date and the date after the last ("2026-12-25"). */
+  start_date: string | null;
+  end_date: string | null;
   source_name: string | null;
   source_color?: string | null;
   travel_minutes?: number;
