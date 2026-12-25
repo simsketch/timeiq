@@ -143,11 +143,12 @@ export default function Clients() {
         {header}
         <Text style={{ color: t.muted, fontSize: 15 }}>Billing details appear on invoices.</Text>
         <Label>Company name</Label>
-        <TextInput value={draft.name} onChangeText={(name) => set({ name })} placeholder="Acme Inc." placeholderTextColor={t.muted} style={input} />
+        <TextInput accessibilityLabel="Company name" value={draft.name} onChangeText={(name) => set({ name })} placeholder="Acme Inc." placeholderTextColor={t.muted} style={input} />
         <Label>Contact name</Label>
-        <TextInput value={draft.contact_name} onChangeText={(contact_name) => set({ contact_name })} placeholderTextColor={t.muted} style={input} />
+        <TextInput accessibilityLabel="Contact name" value={draft.contact_name} onChangeText={(contact_name) => set({ contact_name })} placeholderTextColor={t.muted} style={input} />
         <Label>Billing emails</Label>
         <TextInput
+          accessibilityLabel="Billing emails"
           value={draft.billing_email}
           onChangeText={(billing_email) => set({ billing_email })}
           placeholder="ap@acme.com, jane@acme.com"
@@ -172,6 +173,7 @@ export default function Clients() {
         <Text style={[styles.hint, { color: t.muted }]}>Separate addresses with commas. You pick who gets each invoice when you send it.</Text>
         <Label>Address</Label>
         <TextInput
+          accessibilityLabel="Address"
           value={draft.address}
           onChangeText={(address) => set({ address })}
           multiline
@@ -181,11 +183,12 @@ export default function Clients() {
         <View style={styles.three}>
           <View style={{ flex: 1.2 }}>
             <Label>Rate / hr</Label>
-            <TextInput value={draft.hourly_rate} onChangeText={(hourly_rate) => set({ hourly_rate })} placeholder="150" placeholderTextColor={t.muted} keyboardType="decimal-pad" style={input} />
+            <TextInput accessibilityLabel="Rate / hr" value={draft.hourly_rate} onChangeText={(hourly_rate) => set({ hourly_rate })} placeholder="150" placeholderTextColor={t.muted} keyboardType="decimal-pad" style={input} />
           </View>
           <View style={{ flex: 1 }}>
             <Label>Currency</Label>
             <TextInput
+              accessibilityLabel="Currency"
               value={draft.currency}
               onChangeText={(currency) => set({ currency: currency.toUpperCase() })}
               maxLength={3}
@@ -196,11 +199,12 @@ export default function Clients() {
           </View>
           <View style={{ flex: 1 }}>
             <Label>Net days</Label>
-            <TextInput value={draft.payment_terms_days} onChangeText={(payment_terms_days) => set({ payment_terms_days: payment_terms_days.replace(/\D/g, "") })} keyboardType="number-pad" maxLength={3} style={input} />
+            <TextInput accessibilityLabel="Net days" value={draft.payment_terms_days} onChangeText={(payment_terms_days) => set({ payment_terms_days: payment_terms_days.replace(/\D/g, "") })} keyboardType="number-pad" maxLength={3} style={input} />
           </View>
         </View>
         <Label>Calendar keywords</Label>
         <TextInput
+          accessibilityLabel="Calendar keywords"
           value={draft.match_keywords}
           onChangeText={(match_keywords) => set({ match_keywords })}
           placeholder="acme, standup"

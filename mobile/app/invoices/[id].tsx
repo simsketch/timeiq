@@ -390,6 +390,7 @@ export default function InvoiceDetail() {
           </View>
           <Label>Notes</Label>
           <TextInput
+            accessibilityLabel="Notes"
             value={fields.notes}
             onChangeText={(notes) => setFields({ ...fields, notes })}
             multiline
@@ -440,6 +441,7 @@ export default function InvoiceDetail() {
             </View>
           ))}
           <TextInput
+            accessibilityLabel="Expense description"
             value={expense.description}
             onChangeText={(description) => setExpense({ ...expense, description })}
             placeholder="Software subscription"

@@ -69,7 +69,7 @@ export function ZonePicker({
           </Pressable>
         </View>
         <View style={{ paddingHorizontal: 16, paddingBottom: 8 }}>
-          <Input value={query} onChangeText={setQuery} placeholder="Search, e.g. London" autoCorrect={false} clearButtonMode="while-editing" />
+          <Input accessibilityLabel="Search time zones" value={query} onChangeText={setQuery} placeholder="Search, e.g. London" autoCorrect={false} clearButtonMode="while-editing" />
         </View>
         <FlatList
           data={shown}

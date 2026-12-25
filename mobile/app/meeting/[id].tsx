@@ -242,6 +242,7 @@ export default function Meeting() {
             {m.status === "open" && (
               <View style={styles.add}>
                 <Input
+                  accessibilityLabel="Add someone by email"
                   style={{ flex: 1 }}
                   value={newEmail}
                   onChangeText={setNewEmail}

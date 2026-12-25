@@ -128,23 +128,23 @@ export default function NewBooking() {
         </View>
         <View>
           <Label>Minutes</Label>
-          <TextInput style={input} keyboardType="number-pad" value={minutes} onChangeText={setMinutes} placeholder={String(type?.duration ?? 30)} placeholderTextColor={t.muted} />
+          <TextInput accessibilityLabel="Minutes" style={input} keyboardType="number-pad" value={minutes} onChangeText={setMinutes} placeholder={String(type?.duration ?? 30)} placeholderTextColor={t.muted} />
         </View>
         <View>
           <Label>Guest name</Label>
-          <TextInput style={input} value={name} onChangeText={setName} autoCapitalize="words" textContentType="name" placeholderTextColor={t.muted} />
+          <TextInput accessibilityLabel="Guest name" style={input} value={name} onChangeText={setName} autoCapitalize="words" textContentType="name" placeholderTextColor={t.muted} />
         </View>
         <View>
           <Label>Guest email</Label>
-          <TextInput style={input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" autoCorrect={false} />
+          <TextInput accessibilityLabel="Guest email" style={input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" autoCorrect={false} />
         </View>
         <View>
           <Label>Other guests (optional)</Label>
-          <TextInput style={input} value={guests} onChangeText={setGuests} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} placeholder="bea@example.com, cy@example.com" placeholderTextColor={t.muted} />
+          <TextInput accessibilityLabel="Other guests, optional" style={input} value={guests} onChangeText={setGuests} autoCapitalize="none" keyboardType="email-address" autoCorrect={false} placeholder="bea@example.com, cy@example.com" placeholderTextColor={t.muted} />
         </View>
         <View>
           <Label>Note (optional)</Label>
-          <TextInput style={[input, { minHeight: 80, textAlignVertical: "top" }]} value={notes} onChangeText={setNotes} multiline />
+          <TextInput accessibilityLabel="Note, optional" style={[input, { minHeight: 80, textAlignVertical: "top" }]} value={notes} onChangeText={setNotes} multiline />
         </View>
         {error && <Notice tone="error">{error}</Notice>}
         <Button title="Book and send invite" onPress={() => submit(false)} busy={saving} disabled={!type} />

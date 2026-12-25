@@ -94,7 +94,7 @@ export default function EmailAddresses() {
       {aliases && aliases.length < MAX && (
         <View style={{ gap: 8 }}>
           <Label>Link another address</Label>
-          <Input value={email} onChangeText={setEmail} placeholder="you@work.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
+          <Input accessibilityLabel="Link another address" value={email} onChangeText={setEmail} placeholder="you@work.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" />
           <Button
             title="Send confirmation"
             busy={busy}

@@ -152,7 +152,7 @@ export default function ApiTokens() {
                 </Pressable>
               </View>
             ))}
-            <Input value={name} onChangeText={setName} placeholder="Token name, e.g. Claude Code" />
+            <Input accessibilityLabel="Token name" value={name} onChangeText={setName} placeholder="Token name, e.g. Claude Code" />
             <Button title="Create token" busy={busy} disabled={!name.trim()} onPress={create} />
           </Card>
         </>

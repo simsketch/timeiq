@@ -158,26 +158,26 @@ export default function Settings() {
       <Card style={{ gap: 14 }}>
         <View>
           <Text style={[styles.field, { color: t.text }]}>Your name</Text>
-          <Input value={name ?? me.name ?? ""} onChangeText={setName} placeholder="Your full name" />
+          <Input accessibilityLabel="Your name" value={name ?? me.name ?? ""} onChangeText={setName} placeholder="Your full name" />
           <Text style={[styles.hint, { color: t.muted }]}>Shown on your booking page, emails, calendar invites and invoices. Your sign-in account&apos;s name is separate and never shown.</Text>
         </View>
         <View>
           <Text style={[styles.field, { color: t.text }]}>Booking link</Text>
           <View style={styles.prefixRow}>
             <Text style={{ color: t.muted, fontSize: 15 }}>timeiq.app/book/</Text>
-            <Input style={{ flex: 1 }} value={username ?? me.username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />
+            <Input accessibilityLabel="Booking link" style={{ flex: 1 }} value={username ?? me.username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} />
           </View>
           <Text style={[styles.hint, { color: t.muted }]}>Letters, numbers, - and _. Changing it breaks links you&apos;ve already shared.</Text>
         </View>
         <View>
           <Text style={[styles.field, { color: t.text }]}>Other usernames</Text>
-          <Input value={aliases ?? (me.username_aliases ?? []).join(", ")} onChangeText={setAliases} placeholder="oldname, company" autoCapitalize="none" autoCorrect={false} />
+          <Input accessibilityLabel="Other usernames" value={aliases ?? (me.username_aliases ?? []).join(", ")} onChangeText={setAliases} placeholder="oldname, company" autoCapitalize="none" autoCorrect={false} />
           <Text style={[styles.hint, { color: t.muted }]}>Up to 5, separated by commas. They open the same booking page; TimeIQ only ever shows your main one.</Text>
         </View>
         {me.invoicing_enabled && (
           <View>
             <Text style={[styles.field, { color: t.text }]}>Weekly hours target</Text>
-            <Input value={target ?? String(me.weekly_hours_target ?? 40)} onChangeText={setTarget} keyboardType="number-pad" style={{ width: 100 }} />
+            <Input accessibilityLabel="Weekly hours target" value={target ?? String(me.weekly_hours_target ?? 40)} onChangeText={setTarget} keyboardType="number-pad" style={{ width: 100 }} />
           </View>
         )}
         {dirty && <Button title="Save" busy={saving} onPress={saveProfile} />}

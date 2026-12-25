@@ -68,11 +68,11 @@ export default function NewMeeting() {
     <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
       <View>
         <Label>What&apos;s it for?</Label>
-        <Input value={title} onChangeText={setTitle} placeholder="Project kickoff" />
+        <Input accessibilityLabel="What's it for?" value={title} onChangeText={setTitle} placeholder="Project kickoff" />
       </View>
       <View>
         <Label>Who&apos;s invited?</Label>
-        <Input value={people} onChangeText={setPeople} placeholder="ana@example.com, sam@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" multiline />
+        <Input accessibilityLabel="Who's invited?" value={people} onChangeText={setPeople} placeholder="ana@example.com, sam@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" multiline />
         <Text style={[styles.hint, { color: t.muted }]}>
           {emails.length ? `${emails.length} ${emails.length === 1 ? "person" : "people"}, plus you. ` : ""}Your own calendar is included automatically.
         </Text>
@@ -93,11 +93,11 @@ export default function NewMeeting() {
       </View>
       <View>
         <Label>Where (optional)</Label>
-        <Input value={location} onChangeText={setLocation} placeholder="Zoom link, address or phone" autoCapitalize="none" />
+        <Input accessibilityLabel="Where, optional" value={location} onChangeText={setLocation} placeholder="Zoom link, address or phone" autoCapitalize="none" />
       </View>
       <View>
         <Label>Note to everyone (optional)</Label>
-        <Input value={note} onChangeText={setNote} multiline />
+        <Input accessibilityLabel="Note to everyone, optional" value={note} onChangeText={setNote} multiline />
       </View>
       <ToggleRow title="Email everyone their link now" detail="Turn off to copy and send the links yourself." value={sendInvites} onChange={setSendInvites} />
       <Button title={sendInvites ? "Send invites" : "Create"} busy={saving} onPress={create} />

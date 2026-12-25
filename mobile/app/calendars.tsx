@@ -328,6 +328,7 @@ export default function Calendars() {
               {replacing === s.id && (
                 <View style={{ gap: 8, paddingBottom: 12 }}>
                   <TextInput
+                    accessibilityLabel="New calendar link"
                     placeholder="New https://… or webcal://… link"
                     placeholderTextColor={t.muted}
                     value={newLink}
@@ -354,8 +355,9 @@ export default function Calendars() {
       {adding ? (
         <Card style={{ gap: 10 }}>
           <Label>Add a calendar link</Label>
-          <TextInput placeholder="Name (e.g. Kids' school)" placeholderTextColor={t.muted} value={name} onChangeText={setName} style={[styles.input, { color: t.text, borderColor: t.border }]} />
+          <TextInput accessibilityLabel="Calendar name" placeholder="Name (e.g. Kids' school)" placeholderTextColor={t.muted} value={name} onChangeText={setName} style={[styles.input, { color: t.text, borderColor: t.border }]} />
           <TextInput
+            accessibilityLabel="Calendar link"
             placeholder="https://… or webcal://…"
             placeholderTextColor={t.muted}
             value={url}

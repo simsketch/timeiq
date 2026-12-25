@@ -395,6 +395,7 @@ export default function Timesheet() {
         <ClientChips clients={clients} value={form.client_id} onChange={(client_id) => setForm({ ...form, client_id })} />
         <Label>Task</Label>
         <TextInput
+          accessibilityLabel="Task"
           value={form.description}
           onChangeText={(description) => setForm({ ...form, description })}
           placeholder="Platform support"
@@ -733,7 +734,7 @@ function ImportForm({ clients, start: start0, end: end0, onClose, onImported }: 
             <Switch style={{ alignSelf: "center" }} value={r.checked} onValueChange={(checked) => update(i, { checked })} trackColor={{ true: t.switchOn }} accessibilityLabel={`Import ${r.description}`} />
           </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
-            <TextInput value={r.description} onChangeText={(description) => update(i, { description })} style={[styles.input, { flex: 1, color: t.text, borderColor: t.border, backgroundColor: t.card }]} />
+            <TextInput accessibilityLabel="Description" value={r.description} onChangeText={(description) => update(i, { description })} style={[styles.input, { flex: 1, color: t.text, borderColor: t.border, backgroundColor: t.card }]} />
             <TextInput
               value={r.hours}
               onChangeText={(hours) => update(i, { hours })}

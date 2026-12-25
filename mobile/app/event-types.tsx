@@ -241,14 +241,14 @@ export default function EventTypes() {
     return (
       <ScrollView automaticallyAdjustKeyboardInsets contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
         <Label>Name</Label>
-        <Input value={draft.name} onChangeText={(name) => set({ name })} placeholder="Intro call" />
+        <Input accessibilityLabel="Name" value={draft.name} onChangeText={(name) => set({ name })} placeholder="Intro call" />
         <Label>Length</Label>
         <Chips options={[...new Set([...LENGTHS, draft.duration])].sort((a, b) => a - b).map((m) => ({ value: m, label: `${m} min` }))} value={draft.duration} onChange={(duration) => set({ duration })} />
         <Label>Meeting link or place</Label>
-        <Input value={draft.location} onChangeText={(location) => set({ location })} placeholder="Zoom, Google Meet, phone or an address" autoCapitalize="none" autoCorrect={false} />
+        <Input accessibilityLabel="Meeting link or place" value={draft.location} onChangeText={(location) => set({ location })} placeholder="Zoom, Google Meet, phone or an address" autoCapitalize="none" autoCorrect={false} />
         <Text style={hint(t)}>Goes on every invite for this event type.</Text>
         <Label>Description</Label>
-        <Input value={draft.description} onChangeText={(description) => set({ description })} placeholder="What this meeting is for" multiline />
+        <Input accessibilityLabel="Description" value={draft.description} onChangeText={(description) => set({ description })} placeholder="What this meeting is for" multiline />
         <Label>Color</Label>
         <View style={styles.colors}>
           {COLORS.map((c) => (
@@ -292,7 +292,7 @@ export default function EventTypes() {
         ) : (
           <>
             <View style={styles.priceRow}>
-              <Input style={{ flex: 1 }} value={draft.price} onChangeText={(price) => set({ price })} placeholder="Free" keyboardType="decimal-pad" editable={payments === "ready"} />
+              <Input accessibilityLabel="Price" style={{ flex: 1 }} value={draft.price} onChangeText={(price) => set({ price })} placeholder="Free" keyboardType="decimal-pad" editable={payments === "ready"} />
             </View>
             {payments === "ready" && (
               <Chips options={CURRENCIES.map((c) => ({ value: c, label: c.toUpperCase() }))} value={draft.currency} onChange={(currency) => set({ currency })} />
