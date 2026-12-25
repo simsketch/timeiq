@@ -1,4 +1,5 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
+import { usePreventRemove } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { Text } from "@/components/text";
@@ -34,6 +35,8 @@ export default function Availability() {
   const [rules, setRules] = useState<AvailabilityRule[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  // Changed by hand; the suggested hours of a new account are also unsaved, and nothing is lost by leaving those.
+  const [edited, setEdited] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<{ day: number; field: "start_time" | "end_time" } | null>(null);
 
@@ -59,7 +62,15 @@ export default function Availability() {
   function update(day: number, patch: Partial<AvailabilityRule>) {
     setRules((rs) => rs && rs.map((r) => (r.day_of_week === day ? { ...r, ...patch } : r)));
     setDirty(true);
+    setEdited(true);
   }
+
+  usePreventRemove(edited, ({ repeat }) => {
+    Alert.alert("Leave without saving?", "Your changes to your hours will be lost.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Leave", style: "destructive", onPress: () => { setEdited(false); repeat(); } },
+    ]);
+  });
 
   async function save() {
     if (!rules) return;
@@ -71,6 +82,7 @@ export default function Availability() {
       const sent = rules.map((r) => (!r.is_active && r.end_time <= r.start_time ? { ...r, start_time: "09:00:00", end_time: "17:00:00" } : r));
       await api("/api/availability-rules", { method: "PUT", body: JSON.stringify({ rules: sent }) });
       setDirty(false);
+      setEdited(false);
     } catch (e) {
       Alert.alert("Not saved", e instanceof Error ? e.message : "Try again.");
     } finally {
