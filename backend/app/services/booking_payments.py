@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -18,8 +19,10 @@ from app.models.user import User
 from app.services.booking_lock import lock_host_bookings
 from app.services.email import send_booking_confirmation, send_cancellation_notice
 
+logger = logging.getLogger(__name__)
+
 CHECKOUT_TTL = timedelta(minutes=31)
-REFUND_POLICY = "Guest cancellations more than 24 hours before the start receive a full refund. Guest cancellations within 24 hours receive no refund. Host cancellations receive a full refund."
+REFUND_POLICY = "Guest cancellations more than 24 hours before the start receive a full refund. Guest cancellations within 24 hours receive no refund, and guests can't move a paid booking within 24 hours of the start. Host cancellations receive a full refund."
 UNAVAILABLE = "This host cannot accept payments right now. Contact the host or choose a free event."
 
 
@@ -44,8 +47,22 @@ def require_payments(host: User, event_type: EventType) -> None:
         raise HTTPException(status_code=409, detail=UNAVAILABLE)
 
 
+def disconnected(exc: Exception) -> bool:
+    """The host's Stripe account left TimeIQ or was closed. An outage, or a key without
+    permission, is a different error. stripe-python leaves `code` off a PermissionError,
+    so read it from the response body."""
+    return isinstance(exc, stripe.PermissionError) and getattr(exc.error, "code", None) == "account_invalid"
+
+
 async def refresh_account(user: User) -> dict:
-    account = await stripe_call(stripe.Account.retrieve, user.stripe_connect_account_id)
+    """Returns {} once the host has disconnected. The account ID stays until Stripe's
+    deauthorized event or a new onboarding replaces it."""
+    try:
+        account = await stripe_call(stripe.Account.retrieve, user.stripe_connect_account_id)
+    except stripe.PermissionError as exc:
+        if not disconnected(exc):
+            raise
+        account = {}
     user.stripe_connect_charges_enabled = bool(account.get("charges_enabled"))
     user.stripe_connect_payouts_enabled = bool(account.get("payouts_enabled"))
     return account
@@ -117,19 +134,45 @@ def refund_due(booking: Booking, *, as_host: bool, now: datetime | None = None) 
     ))
 
 
+TOO_LATE_TO_MOVE = "A paid booking can't be moved within 24 hours of its start. Contact the host if you need another time."
+
+
+def guest_can_move(booking: Booking, now: datetime | None = None) -> bool:
+    """Inside 24 hours a guest gets no refund, and a move would reopen that window."""
+    return booking.price_cents is None or refund_due(booking, as_host=False, now=now)
+
+
 async def refund_payment(booking: Booking) -> None:
+    """Refund in full and record how it went. A refusal that a retry can't change is
+    recorded rather than raised, so it never blocks the cancellation; both emails
+    say what happened. An outage still raises, and the caller tries again."""
     if not booking.stripe_payment_intent_id or booking.stripe_refund_id:
         return
-    refund = await stripe_call(
-        stripe.Refund.create,
-        payment_intent=booking.stripe_payment_intent_id,
-        stripe_account=booking.stripe_connect_account_id,
-        idempotency_key=f"booking-refund:{booking.stripe_payment_intent_id}",
-    )
-    if refund.get("status") in ("failed", "canceled"):
-        raise HTTPException(status_code=502, detail="Stripe could not refund this payment. Try cancelling again or contact the host.")
+    try:
+        refund = await stripe_call(
+            stripe.Refund.create,
+            payment_intent=booking.stripe_payment_intent_id,
+            stripe_account=booking.stripe_connect_account_id,
+            idempotency_key=f"booking-refund:{booking.stripe_payment_intent_id}",
+        )
+    except stripe.PermissionError as exc:
+        if not disconnected(exc):
+            raise
+        booking.refund_status = "failed"
+        logger.error("Booking %s was not refunded: the host disconnected Stripe", booking.id)
+        return
+    except stripe.InvalidRequestError as exc:
+        if exc.code == "charge_already_refunded":
+            booking.refund_status = "succeeded"
+        elif exc.code in ("charge_disputed", "refund_disputed_payment"):
+            booking.refund_status = "disputed"
+        else:
+            raise
+        return
     booking.stripe_refund_id = refund["id"]
-    booking.refund_status = refund.get("status", "pending")
+    booking.refund_status = refund.get("status") or "pending"
+    if booking.refund_status in ("failed", "canceled"):
+        logger.error("Booking %s was not refunded: Stripe answered %s", booking.id, booking.refund_status)
 
 
 def matches_session(booking: Booking, session: dict) -> bool:
@@ -137,7 +180,8 @@ def matches_session(booking: Booking, session: dict) -> bool:
         session.get("id") == booking.stripe_checkout_session_id
         and (session.get("metadata") or {}).get("booking_id") == str(booking.id)
         and session.get("mode") == "payment"
-        and session.get("amount_total") == booking.price_cents
+        # The host's Stripe settings can add tax on top of the price.
+        and (session.get("amount_total") or 0) >= booking.price_cents
         and session.get("currency") == booking.currency
     )
 
@@ -155,7 +199,7 @@ async def apply_session(booking: Booking, session: dict) -> bool:
             booking.payment_expires_at = None
             booking.checkout_url = None
             return True
-        if booking.status in ("cancelled", "expired") and booking.refund_status != "not_eligible":
+        if booking.status in ("cancelled", "expired") and booking.refund_status is None:
             await refund_payment(booking)
     elif session.get("status") == "expired" and booking.status == "pending_payment":
         booking.status = "expired"
@@ -188,14 +232,20 @@ async def cancel_payment(booking: Booking, *, as_host: bool) -> None:
         return
     try:
         if booking.status == "pending_payment":
-            session = await close_checkout(booking)
+            try:
+                session = await close_checkout(booking)
+            except stripe.PermissionError as exc:
+                if not disconnected(exc):
+                    raise
+                logger.error("Booking %s cancelled with its checkout unchecked: the host disconnected Stripe", booking.id)
+                return
             if session.get("payment_status") == "paid":
                 booking.stripe_payment_intent_id = session.get("payment_intent")
                 # A hold that never sent confirmation can always be refunded.
                 await refund_payment(booking)
         elif refund_due(booking, as_host=as_host):
             await refund_payment(booking)
-        else:
+        elif booking.refund_status is None:  # the host may have refunded it in Stripe already
             booking.refund_status = "not_eligible"
     except stripe.StripeError:
         raise HTTPException(status_code=502, detail="Stripe could not process the cancellation. Try again shortly.")
@@ -265,7 +315,7 @@ async def send_confirmed(db: AsyncSession, booking: Booking) -> None:
 async def expire_holds(db: AsyncSession, host_id: uuid.UUID | None = None) -> int:
     """Reconcile due holds before freeing them, then commit before sending mail.
 
-    Call only before taking booking locks. A Stripe outage keeps holds busy;
+    Call only before taking booking locks. A Stripe outage keeps that hold busy;
     checkout can never take payment after we give its slot to someone else.
     """
     query = select(Booking.host_user_id).where(
@@ -276,6 +326,7 @@ async def expire_holds(db: AsyncSession, host_id: uuid.UUID | None = None) -> in
         query = query.where(Booking.host_user_id == host_id)
     hosts = (await db.execute(query.distinct().limit(100))).scalars().all()
     changed = 0
+    failed = False
     for hid in hosts:
         await lock_host_bookings(db, hid)
         bookings = (await db.execute(select(Booking).where(
@@ -287,12 +338,23 @@ async def expire_holds(db: AsyncSession, host_id: uuid.UUID | None = None) -> in
         for booking in bookings:
             try:
                 session = await close_checkout(booking)
-            except stripe.StripeError:
-                raise HTTPException(status_code=502, detail="Stripe could not check an expired checkout. Try again shortly.")
+            except (stripe.StripeError, HTTPException) as exc:
+                if disconnected(exc):
+                    # Stripe closed the checkout at the hold's deadline; we can no longer ask whether it was paid.
+                    booking.status, booking.checkout_url = "expired", None
+                    logger.error("Hold %s released unchecked: the host disconnected Stripe", booking.id)
+                    changed += 1
+                    continue
+                # This hold stays busy, so its time can't be sold twice. Everything else carries on.
+                logger.error("Could not close the checkout of booking %s: %s", booking.id, exc)
+                failed = True
+                continue
             if await apply_session(booking, session):
                 confirmed.append(booking)
             changed += 1
         await db.commit()
         for booking in confirmed:
             await send_confirmed(db, booking)
+    if failed and host_id is None:  # the cron reports it; a guest looking for a time doesn't need to know
+        raise HTTPException(status_code=502, detail="Stripe could not check an expired checkout. Try again shortly.")
     return changed

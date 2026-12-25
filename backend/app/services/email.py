@@ -355,15 +355,25 @@ def _invite(booking: Booking, event_type: EventType, host: User, summary: str, m
 # ---------------------------------------------------------------------------
 
 
-def _payment_copy(booking: Booking, *, cancelled: bool = False) -> str:
+def _payment_copy(booking: Booking, *, cancelled: bool = False, for_host: bool = False) -> str:
     if getattr(booking, "price_cents", None) is None:
         return ""
     if cancelled:
         refund_status = getattr(booking, "refund_status", None)
         if refund_status == "succeeded":
             return t.p("A full refund was issued to the original payment method.")
-        if refund_status == "pending":
+        if refund_status in ("pending", "requires_action"):
             return t.p("A full refund was requested. Stripe is processing it.")
+        if refund_status == "disputed":
+            return t.p("This payment is disputed with the card issuer, so it can't be refunded here. The issuer decides who keeps the money.")
+        if refund_status in ("failed", "canceled"):
+            amount = f"{booking.currency.upper()} {booking.price_cents / 100:,.2f}"
+            return t.p(
+                f"The refund of {amount} did not go through, and {booking.visitor_name} has been told to contact you. "
+                "Refund the payment in your Stripe Dashboard, or pay them back another way."
+                if for_host else
+                f"Your refund of {amount} did not go through. Contact the host to get your money back: replying to this email reaches them."
+            )
         return t.p("This guest cancellation was within 24 hours of the start, so the payment will not be refunded.")
     from app.services.booking_payments import REFUND_POLICY
     amount = f"{booking.currency.upper()} {booking.price_cents / 100:,.2f}"
@@ -411,6 +421,16 @@ def render_booking_reminder(booking: Booking, event_type: EventType, host: User,
     tz = host.timezone if is_host else booking.timezone
     other = booking.visitor_name if is_host else (host.name or host.email)
     cancel_url, reschedule_url = booking_links(booking)
+    from app.services.booking_payments import guest_can_move
+
+    links = []
+    if is_host and getattr(booking, "price_cents", None) is not None:
+        # The guest's links follow the guest's refund terms; a host cancels from Bookings, with a full refund.
+        links.append(t.button("Open the booking", f"{_site()}/bookings?booking={booking.id}", secondary=True))
+    else:
+        if getattr(booking, "price_cents", None) is None or guest_can_move(booking):
+            links.append(t.button("Reschedule", reschedule_url, secondary=True))
+        links.append(t.button("Cancel booking", cancel_url, secondary=True))
     body = (
         t.h1(f"Your meeting with {other} is coming up.")
         + t.details([
@@ -418,7 +438,7 @@ def render_booking_reminder(booking: Booking, event_type: EventType, host: User,
             ("When", html_escape(_when(booking.starts_at, booking.ends_at, tz or "UTC"))),
             _location_row(event_type),
         ], rows_html=True)
-        + t.buttons(t.button("Reschedule", reschedule_url, secondary=True), t.button("Cancel booking", cancel_url, secondary=True))
+        + t.buttons(*links)
     )
     return t.layout("reminder", f"Reminder: {_name(booking, event_type)} with {other}", body, brand=None if is_host else guest_brand(host))
 
@@ -535,7 +555,7 @@ def render_cancellation_host(booking: Booking, event_type: EventType, host: User
                 ("Was", _format_datetime(booking.starts_at, tz)),
             ]
         )
-        + _payment_copy(booking, cancelled=True)
+        + _payment_copy(booking, cancelled=True, for_host=True)
         + t.p("The slot is open again on your booking page.", muted=True)
         + t.buttons(t.button("View bookings", f"{_site()}/bookings", secondary=True))
     )
@@ -1153,6 +1173,32 @@ async def send_trial_ending(
             "html": render_trial_ending(trial_end, price, interval, has_account),
         },
         "trial ending reminder",
+        key,
+    )
+
+
+def render_duplicate_purchase() -> str:
+    body = (
+        t.h1("You paid for TimeIQ twice")
+        + t.p("This email address already has a TimeIQ plan, and a second one was just bought with it. One plan is all you need.")
+        + t.p("Reply to this email and we'll refund the second payment and make sure it doesn't renew. Your first plan stays as it is.")
+        + t.p("Meant it for a different TimeIQ account? Reply and tell us which one.", muted=True)
+    )
+    return t.layout("account", "Reply and we'll refund the second payment.", body)
+
+
+async def send_duplicate_purchase(email: str, *, key: str) -> None:
+    """Durable: without it, someone who never comes back to the site keeps paying twice."""
+    _init_resend()
+    await _send_durable(
+        {
+            "from": f"{MAKER_NAME} at TimeIQ <bookings@timeiq.app>",
+            "to": [email],
+            "reply_to": MAKER_EMAIL,
+            "subject": "You paid for TimeIQ twice",
+            "html": render_duplicate_purchase(),
+        },
+        "duplicate purchase notice",
         key,
     )
 

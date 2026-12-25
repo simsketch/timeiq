@@ -6,6 +6,7 @@ import asyncio
 import re
 import uuid
 from datetime import date, datetime, timedelta, timezone
+from unittest.mock import AsyncMock
 from zoneinfo import ZoneInfo
 
 import anthropic
@@ -237,7 +238,7 @@ async def test_deleting_an_account_forgets_leads_and_ends_googles_access(env, mo
     from app.main import app
     from app.auth import get_current_user_clerk_id, require_session_auth
 
-    monkeypatch.setattr("app.services.billing.cancel_before_account_deletion", lambda user: None)
+    monkeypatch.setattr("app.services.billing.cancel_before_account_deletion", AsyncMock())
     user, other = env.users[:2]
     app.dependency_overrides[get_current_user_clerk_id] = lambda: user.clerk_id
     app.dependency_overrides[require_session_auth] = lambda: None
@@ -279,7 +280,7 @@ async def test_deleting_an_account_while_clerk_is_down_keeps_it(env, monkeypatch
     from app.main import app
     from app.auth import require_session_auth
 
-    monkeypatch.setattr("app.services.billing.cancel_before_account_deletion", lambda user: None)
+    monkeypatch.setattr("app.services.billing.cancel_before_account_deletion", AsyncMock())
     app.dependency_overrides[require_session_auth] = lambda: None
     answer(monkeypatch, unreachable)
     r = await env.client.delete("/api/me")

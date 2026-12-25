@@ -7,6 +7,7 @@ import re
 import signal
 import uuid
 from datetime import datetime, timedelta, timezone
+from unittest.mock import AsyncMock
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -351,7 +352,7 @@ async def test_deleting_an_account_leaves_no_address_behind(env, monkeypatch, ca
         real(self, *a, **kw)
 
     monkeypatch.setattr(httpx.AsyncClient, "__init__", init)
-    monkeypatch.setattr(billing, "cancel_before_account_deletion", lambda user: None)
+    monkeypatch.setattr(billing, "cancel_before_account_deletion", AsyncMock())
     caplog.set_level("INFO")
     assert (await env.client.delete("/api/me")).status_code == 204
     async with async_session() as db:

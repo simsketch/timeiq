@@ -55,7 +55,7 @@
     "logoAlt": "Logo de {name}",
     "withHost": "Avec {name}",
     "minutes": "{count, plural, one {# minute} other {# minutes}}",
-    "refundPolicy": "Si vous annulez plus de 24 heures avant le début, vous êtes intégralement remboursé. Si vous annulez moins de 24 heures avant, aucun remboursement n’est effectué. Si l’hôte annule, vous êtes intégralement remboursé.",
+    "refundPolicy": "Si vous annulez plus de 24 heures avant le début, vous êtes intégralement remboursé. Si vous annulez moins de 24 heures avant, aucun remboursement n’est effectué, et une réservation payée ne peut plus être déplacée. Si l’hôte annule, vous êtes intégralement remboursé.",
     "pickDate": "Choisissez une date",
     "availableTimes": "Créneaux disponibles",
     "slotsFailed": "Impossible de charger les créneaux de cette date.",
@@ -144,7 +144,9 @@
       "willRefund": "Si vous annulez maintenant, vous serez intégralement remboursé.",
       "wontRefund": "Si vous annulez maintenant, votre paiement ne sera pas remboursé.",
       "cancelling": "Annulation…",
-      "confirm": "Oui, annuler cette réservation"
+      "confirm": "Oui, annuler cette réservation",
+      "refundFailed": "Votre remboursement n’a pas abouti. Contactez l’hôte pour récupérer votre argent.",
+      "refundDisputed": "Ce paiement est contesté auprès de l’émetteur de votre carte, qui décidera du remboursement."
     },
     "payment": {
       "loadFailed": "Impossible de charger l’état du paiement. Rechargez la page pour réessayer.",
@@ -171,7 +173,8 @@
       "noTimeWorks": "Aucun créneau ne convient ? <link>Annulez cette réservation</link>",
       "pickDate": "Choisissez une nouvelle date",
       "confirmDetails": "Confirmez vos coordonnées",
-      "submit": "Confirmer le report"
+      "submit": "Confirmer le report",
+      "paidTooLate": "Cette réservation est payée, et une réservation payée ne peut plus être déplacée dans les 24 heures qui précèdent son début. Contactez l’hôte s’il vous faut un autre créneau."
     }
   },
   "invoiceView": {
@@ -497,6 +500,12 @@
       "needsInfoBody": "Poursuivez l’inscription ci-dessous pour activer les paiements et les virements.",
       "statusFailed": "Le statut du compte n’a pas pu être chargé. Rechargez la page de réservation pour réessayer.",
       "openFailed": "Stripe ne s’est pas ouvert. Réessayez."
+    },
+    "refund": {
+      "refunded": "Remboursé",
+      "refundPending": "Remboursement en cours",
+      "refundFailed": "Le remboursement n’a pas abouti. Remboursez ce paiement dans votre Dashboard Stripe.",
+      "refundDisputed": "Paiement contesté auprès de l’émetteur de la carte, qui décidera du remboursement."
     }
   },
   "calendars": {
@@ -2222,7 +2231,10 @@
     },
     "lastStepEmail": "Dernière étape : créez votre compte avec <b>{email}</b> pour ouvrir votre espace.",
     "lastStep": "Dernière étape : créez votre compte pour ouvrir votre espace.",
-    "confirmingPayment": "Confirmation de votre paiement"
+    "confirmingPayment": "Confirmation de votre paiement",
+    "duplicateStopped": "Ce compte a déjà un abonnement, nous avons donc arrêté le renouvellement du second. Écrivez à hello@timeiq.app et nous rembourserons ce paiement.",
+    "duplicateLeft": "Ce compte a déjà un abonnement et n’avait pas besoin de ce paiement. S’il était destiné à un autre compte TimeIQ, connectez-vous à celui-ci et rouvrez cette page. Sinon, écrivez à hello@timeiq.app : nous le rembourserons et veillerons à ce qu’il ne se renouvelle pas.",
+    "checkoutLimit": "Trop de paiements ont été ouverts depuis votre réseau. Réessayez dans une heure."
   },
   "time": {
     "loadFailed": "Impossible de charger votre feuille de temps",

@@ -22,6 +22,7 @@ function SuccessInner() {
   const fromGuest = params.get("guest") === "1";
   const [status, setStatus] = useState<BillingStatus | null>(null);
   const [confirmError, setError] = useState<string | null>(null);
+  const [duplicate, setDuplicate] = useState(false);
   const error =
     isLoaded && isSignedIn && !sessionId ? t("missingSession") : confirmError;
 
@@ -42,7 +43,9 @@ function SuccessInner() {
           track(s.status === "trialing" ? "StartTrial" : "Purchase", { value, currency: "USD", predicted_ltv: value });
         }
       } catch (e: any) {
-        setError(e.message || t("confirmFailed"));
+        const isDuplicate = e.status === 409;
+        setDuplicate(isDuplicate);
+        setError(isDuplicate ? t(e.message === "duplicate_subscription_cancelled" ? "duplicateStopped" : "duplicateLeft") : e.message || t("confirmFailed"));
       }
     })();
   }, [isLoaded, isSignedIn, sessionId, fromGuest, getToken, t]);
@@ -54,9 +57,9 @@ function SuccessInner() {
         {error ? (
           <>
             <p className="text-muted-foreground">{error}</p>
-            <p className="text-xs text-muted-foreground">
+            {!duplicate && <p className="text-xs text-muted-foreground">
               {t("chargedNote")}
-            </p>
+            </p>}
             <Button asChild><Link href="/dashboard">{t("goDashboard")}</Link></Button>
           </>
         ) : status ? (

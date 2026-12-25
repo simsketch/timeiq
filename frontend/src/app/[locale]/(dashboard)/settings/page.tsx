@@ -283,33 +283,37 @@ export default function SettingsPage() {
                     {t.has(`status.${billing.status}` as Parameters<typeof t>[0]) ? t(`status.${billing.status}` as Parameters<typeof t>[0]) : billing.status.replace("_", " ")}
                   </span>
                 </p>
-                {billing.current_period_end && (
+                {(billing.cancel_at ?? billing.current_period_end) && (
                   <p>
                     <span className="text-muted-foreground">
-                      {billing.status === "canceled"
+                      {billing.status === "canceled" || billing.cancel_at
                         ? t("accessUntil")
                         : billing.status === "trialing"
                         ? t("trialEnds")
                         : t("renews")}
                     </span>{" "}
                     <span className="font-medium">
-                      {new Date(billing.current_period_end).toLocaleDateString(locale, {
+                      {new Date((billing.cancel_at ?? billing.current_period_end)!).toLocaleDateString(locale, {
                         year: "numeric", month: "long", day: "numeric",
                       })}
                     </span>
                   </p>
                 )}
               </div>
-              {billing.has_customer ? (
-                <Button variant="outline" onClick={manageBilling} disabled={portalBusy}>
-                  <CreditCard className="h-4 w-4 mr-2" />
-                  {portalBusy ? t("opening") : t("manageBilling")}
-                </Button>
-              ) : billing.status !== "complimentary" ? (
-                <Button asChild>
-                  <Link href="/pricing">{t("subscribe")}</Link>
-                </Button>
-              ) : null}
+              {/* Opening a checkout already makes someone a Stripe customer, so has_customer doesn't mean they subscribed. */}
+              <div className="flex flex-wrap gap-2">
+                {billing.has_customer && billing.status !== "none" && (
+                  <Button variant="outline" onClick={manageBilling} disabled={portalBusy}>
+                    <CreditCard className="h-4 w-4 mr-2" />
+                    {portalBusy ? t("opening") : t("manageBilling")}
+                  </Button>
+                )}
+                {!billing.subscribed && (
+                  <Button asChild>
+                    <Link href="/pricing">{t("subscribe")}</Link>
+                  </Button>
+                )}
+              </div>
             </div>
             <p className="text-xs text-muted-foreground">
               {t("billingHelp")}

@@ -21,6 +21,8 @@ export interface BillingStatus {
   status: string;
   plan: "founder" | "standard" | null;
   current_period_end: string | null;
+  /** Set when the plan ends instead of renewing. */
+  cancel_at?: string | null;
   has_customer: boolean;
 }
 

@@ -289,10 +289,10 @@ export default function Settings() {
                 ? `${billing.free_meetings_left} of ${billing.free_meetings} free meetings left`
                 : "No plan"}
             </Text>
-            {billing.current_period_end && (
+            {(billing.cancel_at ?? billing.current_period_end) && (
               <Text style={{ color: t.muted, fontSize: 14 }}>
-                {billing.status === "canceled" ? "Access until " : "Renews "}
-                {new Date(billing.current_period_end).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" })}
+                {billing.status === "canceled" || billing.cancel_at ? "Access until " : "Renews "}
+                {new Date((billing.cancel_at ?? billing.current_period_end)!).toLocaleDateString(LOCALE, { year: "numeric", month: "long", day: "numeric" })}
               </Text>
             )}
             {/* No plan or billing links: App Store rule 3.1.1 forbids pointing to web purchases outside the US. */}

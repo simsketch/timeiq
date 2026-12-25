@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { apiFetch, errorKind } from "@/lib/api";
-import { bookingPrice } from "@/lib/booking-payments";
+import { bookingPrice, refundMessage } from "@/lib/booking-payments";
 import { Button } from "@/components/ui/button";
 
 interface PaymentState {
@@ -22,6 +22,7 @@ export default function BookingPaymentPage() {
   const [payment, setPayment] = useState<PaymentState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const t = useTranslations("manageBooking.payment");
+  const tr = useTranslations("manageBooking.cancel");
   const tb = useTranslations("booking");
   const tc = useTranslations("common.errors");
   const locale = useLocale();
@@ -49,6 +50,7 @@ export default function BookingPaymentPage() {
   }, [bookingId, token, t, tc]);
 
   const confirmed = payment?.status === "confirmed";
+  const refund = refundMessage(payment?.refund_status);
   const pending = payment?.status === "pending_payment";
   return <main className="min-h-screen flex items-center justify-center px-6">
     <div className="max-w-md space-y-4 rounded-2xl border p-8">
@@ -61,7 +63,7 @@ export default function BookingPaymentPage() {
         <p>{t("pendingBody")}</p>
         {payment.checkout_url && <Button asChild><a href={payment.checkout_url}>{t("returnToCheckout")}</a></Button>}
       </>}
-      {payment && !pending && !confirmed && <p>{payment.refund_status ? t("closedRefund") : t("closedHoldEnded")}</p>}
+      {payment && !pending && !confirmed && <p>{refund === "refundPending" ? t("closedRefund") : refund ? tr(refund) : t("closedHoldEnded")}</p>}
       {payment && <p className="text-xs text-muted-foreground">{tb("refundPolicy")}</p>}
     </div>
   </main>;

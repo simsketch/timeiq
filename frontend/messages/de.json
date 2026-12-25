@@ -55,7 +55,7 @@
     "logoAlt": "Logo von {name}",
     "withHost": "Mit {name}",
     "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
-    "refundPolicy": "Stornierst du mehr als 24 Stunden vor Beginn, bekommst du den vollen Betrag zurück. Bei Stornierung innerhalb von 24 Stunden gibt es keine Erstattung. Storniert der Gastgeber, bekommst du den vollen Betrag zurück.",
+    "refundPolicy": "Stornierst du mehr als 24 Stunden vor Beginn, bekommst du den vollen Betrag zurück. Bei Stornierung innerhalb von 24 Stunden gibt es keine Erstattung, und eine bezahlte Buchung lässt sich dann auch nicht mehr verschieben. Storniert der Gastgeber, bekommst du den vollen Betrag zurück.",
     "pickDate": "Datum wählen",
     "availableTimes": "Verfügbare Zeiten",
     "slotsFailed": "Die Zeiten für dieses Datum konnten nicht geladen werden.",
@@ -144,7 +144,9 @@
       "willRefund": "Wenn du jetzt stornierst, bekommst du den vollen Betrag zurück.",
       "wontRefund": "Wenn du jetzt stornierst, wird deine Zahlung nicht erstattet.",
       "cancelling": "Wird storniert…",
-      "confirm": "Ja, Buchung stornieren"
+      "confirm": "Ja, Buchung stornieren",
+      "refundFailed": "Deine Erstattung hat nicht geklappt. Wende dich an den Gastgeber, um dein Geld zurückzubekommen.",
+      "refundDisputed": "Diese Zahlung wurde bei deinem Kartenanbieter reklamiert. Er entscheidet über die Erstattung."
     },
     "payment": {
       "loadFailed": "Der Zahlungsstatus konnte nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen.",
@@ -171,7 +173,8 @@
       "noTimeWorks": "Keine Zeit passt? <link>Buchung stornieren</link>",
       "pickDate": "Neues Datum wählen",
       "confirmDetails": "Angaben bestätigen",
-      "submit": "Verschieben bestätigen"
+      "submit": "Verschieben bestätigen",
+      "paidTooLate": "Diese Buchung ist bezahlt. Bezahlte Buchungen lassen sich in den letzten 24 Stunden vor Beginn nicht mehr verschieben. Wende dich an den Gastgeber, wenn du eine andere Zeit brauchst."
     }
   },
   "invoiceView": {
@@ -497,6 +500,12 @@
       "needsInfoBody": "Setze die Einrichtung unten fort, um Zahlungen und Auszahlungen zu aktivieren.",
       "statusFailed": "Der Kontostatus wurde nicht geladen. Lade die Buchungsseite neu, um es erneut zu versuchen.",
       "openFailed": "Stripe wurde nicht geöffnet. Versuch es noch einmal."
+    },
+    "refund": {
+      "refunded": "Erstattet",
+      "refundPending": "Erstattung unterwegs",
+      "refundFailed": "Die Erstattung hat nicht geklappt. Erstatte diese Zahlung in deinem Stripe-Dashboard.",
+      "refundDisputed": "Zahlung beim Kartenanbieter reklamiert. Er entscheidet über die Erstattung."
     }
   },
   "calendars": {
@@ -2222,7 +2231,10 @@
     },
     "lastStepEmail": "Ein letzter Schritt: Erstell dein Konto mit <b>{email}</b>, um deinen Arbeitsbereich zu öffnen.",
     "lastStep": "Ein letzter Schritt: Erstell dein Konto, um deinen Arbeitsbereich zu öffnen.",
-    "confirmingPayment": "Deine Zahlung wird bestätigt"
+    "confirmingPayment": "Deine Zahlung wird bestätigt",
+    "duplicateStopped": "Dieses Konto hat schon einen Tarif, deshalb haben wir die Verlängerung des zweiten gestoppt. Schreib an hello@timeiq.app, dann erstatten wir diese Zahlung.",
+    "duplicateLeft": "Dieses Konto hat schon einen Tarif und brauchte diese Zahlung nicht. War sie für ein anderes TimeIQ-Konto gedacht, melde dich dort an und öffne diese Seite noch einmal. Sonst schreib an hello@timeiq.app: Wir erstatten sie und sorgen dafür, dass sie sich nicht verlängert.",
+    "checkoutLimit": "Aus deinem Netzwerk wurden zu viele Bezahlvorgänge gestartet. Versuch es in einer Stunde noch einmal."
   },
   "time": {
     "loadFailed": "Deine Zeiterfassung konnte nicht geladen werden",

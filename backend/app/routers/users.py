@@ -637,7 +637,7 @@ async def delete_my_account(
 
     # A failed cancellation stops the deletion (see cancel_before_account_deletion).
     try:
-        billing.cancel_before_account_deletion(user)
+        await billing.cancel_before_account_deletion(db, user)
     except Exception as exc:
         logger.error("Stripe cancel during account deletion failed for %s: %s", user.id, exc)
         raise HTTPException(
