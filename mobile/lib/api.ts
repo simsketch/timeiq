@@ -25,6 +25,7 @@ function detailOf(body: unknown, fallback: string): string {
 }
 
 const TIMED_OUT = "The request timed out. Check your connection and try again.";
+const OFFLINE = "Can't reach TimeIQ. Check your connection and try again.";
 
 export async function apiRequest<T>(token: string | null, path: string, init: RequestInit = {}): Promise<T> {
   // fetch has no time limit of its own, so a dead connection would spin forever.
@@ -47,8 +48,8 @@ export async function apiRequest<T>(token: string | null, path: string, init: Re
       },
     });
     if (res.status !== 204) body = await res.json().catch(() => null);
-  } catch (e) {
-    throw timedOut ? new Error(TIMED_OUT) : e;
+  } catch {
+    throw new Error(timedOut ? TIMED_OUT : OFFLINE);
   } finally {
     clearTimeout(timer);
   }
@@ -56,7 +57,7 @@ export async function apiRequest<T>(token: string | null, path: string, init: Re
   if (timedOut) throw new Error(TIMED_OUT);
   if (res.status === 204) return undefined as T;
   if (res.status === 402) throw new ApiError(402, "You've used your free meetings, so your booking link is paused. Your bookings and calendars are safe.");
-  if (!res.ok) throw new ApiError(res.status, detailOf(body, `Request failed (${res.status})`));
+  if (!res.ok) throw new ApiError(res.status, detailOf(body, res.status >= 500 ? "TimeIQ had a problem. Try again in a minute." : `Request failed (${res.status})`));
   return body as T;
 }
 
