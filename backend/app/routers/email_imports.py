@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import logging
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -18,6 +18,7 @@ from app.database import get_db
 from app.models.email_import import EmailImport
 from app.models.user import User
 from app.services import email_import, llm
+from app.services.calendar_sync import date_fields, host_zone
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +118,9 @@ class ImportedEvent(BaseModel):
     starts_at: datetime
     ends_at: datetime
     is_all_day: bool
+    # As in CachedEventResponse.
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
 
 
 class TextImportOut(BaseModel):
@@ -133,7 +137,9 @@ async def import_text(data: TextImportIn, user: User = Depends(get_current_user)
         record, rows = await email_import.import_text(db, user, data.text, data.name)
     except email_import.ImportRejected as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
-    return {"id": record.id, "status": record.status, "name": record.subject, "events": rows}
+    tz = host_zone(user.timezone)
+    events = [{**r, **date_fields(r["starts_at"], r["ends_at"], r["is_all_day"], tz)} for r in rows]
+    return {"id": record.id, "status": record.status, "name": record.subject, "events": events}
 
 
 @router.post("/api/email-imports/{import_id}/undo", response_model=UndoResult)

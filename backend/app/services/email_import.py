@@ -8,6 +8,7 @@ times, and reply to the sender with what was added and an undo link.
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
 import re
@@ -19,6 +20,7 @@ from typing import Any, Optional
 from zoneinfo import ZoneInfo
 
 import httpx
+from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
@@ -689,6 +691,8 @@ async def undo(db: AsyncSession, record: EmailImport, now: datetime | None = Non
 # ---------------------------------------------------------------------------
 
 MAX_TEXT_CHARS = 50_000
+# Vercel stops the request at 60 s, which the person would see as a crash.
+TEXT_IMPORT_SECONDS = 50
 
 
 async def import_text(db: AsyncSession, user: User, text: str, name: str | None = None,
@@ -714,7 +718,13 @@ async def import_text(db: AsyncSession, user: User, text: str, name: str | None 
         raise ImportRejected(f"TimeIQ imports up to {MAX_IMPORTS_PER_DAY} schedules a day. Try again tomorrow.")
 
     tz = host_zone(user.timezone)
-    ex = await extract_events(name or "", text, [], str(tz), now.astimezone(tz).date())
+    import anthropic
+
+    try:
+        ex = await asyncio.wait_for(extract_events(name or "", text, [], str(tz), now.astimezone(tz).date()), TEXT_IMPORT_SECONDS)
+    except (anthropic.APIError, TimeoutError) as exc:
+        logger.error("Pasted schedule not read: %r", exc)
+        raise HTTPException(503, "TimeIQ couldn't read your schedule just now, so nothing was added. Try again in a few minutes.") from exc
     rows = _dedupe(rows_from_extraction(ex, tz))
     if len(rows) > MAX_EVENTS:
         raise ImportRejected(f"That schedule has {len(rows)} events; TimeIQ imports up to {MAX_EVENTS} at a time.")

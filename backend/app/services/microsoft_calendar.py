@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from urllib.parse import quote
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.calendar_source import CalendarSource
 from app.services.calendar_health import CalendarSyncError, error_for_status
-from app.services.calendar_sync import SYNC_DAYS_AHEAD, SYNC_DAYS_BEHIND, _replace_cached_events, meeting_url
+from app.services.calendar_sync import (
+    SYNC_DAYS_AHEAD, SYNC_DAYS_BEHIND, _local_midnight, _owner_zone, _replace_cached_events, meeting_url,
+)
 
 GRAPH_URL = "https://graph.microsoft.com/v1.0"
 SCOPES = "offline_access Calendars.Read User.Read"
@@ -95,7 +97,7 @@ def _microsoft_instant(value: dict) -> datetime:
         ) from None
 
 
-def _microsoft_rows(items: list[dict]) -> list[dict]:
+def _microsoft_rows(items: list[dict], tz: ZoneInfo) -> list[dict]:
     rows = []
     for item in items:
         if item.get("isCancelled") or item.get("showAs") == "free":
@@ -106,8 +108,10 @@ def _microsoft_rows(items: list[dict]) -> list[dict]:
             # Outlook allows zero-length events (reminders, deadlines). They block no time, and one
             # of them used to fail the whole calendar's sync.
             continue
-        # Graph returns all-day boundaries as dateTimes too. Keep the actual
-        # instants, including any UTC offset, rather than truncating to dates.
+        if item.get("isAllDay") and starts_at.time() == ends_at.time() == time.min:
+            # Graph gives an all-day event's dates as midnights in the zone asked for, UTC. They are the
+            # host's days, stored like every other calendar's. Any other boundaries are real instants.
+            starts_at, ends_at = _local_midnight(starts_at.date(), tz), _local_midnight(ends_at.date(), tz)
         rows.append(
             dict(
                 title=(item.get("subject") or "")[:500] or None,
@@ -196,4 +200,4 @@ async def sync_microsoft_source(db: AsyncSession, source: CalendarSource) -> int
         else:
             raise CalendarSyncError("Outlook returned too many calendar pages. TimeIQ will retry.", permanent=False)
 
-    return await _replace_cached_events(db, source, _microsoft_rows(items))
+    return await _replace_cached_events(db, source, _microsoft_rows(items, await _owner_zone(db, source)))

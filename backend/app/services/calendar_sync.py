@@ -8,7 +8,7 @@ import socket
 import time as clock
 import typing
 import uuid
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpcore
@@ -18,11 +18,12 @@ import recurring_ical_events
 from icalendar import Calendar
 from icalendar.timezone import tzp
 from icalendar.timezone.windows_to_olson import WINDOWS_TO_OLSON
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.models.cached_event import CachedEvent
-from app.models.calendar_source import CalendarSource
+from app.models.calendar_source import DEVICE_SOURCE_TYPE, CalendarSource
 from app.models.user import User
 from app.config import settings
 from app.services.calendar_health import CalendarSyncError, error_for_status
@@ -325,6 +326,32 @@ def _local_midnight(day: date, tz: ZoneInfo) -> datetime:
     return datetime.combine(day, time.min, tzinfo=tz).astimezone(timezone.utc)
 
 
+def all_day_dates(starts_at: datetime, ends_at: datetime, tz: tzinfo) -> tuple[date, date]:
+    """An all-day event's first date and the date after its last, from the midnights it is stored as in `tz`."""
+    if starts_at.astimezone(tz).time() != time.min and starts_at.astimezone(timezone.utc).time() == time.min:
+        tz = timezone.utc  # an Outlook event synced before those were stored like the rest
+    first = starts_at.astimezone(tz).date()
+    return first, max(ends_at.astimezone(tz).date(), first + timedelta(days=1))
+
+
+def date_fields(starts_at: datetime, ends_at: datetime, is_all_day: bool, tz: tzinfo) -> dict:
+    """start_date and end_date as the API gives them; a timed event has none."""
+    first, last = all_day_dates(starts_at, ends_at, tz) if is_all_day else (None, None)
+    return {"start_date": first, "end_date": last}
+
+
+async def set_timezone(db: AsyncSession, user: User, name: str) -> None:
+    """Change the account's zone. Its all-day events keep their dates, so they move to the new zone's midnights:
+    an emailed schedule is never synced again to put them right."""
+    old, new = host_zone(user.timezone), host_zone(name)
+    user.timezone = name
+    if old == new:
+        return
+    for event in (await db.scalars(select(CachedEvent).where(CachedEvent.user_id == user.id, CachedEvent.is_all_day))).all():
+        first, last = all_day_dates(event.starts_at, event.ends_at, old)
+        event.starts_at, event.ends_at = _local_midnight(first, new), _local_midnight(last, new)
+
+
 def _instant(value: datetime, tz: ZoneInfo) -> datetime:
     """A floating (zone-less) time is the host's local time."""
     if value.tzinfo is None:
@@ -450,9 +477,29 @@ async def _replace_cached_events(db: AsyncSession, source: CalendarSource, rows:
             calendar_source_id=source.id, user_id=source.user_id,
             travel_minutes=travel.get(row["ical_uid"], 0), **row,
         ))
+    if source.type != DEVICE_SOURCE_TYPE:
+        gone = {(e.ical_uid, e.starts_at) for e in old if e.ical_uid} - {(r["ical_uid"], r["starts_at"]) for r in rows}
+        await _drop_phone_copies(db, source.user_id, gone)
     source.last_synced_at = datetime.now(timezone.utc)
     await db.flush()
     return len(rows)
+
+
+async def _drop_phone_copies(db: AsyncSession, user_id: uuid.UUID, gone: set[tuple[str, datetime]]) -> None:
+    """An event that just left a directly connected calendar leaves the phone's copy of that calendar too, instead of
+    blocking its time until the next upload. One copy per phone: a second is from another account, where it may still be on."""
+    if not gone:
+        return
+    copies = (
+        select(CachedEvent.id, func.row_number().over(
+            partition_by=(CachedEvent.calendar_source_id, CachedEvent.ical_uid, CachedEvent.starts_at), order_by=CachedEvent.id).label("nth"))
+        .join(CalendarSource, CalendarSource.id == CachedEvent.calendar_source_id)
+        .where(CachedEvent.user_id == user_id, CalendarSource.type == DEVICE_SOURCE_TYPE,
+               tuple_(CachedEvent.ical_uid, CachedEvent.starts_at).in_(gone))
+        .subquery()
+    )
+    await db.execute(delete(CachedEvent).where(CachedEvent.id.in_(select(copies.c.id).where(copies.c.nth == 1)))
+                     .execution_options(synchronize_session=False))
 
 
 # Events of the user's own TimeIQ feed (ics_generator.generate_feed_ics).
@@ -649,6 +696,29 @@ async def _refresh_google_token(db: AsyncSession, source: CalendarSource) -> str
     raise CalendarSyncError(
         f"Google's sign-in service had a problem (HTTP {resp.status_code}). TimeIQ will retry.", permanent=False
     )
+
+
+async def revoke_google(db: AsyncSession, user: User) -> None:
+    """Before deleting an account: end TimeIQ's access at Google too. Google ends it for the whole Google account,
+    so one that another TimeIQ account also reads is left alone. Never blocks the deletion."""
+    other = aliased(CalendarSource)
+    tokens = (await db.scalars(
+        select(func.coalesce(CalendarSource.google_refresh_token, CalendarSource.google_access_token)).where(
+            CalendarSource.user_id == user.id, CalendarSource.type == "google",
+            ~select(other.id).where(other.user_id != user.id, other.google_calendar_id == CalendarSource.google_calendar_id).exists(),
+        )
+    )).all()
+
+    async def revoke(client: httpx.AsyncClient, token: str) -> None:
+        try:
+            resp = await client.post("https://oauth2.googleapis.com/revoke", data={"token": token})
+            if resp.status_code != 200:  # 400 when it was already revoked
+                logger.warning("Google didn't revoke access for %s: HTTP %s", user.id, resp.status_code)
+        except httpx.HTTPError as exc:
+            logger.warning("Google didn't revoke access for %s: %r", user.id, exc)
+
+    async with httpx.AsyncClient(timeout=5) as client:
+        await asyncio.gather(*(revoke(client, token) for token in tokens if token))
 
 
 async def sync_calendar_source(db: AsyncSession, source: CalendarSource, *, ics_calendar: Calendar | None = None) -> int:

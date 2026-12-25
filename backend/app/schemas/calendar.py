@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
@@ -80,6 +80,10 @@ class CachedEventResponse(BaseModel):
     starts_at: datetime
     ends_at: datetime
     is_all_day: bool
+    # All-day events only: the first date and the date after the last. Read these, not starts_at,
+    # which is midnight in the account's zone.
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
     source_name: Optional[str] = None
     source_color: Optional[str] = None
     meeting_url: Optional[str] = None

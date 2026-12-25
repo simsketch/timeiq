@@ -26,7 +26,7 @@ from app.schemas.calendar import (
 )
 from app.services.availability import not_device_duplicate, not_own_invite
 from app.services.calendar_health import CalendarSyncError, classify, record_failure, record_success
-from app.services.calendar_sync import fetch_ics, store_device_events, sync_calendar_source
+from app.services.calendar_sync import date_fields, fetch_ics, host_zone, store_device_events, sync_calendar_source
 from app.tasks import sync_source
 
 router = APIRouter(prefix="/api/calendars", tags=["calendars"])
@@ -241,12 +241,14 @@ async def list_cached_events(
             CachedEvent.user_id == user.id,
             CachedEvent.ends_at > window_start,
             CachedEvent.starts_at < window_end,
+            not_own_invite(user.id),  # it's listed as the booking
             not_device_duplicate(user.id),
         )
         .options(selectinload(CachedEvent.calendar_source))
         .order_by(CachedEvent.starts_at.asc())
     )
     events = result.scalars().all()
+    tz = host_zone(user.timezone)
 
     return [
         CachedEventResponse(
@@ -256,6 +258,7 @@ async def list_cached_events(
             starts_at=e.starts_at,
             ends_at=e.ends_at,
             is_all_day=e.is_all_day,
+            **date_fields(e.starts_at, e.ends_at, e.is_all_day, tz),
             source_name=e.calendar_source.name if e.calendar_source else None,
             source_color=e.calendar_source.color if e.calendar_source else None,
             meeting_url=e.meeting_url,

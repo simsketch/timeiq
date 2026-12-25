@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone, tzinfo
+from datetime import datetime, timezone, tzinfo
 from typing import Iterable
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -9,6 +9,7 @@ from icalendar import Calendar, Event, vText
 
 from app.models.booking import Booking
 from app.models.cached_event import CachedEvent
+from app.services.calendar_sync import all_day_dates
 
 
 SERVICE_EMAIL = "bookings@timeiq.app"
@@ -168,14 +169,6 @@ def generate_group_ics(
     return cal.to_ical().decode("utf-8")
 
 
-def _local_date(value: datetime | date, tz: tzinfo | None) -> date:
-    if not isinstance(value, datetime):
-        return value
-    if tz is not None:
-        value = value.astimezone(tz)
-    return value.date()
-
-
 def generate_feed_ics(
     calendar_name: str,
     bookings: Iterable[Booking],
@@ -231,9 +224,9 @@ def generate_feed_ics(
         event.add("uid", f"cached-{ev.id}@timeiq.app")
 
         if ev.is_all_day:
-            first, last = _local_date(ev.starts_at, tz), _local_date(ev.ends_at, tz)
+            first, last = all_day_dates(ev.starts_at, ev.ends_at, tz or timezone.utc)
             event.add("dtstart", first)
-            event.add("dtend", last if last > first else first + timedelta(days=1))
+            event.add("dtend", last)
         else:
             event.add("dtstart", ev.starts_at.astimezone(tz) if tz else ev.starts_at)
             event.add("dtend", ev.ends_at.astimezone(tz) if tz else ev.ends_at)

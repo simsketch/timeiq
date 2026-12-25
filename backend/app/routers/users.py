@@ -31,6 +31,7 @@ from app.models.event_type import EventType, starter_event_types
 from app.models.booking import Booking
 from app.services.email import send_welcome
 from app.services.branding import validate_booking_logo
+from app.services.calendar_sync import revoke_google, set_timezone
 from app.services import email_aliases, push_tips
 from sqlalchemy import func, and_, text
 
@@ -180,17 +181,20 @@ async def sync_current_user(
     This is a fallback for when the Clerk webhook hasn't fired yet.
     """
     # Fetch user details from Clerk API
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(
-            f"https://api.clerk.com/v1/users/{quote(clerk_id, safe='')}",
-            headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
-        )
-        if resp.status_code != 200:
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Failed to fetch user from Clerk",
+    try:
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(
+                f"https://api.clerk.com/v1/users/{quote(clerk_id, safe='')}",
+                headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
             )
+        resp.raise_for_status()
         data = resp.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.error("Clerk didn't return user %r: %r", clerk_id, exc)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="TimeIQ couldn't load your sign-in details just now. Try again in a minute.",
+        ) from None
 
     # Extract user fields
     email_addresses = data.get("email_addresses", [])
@@ -223,7 +227,7 @@ async def sync_current_user(
             user.image_url = image_url
         # The webhook may have created the account first, without a device zone.
         if zone and user.timezone == DEFAULT_ZONE and datetime.now(timezone.utc) - user.created_at < NEW_ACCOUNT:
-            user.timezone = zone
+            await set_timezone(db, user, zone)
         user.updated_at = datetime.now(timezone.utc)
         await db.flush()
         await db.refresh(user)
@@ -340,7 +344,7 @@ async def update_me(
         user.username_aliases = [a for a in user.username_aliases if a != user.username]
 
     if payload.timezone is not None:
-        user.timezone = payload.timezone
+        await set_timezone(db, user, payload.timezone)
 
     if payload.booking_scene is not None:
         user.booking_scene = payload.booking_scene
@@ -641,16 +645,21 @@ async def delete_my_account(
             detail="We couldn't cancel your subscription, so your account was not deleted. Please try again in a few minutes.",
         )
 
-    async with httpx.AsyncClient(timeout=20) as client:
-        resp = await client.delete(
-            f"https://api.clerk.com/v1/users/{user.clerk_id}",
-            headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
-        )
-    if resp.status_code not in (200, 204, 404):
-        logger.error("Clerk delete failed for %s: %s %s", user.id, resp.status_code, resp.text[:200])
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            resp = await client.delete(
+                f"https://api.clerk.com/v1/users/{user.clerk_id}",
+                headers={"Authorization": f"Bearer {settings.CLERK_SECRET_KEY}"},
+            )
+        failure = None if resp.status_code in (200, 204, 404) else f"{resp.status_code} {resp.text[:200]}"
+    except httpx.HTTPError as exc:
+        failure = repr(exc)
+    if failure:
+        logger.error("Clerk delete failed for %s: %s", user.id, failure)
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Could not remove sign-in account")
 
     await email_aliases.forget_addresses(db, user)
+    await revoke_google(db, user)
     await db.delete(user)
     await db.flush()
     logger.info("Deleted account %s", user.id)

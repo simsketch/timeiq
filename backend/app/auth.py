@@ -40,7 +40,10 @@ async def _get_clerk_jwks(max_age: int = _JWKS_CACHE_TTL) -> dict[str, Any]:
             data = resp.json()
     except (httpx.HTTPError, ValueError):
         if _jwks_cache["keys"] is None:
-            raise
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="TimeIQ couldn't check your sign-in just now. Try again in a minute.",
+            ) from None
         _jwks_cache["fetched_at"] = now  # a key ID we don't know tries again in a minute
         return _jwks_cache["keys"]
 
