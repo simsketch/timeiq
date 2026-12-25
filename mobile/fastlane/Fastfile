@@ -2,7 +2,7 @@ default_platform(:ios)
 
 # Run from mobile/ after `npx expo prebuild -p ios --clean` (ios/ is generated and gitignored).
 # Uses the team's App Store Connect API key, so no Apple ID login is needed, and lets
-# xcodebuild create the provisioning profiles for the app and its three extensions itself.
+# xcodebuild create the provisioning profiles for the app, its three extensions, the watch app and its complications itself.
 KEY_ID = "3XWAXD7WXH"
 ISSUER_ID = "69a6de7e-d8cf-47e3-e053-5b8c7c11a4d1"
 KEY_PATH = File.expand_path("~/.private_keys/AuthKey_#{KEY_ID}.p8")

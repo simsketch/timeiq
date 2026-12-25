@@ -8,10 +8,14 @@ public class WidgetSnapshotModule: Module {
     Name("WidgetSnapshot")
     Events("onLink")
 
+    OnCreate { WatchLink.shared.start() }
+
     // The file and its format are read by widgets/Agenda.swift. nil deletes it.
     Function("write") { (json: String?) in
-      guard let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.app.timeiq") else { return }
-      let file = folder.appendingPathComponent("widget-snapshot.json")
+      guard let file = SnapshotFile.url else { return }
+      let old = try? String(contentsOf: file, encoding: .utf8)
+      // Also when the write fails: the watch gets what the file then says.
+      defer { WatchLink.shared.snapshotChanged(from: old, to: json) }
       if let json {
         // Readable while the phone is locked, for the Lock Screen widgets.
         try Data(json.utf8).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
