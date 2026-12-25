@@ -407,7 +407,7 @@
   "bookings": {
     "rsvp": {
       "accepted": "Zugesagt",
-      "declined": "Abgesagt",
+      "declined": "Abgelehnt",
       "tentative": "Vielleicht",
       "none": "Noch keine Antwort"
     },
@@ -1265,11 +1265,11 @@
       "peopleHours": "Personenstunden pro Jahr",
       "savings": "Verkürzt auf 30 Min. spart",
       "reportTitle": "Den ganzen Bericht per E-Mail",
-      "reportBody": "Ihre Zahlen und fünf Wege, die Kosten zu senken. Kostenlos.",
-      "reportEmail": "Ihre E-Mail",
+      "reportBody": "Deine Zahlen und fünf Wege, die Kosten zu senken. Kostenlos.",
+      "reportEmail": "Deine E-Mail",
       "reportButton": "Bericht senden",
-      "reportSent": "Gesendet. Schauen Sie ins Postfach.",
-      "reportError": "Senden fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
+      "reportSent": "Gesendet. Schau in dein Postfach.",
+      "reportError": "Senden fehlgeschlagen. Versuch es gleich noch einmal.",
       "reportFine": "Wir senden auch gelegentlich Planungstipps. Abmelden jederzeit möglich.",
       "errPeople": "Das Meeting braucht mindestens 1 Person.",
       "errPerWeek": "Die Anzahl pro Woche darf nicht negativ sein.",

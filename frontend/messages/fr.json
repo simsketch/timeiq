@@ -988,7 +988,7 @@
     "displayName": "Votre nom",
     "displayNamePlaceholder": "Votre nom complet",
     "displayNameHelp": "Affiché sur votre page de réservation, dans les e-mails et invitations, et sur les factures. À l’envoi d’une facture, vous pouvez utiliser un nom d’entreprise. Votre compte de connexion a son propre nom, que TimeIQ ne montre à personne.",
-    "loadFailed": "Impossible de charger vos réglages : l’enregistrement est désactivé. Rechargez la page.",
+    "loadFailed": "Impossible de charger vos paramètres : l’enregistrement est désactivé. Rechargez la page.",
     "timezone": "Fuseau horaire",
     "language": "Langue",
     "languageHelp": "La langue de TimeIQ sur cet appareil. Les pages de réservation suivent la langue de chaque invité.",

@@ -595,7 +595,7 @@
     "checking": "Verificando…",
     "confirmRemove": "Remover este calendário?",
     "toast": {
-      "googleNoCalendar": "O Google não compartilhou sua agenda",
+      "googleNoCalendar": "O Google não compartilhou seu calendário",
       "googleNoCalendarBody": "Na tela do Google, marque a caixa que permite ao TimeIQ ver seus eventos e conecte de novo.",
       "googleFailed": "A conexão com o Google não foi concluída",
       "googleFailedBody": "Escolha Conectar Google Calendar para tentar novamente e permita o acesso ao calendário.",

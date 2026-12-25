@@ -988,7 +988,7 @@
     "displayName": "Tu nombre",
     "displayNamePlaceholder": "Tu nombre completo",
     "displayNameHelp": "Aparece en tu página de reservas, en correos e invitaciones de calendario y en las facturas. Al enviar una factura puedes usar el nombre de una empresa. Tu cuenta de acceso tiene su propio nombre, que TimeIQ no muestra a nadie.",
-    "loadFailed": "No se pudieron cargar tus ajustes, así que guardar está desactivado. Recarga la página.",
+    "loadFailed": "No se pudo cargar tu configuración, así que guardar está desactivado. Recarga la página.",
     "timezone": "Zona horaria",
     "language": "Idioma",
     "languageHelp": "El idioma que usa TimeIQ en este dispositivo. Las páginas de reservas siguen el idioma de cada invitado.",
