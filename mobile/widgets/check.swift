@@ -1,5 +1,4 @@
-// Checks Agenda.swift on a Mac, no simulator needed (from mobile/):
-//   swiftc -parse-as-library widgets/Agenda.swift widgets/check.swift -o /tmp/widget-check && /tmp/widget-check
+// Checks Agenda.swift on a Mac, no simulator needed: scripts/ci-local.sh mobile runs it.
 import Foundation
 
 @main

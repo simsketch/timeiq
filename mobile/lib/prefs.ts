@@ -20,5 +20,6 @@ export function getPrefNow(key: string): string | null {
 }
 
 export function setPref(key: string, value: string): void {
-  SecureStore.setItemAsync(`pref.${key}`, value).catch(() => undefined);
+  // Readable on a locked phone too: Siri can start the app there, and a missing "hidden calendars" would put them back in the widgets.
+  SecureStore.setItemAsync(`pref.${key}`, value, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK }).catch(() => undefined);
 }

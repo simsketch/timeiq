@@ -2,7 +2,7 @@ default_platform(:ios)
 
 # Run from mobile/ after `npx expo prebuild -p ios --clean` (ios/ is generated and gitignored).
 # Uses the team's App Store Connect API key, so no Apple ID login is needed, and lets
-# xcodebuild create the app and share-extension provisioning profiles itself.
+# xcodebuild create the provisioning profiles for the app and its three extensions itself.
 KEY_ID = "3XWAXD7WXH"
 ISSUER_ID = "69a6de7e-d8cf-47e3-e053-5b8c7c11a4d1"
 KEY_PATH = File.expand_path("~/.private_keys/AuthKey_#{KEY_ID}.p8")
@@ -14,8 +14,8 @@ platform :ios do
     app_store_connect_api_key(key_id: KEY_ID, issuer_id: ISSUER_ID, key_filepath: KEY_PATH, duration: 1200)
   end
 
-  # The app and its share extension must carry the same build number. The extension
-  # reads CURRENT_PROJECT_VERSION from xcargs; prebuild writes a literal "1" into the
+  # The app and its extensions must carry the same build number. The extensions
+  # read CURRENT_PROJECT_VERSION from xcargs; prebuild writes a literal "1" into the
   # app's Info.plist, so that one is set directly.
   def build_timeiq
     # Sample data and the sign-in bypass are inlined when this is "1"; never let a store build inherit it from the shell.
