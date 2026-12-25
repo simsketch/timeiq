@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
+import { LoadFailed } from "@/components/load-failed";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { EmailChips, LOOKS_LIKE_EMAIL, splitEmails } from "@/components/clients/email-chips";
 import { apiFetch } from "@/lib/api";
@@ -78,6 +79,7 @@ export default function MeetingsPage() {
   const tc = useTranslations("common");
   const locale = useLocale();
   const [meetings, setMeetings] = useState<MeetingSummary[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(blankForm);
   const [saving, setSaving] = useState(false);
@@ -89,8 +91,10 @@ export default function MeetingsPage() {
     const token = await getToken();
     try {
       setMeetings(await apiFetch<MeetingSummary[]>("/api/group-meetings", { headers: { Authorization: `Bearer ${token}` } }));
+      setLoadFailed(false);
     } catch (e) {
-      setMeetings([]);
+      setMeetings((shown) => shown ?? []);
+      setLoadFailed(true);
       toast({ title: t("loadFailed"), description: e instanceof Error ? e.message : undefined, variant: "destructive" });
     }
   }, [getToken, toast, t]);
@@ -201,6 +205,8 @@ export default function MeetingsPage() {
         <div className="flex justify-center py-16">
           <ClockLoader />
         </div>
+      ) : loadFailed && meetings.length === 0 ? (
+        <LoadFailed message={t("loadFailed")} onRetry={load} />
       ) : meetings.length === 0 ? (
         <Card className="bg-[var(--bw-base)]">
           <CardContent className="flex flex-col items-center gap-4 py-14 text-center">

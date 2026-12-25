@@ -93,9 +93,10 @@ const weekCalendar = { useCalendarView: () => ["list", () => {}], colorFor: () =
 // ---------------------------------------------------------------------------
 
 /** The dates (day of month) whose all-day row holds the event, and the popup's text after a click. */
-function allDay(start, end, timezone) {
+function allDay(event, timezone) {
+  const { eventSpan } = load("lib/calendar-time.ts");
   const calendar = harness("components/week-calendar.tsx", "WeekCalendar", {
-    events: [{ id: "h", title: "Holiday", start: new Date(start), end: new Date(end), allDay: true, color: "#6366f1" }],
+    events: [{ id: "h", title: "Holiday", ...eventSpan(event), allDay: true, color: "#6366f1" }],
     weekStart: new Date(2026, 10, 2), onWeekChange() {}, timezone,
   });
   const chips = nodes(calendar.render(), (node) => node.type === "button" && node.props?.title === "Holiday");
@@ -103,24 +104,18 @@ function allDay(start, end, timezone) {
   return { days: chips.length, popup: find(calendar.render(), (node) => node.type === "DialogDescription").props.children };
 }
 
-test("an all-day event shows on its one date when the grid is in another zone than it was saved in", () => {
-  // Tuesday Nov 3 saved as New York midnights (Google, ICS), seen from Tokyo.
-  const east = allDay("2026-11-03T05:00:00Z", "2026-11-04T05:00:00Z", "Asia/Tokyo");
-  assert.equal(east.days, 1);
-  assert.match(east.popup, /Tuesday, November 3, 2026/);
-  // The same date saved as Tokyo midnights, seen from New York.
-  const west = allDay("2026-11-02T15:00:00Z", "2026-11-03T15:00:00Z", "America/New_York");
-  assert.equal(west.days, 1);
-  assert.match(west.popup, /Tuesday, November 3, 2026/);
-  // Outlook's all-day events arrive as UTC midnights.
-  const outlook = allDay("2026-11-03T00:00:00Z", "2026-11-04T00:00:00Z", "America/New_York");
-  assert.equal(outlook.days, 1);
-  assert.match(outlook.popup, /Tuesday, November 3, 2026/);
-  // Zones at the far ends of the map keep their own dates when the grid is in the zone they were saved in.
-  assert.match(allDay("2026-11-03T11:00:00Z", "2026-11-04T11:00:00Z", "Pacific/Pago_Pago").popup, /Tuesday, November 3, 2026/);
-  assert.match(allDay("2026-11-02T10:00:00Z", "2026-11-03T10:00:00Z", "Pacific/Kiritimati").popup, /Tuesday, November 3, 2026/);
+test("an all-day event shows on its own dates whatever zone the account or the grid is in", () => {
+  // Tuesday Nov 3 as the API sends it for accounts in New York, Kiritimati (UTC+14) and Etc/GMT+12.
+  for (const midnight of ["2026-11-03T05:00:00Z", "2026-11-02T10:00:00Z", "2026-11-03T12:00:00Z"]) {
+    const event = { starts_at: midnight, ends_at: new Date(new Date(midnight).getTime() + 86_400_000).toISOString(), start_date: "2026-11-03", end_date: "2026-11-04" };
+    for (const grid of ["Asia/Tokyo", "America/New_York", "Pacific/Kiritimati", "Etc/GMT+12"]) {
+      const shown = allDay(event, grid);
+      assert.equal(shown.days, 1, `${midnight} in ${grid}`);
+      assert.match(shown.popup, /Tuesday, November 3, 2026/);
+    }
+  }
   // Two days stay two days.
-  assert.equal(allDay("2026-11-03T05:00:00Z", "2026-11-05T05:00:00Z", "Europe/London").days, 2);
+  assert.equal(allDay({ starts_at: "2026-11-03T05:00:00Z", ends_at: "2026-11-05T05:00:00Z", start_date: "2026-11-03", end_date: "2026-11-05" }, "Europe/London").days, 2);
 });
 
 // ---------------------------------------------------------------------------
@@ -238,8 +233,8 @@ test("a Calendars page that fails to load says so and leaves the banner's list a
   try { await page.mount(); } finally { console.error = quiet; }
   assert.deepEqual(toast.toasts.map((t) => [t.title, t.description]), [[en.calendars.toast.loadFailed, "Network down"]]);
   assert.deepEqual(sent, []);
-  // The setup banner still shows for a list with no calendars.
-  assert.ok(find(page.render(), (node) => node.props?.role === "status"));
+  // An account whose list didn't load isn't told to connect its first calendar.
+  assert.ok(find(page.render(), (node) => node.type === "LoadFailed"));
 });
 
 test("a new API token that can't be copied says so", async () => {

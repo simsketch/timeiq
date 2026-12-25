@@ -16,7 +16,8 @@ import { apiFetch } from "@/lib/api";
 import { CALENDARS_LOADED_EVENT, FIX_CALENDAR_EVENT } from "@/components/dashboard/calendar-health-banner";
 import { Plus, Trash2, RefreshCw, CalendarDays, Clock, AlertTriangle, Link2 } from "lucide-react";
 import { startOfWeek } from "date-fns";
-import { allDayDate } from "@/lib/calendar-time";
+import { eventSpan } from "@/lib/calendar-time";
+import { LoadFailed } from "@/components/load-failed";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, PALETTE, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -40,6 +41,8 @@ interface CachedEvent {
   starts_at: string;
   ends_at: string;
   is_all_day: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
   source_name: string | null;
   source_color?: string | null;
   meeting_url?: string | null;
@@ -95,6 +98,7 @@ export default function CalendarsPage() {
     };
   }, [range, weekVersion, getToken]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   const [formData, setFormData] = useState({ name: "", ics_url: "" });
   const [adding, setAdding] = useState(false);
@@ -273,11 +277,13 @@ export default function CalendarsPage() {
         apiFetch<Calendar[]>("/api/calendars", { headers }),
         apiFetch<CachedEvent[]>("/api/calendars/cached-events?days=14", { headers }),
       ]);
+      setLoadFailed(false);
       setCalendars(cals);
       setCachedEvents(events);
       window.dispatchEvent(new CustomEvent(CALENDARS_LOADED_EVENT, { detail: cals }));
     } catch (error) {
       console.error("Failed to fetch calendars:", error);
+      setLoadFailed(true);
       toast({ title: t("toast.loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -432,6 +438,7 @@ export default function CalendarsPage() {
       </div>
     );
   }
+  if (loadFailed && !calendars.length) return <LoadFailed message={t("toast.loadFailed")} onRetry={fetchAll} />;
 
   return (
     <div className="space-y-8">
@@ -554,8 +561,7 @@ export default function CalendarsPage() {
               events={weekEvents.map((e) => ({
                 id: e.id,
                 title: e.title || t("noTitle"),
-                start: new Date(e.starts_at),
-                end: new Date(e.ends_at),
+                ...eventSpan(e),
                 allDay: e.is_all_day,
                 color: e.source_color ?? colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
@@ -574,7 +580,7 @@ export default function CalendarsPage() {
                     <p className="font-semibold">{selected.title}</p>
                     <p className="text-sm text-muted-foreground">
                       {selected.allDay
-                        ? t("allDayOn", { day: allDayDate(selected.start).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
+                        ? t("allDayOn", { day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                         : t("timeRangeOn", {
                             day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: gridZone }),
                             start: selected.start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
@@ -606,8 +612,7 @@ export default function CalendarsPage() {
             <CardContent className="py-2">
               <div className="divide-y">
                 {cachedEvents.map((event) => {
-                  const start = new Date(event.starts_at);
-                  const end = new Date(event.ends_at);
+                  const { start, end } = eventSpan(event);
                   return (
                     <div key={event.id} className="flex items-start justify-between py-3 gap-4">
                       <div className="min-w-0 flex-1">
@@ -616,7 +621,7 @@ export default function CalendarsPage() {
                         </p>
                         <div className="flex items-center gap-3 mt-1">
                           <span className="text-sm text-muted-foreground">
-                            {(event.is_all_day ? allDayDate(start) : start).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
+                            {start.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
                           </span>
                           {event.is_all_day ? (
                             <Badge variant="secondary" className="text-xs">{t("allDay")}</Badge>

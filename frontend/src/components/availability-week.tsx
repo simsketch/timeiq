@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { WeekCalendar, WeeklyHours, CalEvent, colorFor } from "@/components/week-calendar";
 import { apiFetch } from "@/lib/api";
-import { calendarDate, calendarInstant } from "@/lib/calendar-time";
+import { calendarDate, calendarInstant, eventSpan } from "@/lib/calendar-time";
 
 interface CachedEvent {
   id: string;
@@ -19,8 +19,18 @@ interface CachedEvent {
   starts_at: string;
   ends_at: string;
   is_all_day: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
   source_name: string | null;
   source_color?: string | null;
+}
+
+interface Booking {
+  id: string;
+  visitor_name: string;
+  starts_at: string;
+  ends_at: string;
+  event_type_id: string;
 }
 
 export function AvailabilityWeek({ hours }: { hours: WeeklyHours[] }) {
@@ -63,19 +73,22 @@ export function AvailabilityWeek({ hours }: { hours: WeeklyHours[] }) {
         const start = calendarInstant(weekStart, context.timezone).toISOString();
         const end = calendarInstant(addDays(weekStart, 7), context.timezone).toISOString();
         const range = new URLSearchParams({ start, end });
-        const events = await apiFetch<CachedEvent[]>(`/api/calendars/cached-events?${range}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const headers = { Authorization: `Bearer ${token}` };
+        const [events, bookings] = await Promise.all([
+          apiFetch<CachedEvent[]>(`/api/calendars/cached-events?${range}`, { headers }),
+          apiFetch<Booking[]>("/api/bookings?status=confirmed", { headers }),
+        ]);
         if (cancelled) return;
-        setWeek({ start: weekStart.getTime(), events: events.map((event) => ({
+        setWeek({ start: weekStart.getTime(), events: [...events.map((event) => ({
           id: event.id,
           title: event.title || t("busy"),
-          start: new Date(event.starts_at),
-          end: new Date(event.ends_at),
+          ...eventSpan(event),
           allDay: event.is_all_day,
           color: event.source_color ?? colorFor(event.calendar_source_id),
           label: event.source_name ?? undefined,
-        })) });
+        })), ...bookings.filter((b) => new Date(b.starts_at) < new Date(end) && new Date(b.ends_at) > new Date(start)).map((b) => ({
+          id: b.id, title: b.visitor_name, ...eventSpan(b), color: colorFor(b.event_type_id),
+        }))] });
         setError(null);
       } catch (error) {
         if (!cancelled) setError(error instanceof Error ? error.message : t("busyFailed"));

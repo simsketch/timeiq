@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+import { LoadFailed } from "@/components/load-failed";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { ImportDialog } from "@/components/time/import-dialog";
 import { TaskCombobox } from "@/components/time/task-combobox";
@@ -125,6 +126,7 @@ export default function TimePage() {
   const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState<Pending | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [weekStart, setWeekStart] = useState(() => weekOf(new Date()));
   const weekEnd = useMemo(() => endOfWeek(weekStart, { weekStartsOn: 0 }), [weekStart]);
   const days = useMemo(
@@ -165,8 +167,10 @@ export default function TimePage() {
         if (shownWeek.current === iso(weekStart)) setEntries(e);
         setSummary(s);
         setSavedRows(r);
+        if (shownWeek.current === iso(weekStart)) setLoadFailed(false);
         if (m) setTarget(m.weekly_hours_target);
       } catch (e: any) {
+        if (!silent && shownWeek.current === iso(weekStart)) setLoadFailed(true);
         toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
       } finally {
         if (shownWeek.current === iso(weekStart)) setLoading(false);
@@ -511,6 +515,8 @@ export default function TimePage() {
       </div>
     );
   }
+  // An empty grid would look like a week without hours, and typing into it would add them twice.
+  if (loadFailed) return <LoadFailed message={t("loadFailed")} onRetry={load} />;
 
   return (
     <div className="space-y-6">

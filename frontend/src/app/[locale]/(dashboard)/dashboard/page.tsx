@@ -11,7 +11,8 @@ import {
   CalendarDays, ExternalLink
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import { allDayDate } from "@/lib/calendar-time";
+import { eventSpan } from "@/lib/calendar-time";
+import { LoadFailed } from "@/components/load-failed";
 import { useToast } from "@/components/ui/use-toast";
 import { ShareAvailability } from "@/components/share-availability";
 import { startOfWeek } from "date-fns";
@@ -37,6 +38,8 @@ interface CalendarEvent {
   starts_at: string;
   ends_at: string;
   is_all_day: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
   calendar_source_id: string;
   source_name: string | null;
   source_color?: string | null;
@@ -56,7 +59,7 @@ interface UpcomingItem {
   key: string;
   title: string;
   subtitle: string;
-  starts_at: string;
+  start: Date;
   all_day: boolean;
   booking: boolean;
 }
@@ -139,58 +142,64 @@ export default function DashboardPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [money, setMoney] = useState<DashboardMoney | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const token = await getToken();
-        const headers = { Authorization: `Bearer ${token}` };
-        const [statsData, bookingsData, profileData, moneyData, eventsData, sourcesData] = await Promise.all([
-          apiFetch<Stats>("/api/dashboard/stats", { headers }),
-          apiFetch<Booking[]>("/api/bookings?status=confirmed", { headers }),
-          apiFetch<UserProfile>("/api/me", { headers }),
-          apiFetch<DashboardMoney>("/api/dashboard/money", { headers }).catch(() => null),
-          // Calendar events are a bonus; a sync problem must not blank the dashboard.
-          apiFetch<CalendarEvent[]>("/api/calendars/cached-events?days=14", { headers }).catch(() => []),
-          apiFetch<CalendarSourceItem[]>("/api/calendars", { headers }).catch(() => []),
-        ]);
-        setSources(sourcesData.filter((c) => c.is_active));
-        setStats(statsData);
-        setMoney(moneyData);
-        setBookings(bookingsData);
+  const fetchData = useCallback(async () => {
+    try {
+      const token = await getToken();
+      const headers = { Authorization: `Bearer ${token}` };
+      const [statsData, bookingsData, profileData, moneyData, eventsData, sourcesData] = await Promise.all([
+        apiFetch<Stats>("/api/dashboard/stats", { headers }),
+        apiFetch<Booking[]>("/api/bookings?status=confirmed", { headers }),
+        apiFetch<UserProfile>("/api/me", { headers }),
+        apiFetch<DashboardMoney>("/api/dashboard/money", { headers }).catch(() => null),
+        // Calendar events are a bonus; a sync problem must not blank the dashboard.
+        apiFetch<CalendarEvent[]>("/api/calendars/cached-events?days=14", { headers }).catch(() => []),
+        apiFetch<CalendarSourceItem[]>("/api/calendars", { headers }).catch(() => []),
+      ]);
+      setSources(sourcesData.filter((c) => c.is_active));
+      setStats(statsData);
+      setMoney(moneyData);
+      setBookings(bookingsData);
 
-        const now = new Date();
-        const upcoming = bookingsData.filter(b => new Date(b.starts_at) >= now);
-        const past = bookingsData
-          .filter(b => new Date(b.starts_at) < now)
-          .reverse(); // most recent past first
-        // A booking can also be synced back from the host's calendar; show it once, as the booking.
-        const bookingStarts = new Set(upcoming.map(b => new Date(b.starts_at).getTime()));
-        const items: UpcomingItem[] = [
-          ...upcoming.map(b => ({
-            key: `b${b.id}`, title: b.visitor_name, subtitle: b.visitor_email,
-            starts_at: b.starts_at, all_day: false, booking: true,
+      const now = new Date();
+      const upcoming = bookingsData.filter(b => new Date(b.starts_at) >= now);
+      const past = bookingsData
+        .filter(b => new Date(b.starts_at) < now)
+        .reverse(); // most recent past first
+      // A booking can also be synced back from the host's calendar; show it once, as the booking.
+      const bookingStarts = new Set(upcoming.map(b => new Date(b.starts_at).getTime()));
+      const items: UpcomingItem[] = [
+        ...upcoming.map(b => ({
+          key: `b${b.id}`, title: b.visitor_name, subtitle: b.visitor_email,
+          start: new Date(b.starts_at), all_day: false, booking: true,
+        })),
+        ...eventsData
+          .filter(e => !bookingStarts.has(new Date(e.starts_at).getTime()))
+          .map(e => ({
+            key: `e${e.id}`, title: e.title || t("busy"), subtitle: e.source_name || t("calendar"),
+            start: eventSpan(e).start, all_day: e.is_all_day, booking: false,
           })),
-          ...eventsData
-            .filter(e => !bookingStarts.has(new Date(e.starts_at).getTime()))
-            .map(e => ({
-              key: `e${e.id}`, title: e.title || t("busy"), subtitle: e.source_name || t("calendar"),
-              starts_at: e.starts_at, all_day: e.is_all_day, booking: false,
-            })),
-        ].sort((a, b) => new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime());
-        setUpcoming(items.slice(0, 6));
-        setPastBookings(past.slice(0, 5));
-        setProfile(profileData);
-      } catch (error) {
-        console.error("Failed to fetch dashboard data:", error);
-        toast({ title: t("loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
-      } finally {
-        setLoading(false);
-      }
+      ].sort((a, b) => a.start.getTime() - b.start.getTime());
+      setUpcoming(items.slice(0, 6));
+      setPastBookings(past.slice(0, 5));
+      setProfile(profileData);
+      setLoadFailed(false);
+    } catch (error) {
+      console.error("Failed to fetch dashboard data:", error);
+      setLoadFailed(true);
+      toast({ title: t("loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
+    } finally {
+      setLoading(false);
     }
-    fetchData();
   }, [getToken, t, toast]);
+
+  useEffect(() => {
+    // Every setState in fetchData() runs after its first await; the rule can't see that.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, [fetchData]);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
@@ -218,6 +227,8 @@ export default function DashboardPage() {
       </div>
     );
   }
+  // Zeros and "no meetings" would be wrong.
+  if (loadFailed) return <LoadFailed message={t("loadFailed")} onRetry={fetchData} />;
 
   return (
     <div className="space-y-8">
@@ -392,8 +403,7 @@ export default function DashboardPage() {
                 ...synced.map((e) => ({
                   id: `e${e.id}`,
                   title: e.title || t("busy"),
-                  start: new Date(e.starts_at),
-                  end: new Date(e.ends_at),
+                  ...eventSpan(e),
                   allDay: e.is_all_day,
                   color: e.source_color ?? colorFor(e.calendar_source_id),
                   label: e.source_name ?? undefined,
@@ -453,10 +463,10 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <p className="text-sm font-medium">
-                      {(item.all_day ? allDayDate(new Date(item.starts_at)) : new Date(item.starts_at)).toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
+                      {item.start.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {item.all_day ? t("allDay") : new Date(item.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}
+                      {item.all_day ? t("allDay") : item.start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}
                     </p>
                   </div>
                 </div>

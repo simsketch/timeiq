@@ -41,7 +41,7 @@ export function OnboardingChecklist() {
         // Every account starts with a ready-made event type, so that step is never shown.
         const [calendars, bookings] = await Promise.all([
           apiFetch<unknown[]>("/api/calendars", { headers }),
-          apiFetch<unknown[]>("/api/bookings", { headers }),
+          apiFetch<unknown[]>("/api/bookings?limit=1", { headers }),
         ]);
         // The card stays hidden until the steps load; the stored choice applies with them.
         setDismissed(wasDismissed);

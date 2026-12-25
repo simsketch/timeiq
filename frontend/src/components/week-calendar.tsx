@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import Link from "next/link";
 import { TravelTime, type Travel } from "@/components/travel-time";
-import { allDayDate, calendarDate, calendarInstant } from "@/lib/calendar-time";
+import { calendarDate, calendarInstant, timeZones } from "@/lib/calendar-time";
 import { cn } from "@/lib/utils";
 
 export interface CalEvent {
@@ -16,6 +16,7 @@ export interface CalEvent {
   title: string;
   start: Date;
   end: Date;
+  /** Start and end are then dates, as eventSpan gives them. */
   allDay?: boolean;
   /** Any CSS color; used for the block's accent. */
   color: string;
@@ -276,11 +277,7 @@ export function WeekCalendar({
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect */
     setClientZone(browserZone());
-    try {
-      setAllZones((Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.("timeZone") ?? []);
-    } catch {
-      setAllZones([]);
-    }
+    setAllZones(timeZones());
     /* eslint-enable react-hooks/set-state-in-effect */
     const mq = window.matchMedia("(max-width: 639px)");
     const update = () => setNarrow(mq.matches);
@@ -311,14 +308,9 @@ export function WeekCalendar({
     [allEvents, calendars, hidden]
   );
   const [detail, setDetail] = useState<CalEvent | null>(null);
-  // An all-day event is a date, whatever zone the grid is in; projecting its instants would spread it over two days.
-  const project = (event: CalEvent) => {
-    const start = calendarDate(event.start, viewZone);
-    // Midnight in the grid's zone is the zone it was saved in: its dates are already right.
-    if (!event.allDay || start.getHours() + start.getMinutes() === 0) return { start, end: calendarDate(event.end, viewZone) };
-    const day = allDayDate(event.start);
-    return { start: day, end: new Date(Math.max(allDayDate(event.end).getTime(), addDays(day, 1).getTime())) };
-  };
+  // An all-day event is a date, whatever zone the grid is in.
+  const project = (event: CalEvent) =>
+    event.allDay ? { start: event.start, end: event.end } : { start: calendarDate(event.start, viewZone), end: calendarDate(event.end, viewZone) };
   const events = useMemo(() => sourceEvents.map((event) => ({ ...event, ...project(event) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- project only reads viewZone
     [sourceEvents, viewZone]);

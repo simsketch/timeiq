@@ -10,7 +10,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { format, startOfWeek } from "date-fns";
-import { allDayDate, calendarDate, calendarInstant } from "@/lib/calendar-time";
+import { calendarDate, calendarInstant, eventSpan } from "@/lib/calendar-time";
+import { LoadFailed } from "@/components/load-failed";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -34,6 +35,8 @@ interface Booking {
   visitor_url: string | null;
   guest_emails?: string[];
   guest_responses?: Record<string, "accepted" | "declined" | "tentative">;
+  /** The start of the new time a guest suggested with their answer. */
+  proposed_times?: Record<string, string>;
   rescheduled_from_id?: string | null;
   series_id?: string | null;
   event_type_id: number;
@@ -46,6 +49,8 @@ interface CachedEvent {
   starts_at: string;
   ends_at: string;
   is_all_day: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
   source_name: string | null;
   source_color?: string | null;
   meeting_url?: string | null;
@@ -60,6 +65,7 @@ function guestAnswers(b: Booking) {
   return [b.visitor_email, ...(b.guest_emails ?? [])].map((email) => ({
     email,
     answer: b.guest_responses?.[email.toLowerCase()] ?? (open ? ("none" as const) : null),
+    proposed: b.proposed_times?.[email.toLowerCase()],
   }));
 }
 
@@ -92,12 +98,17 @@ function BookingCard({
               {booking.series_id && <span className="rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs text-muted-foreground">{t("weekly")}</span>}
             </div>
             <ul className="mb-1 space-y-1 text-sm text-muted-foreground">
-              {guestAnswers(booking).map(({ email, answer }) => (
+              {guestAnswers(booking).map(({ email, answer, proposed }) => (
                 <li key={email} className="flex flex-wrap items-center gap-x-2">
                   <span className="min-w-0 break-all">{email}</span>
                   {answer && (
                     <span className={cn("rounded-[var(--bw-r-chip)] bg-[var(--bw-base)] px-2 py-0.5 text-xs", answer === "declined" && "font-semibold text-destructive", answer === "accepted" && "font-semibold text-foreground")}>
                       {t(`rsvp.${answer}`)}
+                    </span>
+                  )}
+                  {proposed && (
+                    <span className="text-foreground">
+                      {t("suggestedTime", { when: new Date(proposed).toLocaleString(locale, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }) })}
                     </span>
                   )}
                 </li>
@@ -185,6 +196,7 @@ export default function BookingsPage() {
   const [pastBookings, setPastBookings] = useState<Booking[]>([]);
   const [cancelledBookings, setCancelledBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [view, setView] = useCalendarView("bookings");
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -280,10 +292,11 @@ export default function BookingsPage() {
       setUpcomingBookings(upcoming);
       setPastBookings([...pastConfirmed, ...completed]);
       setCancelledBookings(cancelled);
+      setLoadFailed(false);
     } catch (error) {
       console.error("Failed to fetch bookings:", error);
-      // Without this a failed load reads as "no bookings".
-      toast({ title: tc("error"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
+      setLoadFailed(true);
+      toast({ title: t("loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -313,7 +326,9 @@ export default function BookingsPage() {
   const selectedBooking = allBookings.find((b) => String(b.id) === selectedId) ?? null;
   const selectedSynced = selectedId?.startsWith(SYNCED) ? synced.find((e) => SYNCED + e.id === selectedId) ?? null : null;
   const now = new Date();
+  // A moved booking's earlier slot is not a cancellation, and only clutters the grid.
   const replaced = new Set(allBookings.map((b) => b.rescheduled_from_id).filter(Boolean).map(String));
+  const reallyCancelled = cancelledBookings.filter((b) => !replaced.has(String(b.id)));
 
   if (loading) {
     return (
@@ -356,7 +371,9 @@ export default function BookingsPage() {
           onMove={selectedBooking.status === "confirmed" && new Date(selectedBooking.starts_at) > new Date() ? moveBooking : undefined}
         />
       )}
-      {view === "calendar" ? (
+      {loadFailed && !allBookings.length ? (
+        <LoadFailed message={t("loadFailed")} onRetry={fetchBookings} />
+      ) : view === "calendar" ? (
         <div className="space-y-4">
           <WeekCalendar
             calendars={[
@@ -369,8 +386,7 @@ export default function BookingsPage() {
               ...synced.map((e) => ({
                 id: SYNCED + e.id,
                 title: e.title || t("busy"),
-                start: new Date(e.starts_at),
-                end: new Date(e.ends_at),
+                ...eventSpan(e),
                 allDay: e.is_all_day,
                 color: e.source_color ?? colorFor(e.calendar_source_id),
                 label: e.source_name ?? undefined,
@@ -380,7 +396,6 @@ export default function BookingsPage() {
                 calendarId: e.calendar_source_id,
               })),
               ...allBookings
-                // A moved booking's earlier slot only clutters the grid.
                 .filter((b) => !replaced.has(String(b.id)))
                 .map((b) => ({
                   id: String(b.id),
@@ -409,7 +424,7 @@ export default function BookingsPage() {
                   <p className="font-semibold">{selectedSynced.title || t("busy")}</p>
                   <p className="text-sm text-muted-foreground">
                     {selectedSynced.is_all_day
-                      ? t("allDayOn", { day: allDayDate(new Date(selectedSynced.starts_at)).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
+                      ? t("allDayOn", { day: eventSpan(selectedSynced).start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                       : t("timeRangeOn", {
                           day: new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: gridZone }),
                           start: new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
@@ -446,7 +461,7 @@ export default function BookingsPage() {
           </TabsTrigger>
           <TabsTrigger value="past">{t("tabPast", { count: pastBookings.length })}</TabsTrigger>
           <TabsTrigger value="cancelled">
-            {t("tabCancelled", { count: cancelledBookings.length })}
+            {t("tabCancelled", { count: reallyCancelled.length })}
           </TabsTrigger>
         </TabsList>
 
@@ -479,14 +494,14 @@ export default function BookingsPage() {
         </TabsContent>
 
         <TabsContent value="cancelled" className="space-y-4 mt-6">
-          {cancelledBookings.length === 0 ? (
+          {reallyCancelled.length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center text-muted-foreground">
                 {t("noCancelled")}
               </CardContent>
             </Card>
           ) : (
-            cancelledBookings.map((booking) => (
+            reallyCancelled.map((booking) => (
               <BookingCard key={booking.id} booking={booking} />
             ))
           )}

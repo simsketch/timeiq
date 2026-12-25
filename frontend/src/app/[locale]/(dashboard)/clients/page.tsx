@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/use-toast";
+import { LoadFailed } from "@/components/load-failed";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { apiFetch } from "@/lib/api";
 import { Client, authHeaders, fmtHours, fmtMoney } from "@/lib/invoicing";
@@ -46,6 +47,7 @@ export default function ClientsPage() {
   const locale = useLocale();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -55,7 +57,9 @@ export default function ClientsPage() {
     try {
       const token = await getToken();
       setClients(await apiFetch<Client[]>("/api/clients", { headers: authHeaders(token) }));
+      setLoadFailed(false);
     } catch (e: any) {
+      setLoadFailed(true);
       toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -242,7 +246,9 @@ export default function ClientsPage() {
         </Dialog>
       </div>
 
-      {clients.length === 0 ? (
+      {loadFailed && clients.length === 0 ? (
+        <LoadFailed message={t("loadFailed")} onRetry={load} />
+      ) : clients.length === 0 ? (
         <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

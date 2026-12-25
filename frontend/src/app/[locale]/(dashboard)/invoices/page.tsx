@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
+import { LoadFailed } from "@/components/load-failed";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { StatusBadge } from "@/components/invoices/status-badge";
 import { apiFetch } from "@/lib/api";
@@ -65,6 +66,7 @@ export default function InvoicesPage() {
   const [invoices, setInvoices] = useState<InvoiceSummary[]>([]);
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(() => ({ client_id: "", ...monthRange(1) }));
   const [fetchedPreview, setPreview] = useState<{ key: string; data: InvoicePreview | null } | null>(null);
@@ -79,9 +81,11 @@ export default function InvoicesPage() {
         apiFetch<Client[]>("/api/clients", { headers }),
       ]);
       setInvoices(i);
+      setLoadFailed(false);
       setClients(c);
       setForm((f) => (f.client_id || c.length === 0 ? f : { ...f, client_id: c[0].id }));
     } catch (e: any) {
+      setLoadFailed(true);
       toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -256,7 +260,9 @@ export default function InvoicesPage() {
         </Dialog>
       </div>
 
-      {invoices.length === 0 ? (
+      {loadFailed && invoices.length === 0 ? (
+        <LoadFailed message={t("loadFailed")} onRetry={load} />
+      ) : invoices.length === 0 ? (
         <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
         <div className="space-y-3">

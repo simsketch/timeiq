@@ -214,6 +214,68 @@ test("an account without a name gets an empty name field", async () => {
 });
 
 // ---------------------------------------------------------------------------
+// Lists
+// ---------------------------------------------------------------------------
+
+const listView = { useCalendarView: () => ["list", () => {}], colorFor: () => "#000", PALETTE: [], WeekCalendar: "WeekCalendar", ViewToggle: "ViewToggle" };
+const emptyApi = async (path) => (path.startsWith("/api/dashboard/stats") ? { upcoming_bookings: 0, total_event_types: 0 } : path === "/api/me" ? { username: "ana" } : path.startsWith("/api/dashboard/money") ? null : []);
+const listPage = (path, api) => harness(`${pages}/${path}/page.tsx`, "default", {}, {
+  modules: modules((...args) => api.fetch(...args), toaster(), {
+    "@/components/week-calendar": listView,
+    "@/components/dashboard/calendar-health-banner": { CALENDARS_LOADED_EVENT: "loaded", FIX_CALENDAR_EVENT: "fix" },
+    "@/components/bookings/new-booking-dialog": { NewBookingDialog: "NewBookingDialog", nextHalfHour: () => new Date() },
+    "@/components/booking-extras-fields": { ...load("components/booking-extras-fields.tsx"), BookingExtrasFields: "BookingExtrasFields" },
+  }),
+  globals: {
+    window: { location: { search: "", pathname: "/" }, addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, history: { replaceState() {} } },
+    CustomEvent: class {}, queueMicrotask,
+  },
+});
+
+for (const [path, empty] of [
+  ["bookings", en.bookings.noUpcoming], ["invoices", en.invoices.empty], ["clients", en.clients.empty], ["meetings", en.meetings.emptyTitle],
+  ["event-types", en.eventTypes.empty], ["calendars", en.calendars.noneConnected], ["time", en.time.noClients], ["dashboard", en.home.noUpcoming],
+]) {
+  test(`${path}: a list that didn't load offers another try and never reads as empty`, async () => {
+    const api = { fetch: async () => { throw new Error("Network down"); } };
+    const page = listPage(path, api);
+    const quiet = console.error;
+    console.error = () => {};
+    try { await page.mount(); } finally { console.error = quiet; }
+    const failed = find(page.render(), (node) => node.type === "LoadFailed");
+    assert.ok(failed?.props.message);
+    assert.ok(!text(page.render()).includes(empty));
+    // Once it loads, an empty list says it is empty.
+    api.fetch = emptyApi;
+    await failed.props.onRetry();
+    assert.ok(!find(page.render(), (node) => node.type === "LoadFailed"));
+    assert.ok(text(page.render()).includes(empty));
+  });
+}
+
+test("a moved booking's old time is not listed as cancelled", async () => {
+  const at = (hours) => new Date(Date.now() + hours * 3_600_000).toISOString();
+  const booking = (id, status, fields = {}) => ({ id, status, visitor_name: id, visitor_email: "a@x.com", starts_at: at(24), ends_at: at(25), event_type_id: "e", price_cents: null, currency: "usd", ...fields });
+  const rows = { confirmed: [booking("new", "confirmed", { rescheduled_from_id: "between" })],
+    cancelled: [booking("old", "cancelled"), booking("between", "cancelled", { rescheduled_from_id: "old" }), booking("dropped", "cancelled")] };
+  const page = listPage("bookings", { fetch: async (path) => rows[path.split("status=")[1]] ?? [] });
+  await page.mount();
+  const tab = find(page.render(), (node) => node.type === "TabsContent" && node.props.value === "cancelled");
+  assert.deepEqual(nodes(tab, (node) => node.type?.name === "BookingCard").map((node) => node.props.booking.id), ["dropped"]);
+  assert.ok(text(page.render()).includes("Cancelled (1)"));
+});
+
+test("a guest's suggested time is shown beside their answer", async () => {
+  const start = new Date(Date.now() + 86_400_000);
+  const booking = { id: "b1", status: "confirmed", visitor_name: "Ada", visitor_email: "Ada@x.com", starts_at: start.toISOString(), ends_at: start.toISOString(), event_type_id: "e",
+    price_cents: null, currency: "usd", guest_responses: { "ada@x.com": "tentative" }, proposed_times: { "ada@x.com": "2027-01-06T19:00:00Z" } };
+  const page = listPage("bookings", { fetch: async (path) => (path.includes("confirmed") ? [booking] : []) });
+  await page.mount();
+  const node = find(page.render(), (n) => n.type?.name === "BookingCard");
+  assert.match(text(node.type({ ...node.props, zone: "UTC" })), /MaybeSuggested Wed, Jan 6, 7:00\sPM/);
+});
+
+// ---------------------------------------------------------------------------
 // Group meetings
 // ---------------------------------------------------------------------------
 

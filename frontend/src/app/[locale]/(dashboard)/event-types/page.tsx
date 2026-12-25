@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
+import { LoadFailed } from "@/components/load-failed";
 import { apiFetch } from "@/lib/api";
 import { Plus, Copy, CopyPlus, Edit, Trash2 } from "lucide-react";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -80,6 +81,7 @@ export default function EventTypesPage() {
   const username = profile?.username ?? null;
   const [eventTypes, setEventTypes] = useState<EventType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -127,10 +129,11 @@ export default function EventTypesPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setEventTypes(data);
+      setLoadFailed(false);
     } catch (error) {
       console.error("Failed to fetch event types:", error);
-      // Without this a failed load reads as "no event types yet".
-      toast({ title: tc("error"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
+      setLoadFailed(true);
+      toast({ title: t("loadFailed"), description: error instanceof Error ? error.message : undefined, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -565,7 +568,8 @@ export default function EventTypesPage() {
         ))}
       </div>
 
-      {eventTypes.length === 0 && (
+      {loadFailed && eventTypes.length === 0 && <LoadFailed message={t("loadFailed")} onRetry={fetchEventTypes} />}
+      {!loadFailed && eventTypes.length === 0 && (
         <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center">
           <p className="font-[family-name:var(--bw-display)] text-lg font-bold">{t("empty")}</p>
         </div>
