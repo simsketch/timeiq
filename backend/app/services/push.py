@@ -137,25 +137,27 @@ async def _send(db, messages: list[dict]) -> None:
         await db.commit()
 
 
-def _when(booking, host) -> str:
+def _when(at: datetime, host) -> str:
     try:
         zone = ZoneInfo(host.timezone or "UTC")
     except Exception:
         zone = ZoneInfo("UTC")
-    local = booking.starts_at.astimezone(zone)
+    local = at.astimezone(zone)
     return local.strftime("%a %b %-d, %-I:%M %p")
 
 
-async def booking_event(kind: str, booking, event_type, host, who: str | None = None) -> None:
-    """kind is "booked", "rescheduled", "cancelled" or "declined" (by the invited address `who`)."""
-    titles = {"booked": "New booking", "rescheduled": "Booking moved", "cancelled": "Booking cancelled", "declined": "Invite declined"}
+async def booking_event(kind: str, booking, event_type, host, who: str | None = None, proposed: tuple | None = None) -> None:
+    """kind is "booked", "rescheduled", "cancelled", or "declined" or "proposed" (by the invited address `who`)."""
+    titles = {"booked": "New booking", "rescheduled": "Booking moved", "cancelled": "Booking cancelled", "declined": "Invite declined",
+              "proposed": "New time suggested"}
     name = who if who and who != booking.visitor_email.lower() else booking.visitor_name
-    body = f"{name} · {getattr(booking, 'title', None) or event_type.name} · {_when(booking, host)}"
-    await notify(host.id, titles[kind], body, {"booking_id": str(booking.id), "kind": kind}, refresh=kind != "declined")
+    body = f"{name} · {getattr(booking, 'title', None) or event_type.name} · {_when(proposed[0] if proposed else booking.starts_at, host)}"
+    await notify(host.id, titles[kind], body, {"booking_id": str(booking.id), "kind": kind}, refresh=kind not in ("declined", "proposed"))
 
 
-async def group_declined(meeting, who: str) -> None:
+async def group_answer(meeting, who: str, proposed: tuple | None = None) -> None:
     """`path` rather than an id of its own: apps already installed open it."""
     name = next((p.name for p in meeting.participants if p.email.lower() == who and p.name), who)
-    await notify(meeting.organizer_id, "Invite declined", f"{name} · {meeting.title} · {_when(meeting, meeting.organizer)}",
+    await notify(meeting.organizer_id, "New time suggested" if proposed else "Invite declined",
+                 f"{name} · {meeting.title} · {_when(proposed[0] if proposed else meeting.starts_at, meeting.organizer)}",
                  {"path": f"/meeting/{meeting.id}", "kind": "declined"})

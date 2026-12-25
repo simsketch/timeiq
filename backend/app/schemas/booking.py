@@ -121,6 +121,8 @@ class BookingResponse(BaseModel):
     guest_emails: list[str] = []
     # Lowercased address -> accepted, declined or tentative. Not there: no answer yet.
     guest_responses: dict[str, str] = {}
+    # Lowercased address -> the start of the new time they suggested with that answer (Outlook's Propose New Time).
+    proposed_times: dict[str, datetime] = Field(default={}, validation_alias="guest_responses")
     starts_at: datetime
     ends_at: datetime
     timezone: str
@@ -137,6 +139,12 @@ class BookingResponse(BaseModel):
     @classmethod
     def answers_only(cls, value):
         return {email: r["answer"] if isinstance(r, dict) else r for email, r in (value or {}).items()}
+
+
+    @field_validator("proposed_times", mode="before")
+    @classmethod
+    def proposals_only(cls, value):
+        return {email: r["proposed"] for email, r in (value or {}).items() if isinstance(r, dict) and "proposed" in r}
 
 
 class SkippedWeek(BaseModel):

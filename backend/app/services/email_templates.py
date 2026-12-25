@@ -40,6 +40,7 @@ HEROES = {
     "calendar": "Calendar needs attention", "schedule": "Schedule received", "account": "Your TimeIQ account",
     "cost": "Meeting cost report", "setup": "Finish setting up", "invoice-reminder": "Invoice reminder",
     "declined": "Invite declined",
+    "proposed": "New time suggested",
 }
 
 

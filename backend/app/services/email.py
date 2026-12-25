@@ -575,38 +575,43 @@ async def send_cancellation_notice(booking: Booking, event_type: EventType, host
     )
 
 
-def _declined_html(meeting, title: str, host: User, name: str, who: str, next_step: str, button: str) -> str:
+def _answer_subject(reply: dict) -> str:
+    return "New time suggested" if reply["proposed"] else "Declined"
+
+
+def _answer_html(meeting, title: str, host: User, name: str, who: str, reply: dict, next_step: str, button: str) -> str:
+    """A guest declined the invite, or answered it with another time (Propose New Time)."""
+    zone = host.timezone or "UTC"
+    proposed = reply["proposed"]
+    did = "suggested a new time for" if proposed else "declined"
     body = (
-        t.h1(f"{name} declined your invite.")
+        t.h1(f"{name} suggested a new time." if proposed else f"{name} declined your invite.")
         + t.p(f"The meeting is still booked and the time is still held. {next_step}", muted=True)
         + t.details([
             ("Event", title),
-            ("When", _when(meeting.starts_at, meeting.ends_at, host.timezone or "UTC")),
-            ("Declined by", who),
+            *([("Suggested time", _when(*proposed, zone))] if proposed else []),
+            ("Booked for" if proposed else "When", _when(meeting.starts_at, meeting.ends_at, zone)),
+            ("Suggested by" if proposed else "Declined by", who),
         ])
         + t.buttons(button)
     )
-    return t.layout("declined", f"{name} declined {title}", body)
+    return t.layout("proposed" if proposed else "declined", f"{name} {did} {title}", body)
 
 
-def render_declined(booking: Booking, event_type: EventType, host: User, who: str) -> str:
+async def send_answer_notice(booking: Booking, event_type: EventType, host: User, who: str, reply: dict) -> None:
     name = booking.visitor_name if who == booking.visitor_email.lower() else who
-    return _declined_html(booking, _name(booking, event_type), host, name, who, "Move it or cancel it from Bookings.",
-                          t.button("View bookings", f"{_site()}/bookings"))
-
-
-async def send_declined_notice(booking: Booking, event_type: EventType, host: User, who: str, at: datetime) -> None:
     _init_resend()
     await _send_durable(
         {
             "from": FROM_EMAIL,
             "to": [host.email],
             "reply_to": who,
-            "subject": f"Declined: {_name(booking, event_type)} with {booking.visitor_name}",
-            "html": render_declined(booking, event_type, host, who),
+            "subject": f"{_answer_subject(reply)}: {_name(booking, event_type)} with {booking.visitor_name}",
+            "html": _answer_html(booking, _name(booking, event_type), host, name, who, reply, "Move it or cancel it from Bookings.",
+                                 t.button("View bookings", f"{_site()}/bookings?booking={booking.id}")),
         },
-        "declined notice",
-        f"booking-declined/{booking.id}/{who}/{int(at.timestamp())}",
+        "invite answer notice",
+        f"booking-declined/{booking.id}/{who}/{int(reply['at'].timestamp())}",
     )
 
 
@@ -1381,7 +1386,7 @@ def send_group_booked(meeting) -> None:
     )
 
 
-async def send_group_declined(meeting, who: str, at: datetime) -> None:
+async def send_group_answer(meeting, who: str, reply: dict) -> None:
     _init_resend()
     name = next((p.name for p in meeting.participants if p.email.lower() == who and p.name), who)
     await _send_durable(
@@ -1389,13 +1394,13 @@ async def send_group_declined(meeting, who: str, at: datetime) -> None:
             "from": FROM_EMAIL,
             "to": [meeting.organizer.email],
             "reply_to": who,
-            "subject": f"Declined: {meeting.title}",
-            "html": _declined_html(meeting, meeting.title, meeting.organizer, name, who,
-                                   "To pick another time, cancel it and start a new one.",
-                                   t.button("View meeting", f"{_site()}/meetings/{meeting.id}")),
+            "subject": f"{_answer_subject(reply)}: {meeting.title}",
+            "html": _answer_html(meeting, meeting.title, meeting.organizer, name, who, reply,
+                                 "To pick another time, cancel it and start a new one.",
+                                 t.button("View meeting", f"{_site()}/meetings/{meeting.id}")),
         },
-        "group declined notice",
-        f"group-declined/{meeting.id}/{who}/{int(at.timestamp())}",
+        "group invite answer notice",
+        f"group-declined/{meeting.id}/{who}/{int(reply['at'].timestamp())}",
     )
 
 

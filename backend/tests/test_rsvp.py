@@ -259,20 +259,55 @@ async def test_an_unreadable_week_is_not_applied_to_all_of_them(inbox):
 async def test_proposing_a_new_time_is_an_answer_too(inbox):
     """Outlook's Propose New Time: METHOD:COUNTER, no ORGANIZER, the proposal in DTSTART and the week it
     is about only in X-MS-OLK-ORIGINALSTART (shape of ical4j-extensions samples/Bodypart2.ics)."""
-    def counter(uid, original):
+    def counter(uid, original, day="20261104", at="20261024T120000Z"):
         return (
             "BEGIN:VCALENDAR\r\nMETHOD:COUNTER\r\nPRODID:Microsoft Exchange Server 2007\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\n"
             "ATTENDEE;PARTSTAT=TENTATIVE;CN=aghil@example.com:MAILTO:aghil@example.com\r\n"
-            "DTSTART;TZID=Eastern Standard Time:20261104T140000\r\nDTEND;TZID=Eastern Standard Time:20261104T143000\r\n"
+            f"DTSTART;TZID=Eastern Standard Time:{day}T140000\r\nDTEND;TZID=Eastern Standard Time:{day}T143000\r\n"
             f"{original}SUMMARY;LANGUAGE=en-US:New Time Proposed: Call\r\nUID:{uid}\r\nSEQUENCE:0\r\n"
-            "DTSTAMP:20261024T120000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+            f"DTSTAMP:{at}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
         ).encode()
 
     uid, answered = await _weeks(inbox)
+    inbox["mail"].clear()
     await inbox["deliver"](counter(uid, ""))  # no telling which week
     assert await answered() == [None] * 3
-    await inbox["deliver"](counter(uid, "X-MS-OLK-ORIGINALSTART;TZID=Eastern Standard Time:20261102T140000\r\n"))
+    original = "X-MS-OLK-ORIGINALSTART;TZID=Eastern Standard Time:20261102T140000\r\n"
+    await inbox["deliver"](counter(uid, original))
     assert await answered() == [None, "tentative", None]
+
+    # The host hears which time, once per proposal, by email, push and on the booking.
+    assert [m["subject"].split(":")[0] for m in inbox["mail"]] == ["New time suggested"]
+    html = inbox["mail"][0]["html"]
+    assert "suggested a new time" in html and "Wednesday, November 04, 2026 at 02:00 PM EST to 02:30 PM EST" in html
+    assert "Monday, November 02, 2026 at 02:00 PM EST" in html
+    assert inbox["pushes"][0][0] == "New time suggested" and "Wed Nov 4, 2:00 PM" in inbox["pushes"][0][1]
+    await inbox["deliver"](counter(uid, original, "20261105", "20261024T130000Z"))
+    assert len(inbox["mail"]) == len(inbox["pushes"]) == 2
+    listed = (await inbox["client"].get("/api/bookings")).json()
+    assert [b["proposed_times"] for b in listed] == [{}, {"aghil@example.com": "2026-11-05T19:00:00Z"}, {}]
+
+
+async def test_a_new_time_in_winmail_dat_reaches_the_host(inbox):
+    """Constructed from MS-OXTNEF's MsgPropertyTag and MS-OXPROPS 2.20 and 2.21; there is no captured sample."""
+    def prop(number, at):
+        ticks = int((datetime.fromisoformat(at) - datetime.fromisoformat("1601-01-01T00:00:00+00:00")).total_seconds()) * 10**7
+        return (b"\x40\0\x12\x80" + bytes.fromhex("0220060000000000C000000000000046") + bytes(4)
+                + number.to_bytes(4, "little") + ticks.to_bytes(8, "little"))
+
+    _, bid = await _book(inbox)
+    data = winmail(f"{bid}@timeiq.app", b"A") + prop(0x8250, "2026-11-04T19:00:00+00:00") + prop(0x8251, "2026-11-04T19:30:00+00:00")
+    await inbox["deliver"](data, sender="aghil@example.com", name="winmail.dat", kind="application/ms-tnef")
+    assert (await inbox["responses"]())[bid] == {"aghil@example.com": "tentative"}
+    assert "Wednesday, November 04, 2026 at 02:00 PM EST" in inbox["mail"][0]["html"]
+
+
+async def test_a_new_time_in_an_unknown_zone_is_not_guessed(inbox):
+    _, bid = await _book(inbox)
+    data = reply(f"{bid}@timeiq.app", "aghil@example.com", "DECLINED", method="COUNTER").replace(
+        b"DTSTART:20261102T140000Z", b"DTSTART;TZID=Nowhere/Real:20261104T140000\r\nDTEND;TZID=Nowhere/Real:20261104T143000")
+    await inbox["deliver"](data)
+    assert [m["subject"].split(":")[0] for m in inbox["mail"]] == ["Declined"]
 
 
 async def test_an_address_only_in_email_and_an_empty_sequence(inbox):
