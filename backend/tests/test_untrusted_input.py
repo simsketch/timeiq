@@ -79,6 +79,26 @@ def _serve(monkeypatch, handler):
                         lambda: calendar_sync._FeedClient(transport=httpx.MockTransport(handler), follow_redirects=False))
 
 
+def _zoned(zone: str, offset: str, uid: str = "a", rule: str = "") -> bytes:
+    """As Outlook writes it: its own zone names, each defined in the file since 1601."""
+    return (f"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:x\r\nBEGIN:VTIMEZONE\r\nTZID:{zone}\r\nBEGIN:STANDARD\r\nDTSTART:16010101T000000\r\n"
+            f"TZOFFSETFROM:{offset}\r\nTZOFFSETTO:{offset}\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:{uid}\r\n"
+            f"DTSTART;TZID={zone}:20260105T090000\r\nDURATION:PT30M\r\n{rule}END:VEVENT\r\nEND:VCALENDAR\r\n").encode()
+
+
+@pytest.mark.parametrize("zone", ["Customized Time Zone", "Eastern Standard Time"])
+def test_one_calendars_zone_names_never_reach_another(zone):
+    calendar_sync.parse_ics(_zoned(zone, "+0900"))
+    start = calendar_sync.parse_ics(_zoned(zone, "-0500")).walk("VEVENT")[0]["DTSTART"].dt
+    assert start.astimezone(timezone.utc).hour == 14
+
+
+def test_outlooks_repeating_meetings_expand_quickly():
+    """A long-kept Outlook calendar has hundreds, and past EXPAND_SECONDS it stops syncing."""
+    start = calendar_sync.parse_ics(_zoned("Eastern Standard Time", "-0500", rule="RRULE:FREQ=DAILY\r\n")).walk("VEVENT")[0]["DTSTART"].dt
+    assert isinstance(start.tzinfo, ZoneInfo)  # the file's own definition is about 15 times slower
+
+
 async def test_a_feed_compressed_twice_is_refused(monkeypatch):
     body = gzip.compress(gzip.compress(ics(GOOD).encode()))
     _serve(monkeypatch, lambda r: httpx.Response(200, headers={"content-encoding": "gzip, gzip"}, stream=httpx.ByteStream(body)))

@@ -10,7 +10,6 @@ from email.utils import parseaddr
 from zoneinfo import ZoneInfo
 
 import httpx
-from icalendar import Calendar
 from sqlalchemy import String, cast, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -19,6 +18,7 @@ from app.database import async_session
 from app.models.booking import Booking, BookingSeries
 from app.models.group_meeting import GroupMeeting
 from app.services import push
+from app.services.calendar_sync import parse_ics
 from app.services.ics_generator import SERVICE_EMAIL
 
 logger = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ def parse_replies(data: bytes) -> list[dict]:
     if b"METHOD:COUNTER" in data and b"RECURRENCE-ID" not in data:
         # Outlook's proposals name the week they're about only here.
         data = data.replace(b"X-MS-OLK-ORIGINALSTART", b"RECURRENCE-ID")
-    cal = Calendar.from_ical(data)
+    cal = parse_ics(data)
     method = str(cal.get("method", "")).upper()
     if method not in ("REPLY", "COUNTER"):
         return []

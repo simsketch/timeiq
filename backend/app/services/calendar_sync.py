@@ -16,6 +16,8 @@ import httpx
 
 import recurring_ical_events
 from icalendar import Calendar
+from icalendar.timezone import tzp
+from icalendar.timezone.windows_to_olson import WINDOWS_TO_OLSON
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -223,6 +225,12 @@ def _runs_away(component, rule) -> bool:
 def parse_ics(data: str | bytes) -> Calendar:
     """Parse a calendar from outside. A rule repeating all day long is dropped (its event
     stays, once): stepping through one second by second from 1970 would never finish."""
+    # The library keeps every zone a file defines, by name, for the life of the process, so one calendar's
+    # "Customized Time Zone" would set the times in the next one's. Forget them, and know Outlook's own
+    # names up front: read from the file, they make repeating events some 15 times slower.
+    tzp.use_default()
+    for name in WINDOWS_TO_OLSON:
+        tzp.timezone(name)
     cal = Calendar.from_ical(data)
     for component in cal.walk():
         for name in ("RRULE", "EXRULE"):
