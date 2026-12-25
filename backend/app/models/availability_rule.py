@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import time
 
 from sqlalchemy import (
     Boolean,
@@ -44,3 +45,11 @@ class AvailabilityRule(Base):
 
     # Relationships
     user = relationship("User", back_populates="availability_rules")
+
+
+def starter_hours(user_id: uuid.UUID) -> list[AvailabilityRule]:
+    """Monday to Friday, 9 to 5: without saved hours a booking page never offers a time."""
+    return [
+        AvailabilityRule(user_id=user_id, day_of_week=day, start_time=time(9), end_time=time(17), is_active=day < 5)
+        for day in range(7)
+    ]

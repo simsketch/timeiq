@@ -76,3 +76,31 @@ async def test_parallel_first_syncs_both_succeed_with_one_account(env, monkeypat
             await db.commit()
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("via", ["app", "clerk webhook"])
+async def test_a_new_accounts_booking_page_offers_times_before_any_setup(env, monkeypatch, via):
+    from datetime import date, timedelta
+
+    from app.routers.webhooks import _handle_user_created
+
+    clerk_id = f"hours_{uuid.uuid4().hex[:10]}"
+    email = f"{clerk_id}@example.com"
+    clerk(monkeypatch, email=email)
+    app.dependency_overrides[get_current_user_clerk_id] = lambda: clerk_id
+    try:
+        if via == "clerk webhook":
+            await _handle_user_created({"id": clerk_id, "email_addresses": [{"id": "e", "email_address": email}], "primary_email_address_id": "e"})
+        username = (await env.client.post("/api/me/sync")).json()["username"]
+        monday = date.today() + timedelta(days=7 - date.today().weekday())
+        counts = [
+            len((await env.client.get(f"/api/public/{username}/30-minute-meeting/slots?date={monday + timedelta(days=d)}")).json())
+            for d in (0, 4, 5, 6)
+        ]
+        assert counts == [16, 16, 0, 0]  # 9 to 5 on Monday and Friday, nothing at the weekend
+        async with async_session() as db:
+            await db.execute(delete(User).where(User.clerk_id == clerk_id))
+            await db.commit()
+    finally:
+        app.dependency_overrides.clear()

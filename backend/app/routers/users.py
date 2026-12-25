@@ -27,6 +27,7 @@ from app.auth import get_current_user_unrestricted as get_current_user
 from app.config import settings
 from app.database import get_db
 from app.models.user import User, handle_is
+from app.models.availability_rule import starter_hours
 from app.models.event_type import EventType, starter_event_types
 from app.models.booking import Booking
 from app.services.email import send_welcome
@@ -260,7 +261,7 @@ async def sync_current_user(
         async with db.begin_nested():
             db.add(user)
             await db.flush()
-            db.add_all(starter_event_types(user.id))
+            db.add_all([*starter_event_types(user.id), *starter_hours(user.id)])
             await db.flush()
     except IntegrityError:
         # A parallel sync or the Clerk webhook created this account a moment ago: use theirs.

@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from app.config import settings
 from app.database import async_session
 from app.models.user import User, handle_is
+from app.models.availability_rule import starter_hours
 from app.models.event_type import starter_event_types
 from app.services.email import send_welcome
 
@@ -133,7 +134,7 @@ async def _handle_user_created(data: dict) -> None:
         db.add(user)
         try:
             await db.flush()
-            db.add_all(starter_event_types(user.id))
+            db.add_all([*starter_event_types(user.id), *starter_hours(user.id)])
             await db.commit()
         except IntegrityError:
             # The app's /api/me/sync created the account first.
