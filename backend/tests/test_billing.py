@@ -8,7 +8,7 @@ from app.services import billing
 def _user(status, plan=None):
     return SimpleNamespace(
         subscription_status=status, subscription_plan=plan,
-        subscription_current_period_end=None, stripe_customer_id=None,
+        subscription_current_period_end=None, subscription_cancel_at=None, stripe_customer_id=None,
     )
 
 

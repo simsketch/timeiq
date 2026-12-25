@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import stripe
+from fastapi import HTTPException
 from sqlalchemy import and_, func, not_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -253,6 +254,7 @@ async def status_payload(db: AsyncSession, user: User) -> dict[str, Any]:
         "status": user.subscription_status,
         "plan": user.subscription_plan,
         "current_period_end": user.subscription_current_period_end,
+        "cancel_at": user.subscription_cancel_at,
         "has_customer": bool(user.stripe_customer_id),
     }
 
@@ -274,20 +276,14 @@ class AlreadySubscribed(Exception):
     """The customer paid for a subscription that the account hasn't seen yet."""
 
 
-def _settle_open_checkouts(user: User, customer_id: str) -> bool:
-    """Leave at most one payable subscription checkout per customer.
-
-    Expire every open one before creating its replacement, and pick up a
-    subscription that's already live (a checkout paid in another tab whose
-    webhook hasn't landed) instead of selling a second one. Returns whether
-    the customer has ever had a subscription (so has used their trial).
-    """
+def _subscriptions(customer_id: str) -> list[dict]:
     listed = _d(stripe.Subscription.list(customer=customer_id, status="all", limit=100))
-    known = [_d(s) for s in listed.get("data", [])]
-    live = [s for s in known if s.get("status") in ENTITLED_STATUSES]
-    if live:
-        apply_subscription(user, max(live, key=_created))
-        raise AlreadySubscribed
+    return [_d(s) for s in listed.get("data", [])]
+
+
+def _expire_open_checkouts(customer_id: str) -> bool:
+    """Close every open subscription checkout. Returns True if one was paid meanwhile."""
+    paid = False
     sessions = _d(stripe.checkout.Session.list(customer=customer_id, status="open", limit=100))
     for session in sessions.get("data", []):
         session = _d(session)
@@ -299,10 +295,37 @@ def _settle_open_checkouts(user: User, customer_id: str) -> bool:
             # It may have completed between the list and the expire.
             current = _d(stripe.checkout.Session.retrieve(session["id"]))
             if current.get("status") == "complete":
-                raise AlreadySubscribed
-            if current.get("status") != "expired":
+                paid = True
+            elif current.get("status") != "expired":
                 raise
-    return bool(known)
+    return paid
+
+
+def _settle_open_checkouts(user: User, customer_id: str) -> bool:
+    """Leave at most one payable subscription checkout per customer.
+
+    Expire every open one before creating its replacement, and pick up a
+    subscription that's already live (a checkout paid in another tab whose
+    webhook hasn't landed) instead of selling a second one. Returns True when
+    an unpaid subscription has an open invoice: paying that brings the plan
+    back, so no second one is needed. We never cancel the unpaid one here: the
+    customer may still pay it, and may abandon the new checkout.
+    """
+    known = _subscriptions(customer_id)
+    live = [s for s in known if s.get("status") in ENTITLED_STATUSES]
+    if live:
+        apply_subscription(user, max(live, key=_created))
+        raise AlreadySubscribed
+    if _expire_open_checkouts(customer_id):
+        raise AlreadySubscribed
+    for sub in known:
+        if sub.get("status") != "unpaid":
+            continue
+        if _d(stripe.Invoice.list(subscription=sub["id"], status="open", limit=1)).get("data"):
+            return True
+        # Stripe doesn't collect on an unpaid subscription by itself, so it can stay while they buy another.
+        logger.error("Selling %s a new subscription; unpaid %s has no open invoice and was left in place", user.id, sub["id"])
+    return False
 
 
 # No custom_text on checkout: Managed Payments (on for this account) rejects it with a 400.
@@ -310,11 +333,13 @@ async def create_checkout_session(user: User, db: AsyncSession) -> str:
     _init()
     # One checkout at a time per account: a second tab waits here, then finds
     # and expires the first tab's session.
-    await db.execute(select(User.id).where(User.id == user.id).with_for_update())
+    if (await db.execute(select(User.id).where(User.id == user.id).with_for_update())).scalar_one_or_none() is None:
+        raise HTTPException(status_code=404, detail="This account was deleted")  # while this request waited
     price_id, plan = await choose_price(db, user)
     customer_id = _ensure_customer(user)
     await db.flush()
-    _settle_open_checkouts(user, customer_id)
+    if _settle_open_checkouts(user, customer_id):
+        return create_portal_session(user)
     extra: dict[str, Any] = {}
     if plan == PLAN_FOUNDER:
         # The seat is only held for FOUNDER_RESERVATION_TTL, so the session
@@ -335,15 +360,33 @@ async def create_checkout_session(user: User, db: AsyncSession) -> str:
     return session["url"]
 
 
-async def create_guest_checkout_session(db: AsyncSession) -> str:
+# Checkouts one network can open per hour without an account.
+MAX_GUEST_CHECKOUTS_PER_SOURCE = 10
+
+
+async def limit_guest_checkouts(db: AsyncSession, ip_hash: str | None) -> None:
+    """Counted in the database, so the limit holds across serverless instances."""
+    if ip_hash is None:
+        return
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(f"timeiq-guest-checkout:{ip_hash}", 0))))
+    recent = await db.scalar(select(func.count(GuestCheckout.id)).where(
+        GuestCheckout.source_ip_hash == ip_hash,
+        GuestCheckout.created_at > datetime.now(timezone.utc) - timedelta(hours=1),
+    ))
+    if (recent or 0) >= MAX_GUEST_CHECKOUTS_PER_SOURCE:
+        raise HTTPException(status_code=429, detail="Too many checkouts from your network in the past hour. Try again in an hour.")
+
+
+async def create_guest_checkout_session(db: AsyncSession, ip_hash: str | None = None) -> str:
     """Checkout for someone without an account yet; Stripe collects the email.
 
     The buyer creates their TimeIQ account after paying and the subscription
     is attached then (see claim_guest_session / claim_guest_by_email).
     """
     _init()
+    await limit_guest_checkouts(db, ip_hash)
     now = datetime.now(timezone.utc)
-    guest = GuestCheckout(plan=PLAN_STANDARD)
+    guest = GuestCheckout(plan=PLAN_STANDARD, source_ip_hash=ip_hash)
     price_id = settings.STRIPE_PRICE_STANDARD
     if settings.STRIPE_PRICE_FOUNDER:
         await _lock_founder_seats(db)
@@ -398,18 +441,73 @@ class ClaimError(ValueError):
     pass
 
 
-def _attach_guest(user: User, guest: GuestCheckout) -> None:
-    """Move a paid guest subscription onto ``user``."""
+class DuplicatePurchase(ClaimError):
+    """Paid signed out for an account that already has a plan."""
+
+    def __init__(self, cancelled: bool):
+        super().__init__("This account already has a plan")
+        self.cancelled = cancelled
+
+
+def _is_ending(sub: dict) -> bool:
+    return bool(sub.get("cancel_at") or sub.get("cancel_at_period_end"))
+
+
+async def _refuse_duplicate(db: AsyncSession, user: User, guest: GuestCheckout, own: dict | None) -> DuplicatePurchase:
+    """Stop the second plan's renewals, but only when every record agrees that
+    nobody needs it. Otherwise it stays, and the error log asks for a person.
+    The payment itself is never refunded here."""
+    sub = _d(stripe.Subscription.retrieve(guest.stripe_subscription_id))
+    metadata = sub.get("metadata") or {}
+    elsewhere = await db.scalar(select(func.count(User.id)).where(or_(
+        User.stripe_subscription_id == sub["id"], User.stripe_customer_id == sub.get("customer"),
+    )))
+    same_email = bool(guest.email) and guest.email == (user.email or "").strip().lower()
+    surplus = (
+        # The account keeps a plan that Stripe says is active and renewing, under its own customer.
+        own is not None and own["status"] == "active" and not _is_ending(own)
+        and own.get("customer") == user.stripe_customer_id
+        # The second one is this very guest checkout, and no account uses it.
+        and metadata.get("timeiq_guest_checkout_id") == str(guest.id) and not metadata.get("timeiq_user_id")
+        and sub.get("customer") == guest.stripe_customer_id
+        and not elsewhere
+        # Paid with another address, it may be meant for that person's own account.
+        and same_email
+    )
+    ended = sub["status"] in ENDED_STATUSES
+    if surplus and not ended:
+        cancel_subscription(sub["id"])
+        guest.subscription_status = "canceled"
+        ended = True
+    logger.error(
+        "Duplicate purchase: account %s already has a plan and paid for %s, which %s. Refund it when they write.",
+        user.id, sub["id"], "won't renew" if ended else "was LEFT RUNNING; check it by hand",
+    )
+    if same_email:
+        await _email_duplicate(guest)
+    return DuplicatePurchase(cancelled=ended)
+
+
+async def _email_duplicate(guest: GuestCheckout) -> None:
+    from app.services.email import send_duplicate_purchase
+
+    await send_duplicate_purchase(guest.email, key=f"duplicate-purchase/{guest.id}")
+
+
+async def _attach_guest(db: AsyncSession, user: User, guest: GuestCheckout) -> None:
+    """Move a paid guest subscription onto ``user``. The caller holds the guest row's lock."""
     if guest.claimed_at is not None and guest.claimed_by_user_id != user.id:
         raise ClaimError("This purchase is already linked to another TimeIQ account")
     if not guest.stripe_subscription_id:
         raise ClaimError("Payment hasn't finished yet")
-    if (
-        user.stripe_subscription_id
-        and user.stripe_subscription_id != guest.stripe_subscription_id
-        and user.subscription_status in PAID_STATUSES
-    ):
-        raise ClaimError("This account already has a subscription")
+    await db.refresh(user, with_for_update=True)
+    if is_entitled(user) and user.stripe_subscription_id != guest.stripe_subscription_id:
+        if guest.claimed_at is not None:
+            return  # an old success page reopened: the account has moved to a newer plan
+        own = _d(stripe.Subscription.retrieve(user.stripe_subscription_id)) if user.stripe_subscription_id else None
+        if user.subscription_status == "complimentary" or (own and own["status"] in PAID_STATUSES and not _is_ending(own)):
+            raise await _refuse_duplicate(db, user, guest, own)
+        # Their plan has ended or is about to: this purchase is its replacement.
     sub = _d(stripe.Subscription.retrieve(guest.stripe_subscription_id))
     user.stripe_customer_id = sub.get("customer") or guest.stripe_customer_id
     apply_subscription(user, sub)
@@ -467,7 +565,7 @@ async def claim_guest_session(db: AsyncSession, user: User, session_id: str) -> 
             select(GuestCheckout).where(GuestCheckout.stripe_session_id == session_id).with_for_update()
         )
     ).scalar_one()
-    _attach_guest(user, guest)
+    await _attach_guest(db, user, guest)
     await db.flush()
 
 
@@ -492,7 +590,7 @@ async def claim_guest_by_email(db: AsyncSession, user: User) -> bool:
         return False
     _init()
     try:
-        _attach_guest(user, guest)
+        await _attach_guest(db, user, guest)
     except ClaimError as exc:
         logger.info("Not claiming guest checkout %s for %s: %s", guest.id, user.id, exc)
         return False
@@ -530,17 +628,43 @@ def cancel_subscription(subscription_id: str) -> None:
         raise
 
 
-def cancel_before_account_deletion(user: User) -> None:
-    """Cancel ``user``'s live subscription before their account is deleted.
+async def cancel_before_account_deletion(db: AsyncSession, user: User) -> None:
+    """Cancel ``user``'s subscriptions before their account is deleted.
 
-    Deleting the account while the subscription lives on would keep charging
+    Deleting the account while a subscription lives on would keep charging
     someone we can no longer show a billing page to, so this raises when the
     cancellation fails and the caller must keep the account. Retrying is safe:
     an already-ended subscription counts as cancelled.
     """
-    if enabled() and user.stripe_subscription_id and user.subscription_status not in ENDED_STATUSES:
+    if not enabled():
+        return
+    # Held until the account is gone, so no checkout can open in another tab meanwhile.
+    await db.refresh(user, with_for_update=True)
+    if user.stripe_subscription_id and user.subscription_status not in ENDED_STATUSES:
         cancel_subscription(user.stripe_subscription_id)
         user.subscription_status = "canceled"
+    if user.stripe_customer_id:
+        # Our copy can be behind: a checkout still open elsewhere, or paid with its webhook on the way.
+        _init()
+        _expire_open_checkouts(user.stripe_customer_id)
+        for sub in _subscriptions(user.stripe_customer_id):
+            if sub["status"] in ENDED_STATUSES:
+                continue
+            # Every subscription we sell names its account; anything else isn't ours to stop.
+            if sub.get("customer") == user.stripe_customer_id and (
+                sub["id"] == user.stripe_subscription_id
+                or (sub.get("metadata") or {}).get("timeiq_user_id") == str(user.id)
+            ):
+                cancel_subscription(sub["id"])
+            else:
+                logger.error("Deleting account %s: subscription %s doesn't name it and was LEFT RUNNING; check it by hand", user.id, sub["id"])
+    if user.email:
+        unclaimed = await db.scalars(select(GuestCheckout.stripe_subscription_id).where(
+            GuestCheckout.email == user.email.strip().lower(), GuestCheckout.claimed_at.is_(None),
+            GuestCheckout.subscription_status.in_(PAID_STATUSES),
+        ))
+        for subscription_id in unclaimed:
+            logger.error("Deleting account %s: unclaimed purchase %s with the same email was LEFT RUNNING; check it by hand", user.id, subscription_id)
 
 
 def _period_end(sub: Any) -> datetime | None:
@@ -561,6 +685,14 @@ def apply_subscription(user: User, sub: Any) -> None:
     user.subscription_status = sub["status"]
     user.subscription_plan = plan_for_price(price_id)
     user.subscription_current_period_end = _period_end(sub)
+    # The portal schedules a cancellation as either field, depending on the subscription's billing mode.
+    ends = sub.get("cancel_at")
+    user.subscription_cancel_at = (
+        None if sub["status"] in ENDED_STATUSES
+        else datetime.fromtimestamp(ends, tz=timezone.utc) if ends
+        else user.subscription_current_period_end if sub.get("cancel_at_period_end")
+        else None
+    )
     if sub.get("customer") and not user.stripe_customer_id:
         user.stripe_customer_id = sub["customer"]
     if sub["status"] in PAID_STATUSES:
@@ -582,14 +714,18 @@ def _subscription_to_apply(user: User, sub: dict) -> dict | None:
     event's own (ended) state lands only when nothing is entitled.
     Returns None when the event should be ignored.
     """
+    if user.subscription_status == "complimentary":
+        return None  # given by hand, so only taken away by hand
     current_id = user.stripe_subscription_id
     if not current_id or current_id == sub["id"]:
         return sub
 
     customer_id = sub.get("customer") or user.stripe_customer_id
     try:
-        listed = _d(stripe.Subscription.list(customer=customer_id, status="all", limit=100))
-        known = [_d(s) for s in listed.get("data", [])]
+        known = _subscriptions(customer_id)
+        if all(s["id"] != current_id for s in known):
+            # A claimed guest purchase lives under a different customer.
+            known.append(_d(stripe.Subscription.retrieve(current_id)))
     except Exception as exc:  # Stripe unreachable: decide from what we hold
         logger.warning("Could not list subscriptions for %s: %s", customer_id, exc)
         if sub["status"] in ENTITLED_STATUSES and not is_entitled(user):
@@ -627,7 +763,11 @@ async def confirm_checkout(user: User, session_id: str, db: AsyncSession) -> Non
     sub = session.get("subscription")
     if not sub:
         raise ValueError("Checkout session has no subscription yet")
-    apply_subscription(user, sub)
+    # An old success page can be reopened after a newer subscription started, or while a webhook is landing.
+    await db.refresh(user, with_for_update=True)
+    chosen = _subscription_to_apply(user, _d(stripe.Subscription.retrieve(_d(sub)["id"])))
+    if chosen is not None:
+        apply_subscription(user, chosen)
 
 
 async def handle_webhook(payload: bytes, sig_header: str | None) -> None:
@@ -691,12 +831,25 @@ async def handle_webhook(payload: bytes, sig_header: str | None) -> None:
                 )
             ).scalar_one_or_none()
             if guest is not None:
+                sub = _d(stripe.Subscription.retrieve(subscription_id))  # read again under the lock, as below
                 _apply_to_guest(guest, sub)
                 await db.commit()
                 logger.info("Applied %s to guest checkout %s: status=%s", etype, guest.id, sub["status"])
                 return
             logger.warning("Stripe event %s for unknown customer %s", etype, customer_id)
+            if (sub.get("metadata") or {}).get("timeiq_user_id") and sub["status"] not in ENDED_STATUSES:
+                # Never cancelled from here: a missing row can also mean the wrong database.
+                logger.error("Subscription %s is live but its TimeIQ account is gone; check it by hand", sub["id"])
             return
+        # Deliveries overlap and arrive in any order: lock the row, then read
+        # Stripe again, so the last write holds the newest state.
+        user = (await db.execute(
+            select(User).where(User.id == user.id).with_for_update().execution_options(populate_existing=True)
+        )).scalar_one_or_none()
+        if user is None:
+            logger.info("Ignoring %s for %s: the account was just deleted", etype, sub["id"])
+            return
+        sub = _d(stripe.Subscription.retrieve(subscription_id))
         chosen = _subscription_to_apply(user, sub)
         if chosen is None:
             logger.info(
@@ -708,7 +861,7 @@ async def handle_webhook(payload: bytes, sig_header: str | None) -> None:
         await db.commit()
         logger.info(
             "Applied %s to %s: status=%s plan=%s",
-            etype, user.email, user.subscription_status, user.subscription_plan,
+            etype, user.id, user.subscription_status, user.subscription_plan,
         )
 
 
@@ -753,10 +906,23 @@ async def _guest_checkout_completed(db: AsyncSession, guest_id: uuid.UUID, sub: 
         logger.warning("checkout.session.completed for unknown guest checkout %s", guest_id)
         return
     email = (session.get("customer_details") or {}).get("email")
+    sub = _d(stripe.Subscription.retrieve(sub["id"]))  # again under the lock: this delivery may be late
     _apply_to_guest(guest, sub, email)
+    duplicate = False
     if guest.claimed_by_user_id is not None:
-        user = await db.get(User, guest.claimed_by_user_id)
-        if user is not None:
-            apply_subscription(user, sub)
+        user = await db.get(User, guest.claimed_by_user_id, with_for_update=True)
+        chosen = _subscription_to_apply(user, sub) if user is not None else None
+        if chosen is not None:
+            apply_subscription(user, chosen)
+    elif guest.claimed_at is None and guest.email and sub["status"] in PAID_STATUSES:
+        # They may never come back to claim it, so tell them now. Nothing is
+        # cancelled on an email match alone; see _refuse_duplicate.
+        duplicate = bool(await db.scalar(select(func.count(User.id)).where(
+            func.lower(User.email) == guest.email, User.subscription_status.in_(ENTITLED_STATUSES),
+            User.subscription_cancel_at.is_(None),
+        )))
     await db.commit()
+    if duplicate:
+        logger.error("Guest checkout %s paid for %s with the email of an account that has a plan", guest.id, sub["id"])
+        await _email_duplicate(guest)
     logger.info("Guest checkout %s paid: status=%s", guest.id, sub["status"])

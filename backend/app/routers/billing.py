@@ -9,9 +9,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user_unrestricted
+from app.auth import get_current_user_unrestricted, require_session_auth
 from app.database import get_db
 from app.models.user import User
+from app.routers.bookings import source_ip_hash
 from app.services import billing
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,8 @@ class BillingStatus(BaseModel):
     status: str
     plan: Optional[str]
     current_period_end: Optional[datetime]
+    # Set when the plan ends instead of renewing.
+    cancel_at: Optional[datetime] = None
     has_customer: bool
 
 
@@ -99,6 +102,13 @@ async def confirm(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Billing is not configured")
     try:
         await billing.confirm_checkout(user, data.session_id, db)
+    except billing.DuplicatePurchase as exc:
+        await db.commit()  # keep what we learned about the purchase
+        # The website turns these codes into its own text.
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="duplicate_subscription_cancelled" if exc.cancelled else "duplicate_subscription",
+        )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
     except stripe.StripeError as exc:
@@ -119,12 +129,12 @@ class GuestSessionInfo(BaseModel):
 
 
 @router.post("/api/billing/guest-checkout", response_model=UrlResponse)
-async def guest_checkout(db: AsyncSession = Depends(get_db)):
+async def guest_checkout(request: Request, db: AsyncSession = Depends(get_db)):
     """Start checkout without an account; the account is created after paying."""
     if not billing.enabled():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Billing is not configured")
     try:
-        url = await billing.create_guest_checkout_session(db)
+        url = await billing.create_guest_checkout_session(db, source_ip_hash(request))
     except stripe.StripeError as exc:
         logger.error("Stripe guest checkout failed: %s", exc)
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="Could not start checkout")
@@ -149,7 +159,10 @@ async def guest_session(session_id: str, db: AsyncSession = Depends(get_db)):
 
 
 @router.post("/api/billing/portal", response_model=UrlResponse)
-async def portal(user: User = Depends(get_current_user_unrestricted)):
+async def portal(
+    user: User = Depends(get_current_user_unrestricted),
+    _session: None = Depends(require_session_auth),  # after user: it reads how they signed in
+):
     if not billing.enabled():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Billing is not configured")
     if not user.stripe_customer_id:

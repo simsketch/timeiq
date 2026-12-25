@@ -209,7 +209,7 @@ async def _handle_user_deleted(data: dict) -> None:
             # A Stripe failure raises 502, so Clerk redelivers and we retry.
             await booking_payments.cancel_upcoming_bookings(db, user)
             try:
-                billing.cancel_before_account_deletion(user)
+                await billing.cancel_before_account_deletion(db, user)
             except Exception as exc:
                 logger.error("Stripe cancel for deleted Clerk user %s failed: %s", clerk_id, exc)
                 raise HTTPException(
