@@ -18,7 +18,7 @@ import recurring_ical_events
 from icalendar import Calendar
 from icalendar.timezone import tzp
 from icalendar.timezone.windows_to_olson import WINDOWS_TO_OLSON
-from sqlalchemy import delete, func, select, tuple_
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -481,28 +481,32 @@ async def _replace_cached_events(db: AsyncSession, source: CalendarSource, rows:
             travel_minutes=travel.get(row["ical_uid"], 0), **row,
         ))
     if source.type != DEVICE_SOURCE_TYPE:
-        gone = {(e.ical_uid, e.starts_at) for e in old if e.ical_uid} - {(r["ical_uid"], r["starts_at"]) for r in rows}
-        await _drop_phone_copies(db, source.user_id, gone)
+        before = {(e.ical_uid, e.starts_at) for e in old if e.ical_uid}
+        kept = before & {(r["ical_uid"], r["starts_at"]) for r in rows}
+        await _drop_phone_copies(db, source.user_id, before - kept, kept)
     source.last_synced_at = datetime.now(timezone.utc)
     await db.flush()
     return len(rows)
 
 
-async def _drop_phone_copies(db: AsyncSession, user_id: uuid.UUID, gone: set[tuple[str, datetime]]) -> None:
+async def _drop_phone_copies(
+    db: AsyncSession, user_id: uuid.UUID, gone: set[tuple[str, datetime]], kept: set[tuple[str, datetime]]
+) -> None:
     """An event that just left a directly connected calendar leaves the phone's copy of that calendar too, instead of
-    blocking its time until the next upload. One copy per phone: a second is from another account, where it may still be on."""
-    if not gone:
+    blocking its time until the next upload. Only a phone that also has most of what the calendar kept shares it:
+    otherwise the phone's copy is from another account, where the event may still be on, and so is a second copy."""
+    if not gone or not kept:
         return
-    copies = (
-        select(CachedEvent.id, func.row_number().over(
-            partition_by=(CachedEvent.calendar_source_id, CachedEvent.ical_uid, CachedEvent.starts_at), order_by=CachedEvent.id).label("nth"))
+    copies: dict[uuid.UUID, dict[tuple[str, datetime], uuid.UUID]] = {}
+    for phone, event_id, uid, starts_at in await db.execute(
+        select(CalendarSource.id, CachedEvent.id, CachedEvent.ical_uid, CachedEvent.starts_at)
         .join(CalendarSource, CalendarSource.id == CachedEvent.calendar_source_id)
-        .where(CachedEvent.user_id == user_id, CalendarSource.type == DEVICE_SOURCE_TYPE,
-               tuple_(CachedEvent.ical_uid, CachedEvent.starts_at).in_(gone))
-        .subquery()
-    )
-    await db.execute(delete(CachedEvent).where(CachedEvent.id.in_(select(copies.c.id).where(copies.c.nth == 1)))
-                     .execution_options(synchronize_session=False))
+        .where(CachedEvent.user_id == user_id, CalendarSource.type == DEVICE_SOURCE_TYPE, CachedEvent.ical_uid.is_not(None))
+    ):
+        copies.setdefault(phone, {})[uid, starts_at] = event_id
+    drop = [has[key] for has in copies.values() if 2 * len(kept & has.keys()) > len(kept) for key in gone & has.keys()]
+    if drop:
+        await db.execute(delete(CachedEvent).where(CachedEvent.id.in_(drop)).execution_options(synchronize_session=False))
 
 
 # Events of the user's own TimeIQ feed (ics_generator.generate_feed_ics).

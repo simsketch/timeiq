@@ -109,6 +109,37 @@ async def test_a_week_cancelled_on_google_frees_the_phones_copy_at_once(env):  #
     assert [e.starts_at for e in await rows(phone)] == [at(15), weeks[1]]
 
 
+def google_row(uid: str, start: datetime) -> dict:
+    return dict(title="Direct", ical_uid=uid, external_id=uid, starts_at=start, ends_at=start + timedelta(hours=1), is_all_day=False, meeting_url=None)
+
+
+async def resync(user, type_: str, left: list[tuple[str, datetime]]) -> None:
+    async with async_session() as db:
+        source = (await db.execute(select(CalendarSource).where(CalendarSource.user_id == user.id, CalendarSource.type == type_))).scalar_one()
+        await calendar_sync._replace_cached_events(db, source, [google_row(*e) for e in left])
+        await db.commit()
+
+
+async def test_an_event_deleted_from_one_account_stays_busy_on_the_phones_other_account(env):  # noqa: F811
+    """The usual setup: personal Google connected directly, only the work calendar shared from the phone. Deleting
+    the personal copy of a meeting both accounts were invited to says nothing about the work one."""
+    user, et = await host_with_type(env)
+    personal = [("gym@me.com", at(9)), ("lunch@me.com", at(12)), ("school@me.com", at(16))]
+    await add_source(user, "google", [("review@corp.com", at(10)), *personal], last_synced_at=datetime.now(timezone.utc))
+    await send(env, [event(at(10), uid="review@corp.com"), event(at(14), uid="standup@corp.com")], connect=True)
+    await resync(user, "google", personal)
+    assert 10 not in await slots(user, et)
+
+
+async def test_replacing_a_calendars_link_keeps_the_phones_events(env):  # noqa: F811
+    """The source now reads another calendar. The old one's events are still on, and still on the phone."""
+    user, et = await host_with_type(env)
+    await add_source(user, "ics_url", [("review@corp.com", at(10))], last_synced_at=datetime.now(timezone.utc))
+    await send(env, [event(at(10), uid="review@corp.com")], connect=True)
+    await resync(user, "ics_url", [("match@club.com", at(15))])
+    assert not {10, 15} & set(await slots(user, et))
+
+
 # --- TimeIQ's own invites ------------------------------------------------------------
 
 
