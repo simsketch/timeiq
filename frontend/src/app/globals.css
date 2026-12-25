@@ -512,6 +512,11 @@
   .hero-shadow, .hero-halo { animation: none !important; }
 }
 
+/* iPhone Safari zooms the whole page into any field with text under 16px, and doesn't zoom back. Only iOS supports this property. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px; }
+}
+
 /* Homepage demos */
 @keyframes demo-drop {
   0% { opacity: 0; transform: translateY(-14px) scale(0.92); }
@@ -544,7 +549,7 @@
 .article ul { list-style: disc; }
 .article ol { list-style: decimal; }
 .article li + li { margin-top: 0.4em; }
-.article a { color: hsl(var(--aurora-1)); text-decoration: underline; text-underline-offset: 3px; }
+.article a { color: #b34409; text-decoration: underline; text-underline-offset: 3px; }
 .article strong { color: hsl(var(--foreground)); font-weight: 650; }
 .article blockquote { border-left: 3px solid hsl(var(--aurora-1) / 0.5); padding-left: 1em; color: hsl(var(--muted-foreground)); }
 

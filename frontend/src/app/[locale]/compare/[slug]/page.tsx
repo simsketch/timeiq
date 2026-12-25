@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { Check, Minus, X } from "lucide-react";
 import { MarketingShell, TimeIQCta } from "@/components/marketing-shell";
 import { SchedulingStory } from "@/components/landing/scheduling-story";
@@ -99,7 +100,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
   return (
     <MarketingShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="container mx-auto max-w-6xl px-6 pb-20 pt-8 lg:px-10">
+      <div lang="en" className="container mx-auto max-w-6xl px-6 pb-20 pt-8 lg:px-10">
         <Link href="/compare" className="text-sm text-muted-foreground hover:text-foreground">← All comparisons</Link>
 
         <div className="mt-6 grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
@@ -203,7 +204,7 @@ export default async function ComparePage({ params }: { params: Promise<{ slug: 
               finds a time that works and sends the invites. Or CC agent@timeiq.app on any email thread.
             </p>
           </div>
-          <div className="min-w-0">
+          <div lang={await getLocale()} className="min-w-0">
             <ClientMessages namespaces={["auth"]}>
               <SchedulingStory />
             </ClientMessages>

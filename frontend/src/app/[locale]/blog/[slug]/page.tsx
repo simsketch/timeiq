@@ -47,7 +47,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <MarketingShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="container mx-auto px-6 pb-20 pt-8 lg:px-10">
+      <div lang="en" className="container mx-auto px-6 pb-20 pt-8 lg:px-10">
         <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground">← All posts</Link>
         <header className="mt-6 max-w-3xl">
           <div className="text-sm font-medium text-[#b34409]">{date} · {post.minutes} min read</div>

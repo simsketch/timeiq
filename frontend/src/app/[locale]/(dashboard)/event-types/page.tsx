@@ -492,7 +492,7 @@ export default function EventTypesPage() {
         </Dialog>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {eventTypes.map((eventType) => (
           <Card key={eventType.id}>
             <CardHeader>

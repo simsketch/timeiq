@@ -11,6 +11,18 @@ export const NO_SCENE = "none";
 /** Or Random: each visit to the booking page shows a different scene. */
 export const RANDOM_SCENE = "random";
 
+const ALL: Record<SceneId, true> = {
+  "soft-watches": true, "time-machine": true, sanctum: true, orrery: true, solstice: true, maya: true,
+  "world-clocks": true, atomic: true, "lava-lamp": true, "digital-rain": true,
+};
+export const SCENE_IDS = Object.keys(ALL) as SceneId[];
+
+/** Resolve a stored choice for one page view: Random picks any scene. */
+export function resolveSceneChoice(id: string | null | undefined): string | null | undefined {
+  if (id !== RANDOM_SCENE) return id;
+  return SCENE_IDS[Math.floor(Math.random() * SCENE_IDS.length)];
+}
+
 /**
  * What every scene's content receives. The shared SceneCanvas owns the
  * <Canvas>, the camera and its controls, frame pacing and the ready signal;

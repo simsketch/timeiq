@@ -251,13 +251,13 @@ export default function ClientsPage() {
       ) : clients.length === 0 ? (
         <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
           {clients.map((c) => (
             <Card key={c.id}>
               <CardContent className="py-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold truncate">{c.name}</h3>
+                    <h2 className="font-semibold truncate">{c.name}</h2>
                     {c.contact_name && <p className="text-sm text-muted-foreground truncate">{c.contact_name}</p>}
                     {c.billing_email && (
                       <p className="text-sm text-muted-foreground truncate">{c.billing_email}</p>

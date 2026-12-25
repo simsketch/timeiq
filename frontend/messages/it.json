@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Questo link non è più valido.",
       "slotTaken": "Quell’orario è appena stato prenotato. Scegline un altro.",
+      "offline": "Impossibile raggiungere TimeIQ. Controlla la connessione e riprova.",
       "generic": "Qualcosa è andato storto. Riprova."
     }
   },
@@ -938,6 +939,8 @@
       "meeting_reply": "Risposta alla riunione",
       "meeting_booked": "Prenotata una riunione",
       "meeting_accepted": "Accettato un orario",
+      "meeting_cancelled": "Cancellata una riunione",
+      "meeting_rescheduled": "Spostata una riunione",
       "meeting_error": "Errore",
       "ignored": "Ignorato",
       "skipped": "Non letto: abbonamento non attivo"
@@ -1889,7 +1892,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Collega <google>Google</google>, <outlook>Outlook</outlook> e <icloud>iCloud</icloud> una volta.",
+      "connectOnce": "Collega <google>Google</google> <outlook>Outlook</outlook> e <icloud>iCloud</icloud> una volta.",
       "sub": "Condividi un link che mostra solo quando sei davvero libero, o di’ a TimeIQ chi devi incontrare.",
       "connectCalendars": "Collega i tuoi calendari",
       "free7": "3 riunioni gratis",

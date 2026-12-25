@@ -14,7 +14,7 @@ export default function CompareIndex() {
   const us = score(US);
   return (
     <MarketingShell>
-      <div className="container mx-auto max-w-6xl px-6 pb-20 pt-8 lg:px-10">
+      <div lang="en" className="container mx-auto max-w-6xl px-6 pb-20 pt-8 lg:px-10">
         <PageIntro eyebrow="Compare" title="Calendly alternatives, compared honestly.">
           TimeIQ next to the scheduling tools you know, on {us.total} features: price, calendars, AI scheduling and
           team features. Every competitor fact links to the competitor&apos;s own page, and each comparison says where

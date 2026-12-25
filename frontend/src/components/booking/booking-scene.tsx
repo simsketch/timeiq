@@ -37,6 +37,7 @@ export function BookingScene({ active, sceneId }: { active: MeetingType | null; 
   const [phase, setPhase] = useState<Phase>("loading");
   const [Content, setContent] = useState<ComponentType<SceneContentProps> | null>(null);
   const [failed, setFailed] = useState(false);
+  const [started, setStarted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [tabVisible, setTabVisible] = useState(true);
   const [small, setSmall] = useState(false);
@@ -74,6 +75,7 @@ export function BookingScene({ active, sceneId }: { active: MeetingType | null; 
     // Let the host's text paint first. Phones wait for the page's load event
     // so WebGL start-up doesn't compete with the first tap on a meeting.
     const start = () => {
+      setStarted(true);
       timer = setTimeout(showStill, SCENE_TIMEOUT_MS);
       definition.load()
         .then((m) => { if (!cancelled) setContent(() => m.default); })
@@ -103,16 +105,15 @@ export function BookingScene({ active, sceneId }: { active: MeetingType | null; 
         <div style={{ ...layer, display: "grid", placeItems: "center", opacity: phase === "loading" ? 1 : 0, pointerEvents: "none" }}>
           <ClockLoader size="md" label={t("loading")} />
         </div>
-        {/* A painted render of the same scene, for missing WebGL, failures, slow loads and reduced motion. */}
-        <img
+        {/* A painted render of the same scene, for missing WebGL, failures, slow loads and reduced motion. It downloads with the scene, after the page. */}
+        {(started || phase === "still") && <img
           src={definition.still}
           srcSet={`${definition.still640} 640w, ${definition.still} 1024w`}
           sizes="(max-width: 767px) 100vw, 55vw"
           alt=""
           decoding="async"
-          loading={phase === "still" ? "eager" : "lazy"}
           style={{ ...layer, width: "100%", height: "100%", objectFit: "cover", opacity: phase === "still" ? 1 : 0 }}
-        />
+        />}
         {Content && !failed && (
           <div style={{ ...layer, opacity: phase === "scene" ? 1 : 0 }}>
             <SceneBoundary onError={fail}>

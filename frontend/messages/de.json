@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Dieser Link ist nicht mehr gültig.",
       "slotTaken": "Diese Uhrzeit wurde gerade vergeben. Wähle eine andere.",
+      "offline": "TimeIQ ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal.",
       "generic": "Etwas ist schiefgelaufen. Versuch es noch einmal."
     }
   },
@@ -407,7 +408,7 @@
   "bookings": {
     "rsvp": {
       "accepted": "Zugesagt",
-      "declined": "Abgesagt",
+      "declined": "Abgelehnt",
       "tentative": "Vielleicht",
       "none": "Noch keine Antwort"
     },
@@ -934,10 +935,12 @@
       "failed": "Fehler",
       "rejected": "Nicht hinzugefügt",
       "undone": "Rückgängig gemacht",
-      "meeting": "Gruppen-Meeting gestartet",
+      "meeting": "Gruppenmeeting gestartet",
       "meeting_reply": "Antwort auf Meeting",
       "meeting_booked": "Meeting gebucht",
       "meeting_accepted": "Zeit angenommen",
+      "meeting_cancelled": "Meeting abgesagt",
+      "meeting_rescheduled": "Meeting verschoben",
       "meeting_error": "Fehler",
       "ignored": "Ignoriert",
       "skipped": "Nicht gelesen: Abo inaktiv"
@@ -1043,13 +1046,13 @@
     "deleteFailed": "Konto konnte nicht gelöscht werden"
   },
   "meetings": {
-    "title": "Gruppen-Meetings",
+    "title": "Gruppenmeetings",
     "subtitle": "Finde eine Zeit mit mehreren Personen. Alle bekommen einen Link, um passende Zeiten anzukreuzen, oder teilen ihren TimeIQ-Kalender mit einem Klick. Du siehst die besten Zeiten und buchst mit einem Tipp.",
     "findTime": "Zeit finden",
     "ccTip": "<b>Oder setz TimeIQ einfach in CC.</b> Füge <code>{address}</code> von deiner Konto-E-Mail oder einer verknüpften, bestätigten Adresse zu einem beliebigen Verlauf zur Terminabsprache hinzu. TimeIQ antwortet allen mit Zeiten, liest die Antworten und bucht, wenn du es sagst.",
     "copyFailed": "Kopieren fehlgeschlagen",
     "loadFailed": "Deine Meetings konnten nicht geladen werden",
-    "emptyTitle": "Noch keine Gruppen-Meetings",
+    "emptyTitle": "Noch keine Gruppenmeetings",
     "emptyBody": "Füge die Personen hinzu, wähle einen Zeitraum, und TimeIQ sammelt die Verfügbarkeit aller für dich. Schluss mit endlosen „Allen antworten“-Ketten.",
     "summary": "{minutes} Min. · {people, plural, one {# Person} other {# Personen}}",
     "fromEmail": "aus einem E-Mail-Verlauf",
@@ -1165,7 +1168,7 @@
       },
       "timeZoneOverlap": {
         "name": "Zeitzonen-Überschneidung",
-        "title": "Rechner für Zeitzonen-Überschneidungen",
+        "title": "Zeitzonen-Rechner für gemeinsame Arbeitszeiten",
         "description": "Finde die Arbeitszeiten, die New York, Los Angeles, London oder beliebige andere Zeitzonen gemeinsam haben, und die beste Zeit für ein Meeting über alle hinweg.",
         "ctaHeading": "Teile deine freien Zeiten in ihrer Zeitzone.",
         "ctaBody": "TimeIQ macht aus deinen Kalendern eine Liste freier Zeiten, angezeigt in deiner und ihrer Zeitzone (EST / PST), bereit zum Einfügen in eine Nachricht. Oder schick deinen Buchungslink und lass sie wählen."
@@ -1268,11 +1271,11 @@
       "peopleHours": "Personenstunden pro Jahr",
       "savings": "Verkürzt auf 30 Min. spart",
       "reportTitle": "Den ganzen Bericht per E-Mail",
-      "reportBody": "Ihre Zahlen und fünf Wege, die Kosten zu senken. Kostenlos.",
-      "reportEmail": "Ihre E-Mail",
+      "reportBody": "Deine Zahlen und fünf Wege, die Kosten zu senken. Kostenlos.",
+      "reportEmail": "Deine E-Mail",
       "reportButton": "Bericht senden",
-      "reportSent": "Gesendet. Schauen Sie ins Postfach.",
-      "reportError": "Senden fehlgeschlagen. Versuchen Sie es gleich noch einmal.",
+      "reportSent": "Gesendet. Schau in dein Postfach.",
+      "reportError": "Senden fehlgeschlagen. Versuch es gleich noch einmal.",
       "reportFine": "Wir senden auch gelegentlich Planungstipps. Abmelden jederzeit möglich.",
       "errPeople": "Das Meeting braucht mindestens 1 Person.",
       "errPerWeek": "Die Anzahl pro Woche darf nicht negativ sein.",
@@ -1889,7 +1892,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Verbinde <google>Google</google>, <outlook>Outlook</outlook> und <icloud>iCloud</icloud> einmal.",
+      "connectOnce": "Verbinde <google>Google</google> <outlook>Outlook</outlook> und <icloud>iCloud</icloud> einmal.",
       "sub": "Teile einen Link, der nur zeigt, wann du wirklich frei bist, oder sag TimeIQ einfach, wen du treffen musst.",
       "connectCalendars": "Kalender verbinden",
       "free7": "3 Termine gratis",

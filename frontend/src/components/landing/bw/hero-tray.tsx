@@ -68,6 +68,7 @@ export function HeroTray() {
         <video
           ref={ref}
           aria-hidden
+          tabIndex={-1} // Firefox makes every video a tab stop
           muted
           playsInline
           preload="none"
@@ -91,7 +92,7 @@ export function HeroTrayPhone() {
       {/* eslint-disable-next-line @next/next/no-img-element -- decorative render below the copy; the clip starts on this exact frame */}
       <img src="/bw/hero-tray-phone.webp" alt="" width={888} height={824} fetchPriority="high" className="block w-full" />
       {!failed && (
-        <video ref={ref} muted playsInline preload="none" width={888} height={824} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full motion-reduce:hidden ${fade}`} />
+        <video ref={ref} tabIndex={-1} muted playsInline preload="none" width={888} height={824} onError={onError} onPlaying={onPlaying} className={`absolute inset-0 h-full w-full motion-reduce:hidden ${fade}`} />
       )}
     </div>
   );

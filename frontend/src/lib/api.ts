@@ -2,6 +2,12 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
 
 let userSynced = false;
 
+// What to say when the API itself says nothing. The Toaster, on every page, swaps in the page's language.
+let texts = { offline: "Couldn’t reach TimeIQ. Check your connection and try again.", failed: "Request failed" };
+export function setErrorTexts(next: typeof texts) {
+  texts = next;
+}
+
 // Pages a lapsed subscriber can still use (billing, export, account deletion).
 // A 402 there surfaces as an error message and leaves them on the page.
 export const UNGATED_PATHS = ["/settings", "/admin", "/bookings"];
@@ -43,12 +49,19 @@ export function errorMessage(detail: unknown, fallback = "Request failed"): stri
 
 /**
  * Which translated message (common.errors.*) fits a failed public request:
- * a dead link, a time someone else just took, or anything else.
+ * a dead link, a time someone else just took, no connection, or anything else.
  */
-export function errorKind(error: unknown): "linkInvalid" | "slotTaken" | "generic" {
+export function errorKind(error: unknown): "linkInvalid" | "slotTaken" | "offline" | "generic" {
   const status = (error as { status?: number } | null)?.status;
   if (status === 404 || status === 410) return "linkInvalid";
+  if ((error as { offline?: boolean } | null)?.offline) return "offline";
   return status === 409 ? "slotTaken" : "generic";
+}
+
+/** The request never got an answer (offline, server down, too busy), so it says nothing about what was asked for. */
+export function isOutage(error: unknown): boolean {
+  const status = (error as { status?: number } | null)?.status;
+  return !status || status === 429 || status >= 500;
 }
 
 /** Throws an Error whose message is the API's own (English) detail and whose `status` is the HTTP status. */
@@ -76,9 +89,12 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
       "Content-Type": "application/json",
       ...options?.headers,
     },
+  }).catch(() => {
+    // Browsers name this themselves, in English: "Load failed", "Failed to fetch", "NetworkError…".
+    throw Object.assign(new Error(texts.offline), { offline: true });
   });
   if (!res.ok) {
-    const error = await res.json().catch(() => ({ detail: "Request failed" }));
+    const error = await res.json().catch(() => ({ detail: texts.failed }));
 
     // Subscription lapsed or missing: send them to pricing.
     if (res.status === 402) {

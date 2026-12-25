@@ -1,6 +1,8 @@
 .page { min-height: 100svh; background: #faf9f6; color: #282734; }
 .loading { display: grid; min-height: 100svh; place-items: center; background: #faf9f6; }
 .loading p { font-family: var(--font-sans); font-size: 13px; text-transform: none; letter-spacing: normal; }
+/* Sans here too: the scene's loader was the only text that fetched the mono font. */
+.art [role="status"] p { font-family: var(--font-sans); }
 .art::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 47% 42%, transparent 45%, #28233916 100%), linear-gradient(0deg, #9b65400a, transparent 30%); }
 .art { position: relative; height: 42svh; min-height: 290px; overflow: hidden; background: #d9c8cc; }
 .wordmark { position: absolute; top: 28px; left: 30px; display: inline-flex; align-items: center; gap: 9px; color: #38323f; font-size: 19px; z-index: 1; }

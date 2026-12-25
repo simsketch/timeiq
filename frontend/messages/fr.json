@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Ce lien n’est plus valide.",
       "slotTaken": "Ce créneau vient d’être pris. Choisissez-en un autre.",
+      "offline": "Impossible de joindre TimeIQ. Vérifiez votre connexion et réessayez.",
       "generic": "Une erreur s’est produite. Réessayez."
     }
   },
@@ -71,12 +72,12 @@
       "companyPlaceholder": "Votre entreprise",
       "website": "Site web ou LinkedIn",
       "notes": "Remarques",
-      "notesPlaceholder": "Quelque chose à savoir avant le rendez-vous ?",
+      "notesPlaceholder": "Quelque chose à savoir avant le rendez-vous ?",
       "submitting": "Réservation…",
       "submit": "Confirmer la réservation"
     },
     "slots": {
-      "zone": "Horaires dans votre fuseau horaire : {zone}",
+      "zone": "Horaires dans votre fuseau horaire : {zone}",
       "checking": "Vérification des disponibilités",
       "none": "Aucun créneau disponible",
       "tryAnotherDate": "Essayez une autre date",
@@ -136,7 +137,7 @@
       "hostNotified": "L’hôte a été prévenu et une confirmation vous a été envoyée par e-mail.",
       "alreadyCancelledBody": "Cette réservation a déjà été annulée, il n’y a rien d’autre à faire. Si vous l’avez reportée, la nouvelle réservation a ses propres liens dans son e-mail de confirmation.",
       "passedBody": "{name} a commencé le {date} à {time}, il n’est donc plus possible de l’annuler.",
-      "title": "Annuler la réservation ?",
+      "title": "Annuler la réservation ?",
       "subtitleWithHost": "Avec {name}. Le créneau sera libéré pour d’autres personnes.",
       "subtitle": "Le créneau sera libéré pour d’autres personnes.",
       "closesCheckout": "L’annulation ferme le paiement et libère votre créneau.",
@@ -162,12 +163,12 @@
       "invalidLinkBody": "Ce lien de report est incomplet. Rouvrez le lien Reporter de votre e-mail de confirmation ou copiez l’adresse complète dans votre navigateur.",
       "cannotTitle": "Report impossible",
       "cannotBody": "Cette réservation a déjà été annulée ou reportée.",
-      "doneTitle": "Rendez-vous reporté !",
+      "doneTitle": "Rendez-vous reporté !",
       "doneBody": "Un nouvel e-mail de confirmation vous a été envoyé.",
       "title": "Reporter",
-      "currently": "Actuellement : {date} à {time}",
+      "currently": "Actuellement : {date} à {time}",
       "intro": "Choisissez un nouveau créneau pour votre {name} avec {host}.",
-      "noTimeWorks": "Aucun créneau ne convient ? <link>Annulez cette réservation</link>",
+      "noTimeWorks": "Aucun créneau ne convient ? <link>Annulez cette réservation</link>",
       "pickDate": "Choisissez une nouvelle date",
       "confirmDetails": "Confirmez vos coordonnées",
       "submit": "Confirmer le report"
@@ -219,7 +220,7 @@
     "shareFailed": "Impossible de partager votre calendrier.",
     "bookedTitle": "{title} est planifiée",
     "bookedInvite": "L’invitation d’agenda est dans votre boîte mail ({email}).",
-    "where": "Lieu : {location}.",
+    "where": "Lieu : {location}.",
     "cancelledTitle": "{organizer} a annulé {title}",
     "cancelledBody": "Vous n’avez rien d’autre à faire.",
     "findingTime": "{organizer} cherche un créneau pour",
@@ -231,11 +232,11 @@
     "calendarSharedBody": "Seuls vos créneaux libres et occupés sont partagés, jamais le contenu de vos événements. {organizer} choisira un créneau et vous recevrez une invitation.",
     "thanksBody": "{organizer} choisira un créneau et vous recevrez une invitation d’agenda à l’adresse {email}.",
     "changeAnswer": "Modifier ma réponse",
-    "onTimeIQ": "Vous utilisez TimeIQ ? Inutile de cocher.",
+    "onTimeIQ": "Vous utilisez TimeIQ ? Inutile de cocher.",
     "onTimeIQBody": "Partagez votre calendrier pour cette réunion en un clic. Uniquement libre ou occupé.",
     "useCalendar": "Utiliser mon calendrier TimeIQ",
-    "suggestedTitle": "L’un de ces créneaux vous convient-il ?",
-    "pickDifferent": "Aucun ne convient ? Choisissez un autre créneau",
+    "suggestedTitle": "L’un de ces créneaux vous convient-il ?",
+    "pickDifferent": "Aucun ne convient ? Choisissez un autre créneau",
     "allTitle": "Cochez tous les créneaux qui vous conviennent",
     "noTimesLeft": "{organizer} n’a plus de créneau libre sur cette période. Répondez à son e-mail pour proposer un autre jour.",
     "backToSuggested": "Revenir aux créneaux suggérés",
@@ -254,8 +255,8 @@
     "title": "Ask TimeIQ",
     "failed": "Une erreur s’est produite. Réessayez.",
     "micBlocked": "L’accès au micro est bloqué. Autorisez-le dans votre navigateur pour parler à TimeIQ.",
-    "heading": "Que planifions-nous ?",
-    "headingName": "Que planifions-nous, {name} ?",
+    "heading": "Que planifions-nous ?",
+    "headingName": "Que planifions-nous, {name} ?",
     "intro": "Posez une question sur votre semaine, trouvez un créneau avec d’autres personnes ou collez un planning. À l’écrit ou à voix haute.",
     "newChat": "Nouvelle discussion",
     "history": "Historique des discussions",
@@ -271,10 +272,10 @@
     "stopListening": "Arrêter l’écoute",
     "talk": "Parler au lieu d’écrire",
     "send": "Envoyer",
-    "pastePrefix": "Ajoute ce planning à mon calendrier :",
+    "pastePrefix": "Ajoute ce planning à mon calendrier :",
     "suggestions": {
-      "freeThisWeek": "Quand suis-je libre cette semaine ?",
-      "tomorrow": "Qu’y a-t-il dans mon calendrier demain ?",
+      "freeThisWeek": "Quand suis-je libre cette semaine ?",
+      "tomorrow": "Qu’y a-t-il dans mon calendrier demain ?",
       "findTime": "Trouver 30 minutes avec quelqu’un la semaine prochaine",
       "paste": "Ajouter un planning que je colle"
     },
@@ -314,12 +315,12 @@
     "title": "Disponibilités",
     "subtitle": "Définissez vos horaires de travail hebdomadaires",
     "weeklyHours": "Horaires hebdomadaires",
-    "loadFailed": "Impossible de charger vos horaires hebdomadaires : ils ne peuvent pas être modifiés pour le moment.",
-    "defaultsHint": "Aucun horaire hebdomadaire enregistré. Ces horaires par défaut sont un point de départ : ajustez-les et enregistrez vos disponibilités.",
+    "loadFailed": "Impossible de charger vos horaires hebdomadaires : ils ne peuvent pas être modifiés pour le moment.",
+    "defaultsHint": "Aucun horaire hebdomadaire enregistré. Ces horaires par défaut sont un point de départ : ajustez-les et enregistrez vos disponibilités.",
     "to": "à",
     "startTime": "{day}, heure de début",
     "endTime": "{day}, heure de fin",
-    "badRange": "{day} : l’heure de fin doit être après l’heure de début.",
+    "badRange": "{day} : l’heure de fin doit être après l’heure de début.",
     "save": "Enregistrer",
     "saved": "Disponibilités mises à jour",
     "shareTitle": "Partager vos disponibilités",
@@ -392,15 +393,15 @@
         "Sydney": "Sydney"
       },
       "text": {
-        "fullyBooked": "Je suis complet sur cette période. Voici mon lien de réservation pour des dates ultérieures :",
-        "intro": "Voici mes disponibilités (heures en {zones}) :",
-        "noOpenings": "{day} : aucun créneau",
-        "orBook": "Ou réservez directement un créneau :",
+        "fullyBooked": "Je suis complet sur cette période. Voici mon lien de réservation pour des dates ultérieures :",
+        "intro": "Voici mes disponibilités (heures en {zones}) :",
+        "noOpenings": "{day} : aucun créneau",
+        "orBook": "Ou réservez directement un créneau :",
         "imageTitle": "Mes disponibilités",
         "imageZones": "Chaque créneau indique {zones}.",
         "imageNoOpenings": "Aucun créneau",
-        "imageLegend": "Libre : réservable",
-        "imageBook": "Réservez un créneau : {url}"
+        "imageLegend": "Libre : réservable",
+        "imageBook": "Réservez un créneau : {url}"
       }
     }
   },
@@ -420,17 +421,17 @@
     "waitingForPayment": "En attente de paiement",
     "weekly": "Hebdomadaire",
     "timeRange": "{start} à {end}",
-    "phone": "Téléphone : {value}",
-    "company": "Entreprise : {value}",
-    "url": "URL :",
-    "note": "Note : {value}",
+    "phone": "Téléphone : {value}",
+    "company": "Entreprise : {value}",
+    "url": "URL :",
+    "note": "Note : {value}",
     "changeTime": "Changer l’horaire",
     "moved": "Déplacée",
     "movedBody": "{name} a reçu l’invitation mise à jour.",
     "moveFailed": "La réservation n’a pas été déplacée. Réessayez.",
-    "moveAnyway": "{message}. La déplacer quand même ?",
+    "moveAnyway": "{message}. La déplacer quand même ?",
     "notMoved": "Non déplacée",
-    "confirmCancel": "Annuler cette réservation ? Les réservations payées sont intégralement remboursées.",
+    "confirmCancel": "Annuler cette réservation ? Les réservations payées sont intégralement remboursées.",
     "cancelled": "Réservation annulée",
     "timeiqBookings": "Réservations TimeIQ",
     "busy": "Occupé",
@@ -455,7 +456,7 @@
       "loading": "Chargement…",
       "option": "{name} · {minutes} min",
       "optionHidden": "{name} · {minutes} min (masqué)",
-      "where": "Lieu : {location}",
+      "where": "Lieu : {location}",
       "noLocation": "Aucun lieu ni lien de visio pour ce type de rendez-vous.",
       "date": "Date",
       "time": "Heure",
@@ -479,7 +480,7 @@
     "payments": {
       "title": "Faites-vous payer vos réservations",
       "intro": "Connectez votre compte Stripe pour facturer vos types de rendez-vous. Les paiements arrivent sur votre compte. TimeIQ ne prend aucune commission. Les frais Stripe s’appliquent.",
-      "status": "Statut : {status, select, ready {Prêt} needs_info {Informations requises} other {Non connecté}}",
+      "status": "Statut : {status, select, ready {Prêt} needs_info {Informations requises} other {Non connecté}}",
       "notConfigured": "Les paiements de réservation ne sont pas configurés. Contactez le propriétaire du site pour activer Stripe Connect.",
       "country": "Code pays de l’entreprise",
       "countryHint": "Utilisez le code pays à deux lettres, par exemple FR, BE ou CA. Stripe vérifie la disponibilité dans votre pays.",
@@ -516,11 +517,11 @@
       "allDayOn": "{day} · toute la journée",
       "timeOn": "{day} · {time}",
       "editBooking": "Modifier la réservation",
-      "fromConnected": "Issu de votre calendrier connecté. Modifiez-le là-bas : TimeIQ récupère le changement à la prochaine synchronisation.",
+      "fromConnected": "Issu de votre calendrier connecté. Modifiez-le là-bas : TimeIQ récupère le changement à la prochaine synchronisation.",
       "joinMeeting": "Rejoindre la réunion",
       "copyInvite": "Copier l'invitation",
       "inviteCopied": "Copié",
-      "joinLine": "Rejoindre : {url}",
+      "joinLine": "Rejoindre : {url}",
       "today": "Aujourd’hui",
       "previous": "{mode, select, day {Jour précédent} 3day {Trois jours précédents} week {Semaine précédente} other {Mois précédent}}",
       "next": "{mode, select, day {Jour suivant} 3day {Trois jours suivants} week {Semaine suivante} other {Mois suivant}}",
@@ -531,7 +532,7 @@
         "week": "Semaine",
         "month": "Mois"
       },
-      "allHours": "Afficher 24 h",
+      "allHours": "Afficher 24 h",
       "timeZone": "Fuseau horaire",
       "yourZone": "{zone} · le vôtre",
       "showDay": "Afficher {day}",
@@ -541,7 +542,7 @@
       "eventTitleMovable": "{title} · {time} · faites glisser pour déplacer",
       "more": "+{count} de plus",
       "shortcuts": {
-        "base": "Raccourcis : T aujourd’hui · ← → précédent/suivant · D jour",
+        "base": "Raccourcis : T aujourd’hui · ← → précédent/suivant · D jour",
         "threeDays": "3 trois jours",
         "week": "W semaine",
         "month": "M mois",
@@ -553,7 +554,7 @@
     "loading": "Chargement des calendriers",
     "title": "Connexions de calendrier",
     "subtitle": "Connectez vos calendriers pour vérifier vos disponibilités et éviter les doubles réservations",
-    "syncExplainer": "Les calendriers se synchronisent toutes les heures, et immédiatement quand vous en ajoutez un. Quand quelqu’un ouvre votre page de réservation, tout calendrier non mis à jour depuis plus de 10 minutes se synchronise d’abord : seuls vos créneaux libres s’affichent. Utilisez Tout synchroniser pour mettre à jour maintenant. Les calendriers d’un iPhone ou iPad se mettent à jour à leur propre rythme, indiqué sous chacun d’eux.",
+    "syncExplainer": "Les calendriers se synchronisent toutes les heures, et immédiatement quand vous en ajoutez un. Quand quelqu’un ouvre votre page de réservation, tout calendrier non mis à jour depuis plus de 10 minutes se synchronise d’abord : seuls vos créneaux libres s’affichent. Utilisez Tout synchroniser pour mettre à jour maintenant. Les calendriers d’un iPhone ou iPad se mettent à jour à leur propre rythme, indiqué sous chacun d’eux.",
     "syncing": "Synchronisation…",
     "syncAll": "Tout synchroniser",
     "syncedEvents": "Événements synchronisés",
@@ -582,11 +583,11 @@
     "typeEmail": "Plannings reçus par e-mail",
     "typeMeetings": "Réunions de groupe",
     "typeDevice": "iPhone ou iPad",
-    "lastUpdated": "Dernière mise à jour : {when}",
+    "lastUpdated": "Dernière mise à jour : {when}",
     "deviceNote": "Ce calendrier se met à jour quand vous utilisez TimeIQ sur cet iPhone ou iPad, et en arrière-plan quand iOS le permet, ce qui peut prendre des heures. D’ici là, quelqu’un peut réserver sur un événement plus récent. Connectez directement Google ou Outlook pour des mises à jour en continu.",
     "notSyncing": "Non synchronisé",
     "retrying": "Nouvelle tentative",
-    "lastSynced": "Dernière synchronisation : {when}",
+    "lastSynced": "Dernière synchronisation : {when}",
     "neverSynced": "Jamais synchronisé",
     "brokenNote": "Les nouveaux événements de ce calendrier ne bloquent pas votre page de réservation.",
     "reconnect": "Reconnecter",
@@ -595,7 +596,7 @@
     "removeCalendar": "Retirer le calendrier",
     "newLinkPlaceholder": "Collez le nouveau lien ICS ou webcal",
     "checking": "Vérification…",
-    "confirmRemove": "Retirer ce calendrier ?",
+    "confirmRemove": "Retirer ce calendrier ?",
     "toast": {
       "googleNoCalendar": "Google n’a pas partagé votre agenda",
       "googleNoCalendarBody": "Sur l’écran de Google, cochez la case qui autorise TimeIQ à voir vos événements, puis reconnectez-vous.",
@@ -606,7 +607,7 @@
       "outlookConnected": "Outlook connecté",
       "outlookConnectedBody": "Vérifiez son état de synchronisation ci-dessous pour confirmer que les événements bloquent votre page de réservation.",
       "outlookAdmin": "Votre organisation doit approuver TimeIQ",
-      "outlookAdminBody": "Demandez à votre administrateur informatique d’approuver TimeIQ, ou ajoutez votre calendrier Outlook via son lien ICS : dans Outlook sur le web, ouvrez Paramètres, Calendrier, Calendriers partagés, puis publiez votre calendrier.",
+      "outlookAdminBody": "Demandez à votre administrateur informatique d’approuver TimeIQ, ou ajoutez votre calendrier Outlook via son lien ICS : dans Outlook sur le web, ouvrez Paramètres, Calendrier, Calendriers partagés, puis publiez votre calendrier.",
       "outlookFailed": "La connexion à Outlook n’a pas abouti",
       "outlookFailedBody": "Choisissez Connecter Outlook pour réessayer et autoriser l’accès au calendrier.",
       "googleStartFailed": "Impossible de lancer la connexion Google",
@@ -631,14 +632,14 @@
       "copyLinkLabel": "Copier le lien d’abonnement",
       "regenerateTitle": "Générer un nouveau lien (révoque l’ancien)",
       "regenerateLabel": "Générer un nouveau lien d’abonnement",
-      "oneClick": "Abonnement en un clic : <link>ouvrir dans l’application de calendrier</link>",
+      "oneClick": "Abonnement en un clic : <link>ouvrir dans l’application de calendrier</link>",
       "hideNames": "Masquer le nom des événements",
       "hideNamesHint": "Une fois activé, tous les événements apparaissent comme «Busy», sans titre, description, lieu ni participants.",
       "loading": "Chargement du flux",
       "loadFailed": "Le lien d’abonnement n’a pas pu être chargé. Réessayez.",
       "namesHidden": "Noms des événements masqués",
       "namesVisible": "Noms des événements visibles",
-      "confirmRegenerate": "Régénérer le lien d’abonnement ? L’ancien lien cessera de fonctionner dans tous les calendriers qui l’utilisent.",
+      "confirmRegenerate": "Régénérer le lien d’abonnement ? L’ancien lien cessera de fonctionner dans tous les calendriers qui l’utilisent.",
       "regenerated": "Nouveau lien généré",
       "copied": "Lien d’abonnement copié"
     },
@@ -662,8 +663,8 @@
     "calendar": "Calendrier",
     "loading": "Chargement de votre tableau de bord",
     "loadFailed": "Impossible de charger votre tableau de bord",
-    "greeting": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}}, {name} !",
-    "greetingNoName": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}} !",
+    "greeting": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}}, {name} !",
+    "greetingNoName": "{part, select, morning {Bonjour} afternoon {Bon après-midi} other {Bonsoir}} !",
     "newEventType": "Nouveau type de rendez-vous",
     "yourBookingLink": "Votre lien de réservation",
     "hoursThisWeek": "Heures cette semaine",
@@ -759,7 +760,7 @@
     "update": "Mettre à jour",
     "created": "Type de rendez-vous créé",
     "updated": "Type de rendez-vous mis à jour",
-    "deleteConfirm": "Voulez-vous vraiment supprimer ce type de rendez-vous ?",
+    "deleteConfirm": "Voulez-vous vraiment supprimer ce type de rendez-vous ?",
     "deleted": "Type de rendez-vous supprimé",
     "deleteFailed": "Impossible de supprimer le type de rendez-vous",
     "copyName": "{name} (copie)",
@@ -769,7 +770,7 @@
     "copyThisLink": "Copiez ce lien",
     "copyLink": "Copier le lien de réservation",
     "clone": "Dupliquer",
-    "empty": "Aucun type de rendez-vous pour l’instant. Créez le premier !",
+    "empty": "Aucun type de rendez-vous pour l’instant. Créez le premier !",
     "embedTitle": "Ajouter à votre site",
     "embedBody": "Permettez à vos invités de réserver depuis votre site avec un iframe, un widget à hauteur automatique ou un bouton contextuel.",
     "link": {
@@ -800,7 +801,7 @@
       "upload": "Importer votre logo",
       "uploadHelp": "PNG, JPEG ou WebP, jusqu’à 5 Mo. Redimensionné automatiquement.",
       "hide": "Masquer la marque TimeIQ",
-      "hideHelp": "Retire le logo TimeIQ et le pied de page « Powered by » des pages de réservation publiques.",
+      "hideHelp": "Retire le logo TimeIQ et le pied de page « Powered by » des pages de réservation publiques.",
       "preview": "Aperçu de la page de réservation"
     },
     "price": {
@@ -832,10 +833,10 @@
       "none": "Sans scène",
       "random": "Aléatoire",
       "randomBlurb": "Une scène différente à chaque ouverture de votre page.",
-      "noneBlurb": "Seulement votre profil et vos rendez-vous : la page la plus rapide.",
+      "noneBlurb": "Seulement votre profil et vos rendez-vous : la page la plus rapide.",
       "setNone": "Page de réservation sans scène",
       "setRandom": "La page de réservation affichera une scène aléatoire à chaque visite",
-      "set": "Scène de la page de réservation : {name}",
+      "set": "Scène de la page de réservation : {name}",
       "failed": "Impossible de changer la scène"
     },
     "scenes": {
@@ -895,7 +896,7 @@
   },
   "emailSchedules": {
     "title": "Envoyer un planning par e-mail",
-    "description": "Transférez à TimeIQ, depuis votre propre adresse, le planning du foot, de la fanfare ou de l’école. Un PDF, une capture d’écran, un fichier .ics ou du texte collé, tout fonctionne. TimeIQ ajoute les événements à un calendrier « Depuis l’e-mail » pour que personne ne réserve par-dessus, et vous répond avec ce qu’il a ajouté. Mettez l’agent en copie de n’importe quel échange pour vous retrouver, et TimeIQ trouve un créneau qui convient à tous.",
+    "description": "Transférez à TimeIQ, depuis votre propre adresse, le planning du foot, de la fanfare ou de l’école. Un PDF, une capture d’écran, un fichier .ics ou du texte collé, tout fonctionne. TimeIQ ajoute les événements à un calendrier « Depuis l’e-mail » pour que personne ne réserve par-dessus, et vous répond avec ce qu’il a ajouté. Mettez l’agent en copie de n’importe quel échange pour vous retrouver, et TimeIQ trouve un créneau qui convient à tous.",
     "ccHeading": "Mettez en copie ou transférez depuis votre propre adresse",
     "ccHelp": "Envoyez depuis l’adresse de votre compte ou une adresse liée et vérifiée ci-dessous.",
     "linked": "Adresses liées",
@@ -938,22 +939,24 @@
       "meeting_reply": "Réponse à une réunion",
       "meeting_booked": "Réunion réservée",
       "meeting_accepted": "Créneau accepté",
+      "meeting_cancelled": "Réunion annulée",
+      "meeting_rescheduled": "Réunion déplacée",
       "meeting_error": "Erreur",
       "ignored": "Ignoré",
-      "skipped": "Non lu : abonnement inactif"
+      "skipped": "Non lu : abonnement inactif"
     }
   },
   "apiTokens": {
     "title": "Assistants IA (MCP)",
-    "body": "Connectez TimeIQ à Claude, ChatGPT, Cursor ou tout client MCP, puis demandez par exemple « quand suis-je libre jeudi ? » ou « trouve un créneau avec Ana la semaine prochaine ». Les assistants vous demandent votre accord avant d’envoyer quoi que ce soit.",
-    "connectorHelp": "Claude (web et bureau) et ChatGPT : ajoutez un connecteur personnalisé avec cette URL.",
+    "body": "Connectez TimeIQ à Claude, ChatGPT, Cursor ou tout client MCP, puis demandez par exemple « quand suis-je libre jeudi ? » ou « trouve un créneau avec Ana la semaine prochaine ». Les assistants vous demandent votre accord avant d’envoyer quoi que ce soit.",
+    "connectorHelp": "Claude (web et bureau) et ChatGPT : ajoutez un connecteur personnalisé avec cette URL.",
     "connectorUrl": "URL du connecteur MCP",
     "copyConnector": "Copier l’URL du connecteur",
     "noToken": "Connectez-vous et cliquez sur Autoriser. Aucun jeton nécessaire.",
     "apps": "Applications connectées",
     "loadingApps": "Chargement des applications connectées…",
     "noApps": "Aucune application connectée pour l’instant.",
-    "appMeta": "Connectée le {created} · dernière utilisation : {used}",
+    "appMeta": "Connectée le {created} · dernière utilisation : {used}",
     "disconnect": "Déconnecter",
     "loadError": "Impossible de charger vos connexions. <retry>Réessayer</retry>.",
     "tokensHeading": "Jetons personnels pour Claude Code, Cursor et d’autres clients",
@@ -967,15 +970,15 @@
     "setupTabs": "Instructions de configuration",
     "otherClients": "Cursor et autres clients",
     "copySetup": "Copier la configuration",
-    "claudeCodeHelp": "Exécutez-la dans un terminal ; les outils TimeIQ apparaîtront dans votre prochaine session Claude Code.",
-    "jsonHelp": "Ajoutez ce JSON aux réglages MCP du client (Cursor : Settings → MCP).",
-    "serverUrl": "URL du serveur :",
+    "claudeCodeHelp": "Exécutez-la dans un terminal ; les outils TimeIQ apparaîtront dans votre prochaine session Claude Code.",
+    "jsonHelp": "Ajoutez ce JSON aux réglages MCP du client (Cursor : Settings → MCP).",
+    "serverUrl": "URL du serveur :",
     "noTokens": "Aucun jeton pour l’instant.",
-    "tokenMeta": "créé le {created} · dernière utilisation : {used}",
+    "tokenMeta": "créé le {created} · dernière utilisation : {used}",
     "never": "jamais",
     "revokeLabel": "Révoquer {name}",
     "createFailed": "Impossible de créer un jeton",
-    "revoked": "« {name} » révoqué",
+    "revoked": "« {name} » révoqué",
     "revokedBody": "Tout ce qui l’utilise cesse de fonctionner immédiatement.",
     "revokeFailed": "Impossible de révoquer le jeton",
     "disconnected": "{name} déconnecté",
@@ -991,25 +994,25 @@
     "displayName": "Votre nom",
     "displayNamePlaceholder": "Votre nom complet",
     "displayNameHelp": "Affiché sur votre page de réservation, dans les e-mails et invitations, et sur les factures. À l’envoi d’une facture, vous pouvez utiliser un nom d’entreprise. Votre compte de connexion a son propre nom, que TimeIQ ne montre à personne.",
-    "loadFailed": "Impossible de charger vos réglages : l’enregistrement est désactivé. Rechargez la page.",
+    "loadFailed": "Impossible de charger vos paramètres : l’enregistrement est désactivé. Rechargez la page.",
     "timezone": "Fuseau horaire",
     "language": "Langue",
     "languageHelp": "La langue de TimeIQ sur cet appareil. Les pages de réservation suivent la langue de chaque invité.",
     "weeklyTarget": "Objectif d’heures par semaine",
     "weeklyTargetHelp": "Affiché sur la feuille de temps comme progression de la semaine.",
     "weekEmail": "Votre e-mail de la semaine",
-    "weekEmailHelp": "Vos réservations et votre temps libre chaque lundi vers 7 h dans votre fuseau horaire.",
+    "weekEmailHelp": "Vos réservations et votre temps libre chaque lundi vers 7 h dans votre fuseau horaire.",
     "save": "Enregistrer",
     "saved": "Paramètres mis à jour",
     "billing": "Facturation",
     "plan": {
-      "label": "Formule :",
+      "label": "Formule :",
       "complimentary": "Offerte",
       "none": "Aucune",
       "founder": "Membre fondateur",
       "standard": "Standard"
     },
-    "statusLabel": "Statut :",
+    "statusLabel": "Statut :",
     "status": {
       "active": "Actif",
       "trialing": "Essai",
@@ -1022,9 +1025,9 @@
       "complimentary": "Offert",
       "none": "Aucun"
     },
-    "accessUntil": "Accès jusqu’au :",
-    "trialEnds": "Fin de l’essai (premier prélèvement) :",
-    "renews": "Renouvellement :",
+    "accessUntil": "Accès jusqu’au :",
+    "trialEnds": "Fin de l’essai (premier prélèvement) :",
+    "renews": "Renouvellement :",
     "opening": "Ouverture…",
     "manageBilling": "Gérer la facturation",
     "subscribe": "S’abonner",
@@ -1037,7 +1040,7 @@
     "deleteTitle": "Supprimer le compte",
     "deleteHelp": "Supprime votre accès, résilie tout abonnement et efface définitivement vos réservations, saisies de temps, clients et factures. Exportez d’abord si vous voulez une copie.",
     "deleteType": "Tapez DELETE pour confirmer",
-    "deleteConfirm": "Cette action supprime définitivement votre compte, vos réservations, saisies de temps, clients et factures. Continuer ?",
+    "deleteConfirm": "Cette action supprime définitivement votre compte, vos réservations, saisies de temps, clients et factures. Continuer ?",
     "deleting": "Suppression…",
     "deleteButton": "Supprimer mon compte",
     "deleteFailed": "Impossible de supprimer le compte"
@@ -1050,16 +1053,16 @@
     "copyFailed": "Impossible de copier",
     "loadFailed": "Impossible de charger vos réunions",
     "emptyTitle": "Aucune réunion de groupe pour l’instant",
-    "emptyBody": "Ajoutez les participants, choisissez une période, et TimeIQ recueille les disponibilités de chacun pour vous. Fini les « répondre à tous » à rallonge.",
+    "emptyBody": "Ajoutez les participants, choisissez une période, et TimeIQ recueille les disponibilités de chacun pour vous. Fini les « répondre à tous » à rallonge.",
     "summary": "{minutes} min · {people, plural, one {# personne} other {# personnes}}",
     "fromEmail": "depuis un échange d’e-mails",
     "booked": "Réservée",
     "cancelled": "Annulée",
     "answered": "{done} sur {total} ont répondu",
     "dialogDescription": "TimeIQ propose vos créneaux libres, recueille les réponses de chacun et vous montre la meilleure option.",
-    "whatFor": "C’est pour quoi ?",
+    "whatFor": "C’est pour quoi ?",
     "titlePlaceholder": "Lancement du projet",
-    "whoInvited": "Qui est invité ?",
+    "whoInvited": "Qui est invité ?",
     "whoHelp": "Saisissez ou collez des adresses e-mail. Votre propre calendrier est inclus automatiquement.",
     "length": "Durée",
     "minutesShort": "{count} min",
@@ -1082,9 +1085,9 @@
     "created": "Réunion créée",
     "createdBody": "Copiez le lien de chaque personne depuis la page de la réunion.",
     "detail": {
-      "canMake": "{who} : disponible",
-      "cantMake": "{who} : indisponible",
-      "noAnswer": "{who} : pas encore répondu",
+      "canMake": "{who} : disponible",
+      "cantMake": "{who} : indisponible",
+      "noAnswer": "{who} : pas encore répondu",
       "failed": "Cela n’a pas fonctionné",
       "copied": "Lien de {who} copié",
       "reminded": "{count, plural, one {Rappel envoyé à # personne} other {Rappel envoyé à # personnes}}",
@@ -1095,13 +1098,13 @@
       "startedFromEmail": "lancée depuis un échange d’e-mails",
       "acceptedSource": "un créneau proposé par quelqu’un et accepté par TimeIQ",
       "remind": "Relancer {count}",
-      "cancelledInvitesWithdrawn": "Annulée ; invitations retirées",
+      "cancelledInvitesWithdrawn": "Annulée ; invitations retirées",
       "meetingCancelled": "Réunion annulée",
       "cancel": "Annuler la réunion",
       "delete": "Supprimer la réunion",
-      "confirmCancel": "Annuler cette réunion ?",
-      "confirmCancelBooked": "Annuler cette réunion ? Toutes les invitations seront retirées.",
-      "confirmDelete": "Supprimer cette réunion ? Cette action est irréversible.",
+      "confirmCancel": "Annuler cette réunion ?",
+      "confirmCancelBooked": "Annuler cette réunion ? Toutes les invitations seront retirées.",
+      "confirmDelete": "Supprimer cette réunion ? Cette action est irréversible.",
       "acceptedBody": "Accepté dans l’échange d’e-mails et réservé dans votre calendrier. L’autre partie envoie l’invitation.",
       "bookedBody": "Réservée. Tout le monde a reçu une invitation, et le créneau est bloqué dans chaque calendrier TimeIQ concerné.",
       "wasCancelled": "Cette réunion a été annulée.",
@@ -1112,7 +1115,7 @@
       "someCan": "{yes} sur {total} disponibles",
       "waitingCount": "{count} en attente",
       "bestSoFar": "le meilleur pour l’instant",
-      "bookedInvites": "Réservée ; invitations envoyées",
+      "bookedInvites": "Réservée ; invitations envoyées",
       "bookAndSend": "Réserver et inviter",
       "book": "Réserver",
       "showFewer": "Afficher moins",
@@ -1133,10 +1136,10 @@
   },
   "tools": {
     "metaTitle": "Calculateurs gratuits pour votre temps, vos revenus et votre agenda | TimeIQ",
-    "metaDescription": "Calculateurs gratuits : taux horaire en salaire, tarif freelance, coût d’une réunion, chevauchement des fuseaux horaires et capacité de réservation. Sans inscription.",
+    "metaDescription": "Calculateurs gratuits : taux horaire en salaire, tarif freelance, coût d’une réunion, chevauchement des fuseaux horaires et capacité de réservation. Sans inscription.",
     "eyebrow": "Outils gratuits",
     "title": "Des calculateurs pour votre temps, vos revenus et votre agenda.",
-    "intro": "Des réponses rapides aux questions qui se posent quand on vend son temps : ce que rapporte un taux horaire, combien facturer, ce que coûte vraiment une réunion et quand tout le monde est disponible d’un fuseau horaire à l’autre. Sans inscription.",
+    "intro": "Des réponses rapides aux questions qui se posent quand on vend son temps : ce que rapporte un taux horaire, combien facturer, ce que coûte vraiment une réunion et quand tout le monde est disponible d’un fuseau horaire à l’autre. Sans inscription.",
     "openCalculator": "Ouvrir le calculateur",
     "allTools": "← Tous les outils gratuits",
     "calculatorEyebrow": "Calculateur gratuit",
@@ -1145,9 +1148,9 @@
       "hourlyToSalary": {
         "name": "Taux horaire en salaire",
         "title": "Calculateur taux horaire vers salaire",
-        "description": "Convertissez un taux horaire en revenu annuel, mensuel, hebdomadaire et journalier, à temps plein ou à temps partiel. Fonctionne aussi dans l’autre sens : du salaire au taux horaire.",
+        "description": "Convertissez un taux horaire en revenu annuel, mensuel, hebdomadaire et journalier, à temps plein ou à temps partiel. Fonctionne aussi dans l’autre sens : du salaire au taux horaire.",
         "ctaHeading": "Vos heures méritent d’être protégées.",
-        "ctaBody": "TimeIQ réunit tous vos calendriers dans un seul lien de réservation : vos clients ne réservent que lorsque vous êtes vraiment libre, et personne ne réserve par-dessus vos autres engagements."
+        "ctaBody": "TimeIQ réunit tous vos calendriers dans un seul lien de réservation : vos clients ne réservent que lorsque vous êtes vraiment libre, et personne ne réserve par-dessus vos autres engagements."
       },
       "freelanceRate": {
         "name": "Tarif freelance",
@@ -1172,7 +1175,7 @@
       },
       "bookingCapacity": {
         "name": "Capacité de réservation",
-        "title": "Combien de rendez-vous tiennent dans ma semaine ? Calculateur de capacité de réservation",
+        "title": "Combien de rendez-vous tiennent dans ma semaine ? Calculateur de capacité de réservation",
         "description": "Calculez combien d’appels ou de séances tiennent dans votre semaine une fois les pauses et vos autres engagements pris en compte, et ce que rapportent les séances payantes.",
         "ctaHeading": "Ne proposez que les heures dont vous disposez vraiment.",
         "ctaBody": "TimeIQ vérifie Google, Outlook, iCloud et tout lien de calendrier avant d’afficher un créneau, ajoute vos pauses et applique votre plafond quotidien. Transférez-lui le calendrier sportif des enfants et ces heures sont bloquées aussi."
@@ -1205,12 +1208,12 @@
       "hoursPerWeek": "Heures en rendez-vous par semaine",
       "revenuePerMonth": "Revenu mensuel à pleine capacité",
       "perMonth": "Rendez-vous par mois",
-      "note": "La part « déjà occupé » est celle que l’on sous-estime. Si vos autres calendriers ne sont pas connectés à votre page de réservation, ces heures paraissent libres à quiconque réserve.",
+      "note": "La part « déjà occupé » est celle que l’on sous-estime. Si vos autres calendriers ne sont pas connectés à votre page de réservation, ces heures paraissent libres à quiconque réserve.",
       "errHours": "Les heures réservables par jour doivent être comprises entre 0 et 24.",
       "errDays": "Les jours réservables par semaine doivent être compris entre 0 et 7.",
       "errLength": "La durée du rendez-vous doit dépasser 0 minute.",
       "errBuffer": "La pause entre les rendez-vous ne peut pas être négative.",
-      "errBusy": "« Déjà occupé » doit être compris entre 0 % et 100 %.",
+      "errBusy": "« Déjà occupé » doit être compris entre 0 % et 100 %.",
       "errCapPrice": "Le plafond de réservations et le prix ne peuvent pas être négatifs."
     },
     "freelance": {
@@ -1220,7 +1223,7 @@
       "taxes": "Impôts et charges",
       "hours": "Heures travaillées par semaine",
       "billable": "Part de ces heures facturable",
-      "billableHint": "La prospection, l’administratif et les e-mails ne sont pas facturés. 60 à 70 % est courant.",
+      "billableHint": "La prospection, l’administratif et les e-mails ne sont pas facturés. 60 à 70 % est courant.",
       "weeksOff": "Semaines de congé par an",
       "weeksOffHint": "Vacances, jours fériés, arrêts maladie",
       "rate": "Taux horaire minimum",
@@ -1228,9 +1231,9 @@
       "billableHours": "Heures facturables par an",
       "dayRate": "Taux journalier (8 heures facturables)",
       "errMoney": "Le revenu et les frais ne peuvent pas être négatifs.",
-      "errTax": "Les impôts doivent représenter au moins 0 % et moins de 100 % du chiffre d’affaires.",
+      "errTax": "Les impôts doivent représenter au moins 0 % et moins de 100 % du chiffre d’affaires.",
       "errHours": "Les heures par semaine doivent être supérieures à 0 et au plus 168.",
-      "errBillable": "La part facturable doit être supérieure à 0 % et au plus 100 %. Sans heures facturables, aucun taux ne couvre vos coûts.",
+      "errBillable": "La part facturable doit être supérieure à 0 % et au plus 100 %. Sans heures facturables, aucun taux ne couvre vos coûts.",
       "errWeeks": "Les semaines de congé doivent être au moins 0 et moins de 52."
     },
     "salary": {
@@ -1262,7 +1265,7 @@
       "perWeek": "Fois par semaine",
       "perWeekHint": "0,5 pour une semaine sur deux",
       "overhead": "Avantages et frais généraux",
-      "overheadHint": "25 à 40 % est courant chez les employeurs américains",
+      "overheadHint": "25 à 40 % est courant chez les employeurs américains",
       "perMeeting": "Coût par réunion",
       "perYear": "Coût par an",
       "peopleHours": "Heures-personnes par an",
@@ -1285,7 +1288,7 @@
       "other": "Autre, p. ex. Asia/Singapore",
       "starts": "Début de journée",
       "ends": "Fin de journée",
-      "legend": "Heures affichées à l’heure de {zone}. Le gris montre la journée de travail de chaque lieu ; l’orange, le chevauchement.",
+      "legend": "Heures affichées à l’heure de {zone}. Le gris montre la journée de travail de chaque lieu ; l’orange, le chevauchement.",
       "shared": "Heures de travail communes",
       "hoursADay": "{hours, plural, one {# heure par jour} other {# heures par jour}}",
       "nextDay": "lendemain",
@@ -1307,12 +1310,12 @@
     "importTitle": "Un planning importé semble incorrect",
     "importBody": "Chaque import peut être annulé depuis Importer, sous Récents. Transférez l’e-mail d’origine à {email} et nous verrons pourquoi il a été lu ainsi.",
     "dataTitle": "Vos données et votre compte",
-    "dataBody": "Exportez tout en fichiers CSV depuis Paramètres, sous Développeurs et données. Supprimez votre compte depuis l’écran Compte de l’app ou depuis Paramètres sur le web ; vos données sont supprimées comme décrit dans la <link>Politique de confidentialité</link>."
+    "dataBody": "Exportez tout en fichiers CSV depuis Paramètres, sous Développeurs et données. Supprimez votre compte depuis l’écran Compte de l’app ou depuis Paramètres sur le web ; vos données sont supprimées comme décrit dans la <link>Politique de confidentialité</link>."
   },
   "mcp": {
     "title": "Utilisez TimeIQ dans Claude, ChatGPT et Cursor",
     "description": "Consultez vos disponibilités, trouvez des créneaux pour des réunions de groupe, importez des plannings, saisissez vos heures et préparez des factures depuis votre assistant IA. Connectez TimeIQ avec MCP.",
-    "ogAlt": "TimeIQ : tous vos calendriers, un seul lien de réservation",
+    "ogAlt": "TimeIQ : tous vos calendriers, un seul lien de réservation",
     "badge": "TimeIQ pour les assistants IA",
     "heading": "Utilisez TimeIQ dans <em>Claude, ChatGPT et Cursor.</em>",
     "lead": "Vos calendriers, rendez-vous, heures et factures, connectés à votre assistant IA via MCP. Demandez quand vous êtes libre, saisissez du travail client ou préparez une facture dans la conversation déjà ouverte.",
@@ -1348,7 +1351,7 @@
       "intro": "Créez un jeton personnel dans <link>Paramètres → Assistants IA</link>. Dans Cursor, ajoutez ceci à votre configuration MCP (<code>~/.cursor/mcp.json</code>) en remplaçant <code>YOUR_TIMEIQ_TOKEN</code> par le jeton.",
       "others": "Pour les autres clients, utilisez la même URL et l’en-tête Authorization avec Streamable HTTP. Gardez votre jeton privé et hors des fichiers de projet partagés. <link>Guide MCP de Cursor</link>"
     },
-    "selfHost": "<strong>Vous hébergez vous-même ?</strong> Votre endpoint est <code>{endpoint}</code>. Remplacez l’URL du serveur hébergé de ces instructions par la vôtre.",
+    "selfHost": "<strong>Vous hébergez vous-même ?</strong> Votre endpoint est <code>{endpoint}</code>. Remplacez l’URL du serveur hébergé de ces instructions par la vôtre.",
     "yourApi": "votre API",
     "toolsTitle": "Ce que vous pouvez demander à TimeIQ.",
     "toolsLead": "{count} outils, avec les mêmes autorisations de compte et les mêmes vérifications que l’app TimeIQ. Votre assistant choisit les outils adaptés à votre demande.",
@@ -1377,7 +1380,7 @@
       "list_bookings": "Listez vos réservations confirmées ou annulées.",
       "cancel_booking": "Annulez une réservation, prévenez l’invité par e-mail et retirez l’invitation après confirmation.",
       "book_meeting": "Réservez une réunion à une heure précise et envoyez une invitation à l’invité, après confirmation.",
-      "reschedule_booking": "Déplacez une réservation ; l’invitation de l’invité suit, après confirmation.",
+      "reschedule_booking": "Déplacez une réservation ; l’invitation de l’invité suit, après confirmation.",
       "find_time_with": "Créez une réunion de groupe avec trois propositions tirées de votre temps libre. Par défaut, après confirmation, envoie aux participants un lien pour choisir leurs créneaux.",
       "list_group_meetings": "Listez vos réunions de groupe et leur état actuel.",
       "get_group_meeting": "Voyez qui a répondu et classez les créneaux candidats selon la participation.",
@@ -1387,7 +1390,7 @@
       "list_calendars": "Listez les calendriers connectés et l’état de leur synchronisation.",
       "add_calendar": "Connectez un calendrier par son lien iCal, ICS ou webcal pour que les heures occupées bloquent les réservations.",
       "sync_calendars": "Actualisez maintenant tous les calendriers connectés.",
-      "list_calendar_events": "Lisez les événements d’une période ; par défaut, les 7 prochains jours.",
+      "list_calendar_events": "Lisez les événements d’une période ; par défaut, les 7 prochains jours.",
       "import_schedule_text": "Transformez les dates et heures d’un texte collé en événements qui bloquent les réservations. Annulez l’import depuis Calendriers.",
       "get_schedule_email_address": "Obtenez agent@timeiq.app, votre adresse de transfert privée et les imports récents.",
       "list_clients": "Listez vos clients, taux horaires, devises et e-mails de facturation.",
@@ -1405,27 +1408,27 @@
     "safety2Title": "Déconnectez à tout moment",
     "safety2": "Gérez les connexions et révoquez les jetons personnels dans <link>Paramètres → Assistants IA</link>. Un jeton révoqué cesse de fonctionner immédiatement.",
     "safety3Title": "Votre compte reste le vôtre",
-    "safety3": "Les jetons ne peuvent ni supprimer votre compte ni créer d’autres jetons. TimeIQ est open source : <link>lisez le code sur GitHub</link>.",
+    "safety3": "Les jetons ne peuvent ni supprimer votre compte ni créer d’autres jetons. TimeIQ est open source : <link>lisez le code sur GitHub</link>.",
     "faqTitle": "Quelques questions pratiques.",
     "faq": {
       "what": {
-        "q": "Qu’est-ce que MCP ?",
+        "q": "Qu’est-ce que MCP ?",
         "a": "Le Model Context Protocol est un standard pour connecter un assistant IA aux outils d’une app. Le serveur MCP de TimeIQ permet à votre assistant de travailler avec votre compte TimeIQ depuis une conversation."
       },
       "account": {
-        "q": "Ai-je besoin d’un compte TimeIQ ?",
-        "a": "Oui. Inscrivez-vous, connectez vos calendriers et définissez vos heures de travail dans TimeIQ. Votre assistant utilise ce même compte. Le service hébergé suit votre abonnement TimeIQ ; votre assistant peut avoir ses propres exigences d’offre ou d’espace de travail pour les connecteurs personnalisés."
+        "q": "Ai-je besoin d’un compte TimeIQ ?",
+        "a": "Oui. Inscrivez-vous, connectez vos calendriers et définissez vos heures de travail dans TimeIQ. Votre assistant utilise ce même compte. Le service hébergé suit votre abonnement TimeIQ ; votre assistant peut avoir ses propres exigences d’offre ou d’espace de travail pour les connecteurs personnalisés."
       },
       "privacy": {
-        "q": "Peut-il voir les calendriers des autres ?",
+        "q": "Peut-il voir les calendriers des autres ?",
         "a": "Il lit les calendriers connectés à votre compte. Pour une réunion de groupe, il propose des créneaux où vous êtes libre et demande aux participants de partager leurs disponibilités via un lien. Il n’accède pas à leurs calendriers privés."
       },
       "fails": {
-        "q": "Pourquoi ma connexion échoue-t-elle ?",
+        "q": "Pourquoi ma connexion échoue-t-elle ?",
         "a": "Vérifiez que l’URL du serveur se termine par /mcp et que vous vous êtes connecté et avez autorisé la connexion. Avec un jeton, envoyez Authorization: Bearer suivi de votre jeton complet. Si vous l’avez révoqué ou perdu, créez-en un nouveau dans Paramètres → Assistants IA. Vérifiez que votre abonnement TimeIQ est actif et que votre client accepte les connecteurs personnalisés."
       },
       "selfHost": {
-        "q": "Puis-je utiliser un autre client ou héberger TimeIQ moi-même ?",
+        "q": "Puis-je utiliser un autre client ou héberger TimeIQ moi-même ?",
         "a": "Oui. Utilisez un client MCP compatible avec Streamable HTTP et avec la connexion par navigateur ou un en-tête Authorization. Pour une installation auto-hébergée, remplacez l’URL hébergée par l’endpoint /mcp de votre propre API. Les clients cloud doivent pouvoir joindre cette URL."
       }
     }
@@ -1435,7 +1438,7 @@
     "title": "Connecter {name}",
     "anAssistant": "un assistant",
     "invalid": "Cette demande de connexion n’est pas valide. Ajoutez à nouveau le connecteur TimeIQ.",
-    "question": "Autoriser cette app à accéder à TimeIQ en tant que {email} ?",
+    "question": "Autoriser cette app à accéder à TimeIQ en tant que {email} ?",
     "scopeData": "Lire et modifier votre planning, vos saisies de temps et vos factures.",
     "scopeEmail": "Envoyer des e-mails en votre nom lorsque vous confirmez.",
     "note": "Les noms des apps sont fournis par leurs développeurs. Vous reviendrez sur <url>{uri}</url>. Déconnectez cette app à tout moment dans Paramètres → Assistants IA.",
@@ -1458,10 +1461,10 @@
     "undoMissing": "Il manque le code de ce lien d’annulation.",
     "undoRemoved": "{count, plural, one {# événement supprimé} other {# événements supprimés}}",
     "undoNothing": "Plus rien à annuler",
-    "undoGoneSubject": "Tout ce qui avait été ajouté depuis « {subject} » a disparu de votre calendrier.",
+    "undoGoneSubject": "Tout ce qui avait été ajouté depuis « {subject} » a disparu de votre calendrier.",
     "undoGone": "Tout ce qui avait été ajouté depuis cet e-mail a disparu de votre calendrier.",
     "undoAlready": "Cet import avait déjà été annulé.",
-    "undoTitle": "Annuler cet import ?",
+    "undoTitle": "Annuler cet import ?",
     "undoBody": "Cela supprime tous les événements que TimeIQ a ajoutés depuis cet e-mail. Rien d’autre ne change dans votre calendrier.",
     "undoing": "Annulation…",
     "undoButton": "Annuler l’import"
@@ -1495,8 +1498,8 @@
       "title": "Mettez TimeIQ en copie.",
       "accent": "Il trouve le créneau.",
       "body": "Mettez agent@timeiq.app en copie depuis votre propre adresse dans n’importe quel échange pour vous voir. Il répond à tout le monde avec trois créneaux où vous êtes libre, comprend les réponses écrites naturellement et réserve quand vous le décidez. Quand l’assistant d’un recruteur ou d’un client propose des créneaux, il en choisit un où vous êtes libre et le bloque.",
-      "point1": "Trois suggestions au lieu d’un mur de créneaux, plus « choisir un autre créneau »",
-      "point2": "Des réponses comme « mardi après 14 h, ça me va » fonctionnent directement",
+      "point1": "Trois suggestions au lieu d’un mur de créneaux, plus « choisir un autre créneau »",
+      "point2": "Des réponses comme « mardi après 14 h, ça me va » fonctionnent directement",
       "point3": "Il vérifie d’abord tous vos calendriers, pour ne jamais vous réserver deux fois"
     },
     "calendars": {
@@ -1507,7 +1510,7 @@
     },
     "share": {
       "eyebrow": "Partager vos disponibilités",
-      "title": "« Tu es libre quand ? »",
+      "title": "« Tu es libre quand ? »",
       "accent": "En un clic.",
       "body": "TimeIQ transforme tous vos calendriers connectés en créneaux libres pour la semaine à venir. Ajoutez le fuseau horaire de l’autre personne et chaque créneau affiche les deux, comme EST et PST. Copiez-le en texte pour un e-mail ou en image pour une discussion de groupe, avec votre lien de réservation en bas.",
       "point1": "Votre fuseau horaire d’abord, et jusqu’à deux autres à côté",
@@ -1555,7 +1558,7 @@
       "types": {
         "label": "Types de rendez-vous",
         "title": "Une page pour chaque type de rendez-vous.",
-        "body": "Appels découverte, permanences, séances payantes : chacun a sa durée, ses marges, ses questions et son prix."
+        "body": "Appels découverte, permanences, séances payantes : chacun a sa durée, ses marges, ses questions et son prix."
       }
     },
     "openSource": {
@@ -1576,8 +1579,8 @@
     "pricing": {
       "title": "Gratuit pour commencer.",
       "accent": "Ridiculement bon marché ensuite.",
-      "body": "Vos 3 premiers rendez-vous sont gratuits. Ensuite, les 100 premiers abonnés bloquent 19 $ US par an à vie, et tous les suivants paient 29 $ US.",
-      "selfHost": "Vous préférez l’héberger vous-même ? <link>Le code est sur GitHub</link>."
+      "body": "Vos 3 premiers rendez-vous sont gratuits. Ensuite, les 100 premiers abonnés bloquent 19 $ US par an à vie, et tous les suivants paient 29 $ US.",
+      "selfHost": "Vous préférez l’héberger vous-même ? <link>Le code est sur GitHub</link>."
     },
     "cta": {
       "title": "Essayez la planification à la voix.",
@@ -1589,12 +1592,12 @@
     },
     "clock": {
       "intro": "Connectez Google, Outlook et iCloud une fois. Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir. Il trouve le créneau, le réserve et envoie les invitations.",
-      "offer": "3 premiers rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
+      "offer": "3 premiers rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
       "tryDemo": "Essayer la démo",
       "startFree": "Commencer gratuitement",
       "b1": {
         "title": "Tous vos calendriers. Un seul lien.",
-        "body": "Google, Outlook et iCloud, vérifiés en direct : personne ne réserve sur votre rendez-vous chez le dentiste.",
+        "body": "Google, Outlook et iCloud, vérifiés en direct : personne ne réserve sur votre rendez-vous chez le dentiste.",
         "label": "Aujourd’hui",
         "work": "Travail",
         "personal": "Perso",
@@ -1602,11 +1605,11 @@
         "noClashes": "Aucun conflit"
       },
       "b2": {
-        "title": "CC : TimeIQ. Il trouve le créneau.",
+        "title": "CC : TimeIQ. Il trouve le créneau.",
         "body": "Mettez-le en copie de n’importe quel e-mail. Il répond avec des créneaux qui conviennent à tous.",
-        "label": "Re : Lancement la semaine prochaine",
-        "ask": "On trouve 30 minutes la semaine prochaine ?",
-        "replyLead": "Vous êtes libres tous les deux :"
+        "label": "Re : Lancement la semaine prochaine",
+        "ask": "On trouve 30 minutes la semaine prochaine ?",
+        "replyLead": "Vous êtes libres tous les deux :"
       },
       "b3": {
         "title": "Demandez simplement à Claude ou ChatGPT.",
@@ -1626,7 +1629,7 @@
         "body": "Un PDF, une capture ou un e-mail. Chaque entraînement et chaque match arrive dans votre calendrier.",
         "label": "Transféré",
         "added": "9 événements ajoutés",
-        "subject": "TR : Planning foot U10 automne",
+        "subject": "TR : Planning foot U10 automne",
         "practice": "Entraînement",
         "game": "Match"
       },
@@ -1634,7 +1637,7 @@
         "title": "Vos soirées vous appartiennent.",
         "body": "Horaires de travail et marges gardent les réunions loin du dîner.",
         "label": "Heures de travail",
-        "card": "lun.–ven., 9 h 00–18 h 00",
+        "card": "lun.–ven., 9 h 00–18 h 00",
         "buffer": "15 min de marge entre les rendez-vous",
         "evening": "Soirée protégée"
       },
@@ -1646,14 +1649,14 @@
       },
       "play": {
         "book": "Réserver {time}",
-        "booked": "Réservé : {time}",
+        "booked": "Réservé : {time}",
         "sent": "Réservé. Invitation envoyée.",
         "forward": "Transférer à TimeIQ",
         "replay": "Rejouer"
       },
       "cta": {
         "title": "Toute votre journée en pilote automatique.",
-        "body": "Commencez avec 3 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
+        "body": "Commencez avec 3 rendez-vous gratuits, sans carte. Ensuite 19 $ US par an.",
         "start": "Commencer gratuitement",
         "plans": "Voir les offres"
       },
@@ -1667,19 +1670,19 @@
         "why3": "Dites-le. C’est dans l’agenda.",
         "why1Sub": "Google, Outlook et iCloud vérifiés avant chaque réservation",
         "why2Sub": "Vos vrais créneaux sur un lien. Fini le ping-pong d’e-mails.",
-        "why3Sub": "« Déjeuner avec Sam vendredi » → réservé, invitations envoyées"
+        "why3Sub": "« Déjeuner avec Sam vendredi » → réservé, invitations envoyées"
       }
     },
     "ask": {
       "examples": {
         "e1": "Trouve 30 minutes avec sam@acme.com la semaine prochaine",
-        "e2": "Quand suis-je libre jeudi après-midi ?",
+        "e2": "Quand suis-je libre jeudi après-midi ?",
         "e3": "Organise un appel avec Priya, Dev et Marco, le matin uniquement",
-        "e4": "Ajoute l’entraînement de foot : le samedi à 9 h au parc Lincoln jusqu’en décembre",
-        "e5": "À quoi ressemble ma semaine ?"
+        "e4": "Ajoute l’entraînement de foot : le samedi à 9 h au parc Lincoln jusqu’en décembre",
+        "e5": "À quoi ressemble ma semaine ?"
       },
       "chips": {
-        "c1": "À quoi ressemble ma semaine ?",
+        "c1": "À quoi ressemble ma semaine ?",
         "c2": "Trouve 30 min avec un client la semaine prochaine",
         "c3": "Ajoute le planning de foot de mon enfant"
       },
@@ -1694,23 +1697,23 @@
       "badge": "Exemple de discussion",
       "promptsLabel": "Exemples de demandes",
       "you": "Vous",
-      "compactAnswer": "Deux créneaux jeudi, sur tous vos calendriers connectés :",
+      "compactAnswer": "Deux créneaux jeudi, sur tous vos calendriers connectés :",
       "compactNote": "Exemple illustratif avec des données fictives. Votre assistant formulera les choses autrement.",
       "note": "Données fictives. Choisissez une demande pour voir comment fonctionnent les outils. Votre assistant formulera les choses autrement.",
       "availability": {
         "label": "Voir les disponibilités",
-        "prompt": "Quand suis-je libre jeudi après-midi ?",
+        "prompt": "Quand suis-je libre jeudi après-midi ?",
         "answer": "Vous avez deux créneaux libres jeudi, dans votre fuseau horaire (America/New_York). Ils respectent vos heures de travail et tiennent compte de tous vos calendriers connectés.",
-        "row1Label": "13 h 00–14 h 30",
+        "row1Label": "13 h 00–14 h 30",
         "row1Value": "90 minutes libres",
-        "row2Label": "15 h 30–17 h 00",
+        "row2Label": "15 h 30–17 h 00",
         "row2Value": "90 minutes libres",
         "note": "Vos événements existants restent dans votre calendrier."
       },
       "group": {
         "label": "Créneau pour un groupe",
         "prompt": "Trouve 30 minutes avec sam@example.com et priya@example.com la semaine prochaine.",
-        "answer": "Je peux envoyer à Sam et Priya un lien pour choisir leurs créneaux la semaine prochaine, avec trois suggestions tirées de votre temps libre. Je l’envoie ?",
+        "answer": "Je peux envoyer à Sam et Priya un lien pour choisir leurs créneaux la semaine prochaine, avec trois suggestions tirées de votre temps libre. Je l’envoie ?",
         "row1Label": "Réunion de 30 minutes",
         "row1Value": "Sam + Priya",
         "row2Label": "Semaine prochaine",
@@ -1719,20 +1722,20 @@
       },
       "week": {
         "label": "Au programme cette semaine",
-        "prompt": "Qu’y a-t-il dans mon agenda cette semaine ?",
-        "answer": "Trois réservations et deux entraînements de foot cette semaine. Jeudi est le jour le plus chargé, avec un appel découverte à 14 h avant l’entraînement de 17 h 30.",
-        "row1Label": "jeu. 14 h 00",
+        "prompt": "Qu’y a-t-il dans mon agenda cette semaine ?",
+        "answer": "Trois réservations et deux entraînements de foot cette semaine. Jeudi est le jour le plus chargé, avec un appel découverte à 14 h avant l’entraînement de 17 h 30.",
+        "row1Label": "jeu. 14 h 00",
         "row1Value": "Appel découverte avec Dana",
-        "row2Label": "jeu. 17 h 30",
+        "row2Label": "jeu. 17 h 30",
         "row2Value": "Entraînement de foot",
         "note": "Lu dans tous vos calendriers connectés."
       },
       "import": {
         "label": "Ajouter un planning",
-        "prompt": "Ajoute à mon agenda : répétition du groupe le mardi de 18 h à 19 h jusqu’en décembre.",
-        "answer": "J’ai ajouté 7 répétitions, tous les mardis de 18 h à 19 h jusqu’au 15 décembre. Elles bloquent votre lien de réservation sur ces créneaux.",
+        "prompt": "Ajoute à mon agenda : répétition du groupe le mardi de 18 h à 19 h jusqu’en décembre.",
+        "answer": "J’ai ajouté 7 répétitions, tous les mardis de 18 h à 19 h jusqu’au 15 décembre. Elles bloquent votre lien de réservation sur ces créneaux.",
         "row1Label": "Répétition du groupe",
-        "row1Value": "Le mardi, 18 h–19 h",
+        "row1Value": "Le mardi, 18 h–19 h",
         "row2Label": "7 événements",
         "row2Value": "Jusqu’au 15 déc.",
         "note": "Vous pouvez annuler l’import depuis TimeIQ."
@@ -1782,32 +1785,32 @@
         "offers": "Ce que propose votre page de réservation",
         "day": "Jour",
         "clashTitle": "En conflit avec un calendrier non connecté",
-        "summary": "{day} : {safe, plural, one {# créneau sûr de 30 minutes} other {# créneaux sûrs de 30 minutes}}{risky, plural, =0 {} one {, # qui créerait une double réservation} other {, # qui créeraient une double réservation}}."
+        "summary": "{day} : {safe, plural, one {# créneau sûr de 30 minutes} other {# créneaux sûrs de 30 minutes}}{risky, plural, =0 {} one {, # qui créerait une double réservation} other {, # qui créeraient une double réservation}}."
       },
       "email": {
-        "to": "À : {email}",
+        "to": "À : {email}",
         "tryIt": "Essayez, sans inscription",
         "samples": "Exemple de planning",
         "soccer": {
           "chip": "PDF du foot",
-          "subject": "TR : Planning foot U10 automne"
+          "subject": "TR : Planning foot U10 automne"
         },
         "band": {
           "chip": "E-mail du groupe",
-          "subject": "TR : Semaine du concert, à lire"
+          "subject": "TR : Semaine du concert, à lire"
         },
         "dance": {
           "chip": "Capture de l’appli du club",
           "subject": "Danse cette semaine"
         },
-        "from": "De : {name}",
+        "from": "De : {name}",
         "you": "Vous",
         "pasted": "Collé dans le corps de l’e-mail",
         "added": "Ajouté",
         "send": "Envoyer à TimeIQ",
         "reading": "Lecture du planning…",
         "fromEmail": "Depuis l’e-mail",
-        "reply": "{count, plural, one {Réponse : # événement ajouté} other {Réponse : # événements ajoutés}}",
+        "reply": "{count, plural, one {Réponse : # événement ajouté} other {Réponse : # événements ajoutés}}",
         "undo": "Annuler",
         "line": "{day} · {title}, {time}",
         "lineAllDay": "{day} · {title} (toute la journée)",
@@ -1836,36 +1839,36 @@
         "typing": "TimeIQ consulte les calendriers d’Elon…",
         "danaYou": "Dana (vous)",
         "elonCc": "Elon, cc TimeIQ",
-        "ask": "Pourrait-on trouver 30 minutes la semaine prochaine pour le lancement du pilote ? Le matin, c’est idéal.",
+        "ask": "Pourrait-on trouver 30 minutes la semaine prochaine pour le lancement du pilote ? Le matin, c’est idéal.",
         "elonVia": "Elon via TimeIQ",
-        "proposal": "Bonjour Dana, voici 3 créneaux qui conviennent à Elon. Touchez-en un ou répondez simplement :",
-        "noneWork": "Aucun ne convient ? Choisir un autre créneau",
-        "works": "{time}, ça me va !",
-        "answered": "Tout le monde a répondu pour <b>Lancement du pilote</b>. Dana est disponible {time}. Répondez « réserve » et j’envoie l’invitation.",
-        "bookThanks": "Réserve, merci !",
+        "proposal": "Bonjour Dana, voici 3 créneaux qui conviennent à Elon. Touchez-en un ou répondez simplement :",
+        "noneWork": "Aucun ne convient ? Choisir un autre créneau",
+        "works": "{time}, ça me va !",
+        "answered": "Tout le monde a répondu pour <b>Lancement du pilote</b>. Dana est disponible {time}. Répondez « réserve » et j’envoie l’invitation.",
+        "bookThanks": "Réserve, merci !",
         "booked": "<b>Lancement du pilote</b> est réservé de {start} à {end} EST. L’invitation de calendrier est jointe.",
         "bothCalendars": "dans les deux agendas",
         "luna": "Luna, planification chez Acme",
-        "lunaAsk": "Merci de choisir un créneau pour votre entretien de 45 minutes :",
-        "luna1": "lun. 2 nov., 10 h ET",
-        "luna2": "mar. 3 nov., 14 h ET",
-        "luna3": "mer. 4 nov., 11 h PT",
-        "accept": "Bonjour Luna, je suis TimeIQ, l’assistant de planification d’Elon. <b>Mar. 3 nov., 14 h EST</b> convient à Elon. Merci d’envoyer l’invitation à elon@… J’ai bloqué le créneau dans son agenda.",
-        "busyChip": "lun. 10 h : point d’équipe",
-        "freeChip": "mar. 14 h : libre, bloqué",
+        "lunaAsk": "Merci de choisir un créneau pour votre entretien de 45 minutes :",
+        "luna1": "lun. 2 nov., 10 h ET",
+        "luna2": "mar. 3 nov., 14 h ET",
+        "luna3": "mer. 4 nov., 11 h PT",
+        "accept": "Bonjour Luna, je suis TimeIQ, l’assistant de planification d’Elon. <b>Mar. 3 nov., 14 h EST</b> convient à Elon. Merci d’envoyer l’invitation à elon@… J’ai bloqué le créneau dans son agenda.",
+        "busyChip": "lun. 10 h : point d’équipe",
+        "freeChip": "mar. 14 h : libre, bloqué",
         "tabs": "Démo",
         "tabThread": "Trouver un créneau",
         "tabAssistant": "Répondre à un autre assistant",
-        "toElon": "À : Elon",
+        "toElon": "À : Elon",
         "removeCc": "Retirer TimeIQ",
-        "ccButton": "CC : TimeIQ",
+        "ccButton": "CC : TimeIQ",
         "ready": "Prêt. TimeIQ prend le relais.",
         "addFirst": "Ajoutez TimeIQ, puis envoyez.",
         "send": "Envoyer",
         "recruiter": "L’assistant de planification d’un recruteur propose trois créneaux d’entretien. Elon est pris sur l’un d’eux.",
         "showLuna": "Voir l’e-mail de Luna",
         "youreDana": "Vous êtes Dana maintenant. Touchez le créneau qui vous convient.",
-        "replyAsElon": "Répondre en tant qu’Elon : « Réserve »",
+        "replyAsElon": "Répondre en tant qu’Elon : « Réserve »",
         "doneThread": "Réservé. Elon a tapé un seul mot.",
         "doneAssistant": "Réglé sans qu’Elon ouvre l’e-mail."
       }
@@ -1876,20 +1879,20 @@
       "lines": {
         "l1": "Huit bras et pourtant un seul calendrier.",
         "l2": "Une pieuvre a trois cœurs. Tous détestent les doubles réservations.",
-        "l3": "Astuce : transférez le planning d’une équipe à votre adresse TimeIQ et il arrive dans votre agenda.",
+        "l3": "Astuce : transférez le planning d’une équipe à votre adresse TimeIQ et il arrive dans votre agenda.",
         "l4": "Votre lien de réservation vérifie tous vos calendriers avant qu’on prenne un créneau.",
         "l5": "Mettez-moi en copie de l’échange et je trouverai un créneau pour tout le monde.",
-        "l6": "Des réunions qui auraient pu être un e-mail ? Moi, je lis l’e-mail.",
+        "l6": "Des réunions qui auraient pu être un e-mail ? Moi, je lis l’e-mail.",
         "l7": "Les pieuvres goûtent avec leurs bras. Votre temps libre a très bon goût.",
-        "l8": "Blub. En pieuvre, ça veut dire « à 15 h ».",
+        "l8": "Blub. En pieuvre, ça veut dire « à 15 h ».",
         "l9": "Je synchronise vos calendriers avant chaque réservation. Adieu les vieux événements.",
-        "l10": "Réunions de groupe : chacun choisit ses créneaux, je trouve le point commun.",
-        "l11": "Le saviez-vous : je n’ai pas d’os, et un bon planning non plus.",
+        "l10": "Réunions de groupe : chacun choisit ses créneaux, je trouve le point commun.",
+        "l11": "Le saviez-vous : je n’ai pas d’os, et un bon planning non plus.",
         "l12": "Faites-moi glisser où vous voulez. Je nage très bien."
       }
     },
     "bw": {
-      "connectOnce": "Connectez <google>Google</google>, <outlook>Outlook</outlook> et <icloud>iCloud</icloud> une fois.",
+      "connectOnce": "Connectez <google>Google</google> <outlook>Outlook</outlook> et <icloud>iCloud</icloud> une fois.",
       "sub": "Partagez un lien qui ne montre que vos vrais créneaux libres, ou dites simplement à TimeIQ qui vous devez voir.",
       "connectCalendars": "Connecter vos calendriers",
       "free7": "3 rendez-vous offerts",
@@ -1898,11 +1901,11 @@
       "close1": "Le planning au feeling.",
       "close2": "Dites-le.",
       "close3": "C’est planifié.",
-      "closeCta": "Commencez gratuitement : 3 rendez-vous offerts"
+      "closeCta": "Commencez gratuitement : 3 rendez-vous offerts"
     },
     "ad": {
-      "oneSub": "Vous jonglez entre Google, Outlook et iCloud ? TimeIQ vérifie les trois avant qu’un client réserve.",
-      "threeSub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
+      "oneSub": "Vous jonglez entre Google, Outlook et iCloud ? TimeIQ vérifie les trois avant qu’un client réserve.",
+      "threeSub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
       "b1Title": "Chaque calendrier, vérifié d’abord",
       "b1Body": "Travail, perso et clients dans une seule semaine. Aucun client ne réserve sur votre dentiste.",
       "b2Title": "Un seul lien à partager",
@@ -1910,7 +1913,7 @@
       "b3Title": "Ou dites qui voir",
       "b3Body": "Mettez agent@timeiq.app en copie du fil au lieu d’envoyer un lien.",
       "closeTitle": "Les 3 premiers rendez-vous offerts.",
-      "closeBody": "Sans carte. Ensuite, 19 $ par an pour les 100 premiers, puis 29 $."
+      "closeBody": "Sans carte. Ensuite, 19 $ par an pour les 100 premiers, puis 29 $."
     }
   },
   "headlines": {
@@ -1927,7 +1930,7 @@
       "accent": "Un seul lien de réservation."
     },
     "no-upsells": {
-      "lead": "La planification pour 19 $ US par an.",
+      "lead": "La planification pour 19 $ US par an.",
       "accent": "Sans supplément, jamais."
     },
     "free-meetings": {
@@ -1977,13 +1980,13 @@
     "cta": {
       "heading": "Tous vos calendriers. Un seul lien de réservation.",
       "body": "TimeIQ réunit Google, Outlook et iCloud pour qu’on ne réserve que lorsque vous êtes vraiment libre. Envoyez-lui un planning par e-mail et il ajoute les événements. Partagez vos créneaux libres dans n’importe quel fuseau horaire en un clic.",
-      "button": "Commencer gratuitement : 3 rendez-vous offerts"
+      "button": "Commencer gratuitement : 3 rendez-vous offerts"
     }
   },
   "pricing": {
     "meta": {
       "title": "Tarifs | TimeIQ",
-      "description": "Gratuit pour vos 3 premiers rendez-vous, puis la planification pour 19 $ US par an pour les 100 premiers membres fondateurs."
+      "description": "Gratuit pour vos 3 premiers rendez-vous, puis la planification pour 19 $ US par an pour les 100 premiers membres fondateurs."
     },
     "home": "Accueil",
     "title": "Gratuit pour commencer.",
@@ -1991,23 +1994,23 @@
     "intro": "Vos 3 premiers rendez-vous sont gratuits, sans carte. Ensuite, c’est moins cher qu’un café par an, tant qu’il reste des places de fondateur.",
     "faq": {
       "free": {
-        "q": "Qu’est-ce qui est gratuit ?",
+        "q": "Qu’est-ce qui est gratuit ?",
         "a": "Tout TimeIQ, jusqu’à ce que 3 rendez-vous soient réservés avec vous, sans carte. Ensuite, votre lien n’accepte plus de nouvelles réservations tant que vous n’avez pas choisi d’offre, et tous les rendez-vous déjà réservés sont conservés."
       },
       "get": {
-        "q": "Qu’est-ce qui est inclus ?",
+        "q": "Qu’est-ce qui est inclus ?",
         "a": "Tout. Pages de réservation, synchronisation des calendriers Google, Outlook et iCloud, plannings transférés par e-mail, réunions de groupe et vos créneaux libres à partager dans n’importe quel fuseau horaire."
       },
       "cheap": {
-        "q": "Pourquoi si peu cher ?",
+        "q": "Pourquoi si peu cher ?",
         "a": "TimeIQ est nouveau et nous préférons qu’une centaine de personnes l’utilisent chaque semaine plutôt qu’une poignée paie beaucoup. Les membres fondateurs gardent leur prix tant qu’ils restent abonnés."
       },
       "after": {
-        "q": "Que se passe-t-il après les 100 premiers ?",
-        "a": "Le prix passe à 29 $ US par an pour les nouveaux abonnés. Les fondateurs ne sont pas concernés."
+        "q": "Que se passe-t-il après les 100 premiers ?",
+        "a": "Le prix passe à 29 $ US par an pour les nouveaux abonnés. Les fondateurs ne sont pas concernés."
       },
       "cancel": {
-        "q": "Puis-je résilier ?",
+        "q": "Puis-je résilier ?",
         "a": "À tout moment, depuis les Paramètres. Vous gardez l’accès jusqu’à la fin de l’année payée."
       }
     },
@@ -2067,7 +2070,7 @@
     "signIn": {
       "jump": "Aller à la connexion ↓",
       "label": "Se connecter à TimeIQ",
-      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 3 premiers rendez-vous. Aucune carte requise.",
+      "newHere": "Nouveau sur TimeIQ ? Toutes les fonctionnalités sont gratuites pour vos 3 premiers rendez-vous. Aucune carte requise.",
       "welcome": "Bon retour."
     },
     "signUp": {
@@ -2133,31 +2136,31 @@
       "chatTitle": "Planifier avec TimeIQ",
       "badge": "Exemple animé",
       "to": "À",
-      "subject": "Objet : Lancement de l’équipe la semaine prochaine",
-      "emailBody": "Peux-tu trouver 30 minutes pour nous cinq la semaine prochaine ? Jeudi après-midi, ce serait parfait.",
+      "subject": "Objet : Lancement de l’équipe la semaine prochaine",
+      "emailBody": "Peux-tu trouver 30 minutes pour nous cinq la semaine prochaine ? Jeudi après-midi, ce serait parfait.",
       "send": "Envoyer",
       "sent": "Envoyé",
       "collecting": "Collecte des disponibilités",
       "replied": "{count} invités sur {total} ont répondu",
-      "works": "Jeu. 14 h, ça me va",
+      "works": "Jeu. 14 h, ça me va",
       "waiting": "En attente de réponse",
       "checked": "Vos calendriers connectés ont été vérifiés",
-      "allFour": "Les quatre invités sont disponibles <b>jeudi de 14 h 00 à 14 h 30 ET</b>. Je réserve le lancement ?",
-      "emptyTitle": "Qu’est-ce qu’on planifie ?",
+      "allFour": "Les quatre invités sont disponibles <b>jeudi de 14 h 00 à 14 h 30 ET</b>. Je réserve le lancement ?",
+      "emptyTitle": "Qu’est-ce qu’on planifie ?",
       "emptyBody": "Demandez simplement. TimeIQ vérifie vos calendriers et coordonne les réponses.",
       "workCalendar": "Calendrier pro",
       "personalCalendar": "Calendrier perso",
-      "free": "Vous êtes libre jeudi à <b>14 h 00 ET</b>. J’écris à Maya pour voir si ça lui convient ?",
+      "free": "Vous êtes libre jeudi à <b>14 h 00 ET</b>. J’écris à Maya pour voir si ça lui convient ?",
       "bothChecked": "Calendriers pro et perso vérifiés",
-      "mayaReplied": "Maya a répondu : « Jeudi à 14 h, ça me va ! »",
-      "readyToBook": "Je réserve <b>jeudi de 14 h 00 à 14 h 30 ET</b> ?",
+      "mayaReplied": "Maya a répondu : « Jeudi à 14 h, ça me va ! »",
+      "readyToBook": "Je réserve <b>jeudi de 14 h 00 à 14 h 30 ET</b> ?",
       "bookedAll": "Réservé · invitations envoyées aux cinq personnes",
       "bookedMaya": "Réservé · invitations envoyées à vous et à Maya",
       "thu": "Jeu.",
-      "twoPm": "14 h",
+      "twoPm": "14 h",
       "kickoff": "Lancement de l’équipe",
       "intro": "Présentation avec Maya",
-      "when": "14 h 00–14 h 30 ET · 30 minutes",
+      "when": "14 h 00–14 h 30 ET · 30 minutes",
       "placeholder": "Demandez à TimeIQ de planifier quelque chose…",
       "sample": "Données fictives · aucun e-mail ni aucune réservation réels",
       "playLabel": "Lire l’animation",
@@ -2177,7 +2180,7 @@
     },
     "connect": {
       "title": "Trois calendriers. Un seul lien.",
-      "sub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
+      "sub": "TimeIQ vérifie Google, Outlook et iCloud : votre lien ne montre que vos vrais créneaux libres.",
       "google": "Connecter Google Agenda",
       "outlook": "Connecter Outlook",
       "icloud": "Ajouter un calendrier iCloud",
@@ -2211,14 +2214,14 @@
     "missingDetails": "Il manque les informations de paiement dans ce lien.",
     "notConfirmed": "Nous n’avons pas encore reçu la confirmation de votre paiement. Si vous avez été débité, actualisez cette page dans une minute.",
     "notFound": "Impossible de retrouver votre paiement.",
-    "help": "Besoin d’aide ? Écrivez à hello@timeiq.app et nous réglerons ça.",
+    "help": "Besoin d’aide ? Écrivez à hello@timeiq.app et nous réglerons ça.",
     "backHome": "Retour à TimeIQ",
     "secured": {
       "paid": "{plan, select, founder {Place de membre fondateur} other {Place Standard}} réservée.",
       "trial": "{plan, select, founder {Place de membre fondateur} other {Place Standard}} réservée, et votre essai gratuit de 7 jours a commencé."
     },
-    "lastStepEmail": "Dernière étape : créez votre compte avec <b>{email}</b> pour ouvrir votre espace.",
-    "lastStep": "Dernière étape : créez votre compte pour ouvrir votre espace.",
+    "lastStepEmail": "Dernière étape : créez votre compte avec <b>{email}</b> pour ouvrir votre espace.",
+    "lastStep": "Dernière étape : créez votre compte pour ouvrir votre espace.",
     "confirmingPayment": "Confirmation de votre paiement"
   },
   "time": {
@@ -2233,8 +2236,8 @@
     "updatedEntries": "{count, plural, one {# saisie mise à jour} other {# saisies mises à jour}}",
     "rewrittenEntries": "{count, plural, one {# saisie sur {invoices} a été réécrite et le total de la facture recalculé.} other {# saisies sur {invoices} ont été réécrites et le total de la facture recalculé.}}",
     "updateFailed": "Échec de la mise à jour",
-    "confirmRemoveRow": "{count, plural, one {Supprimer cette ligne et sa # saisie non facturée de cette semaine ? Elle n’apparaîtra plus les semaines suivantes.} other {Supprimer cette ligne et ses # saisies non facturées de cette semaine ? Elle n’apparaîtra plus les semaines suivantes.}}",
-    "confirmRemoveTask": "Retirer « {task} » de votre feuille de temps ? Elle n’apparaîtra plus les semaines suivantes.",
+    "confirmRemoveRow": "{count, plural, one {Supprimer cette ligne et sa # saisie non facturée de cette semaine ? Elle n’apparaîtra plus les semaines suivantes.} other {Supprimer cette ligne et ses # saisies non facturées de cette semaine ? Elle n’apparaîtra plus les semaines suivantes.}}",
+    "confirmRemoveTask": "Retirer « {task} » de votre feuille de temps ? Elle n’apparaîtra plus les semaines suivantes.",
     "deleteFailed": "Échec de la suppression",
     "copiedRows": "{count, plural, one {# ligne copiée depuis la semaine dernière} other {# lignes copiées depuis la semaine dernière}}",
     "nothingToCopy": "Rien de nouveau à copier depuis la semaine dernière",
@@ -2257,12 +2260,12 @@
     "saveRow": "Enregistrer la ligne",
     "removeRow": "Supprimer la ligne",
     "cellLabel": "Heures pour {row} le {date}",
-    "billedCellLabel": "{label} : {hours}, facturé sur {invoice}. Modifier quand même",
+    "billedCellLabel": "{label} : {hours}, facturé sur {invoice}. Modifier quand même",
     "billedCellTitle": "Facturé sur {invoice}. Cliquez pour modifier quand même",
-    "total": "Total de la feuille : {hours}",
-    "deleteBilledTitle": "Supprimer du temps facturé ?",
-    "editBilledTitle": "Modifier du temps facturé ?",
-    "renameTitle": "Renommer « {task} » ?",
+    "total": "Total de la feuille : {hours}",
+    "deleteBilledTitle": "Supprimer du temps facturé ?",
+    "editBilledTitle": "Modifier du temps facturé ?",
+    "renameTitle": "Renommer « {task} » ?",
     "cellBilledBody": "Ces heures sont facturées sur {invoice}. Les modifier réécrit cette ligne de facture et recalcule son total.",
     "renameCounts": "{count, plural, one {Cette tâche a # saisie dans la semaine affichée} other {Cette tâche a # saisies dans la semaine affichée}}{others, plural, =0 {.} other { et # dans d’autres semaines.}}",
     "renameBilled": "{count, plural, one {# d’entre elles est facturée sur {invoices}. La renommer réécrit la ligne de facture et recalcule son total.} other {# d’entre elles sont facturées sur {invoices}. Les renommer réécrit les lignes de facture et recalcule son total.}}",
@@ -2285,7 +2288,7 @@
       "searchFailed": "Échec de la recherche",
       "noKeywords": "Ce client n’a aucun mot-clé de calendrier. Ajoutez-en d’abord sur la page Clients.",
       "noMatches": "Aucun événement correspondant qui ne soit pas déjà saisi.",
-      "include": "Inclure « {title} »",
+      "include": "Inclure « {title} »",
       "importSelected": "Importer la sélection",
       "imported": "{count, plural, one {# saisie importée} other {# saisies importées}}",
       "importFailed": "Échec de l’importation"
@@ -2301,7 +2304,7 @@
     "added": "Client ajouté",
     "updated": "Client mis à jour",
     "deleted": "Client supprimé",
-    "confirmDelete": "Supprimer {name} ? Ses saisies de temps et ses factures seront aussi supprimées.",
+    "confirmDelete": "Supprimer {name} ? Ses saisies de temps et ses factures seront aussi supprimées.",
     "loading": "Chargement des clients",
     "title": "Clients",
     "subtitle": "Qui vous facturez et à quel tarif.",
@@ -2324,7 +2327,7 @@
     "autoInvoiceBadge": "Facturation mensuelle auto",
     "empty": "Aucun client pour l’instant. Ajoutez l’entreprise que vous facturez pour commencer.",
     "rateLine": "{rate} / h · Paiement à {days} jours",
-    "unbilledLine": "Non facturé : {hours} · {amount}",
+    "unbilledLine": "Non facturé : {hours} · {amount}",
     "emails": {
       "invalid": "Cela ne ressemble pas à une adresse e-mail",
       "remove": "Retirer {email}",
@@ -2374,9 +2377,9 @@
       "downloadFailed": "Échec du téléchargement",
       "recipients": "{count, plural, one {# destinataire} other {# destinataires}}",
       "sentToast": "{kind, select, remind {Relance envoyée à {who}} other {Facture envoyée à {who}}}{copy, select, yes {, avec une copie pour vous} other {}}",
-      "confirmVoid": "Annuler cette facture ? Ses saisies redeviendront non facturées.",
+      "confirmVoid": "Annuler cette facture ? Ses saisies redeviendront non facturées.",
       "voided": "Facture annulée",
-      "confirmDelete": "Supprimer le brouillon {number} ? Ses saisies redeviendront non facturées.",
+      "confirmDelete": "Supprimer le brouillon {number} ? Ses saisies redeviendront non facturées.",
       "deleted": "Brouillon supprimé",
       "publicLink": "Lien public",
       "send": "Envoyer",
@@ -2410,9 +2413,9 @@
       "expensePlaceholder": "Abonnement Claude Max",
       "amount": "Montant",
       "addExpense": "Ajouter un frais",
-      "remindTitle": "Envoyer une relance de retard pour {number} ?",
-      "sendTitle": "Envoyer {number} ?",
-      "resendTitle": "Renvoyer {number} ?",
+      "remindTitle": "Envoyer une relance de retard pour {number} ?",
+      "sendTitle": "Envoyer {number} ?",
+      "resendTitle": "Renvoyer {number} ?",
       "remindDescription": "Le PDF de la facture est renvoyé avec une mention de retard de paiement.",
       "sendDescription": "Les destinataires reçoivent le PDF et un lien pour la consulter en ligne. Toutes les personnes choisies sont sur le même e-mail et peuvent répondre à tous."
     }

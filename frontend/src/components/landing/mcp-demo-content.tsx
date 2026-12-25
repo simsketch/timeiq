@@ -64,7 +64,7 @@ export function McpDemoContent({
           {example.prompt}
         </div>
         <div className="rounded-2xl rounded-tl-sm border border-foreground/10 bg-white/80 p-4">
-          <p className="mb-2 text-xs font-semibold text-[hsl(var(--aurora-1))]">TimeIQ</p>
+          <p className="mb-2 text-xs font-semibold text-[#b34409]">TimeIQ</p>
           <p className="text-sm leading-relaxed">{compact && selected === 0 ? t("compactAnswer") : example.answer}</p>
           <dl className="mt-4 divide-y divide-foreground/10 rounded-xl border border-foreground/10 bg-background/70 px-3">
             {example.rows.map(([label, value]) => (

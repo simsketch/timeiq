@@ -56,6 +56,7 @@ function DurationGlyph({ minutes }: { minutes: number }) {
   );
 }
 
+// Links to the homepage don't prefetch it: guests are here to book, and its fonts, images and code would compete with this page.
 export function BookingProfile({ profile, embed = false }: { profile: PublicProfile | null; embed?: boolean }) {
   const [hovered, setHovered] = useState<MeetingType | null>(null);
   const [focused, setFocused] = useState<MeetingType | null>(null);
@@ -73,14 +74,14 @@ export function BookingProfile({ profile, embed = false }: { profile: PublicProf
   return (
     <main className={`${styles.page} ${noScene ? styles.noScene : ""} ${embed ? styles.embed : ""}`}>
       {embed ? null : noScene ? (
-        !profile?.booking_white_label && <Link href="/" className={styles.wordmark} aria-label={t("home")}>
+        !profile?.booking_white_label && <Link href="/" prefetch={false} className={styles.wordmark} aria-label={t("home")}>
           <LogoIcon className="h-6 w-6" />
           <span className="font-display">TimeIQ</span>
         </Link>
       ) : (
       <div data-scene={scene.id} className={`${styles.art} ${scene.ink === "light" ? styles.inkLight : ""}`}>
         <BookingScene active={active} sceneId={scene.id} />
-        {!profile?.booking_white_label && <Link href="/" className={styles.wordmark} aria-label={t("home")}>
+        {!profile?.booking_white_label && <Link href="/" prefetch={false} className={styles.wordmark} aria-label={t("home")}>
           <LogoIcon className="h-6 w-6" />
           <span className="font-display">TimeIQ</span>
         </Link>}
@@ -142,14 +143,14 @@ export function BookingProfile({ profile, embed = false }: { profile: PublicProf
             <header className={styles.header}>
               <h1 className="font-display">{t("notFoundTitle")}</h1>
               <p>{t("notFoundBody")}</p>
-              <Link className={styles.homeLink} href="/">{t("backHome")}</Link>
+              <Link className={styles.homeLink} href="/" prefetch={false}>{t("backHome")}</Link>
             </header>
           )}
         </div>
 
         {!embed && !profile?.booking_white_label && <footer className={styles.footer}>
           <LogoIcon className="h-4 w-4 shrink-0" />
-          <p>{tb.rich("poweredBy", { timeiq: (chunks) => <Link href="/?utm_source=booking_page&utm_medium=powered_by">{chunks}</Link>, yoyo: (chunks) => <a href="https://yoyocode.com" target="_blank" rel="noopener noreferrer">{chunks}</a> })}</p>
+          <p>{tb.rich("poweredBy", { timeiq: (chunks) => <Link href="/?utm_source=booking_page&utm_medium=powered_by" prefetch={false}>{chunks}</Link>, yoyo: (chunks) => <a href="https://yoyocode.com" target="_blank" rel="noopener noreferrer">{chunks}</a> })}</p>
         </footer>}
       </div>
     </main>

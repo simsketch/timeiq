@@ -97,7 +97,7 @@ export const TOOLS: Tool[] = [
       <>
         <h2>Finding a time that works everywhere</h2>
         <p>
-          Add every location in the meeting. The blue band is when everyone is inside their workday. If there&apos;s no
+          Add every location in the meeting. The orange band is when everyone is inside their workday. If there&apos;s no
           overlap, someone has to stretch, so rotate who it is.
         </p>
         <h2>Common pairs (9 to 5)</h2>

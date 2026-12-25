@@ -37,6 +37,7 @@ export function CalendarPicker({
   const defaultClassNames = getDefaultClassNames();
   const locale = useLocale();
   const t = useTranslations("booking.calendar");
+  const tb = useTranslations("booking");
   const fmt = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(locale, options);
 
   return (
@@ -63,6 +64,7 @@ export function CalendarPicker({
         formatWeekdayName: (weekday) => fmt(weekday, { weekday: "short" }),
       }}
       labels={{
+        labelNav: () => tb("pickDate"),
         labelNext: () => t("nextMonth"),
         labelPrevious: () => t("previousMonth"),
         labelDayButton: (date, modifiers) =>
@@ -86,7 +88,7 @@ export function CalendarPicker({
         day_button:
           "w-9 h-9 rounded-lg hover:bg-foreground/[0.06] transition-colors inline-flex items-center justify-center tabular-nums",
         today:
-          "font-semibold text-[hsl(var(--aurora-1))] relative after:absolute after:-bottom-0.5 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-[hsl(var(--aurora-1))]",
+          "font-semibold text-[#b34409] relative after:absolute after:-bottom-0.5 after:left-1/2 after:-translate-x-1/2 after:h-1 after:w-1 after:rounded-full after:bg-[hsl(var(--aurora-1))]",
         selected:
           "!bg-foreground !text-background shadow-[0_4px_14px_-2px_hsl(var(--foreground)/0.35)]",
         disabled: "text-muted-foreground/40 cursor-not-allowed hover:bg-transparent",

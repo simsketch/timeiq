@@ -50,3 +50,8 @@ test("every message is valid ICU and uses the same arguments as English", () => 
     for (const key of keys(en)) assert.deepEqual(args(get(other, key)), args(get(en, key)), `${file} ${key}`);
   }
 });
+
+test("French punctuation never starts a line: its space doesn't break", () => {
+  const fr = load("fr.json");
+  assert.deepEqual(keys(fr).filter((key) => / [:;?!»]|« /.test(get(fr, key))), []);
+});

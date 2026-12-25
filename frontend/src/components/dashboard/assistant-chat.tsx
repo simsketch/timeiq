@@ -312,7 +312,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
         {empty ? (
           <div className="relative">
             <div className="absolute -right-2 -top-3">{historyButton}</div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">
+            <h2 className="pr-7 text-2xl sm:text-3xl font-extrabold tracking-[-0.03em]">
               {firstName ? t("headingName", { name: firstName }) : t("heading")}
             </h2>
             <p className="mt-1.5 text-muted-foreground">

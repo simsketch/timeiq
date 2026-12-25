@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Deze link is niet meer geldig.",
       "slotTaken": "Dat tijdstip is net geboekt. Kies een ander tijdstip.",
+      "offline": "TimeIQ is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       "generic": "Er ging iets mis. Probeer het opnieuw."
     }
   },
@@ -938,6 +939,8 @@
       "meeting_reply": "Antwoord op meeting",
       "meeting_booked": "Meeting geboekt",
       "meeting_accepted": "Tijdstip geaccepteerd",
+      "meeting_cancelled": "Meeting geannuleerd",
+      "meeting_rescheduled": "Meeting verzet",
       "meeting_error": "Fout",
       "ignored": "Genegeerd",
       "skipped": "Niet gelezen: abonnement niet actief"
@@ -1889,7 +1892,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Koppel <google>Google</google>, <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
+      "connectOnce": "Koppel <google>Google</google> <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
       "sub": "Deel één link die alleen laat zien wanneer je echt vrij bent, of vertel TimeIQ gewoon wie je moet spreken.",
       "connectCalendars": "Koppel je agenda’s",
       "free7": "3 afspraken gratis",

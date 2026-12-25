@@ -598,7 +598,7 @@ export default function TimePage() {
                           key={iso(d)}
                           className={cn(
                             "font-semibold px-1 py-2 text-center w-[6.25rem]",
-                            weekend && "text-muted-foreground/60",
+                            weekend && "font-normal",
                             isToday(d) && "text-[var(--bw-ink)] font-extrabold"
                           )}
                         >

@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Este link não é mais válido.",
       "slotTaken": "Esse horário acabou de ser reservado. Escolha outro.",
+      "offline": "Não foi possível conectar ao TimeIQ. Verifique sua conexão e tente novamente.",
       "generic": "Algo deu errado. Tente novamente."
     }
   },
@@ -597,7 +598,7 @@
     "checking": "Verificando…",
     "confirmRemove": "Remover este calendário?",
     "toast": {
-      "googleNoCalendar": "O Google não compartilhou sua agenda",
+      "googleNoCalendar": "O Google não compartilhou seu calendário",
       "googleNoCalendarBody": "Na tela do Google, marque a caixa que permite ao TimeIQ ver seus eventos e conecte de novo.",
       "googleFailed": "A conexão com o Google não foi concluída",
       "googleFailedBody": "Escolha Conectar Google Calendar para tentar novamente e permita o acesso ao calendário.",
@@ -938,6 +939,8 @@
       "meeting_reply": "Resposta da reunião",
       "meeting_booked": "Agendou uma reunião",
       "meeting_accepted": "Aceitou um horário",
+      "meeting_cancelled": "Cancelou uma reunião",
+      "meeting_rescheduled": "Mudou o horário de uma reunião",
       "meeting_error": "Erro",
       "ignored": "Ignorado",
       "skipped": "Não lido: assinatura inativa"
@@ -1889,7 +1892,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Conecte <google>Google</google>, <outlook>Outlook</outlook> e <icloud>iCloud</icloud> uma vez.",
+      "connectOnce": "Conecte <google>Google</google> <outlook>Outlook</outlook> e <icloud>iCloud</icloud> uma vez.",
       "sub": "Compartilhe um link que só mostra quando você está livre de verdade, ou diga ao TimeIQ com quem precisa se reunir.",
       "connectCalendars": "Conecte seus calendários",
       "free7": "3 reuniões grátis",

@@ -634,6 +634,7 @@ async def get_booking_for_reschedule(
         "status": booking.status,
         "event_slug": event_type.slug if event_type else None,
         "username": host.username if host else None,
+        "host_name": host.name if host else None,
         "event_type_name": event_type.name if event_type else None,
         "duration_minutes": int((booking.ends_at - booking.starts_at).total_seconds() // 60),
         "price_cents": booking.price_cents,

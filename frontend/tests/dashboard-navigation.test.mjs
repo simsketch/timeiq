@@ -392,7 +392,7 @@ test("username and aliases save together and leave shared links on the saved use
     globals: { window: { location: { origin: "https://timeiq.example" } }, navigator: { clipboard: { writeText: async (value) => copied.push(value) } } },
   });
   const input = find(card.render(), (node) => node.props?.id === "username");
-  assert.equal(input.props.pattern, "[a-zA-Z0-9_-]+");
+  assert.equal(input.props.pattern, "[a-zA-Z0-9_\\-]+");
   assert.equal(input.props.required, true);
   input.props.onChange({ target: { value: "new-name" } });
   find(card.render(), (node) => node.props?.id === "username-aliases").props.onChange({ target: { value: "first-name, old-name second" } });

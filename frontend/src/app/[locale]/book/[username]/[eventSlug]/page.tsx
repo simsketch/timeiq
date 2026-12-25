@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import BookingFlow from "@/components/booking/booking-flow";
-import { getPublicBookingProfile } from "@/lib/public-booking-profile";
+import { getPublicBookingProfile, getPublicEventType } from "@/lib/public-booking-profile";
 import { pageMeta } from "@/lib/site-metadata";
 import { EmbedFrame } from "@/components/booking/embed-frame";
 
@@ -20,11 +20,14 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   return { title, description, openGraph: { title, description, siteName: name, images: [] }, twitter: { card: "summary", title, description, images: [] } };
 }
 
-export default async function BookingFlowPage({ searchParams }: {
+export default async function BookingFlowPage({ params, searchParams }: {
+  params: Promise<{ username: string; eventSlug: string }>;
   searchParams: Promise<{ embed?: string }>;
 }) {
   const { embed } = await searchParams;
+  const { username, eventSlug } = await params;
   const embedded = embed === "1";
-  const content = <BookingFlow embed={embedded} />;
+  // Whatever this can't load, the browser asks for again and explains.
+  const content = <BookingFlow embed={embedded} initialEvent={await getPublicEventType(username, eventSlug) ?? null} />;
   return embedded ? <EmbedFrame enabled>{content}</EmbedFrame> : content;
 }

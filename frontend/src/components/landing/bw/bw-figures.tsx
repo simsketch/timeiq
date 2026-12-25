@@ -241,7 +241,7 @@ export function ForwardSchedule({ copy, subject, added, forward, days, week }: {
               {events.map((e) => {
                 const n = order.indexOf(`${d}-${e.top}`) + 1; // 0 for work blocks: always shown
                 return (
-                  <span key={`${e.name}${e.top}${n ? seq.key(n) : ""}`} data-drop={e.tone === "personal" ? "last" : ""} style={{ ...(n && seq.run ? now : drop(d)), top: e.top }} className={`bw-b bw-${e.tone} absolute inset-x-1 px-2 pb-3 pt-2${n ? seq.hide(n) : ""}`}>{e.name}</span>
+                  <span key={`${e.name}${e.top}${n ? seq.key(n) : ""}`} data-drop={e.tone === "personal" ? "last" : ""} style={{ ...(n && seq.run ? now : drop(d)), top: e.top }} className={`bw-b bw-${e.tone} absolute inset-x-1 hyphens-auto px-2 pb-3 pt-2 [overflow-wrap:anywhere]${n ? seq.hide(n) : ""}`}>{e.name}</span>
                 );
               })}
             </div>

@@ -59,7 +59,7 @@ export function BookingLinkCard({ username, aliases, onSaved }: { username: stri
           <Label htmlFor="username">{t("link.username")}</Label>
           <div className="flex flex-wrap gap-2">
             <Input id="username" value={draft} onChange={(e) => setDraft(e.target.value)}
-              placeholder={t("link.usernamePlaceholder")} pattern="[a-zA-Z0-9_-]+"
+              placeholder={t("link.usernamePlaceholder")} pattern="[a-zA-Z0-9_\-]+"
               title={t("link.usernameRule")}
               required disabled={saving} className="flex-1 min-w-40" />
             <Button type="submit" disabled={saving}>{saving ? tc("saving") : t("link.saveUsername")}</Button>
