@@ -1164,7 +1164,7 @@
       },
       "timeZoneOverlap": {
         "name": "Zeitzonen-Überschneidung",
-        "title": "Rechner für Zeitzonen-Überschneidungen",
+        "title": "Zeitzonen-Rechner für gemeinsame Arbeitszeiten",
         "description": "Finde die Arbeitszeiten, die New York, Los Angeles, London oder beliebige andere Zeitzonen gemeinsam haben, und die beste Zeit für ein Meeting über alle hinweg.",
         "ctaHeading": "Teile deine freien Zeiten in ihrer Zeitzone.",
         "ctaBody": "TimeIQ macht aus deinen Kalendern eine Liste freier Zeiten, angezeigt in deiner und ihrer Zeitzone (EST / PST), bereit zum Einfügen in eine Nachricht. Oder schick deinen Buchungslink und lass sie wählen."
@@ -1888,7 +1888,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Verbinde <google>Google</google>, <outlook>Outlook</outlook> und <icloud>iCloud</icloud> einmal.",
+      "connectOnce": "Verbinde <google>Google</google> <outlook>Outlook</outlook> und <icloud>iCloud</icloud> einmal.",
       "sub": "Teile einen Link, der nur zeigt, wann du wirklich frei bist, oder sag TimeIQ einfach, wen du treffen musst.",
       "connectCalendars": "Kalender verbinden",
       "free7": "3 Termine gratis",

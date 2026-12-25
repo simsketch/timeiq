@@ -1888,7 +1888,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Koppel <google>Google</google>, <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
+      "connectOnce": "Koppel <google>Google</google> <outlook>Outlook</outlook> en <icloud>iCloud</icloud> één keer.",
       "sub": "Deel één link die alleen laat zien wanneer je echt vrij bent, of vertel TimeIQ gewoon wie je moet spreken.",
       "connectCalendars": "Koppel je agenda’s",
       "free7": "3 afspraken gratis",

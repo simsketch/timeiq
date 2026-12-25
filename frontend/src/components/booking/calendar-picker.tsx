@@ -37,6 +37,7 @@ export function CalendarPicker({
   const defaultClassNames = getDefaultClassNames();
   const locale = useLocale();
   const t = useTranslations("booking.calendar");
+  const tb = useTranslations("booking");
   const fmt = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString(locale, options);
 
   return (
@@ -63,6 +64,7 @@ export function CalendarPicker({
         formatWeekdayName: (weekday) => fmt(weekday, { weekday: "short" }),
       }}
       labels={{
+        labelNav: () => tb("pickDate"),
         labelNext: () => t("nextMonth"),
         labelPrevious: () => t("previousMonth"),
         labelDayButton: (date, modifiers) =>

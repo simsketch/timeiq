@@ -1888,7 +1888,7 @@
       }
     },
     "bw": {
-      "connectOnce": "Conecte <google>Google</google>, <outlook>Outlook</outlook> e <icloud>iCloud</icloud> uma vez.",
+      "connectOnce": "Conecte <google>Google</google> <outlook>Outlook</outlook> e <icloud>iCloud</icloud> uma vez.",
       "sub": "Compartilhe um link que só mostra quando você está livre de verdade, ou diga ao TimeIQ com quem precisa se reunir.",
       "connectCalendars": "Conecte seus calendários",
       "free7": "3 reuniões grátis",

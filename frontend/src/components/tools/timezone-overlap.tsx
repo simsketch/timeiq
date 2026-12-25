@@ -99,7 +99,8 @@ export function TimezoneOverlapCalculator() {
         ))}
         <div className="grid grid-cols-[64px_1fr] gap-3 text-[11px] text-muted-foreground">
           <span />
-          <div className="flex justify-between">{[0, 6, 12, 18, 24].map((h) => <span key={h}>{clock(h, locale)}</span>)}</div>
+          {/* After hydration: servers and browsers can write an hour differently (Korean "AM 6시" and "오전 6시"). */}
+          <div className="flex justify-between">{[0, 6, 12, 18, 24].map((h) => <span key={h}>{now ? clock(h, locale) : "\u00a0"}</span>)}</div>
         </div>
         <p className="text-xs text-muted-foreground">{t("legend", { zone: zoneAbbr(base, at) })}</p>
       </div>
