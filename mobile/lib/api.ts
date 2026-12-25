@@ -179,6 +179,8 @@ export interface CalendarSource {
   type: string;
   name: string;
   ics_url: string | null;
+  /** The phone a "device" calendar comes from. */
+  device_id?: string | null;
   is_active: boolean;
   last_synced_at: string | null;
   sync_status: string;

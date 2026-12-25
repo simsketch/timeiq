@@ -32,7 +32,9 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
       ]
     },
     "plugins": [
@@ -84,6 +86,13 @@
         }
       ],
       "expo-status-bar",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "TimeIQ reads the calendars you pick to see when you're busy, so nobody can book you at those times. It never changes your events.",
+          "remindersPermission": "TimeIQ doesn't use your reminders."
+        }
+      ],
       "./plugins/with-android-accent",
       [
         "expo-speech-recognition",

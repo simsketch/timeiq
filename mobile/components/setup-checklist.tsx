@@ -3,8 +3,9 @@ import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/text";
-import { Card } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { useApi } from "@/lib/api";
+import { CAN_SHARE_CALENDARS, THIS_DEVICE } from "@/lib/device-calendars";
 import { getPref, setPref } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
 
@@ -67,6 +68,12 @@ export function SetupChecklist() {
       <View style={[styles.track, { backgroundColor: t.border }]}>
         <View style={[styles.fill, { backgroundColor: t.primary, width: `${(done / steps.length) * 100}%` }]} />
       </View>
+      {!calendarDone && CAN_SHARE_CALENDARS && (
+        <View style={{ gap: 6 }}>
+          <Button kind="cta" title={`Use this ${THIS_DEVICE}'s calendars`} icon={<Ionicons name="calendar" size={18} color={t.brandText} />} onPress={() => router.push("/device-calendars")} />
+          <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>iCloud, Google, Outlook: everything your Calendar app shows. Your {THIS_DEVICE} asks for permission once.</Text>
+        </View>
+      )}
       {steps.map((s) => (
         <Pressable key={s.key} disabled={s.done} onPress={() => router.push(s.href)} style={({ pressed }) => [styles.step, { opacity: pressed ? 0.6 : 1 }]}>
           <Ionicons name={s.done ? "checkmark-circle" : "ellipse-outline"} size={22} color={s.done ? "#10b981" : t.muted} />

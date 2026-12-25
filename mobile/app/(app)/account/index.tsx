@@ -11,6 +11,7 @@ import { Text } from "@/components/text";
 import { Button, Card, FoldSplit, Label, Row, readable } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
+import { forgetChoice } from "@/lib/device-calendars";
 import { releasePush } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { forgetMe, useMe } from "@/lib/use-me";
@@ -21,7 +22,7 @@ export default function Account() {
   const me = useMe();
   const router = useRouter();
   const { user } = useUser();
-  const { signOut } = useAuth();
+  const { signOut, userId } = useAuth();
   const [busy, setBusy] = useState<"out" | "delete" | null>(null);
   const [copied, setCopied] = useState(false);
   const link = me ? `${SITE_URL}/book/${me.username}` : null;
@@ -47,6 +48,7 @@ export default function Account() {
             setBusy("delete");
             try {
               await api("/api/me", { method: "DELETE" });
+              if (userId) forgetChoice(userId);
               forgetMe();
               await signOut().catch(() => undefined);
             } catch (e) {

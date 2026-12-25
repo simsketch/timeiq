@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { useShareIntentContext } from "expo-share-intent";
 import { useEffect } from "react";
 import { useApi } from "@/lib/api";
+import { useDeviceCalendarSync } from "@/lib/device-calendars";
 import { registerPush } from "@/lib/push";
 import { useTheme } from "@/lib/theme";
 import { setSharedText } from "@/lib/shared-text";
@@ -21,6 +22,8 @@ export default function AppLayout() {
   useEffect(() => {
     registerPush(api).catch(() => undefined);
   }, [api]);
+
+  useDeviceCalendarSync(api);
 
   // Tapping a notification opens its booking, or the screen a tip is about.
   useEffect(() => {

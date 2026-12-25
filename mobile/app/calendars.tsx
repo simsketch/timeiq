@@ -1,3 +1,4 @@
+import { useAuth } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import { Button, Card, Label, Notice, readable, useFold, useSplit } from "@/comp
 import { ConnectCalendar, type Provider, useCalendarConnect } from "@/components/connect-calendar";
 import { WeekCalendar, bookingItems, syncedItems } from "@/components/week-calendar";
 import { type Booking, type CachedEvent, type CalendarSource, type EventType, useApi } from "@/lib/api";
+import { CAN_SHARE_CALENDARS, THIS_DEVICE, deviceStatus, forgetChoice, onDeviceUpload, refreshDevice } from "@/lib/device-calendars";
 import { PALETTE, colorFor, useTheme } from "@/lib/theme";
 import { useMe } from "@/lib/use-me";
 
@@ -14,16 +16,19 @@ const KIND: Record<string, { icon: React.ComponentProps<typeof Ionicons>["name"]
   google: { icon: "logo-google", name: "Google" },
   microsoft: { icon: "logo-microsoft", name: "Outlook" },
   ics_url: { icon: "link-outline", name: "Calendar link" },
+  device: { icon: "phone-portrait-outline", name: "Phone" },
 };
 
-function ago(iso: string | null): string {
+function ago(iso: string | null, did = "Synced"): string {
   if (!iso) return "Not synced yet";
   const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (mins < 1) return "Synced just now";
-  if (mins < 60) return `Synced ${mins} min ago`;
+  if (mins < 1) return `${did} just now`;
+  if (mins < 60) return `${did} ${mins} min ago`;
   const h = Math.round(mins / 60);
-  return h < 24 ? `Synced ${h} h ago` : `Synced ${Math.round(h / 24)} d ago`;
+  return h < 24 ? `${did} ${h} h ago` : `${did} ${Math.round(h / 24)} d ago`;
 }
+
+const olderThanADay = (iso: string | null) => Date.now() - new Date(iso ?? 0).getTime() > 24 * 60 * 60_000;
 
 export default function Calendars() {
   const t = useTheme();
@@ -35,6 +40,9 @@ export default function Calendars() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [saving, setSaving] = useState(false);
+  // This phone's own shared calendars, and what stops them updating.
+  const { userId } = useAuth();
+  const [phone, setPhone] = useState<Awaited<ReturnType<typeof deviceStatus>>>(null);
   // The ICS calendar whose link is being replaced, and the new link.
   const [replacing, setReplacing] = useState<string | null>(null);
   const [coloring, setColoring] = useState<string | null>(null);
@@ -83,12 +91,15 @@ export default function Calendars() {
 
   const load = useCallback(async () => {
     try {
-      setSources(await api<CalendarSource[]>("/api/calendars"));
+      const [list, status] = await Promise.all([api<CalendarSource[]>("/api/calendars"), userId ? deviceStatus(userId) : null]);
+      setSources(list);
+      setPhone(status);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Couldn't load your calendars.");
     }
-  }, [api]);
+  }, [api, userId]);
+  useEffect(() => onDeviceUpload(() => { load(); loadEvents(); }), [load, loadEvents]);
 
   useFocusEffect(
     useCallback(() => {
@@ -98,8 +109,10 @@ export default function Calendars() {
 
   async function sync(id: string | "all") {
     setSyncing(id);
+    const here = !!phone && sources?.find((s) => s.id === id)?.device_id === phone.deviceId;
     try {
-      await api(id === "all" ? "/api/calendars/sync-all" : `/api/calendars/${id}/sync`, { method: "POST" });
+      if (userId && (here || id === "all")) await refreshDevice(api, userId, true);
+      if (!here) await api(id === "all" ? "/api/calendars/sync-all" : `/api/calendars/${id}/sync`, { method: "POST" });
       await Promise.all([load(), loadEvents()]);
     } catch (e) {
       Alert.alert("Sync failed", e instanceof Error ? e.message : "Try again.");
@@ -117,6 +130,7 @@ export default function Calendars() {
         onPress: async () => {
           try {
             await api(`/api/calendars/${s.id}`, { method: "DELETE" });
+            if (userId && phone && s.device_id === phone.deviceId) forgetChoice(userId);
             await Promise.all([load(), loadEvents()]);
           } catch (e) {
             Alert.alert("Not removed", e instanceof Error ? e.message : "Try again.");
@@ -211,11 +225,18 @@ export default function Calendars() {
         <Notice>No calendars yet. Connect one so busy times never get booked over.</Notice>
       )}
 
+      {sources && CAN_SHARE_CALENDARS && !sources.some((s) => s.device_id && s.device_id === phone?.deviceId) && (
+        <Button kind="cta" title={`Use this ${THIS_DEVICE}'s calendars`} icon={<Ionicons name="calendar" size={18} color={t.brandText} />} onPress={() => router.push("/device-calendars")} />
+      )}
+
       {sources && sources.length > 0 && (
         <Card style={{ paddingVertical: 4 }}>
           {sources.map((s, i) => {
             const kind = KIND[s.type] ?? KIND.ics_url;
             const failing = s.sync_status !== "ok";
+            const device = s.type === "device";
+            const here = device && s.device_id === phone?.deviceId;
+            const stale = device && olderThanADay(s.last_synced_at);
             return (
               <View key={s.id} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }}>
               <View style={styles.source}>
@@ -227,7 +248,7 @@ export default function Calendars() {
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }} numberOfLines={1}>{s.name}</Text>
                   <Text style={{ color: failing ? t.danger : t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
-                    {failing ? s.last_sync_error || "Sync is failing" : `${kind.name} · ${ago(s.last_synced_at)}`}
+                    {failing ? s.last_sync_error || "Sync is failing" : `${here ? `This ${THIS_DEVICE}` : kind.name} · ${ago(s.last_synced_at, device ? "Updated" : undefined)}`}
                   </Text>
                 </View>
                 {failing && (s.type === "google" || s.type === "microsoft") && reconnect.enabled[s.type] && (
@@ -235,9 +256,16 @@ export default function Calendars() {
                     {reconnect.busy === s.type ? <ActivityIndicator /> : <Text style={{ color: t.primary, fontWeight: "600" }}>Reconnect</Text>}
                   </Pressable>
                 )}
-                <Pressable accessibilityLabel={`Sync ${s.name}`} hitSlop={8} onPress={() => sync(s.id)} disabled={!!syncing}>
-                  {syncing === s.id ? <ActivityIndicator /> : <Ionicons name="refresh" size={20} color={t.primary} />}
-                </Pressable>
+                {here && (
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Choose which calendars ${s.name} shares`} hitSlop={8} onPress={() => router.push("/device-calendars")}>
+                    <Ionicons name="options-outline" size={20} color={t.muted} />
+                  </Pressable>
+                )}
+                {(!device || (here && phone?.problem !== "permission")) && (
+                  <Pressable accessibilityLabel={`Sync ${s.name}`} hitSlop={8} onPress={() => sync(s.id)} disabled={!!syncing}>
+                    {syncing === s.id ? <ActivityIndicator /> : <Ionicons name="refresh" size={20} color={t.primary} />}
+                  </Pressable>
+                )}
                 {s.type === "ics_url" && (
                   <Pressable accessibilityLabel={`Replace the link for ${s.name}`} hitSlop={8} onPress={() => { setReplacing(replacing === s.id ? null : s.id); setNewLink(""); }}>
                     <Ionicons name="link-outline" size={20} color={failing ? t.danger : t.muted} />
@@ -247,6 +275,24 @@ export default function Calendars() {
                   <Ionicons name="trash-outline" size={20} color={t.muted} />
                 </Pressable>
               </View>
+              {device && (
+                <View style={styles.deviceNote}>
+                  {here && phone?.problem ? (
+                    <>
+                      <Notice tone="warn">
+                        {phone.problem === "permission"
+                          ? `TimeIQ can't read this ${THIS_DEVICE}'s calendars any more, so new events aren't blocking your booking times.`
+                          : `A calendar you picked is no longer on this ${THIS_DEVICE}, so its events may not block your booking times.`}
+                      </Notice>
+                      <Button title="Fix it" kind="secondary" onPress={() => router.push("/device-calendars")} />
+                    </>
+                  ) : (
+                    <Text style={{ color: stale ? t.warnText : t.muted, fontSize: 13, lineHeight: 18 }}>
+                      Updates only while you use TimeIQ on {here ? `this ${THIS_DEVICE}` : "that device"}, so newer events can be booked over. Connect Google or Outlook below for live updates.
+                    </Text>
+                  )}
+                </View>
+              )}
               {coloring === s.id && (
                 <View style={styles.palette} accessibilityRole="radiogroup">
                   {PALETTE.map((color, n) => {
@@ -344,6 +390,7 @@ const styles = StyleSheet.create({
   calPane: { flex: 1, padding: 16, paddingBottom: 32, gap: 8 },
   source: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 60, paddingVertical: 8 },
   colorDot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  deviceNote: { gap: 10, paddingBottom: 12, paddingLeft: 40 },
   palette: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingBottom: 12, paddingLeft: 40 },
   swatch: { width: 32, height: 32, borderRadius: 16 },
   hex: { width: 110, paddingVertical: 6, fontSize: 15 },

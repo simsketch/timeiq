@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { AppState, LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
+import { THIS_DEVICE } from "@/lib/device-calendars";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
 import { releasePush } from "@/lib/push";
 import { forgetMe } from "@/lib/use-me";
@@ -59,6 +60,7 @@ function Routes() {
           <Stack.Screen name="booking/[id]" options={{ title: "Booking", headerBackTitle: "Back" }} />
           <Stack.Screen name="new-booking" options={{ title: "New booking", presentation: "modal" }} />
           <Stack.Screen name="calendars" options={{ title: "Calendars", headerBackTitle: "Account" }} />
+          <Stack.Screen name="device-calendars" options={{ title: `Calendars on this ${THIS_DEVICE}`, presentation: "modal" }} />
           <Stack.Screen name="availability" options={{ title: "Availability", headerBackTitle: "Account" }} />
           <Stack.Screen name="event-types" options={{ title: "Event types", headerBackTitle: "Account" }} />
           <Stack.Screen name="settings" options={{ title: "Settings", headerBackTitle: "Account" }} />
