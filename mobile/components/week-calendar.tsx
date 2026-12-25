@@ -685,8 +685,7 @@ export function WeekCalendar({
           </View>
         )}
 
-        {/* "always": the grid runs under the glass tab bar, so its last hours need room to scroll clear of it. */}
-        <ScrollView ref={scroller} contentInsetAdjustmentBehavior="always" scrollEnabled={scrollEnabled} refreshControl={refreshControl} nestedScrollEnabled style={{ flex: 1 }} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
+        <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={refreshControl} nestedScrollEnabled style={{ flex: 1 }} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
           <View style={{ flexDirection: "row", height: hours.length * hourPx + 8, paddingTop: 0 }}>
             <View style={{ width: GUTTER }}>
               {hours.map((h, i) =>
@@ -825,7 +824,7 @@ const styles = StyleSheet.create({
   arrow: { width: 30, height: 32, alignItems: "center", justifyContent: "center" },
   label: { flex: 1, fontSize: 16, fontWeight: "700" },
   zone: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
-  switch: { transform: [{ scale: 0.85 }] },
+  switch: { alignSelf: "center", transform: [{ scale: 0.85 }] },
   hint: { fontSize: 13 },
   frame: { borderRadius: 16, overflow: "hidden" },
   headRow: { flexDirection: "row", borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 6 },

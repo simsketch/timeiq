@@ -76,12 +76,10 @@ export default function Agenda() {
       const start = range ? new Date(range.start) : weekDays[0];
       const end = range ? new Date(range.end) : zoneDayStart(weekDays[6], zone, 1);
       const q = `start=${encodeURIComponent(start.toISOString())}&end=${encodeURIComponent(end.toISOString())}`;
-      const [confirmed, pending, cached, eventTypes] = await Promise.all([
-        api<Booking[]>("/api/bookings?status=confirmed"),
-        api<Booking[]>("/api/bookings?status=pending_payment"),
-        api<CachedEvent[]>(`/api/calendars/cached-events?${q}`),
-        api<EventType[]>("/api/event-types"),
-      ]);
+      // Out of free meetings the server still lists bookings but nothing else: show them, with its message above.
+      const rest = Promise.all([api<CachedEvent[]>(`/api/calendars/cached-events?${q}`), api<EventType[]>("/api/event-types")]);
+      rest.catch(() => undefined);
+      const [confirmed, pending] = await Promise.all([api<Booking[]>("/api/bookings?status=confirmed"), api<Booking[]>("/api/bookings?status=pending_payment")]);
       api<BillingStatus>("/api/billing/status").then(setBilling).catch(() => undefined);
       api<typeof stats>("/api/dashboard/stats").then(setStats).catch(() => undefined);
       api<{ name: string; sync_status: string }[]>("/api/calendars")
@@ -90,6 +88,8 @@ export default function Agenda() {
       if (mine !== loadSeq.current) return;
       setBookings([...confirmed, ...pending]);
       maybeAskForReview(confirmed.length);
+      const [cached, eventTypes] = await rest;
+      if (mine !== loadSeq.current) return;
       setEvents(cached);
       setTypes(Object.fromEntries(eventTypes.map((e) => [String(e.id), e.name])));
       setError(null);
@@ -138,7 +138,7 @@ export default function Agenda() {
   const header = (
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.month, { color: t.muted }]}>{fmt(selected, zone, { month: "long", year: "numeric" })}</Text>
+          <Text style={[styles.month, { color: t.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{fmt(selected, zone, { month: "long", year: "numeric" })}</Text>
           <Text style={[styles.title, { color: t.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {!wide && view === "calendar" ? "Calendar" : key === today ? "Today" : fmt(selected, zone, { weekday: "long", month: "short", day: "numeric" })}
           </Text>
@@ -218,7 +218,8 @@ export default function Agenda() {
   );
 
   const calendar = (
-        <View style={[styles.calendar, wide && styles.calendarWide]}>
+        // Stops above the glass tab bar: the grid scrolls inside its own frame, so hours under the bar could never be reached.
+        <SafeAreaView edges={["bottom"]} style={[styles.calendar, wide && styles.calendarWide]}>
           {error && <Notice tone="warn">{error}</Notice>}
           <WeekCalendar
             items={calItems}
@@ -236,7 +237,7 @@ export default function Agenda() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
             hint="Nothing here yet. Tap a time to book it, or hold and drag to pick a length."
           />
-        </View>
+        </SafeAreaView>
   );
 
   const list = (
