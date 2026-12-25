@@ -685,7 +685,8 @@ export function WeekCalendar({
           </View>
         )}
 
-        <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={refreshControl} nestedScrollEnabled style={{ flex: 1 }} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
+        {/* "always": the grid runs under the glass tab bar, so its last hours need room to scroll clear of it. */}
+        <ScrollView ref={scroller} contentInsetAdjustmentBehavior="always" scrollEnabled={scrollEnabled} refreshControl={refreshControl} nestedScrollEnabled style={{ flex: 1 }} onLayout={(e) => setViewH(e.nativeEvent.layout.height)}>
           <View style={{ flexDirection: "row", height: hours.length * hourPx + 8, paddingTop: 0 }}>
             <View style={{ width: GUTTER }}>
               {hours.map((h, i) =>
