@@ -56,7 +56,7 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
   const upcoming = live && start > new Date();
 
   function cancel() {
-    Alert.alert("Cancel this booking?", `${booking!.visitor_name} gets a cancellation email.${booking!.price_cents != null ? " Paid bookings are refunded in full." : ""}`, [
+    Alert.alert("Cancel this booking?", `${booking!.visitor_name} gets a cancellation email.${booking!.series_id ? " Only this week is cancelled; the other weeks stay." : ""}${booking!.price_cents != null ? " Paid bookings are refunded in full." : ""}`, [
       { text: "Keep it", style: "cancel" },
       {
         text: "Cancel booking",
@@ -115,10 +115,10 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
       <Card>
         <View style={styles.titleRow}>
           <View style={[styles.swatch, { backgroundColor: colorFor(String(booking.event_type_id)) }]} />
-          <Text style={[styles.type, { color: t.muted }]}>{type?.name ?? "Booking"}</Text>
+          <Text style={[styles.type, { color: t.muted }]}>{type?.name ?? "Booking"}{booking.series_id ? " · Weekly" : ""}</Text>
           {booking.status !== "confirmed" && <Text style={[styles.status, { color: t.muted, borderColor: t.border }]}>{statusLabel(booking.status)}</Text>}
         </View>
-        <Text style={[styles.name, { color: t.text }]}>{booking.visitor_name}</Text>
+        <Text style={[styles.name, { color: t.text }]}>{booking.title ? `${booking.title} · ` : ""}{booking.visitor_name}</Text>
         <Text style={[styles.when, { color: t.text }]}>{fmt(start, zone, { weekday: "long", month: "long", day: "numeric" })}</Text>
         <Text style={[styles.time, { color: t.muted }]}>
           {timeOf(start, zone)} – {timeOf(end, zone)}
@@ -136,6 +136,7 @@ export function BookingDetail({ id, onDone }: { id: string; onDone?: () => void 
         {!!booking.guest_emails?.length && <Detail label="Other guests" value={booking.guest_emails.map((e) => e + answer(e)).join("\n")} />}
         {booking.visitor_phone && <Detail label="Phone" value={booking.visitor_phone} onPress={() => Linking.openURL(`tel:${booking.visitor_phone}`)} />}
         {booking.visitor_company && <Detail label="Company" value={booking.visitor_company} />}
+        {booking.visitor_url && <Detail label="Website" value={booking.visitor_url} onPress={/^https?:/i.test(booking.visitor_url) ? () => Linking.openURL(booking.visitor_url!) : undefined} />}
         {booking.visitor_notes && <Detail label="Note" value={booking.visitor_notes} />}
         {booking.price_cents != null && <Detail label={booking.status === "pending_payment" ? "Price" : "Paid"} value={`${booking.currency.toUpperCase()} ${(booking.price_cents / 100).toFixed(2)}`} />}
       </Card>

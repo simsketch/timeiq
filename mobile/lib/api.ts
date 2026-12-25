@@ -146,6 +146,7 @@ export interface Booking {
   visitor_notes: string | null;
   visitor_phone?: string | null;
   visitor_company?: string | null;
+  visitor_url?: string | null;
   guest_emails?: string[];
   /** Lowercased address -> answer to the calendar invite; missing means no answer yet. */
   guest_responses?: Record<string, "accepted" | "declined" | "tentative">;
