@@ -173,6 +173,25 @@ async def test_all_day_events_keep_their_dates_when_the_account_changes_zone(env
         assert datetime.fromisoformat(e["starts_at"]) == datetime.combine(day, datetime.min.time(), ZoneInfo(zone))
 
 
+async def test_changing_the_zone_while_a_calendar_syncs_is_not_a_crash(env):  # noqa: F811
+    """A sync replaces the rows the zone change is about to move."""
+    user = env.users[0]
+    day = date.today() + timedelta(days=4)
+    async with async_session() as db:
+        google = CalendarSource(user_id=user.id, type="google", name="G")
+        db.add(google)
+        await db.flush()
+        rows = calendar_sync._google_rows([google_day(day, day + timedelta(days=1))], ZoneInfo("UTC"))
+        await calendar_sync._replace_cached_events(db, google, rows)
+        await db.commit()
+        await calendar_sync._replace_cached_events(db, google, rows)
+        change = asyncio.create_task(env.client.patch("/api/me", json={"timezone": "Asia/Tokyo"}))
+        await asyncio.sleep(0.5)  # it is waiting for the sync
+        await db.commit()
+    r = await change
+    assert r.status_code == 200, r.text
+
+
 async def test_timed_events_have_no_dates(env):  # noqa: F811
     await add_source(env.users[0], "google", [("a", at(10))])
     (e,) = (await env.client.get("/api/calendars/cached-events")).json()

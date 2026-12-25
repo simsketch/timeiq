@@ -347,7 +347,10 @@ async def set_timezone(db: AsyncSession, user: User, name: str) -> None:
     user.timezone = name
     if old == new:
         return
-    for event in (await db.scalars(select(CachedEvent).where(CachedEvent.user_id == user.id, CachedEvent.is_all_day))).all():
+    # Locked, so a calendar syncing right now finishes first; the rows it replaced are then skipped.
+    for event in (await db.scalars(
+        select(CachedEvent).where(CachedEvent.user_id == user.id, CachedEvent.is_all_day).with_for_update()
+    )).all():
         first, last = all_day_dates(event.starts_at, event.ends_at, old)
         event.starts_at, event.ends_at = _local_midnight(first, new), _local_midnight(last, new)
 
