@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "This link is no longer valid.",
       "slotTaken": "That time was just taken. Pick another.",
+      "offline": "Couldn’t reach TimeIQ. Check your connection and try again.",
       "generic": "Something went wrong. Try again."
     }
   },

@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Deze link is niet meer geldig.",
       "slotTaken": "Dat tijdstip is net geboekt. Kies een ander tijdstip.",
+      "offline": "TimeIQ is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
       "generic": "Er ging iets mis. Probeer het opnieuw."
     }
   },

@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Questo link non è più valido.",
       "slotTaken": "Quell’orario è appena stato prenotato. Scegline un altro.",
+      "offline": "Impossibile raggiungere TimeIQ. Controlla la connessione e riprova.",
       "generic": "Qualcosa è andato storto. Riprova."
     }
   },

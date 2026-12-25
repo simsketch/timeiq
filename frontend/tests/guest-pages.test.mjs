@@ -217,3 +217,15 @@ test("decorative clips are not a tab stop (Firefox focuses any video)", () => {
   const { HeroTray, HeroTrayPhone } = load("components/landing/bw/hero-tray.tsx", { react: { useRef: () => ({}), useState: (value) => [value], useEffect() {} } });
   for (const tray of [HeroTray(), HeroTrayPhone()]) assert.equal(find(tray, (node) => node.type === "video").props.tabIndex, -1);
 });
+
+test("losing the connection is said in the page's language, not the browser's own words", async () => {
+  const api = load("lib/api.ts", {}, { fetch: async () => { throw new TypeError("Load failed"); } });
+  api.setErrorTexts({ offline: "Keine Verbindung.", failed: "Fehler." });
+  const error = await api.apiFetch("/api/clients").catch((e) => e);
+  assert.equal(error.message, "Keine Verbindung.");
+  assert.equal(api.errorKind(error), "offline");
+  assert.equal(api.isOutage(error), true);
+  const crashed = load("lib/api.ts", {}, { fetch: async () => ({ ok: false, status: 500, json: async () => { throw new SyntaxError("<html>"); } }) });
+  crashed.setErrorTexts({ offline: "", failed: "Fehler." });
+  assert.equal((await crashed.apiFetch("/api/clients").catch((e) => e)).message, "Fehler.");
+});

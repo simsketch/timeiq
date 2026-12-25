@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "此链接已失效。",
       "slotTaken": "该时间刚刚被预约，请选择其他时间。",
+      "offline": "无法连接 TimeIQ，请检查网络后重试。",
       "generic": "出了点问题，请重试。"
     }
   },

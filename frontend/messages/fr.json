@@ -32,6 +32,7 @@
     "errors": {
       "linkInvalid": "Ce lien n’est plus valide.",
       "slotTaken": "Ce créneau vient d’être pris. Choisissez-en un autre.",
+      "offline": "Impossible de joindre TimeIQ. Vérifiez votre connexion et réessayez.",
       "generic": "Une erreur s’est produite. Réessayez."
     }
   },
