@@ -232,3 +232,37 @@ async def test_server_syncs_leave_the_phones_calendar_alone(env):  # noqa: F811
     assert await _has_calendar(user)
     await send_connect_nudges(now)
     assert user.email not in [m["to"][0] for m in env.mail]
+
+
+async def add_source(user, type_: str, copies: list[tuple[str, datetime]], **kw) -> None:
+    async with async_session() as db:
+        source = CalendarSource(user_id=user.id, type=type_, name=type_.title(), **kw)
+        db.add(source)
+        await db.flush()
+        db.add_all([CachedEvent(calendar_source_id=source.id, user_id=user.id, title="Direct", ical_uid=uid,
+                                starts_at=start, ends_at=start + timedelta(hours=1)) for uid, start in copies])
+        await db.commit()
+
+
+async def test_an_emailed_copy_never_hides_the_phones(env):  # noqa: F811
+    """A forwarded invite is read once and never updated, so it can't stand in for the phone's live copy."""
+    user, et = await host_with_type(env)
+    await add_source(user, "email", [("review@corp.com", at(10))])
+    await send(env, [event(at(14), uid="review@corp.com")], connect=True)
+    assert 14 not in await slots(user, et)
+
+
+async def test_a_series_on_the_phone_is_not_hidden_by_one_invited_week(env):  # noqa: F811
+    """Invited to one week on the connected account, to every week on the phone's: one UID for both."""
+    user, et = await host_with_type(env)
+    weeks = [at(10, DAY + timedelta(days=7 * n)) for n in range(4)]
+    await add_source(user, "google", [("weekly@corp.com", weeks[2])], last_synced_at=datetime.now(timezone.utc))
+    await send(env, [event(w, uid="weekly@corp.com") for w in weeks], connect=True)
+    assert 10 not in await slots(user, et)
+
+
+async def test_one_event_in_two_of_the_phones_calendars_counts_once(env):  # noqa: F811
+    """Work and home accounts both invited: iOS lists the meeting under each."""
+    twice = event(at(10), uid="shared@corp.com")
+    await send(env, [twice, twice, event(at(12), uid=None), event(at(12), uid=None)], connect=True)
+    assert await shown(env) == [("iPhone 17", 10), ("iPhone 17", 12), ("iPhone 17", 12)]
