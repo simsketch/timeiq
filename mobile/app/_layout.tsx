@@ -8,6 +8,7 @@ import { useFonts } from "expo-font";
 import { useEffect, useState } from "react";
 import { AppState, LogBox, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useWide } from "@/components/ui";
 import { CLERK_PUBLISHABLE_KEY, SCREENSHOT_MODE } from "@/lib/config";
 import { THIS_DEVICE } from "@/lib/device-calendars";
 import { FONTS, appearanceReady, face, fonts, useTheme } from "@/lib/theme";
@@ -28,6 +29,8 @@ function Routes() {
   const t = useTheme();
   // Side insets are zero on phones and iPad; an unfolded iPhone Duo in landscape puts the status bar on the right.
   const insets = useSafeAreaInsets();
+  // On a wide window a sheet floats clear of that column, so it needs no side padding of its own.
+  const sheet = { presentation: "modal" as const, ...(useWide() && { contentStyle: { backgroundColor: t.bg } }) };
   const bar = useColorScheme() === "dark" ? "light" : "dark";
   useEffect(() => {
     if (isLoaded) SplashScreen.hideAsync().catch(() => undefined);
@@ -62,15 +65,15 @@ function Routes() {
           {/* Unpadded so the system tab bar can take the Duo's side column; the tabs pad their own pages. */}
           <Stack.Screen name="(app)" options={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }} />
           <Stack.Screen name="booking/[id]" options={{ title: "Booking", headerBackTitle: "Back" }} />
-          <Stack.Screen name="new-booking" options={{ title: "New booking", presentation: "modal" }} />
+          <Stack.Screen name="new-booking" options={{ title: "New booking", ...sheet }} />
           <Stack.Screen name="calendars" options={{ title: "Calendars", headerBackTitle: "Account" }} />
-          <Stack.Screen name="device-calendars" options={{ title: `Calendars on this ${THIS_DEVICE}`, presentation: "modal" }} />
+          <Stack.Screen name="device-calendars" options={{ title: `Calendars on this ${THIS_DEVICE}`, ...sheet }} />
           <Stack.Screen name="availability" options={{ title: "Availability", headerBackTitle: "Account" }} />
           <Stack.Screen name="event-types" options={{ title: "Event types", headerBackTitle: "Account" }} />
           <Stack.Screen name="settings" options={{ title: "Settings", headerBackTitle: "Account" }} />
           <Stack.Screen name="email-addresses" options={{ title: "Linked emails", headerBackTitle: "Settings" }} />
           <Stack.Screen name="api-tokens" options={{ title: "AI assistants and API", headerBackTitle: "Settings" }} />
-          <Stack.Screen name="new-meeting" options={{ title: "Find a time", presentation: "modal" }} />
+          <Stack.Screen name="new-meeting" options={{ title: "Find a time", ...sheet }} />
           <Stack.Screen name="meeting/[id]" options={{ title: "Group meeting", headerBackTitle: "Back" }} />
           <Stack.Screen name="time" options={{ title: "Time", headerBackTitle: "Account" }} />
           <Stack.Screen name="assistant" options={{ title: "Ask TimeIQ", headerBackTitle: "Back" }} />
