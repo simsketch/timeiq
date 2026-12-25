@@ -155,7 +155,7 @@ export function EmailSchedules({ onChange }: { onChange?: () => void }) {
           </div>
           {aliases.map((alias) => (
             <div key={alias.id} className="flex flex-wrap items-center gap-2 text-sm">
-              <span className="min-w-0 flex-1 break-all">{alias.email}</span>
+              <span className="min-w-0 flex-[1_1_12rem] break-all">{alias.email}</span>
               <Badge variant={alias.verified_at ? "secondary" : "outline"}>{alias.verified_at ? t("verified") : t("pending")}</Badge>
               {!alias.verified_at && <Button size="sm" variant="ghost" disabled={busy} onClick={() => changeAlias(`/api/email-aliases/${alias.id}/resend`, "POST")}>{t("resend")}</Button>}
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => changeAlias(`/api/email-aliases/${alias.id}`, "DELETE")}>{tc("remove")}</Button>
@@ -198,9 +198,9 @@ export function EmailSchedules({ onChange }: { onChange?: () => void }) {
           <div className="divide-y rounded-md border">
             {inbox.imports.map((item) => (
               <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_14rem]">
                   <p className="truncate font-medium">{item.subject || t("noSubject")}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
                     {new Date(item.created_at).toLocaleString(locale, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                     {item.sender ? ` · ${t("from", { sender: item.sender })}` : ""}
                     {item.status === "rejected" && item.error ? ` · ${item.error}` : ""}
