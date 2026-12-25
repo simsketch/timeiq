@@ -702,7 +702,7 @@ export function WeekCalendar({
               ))}
               {nowVisible && (
                 <span
-                  className="pointer-events-none absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-red-500 px-1 text-[10px] font-semibold leading-4 text-white"
+                  className="pointer-events-none absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-red-600 px-1 text-[10px] font-semibold leading-4 text-white"
                   style={{ top: (nowHours - startHour) * HOUR_PX }}
                 >
                   {fmtTime(displayNow!, locale)}

@@ -139,8 +139,9 @@ export default function MeetInvitePage() {
 
   let content: React.ReactNode;
   if (!m && !error) {
+    // Tall, so the footer isn't on screen to be pushed away when the times arrive.
     content = (
-      <div className="flex justify-center py-24">
+      <div className="flex min-h-[80vh] justify-center py-24">
         <ClockLoader />
       </div>
     );
