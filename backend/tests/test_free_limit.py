@@ -89,3 +89,16 @@ async def test_in_app_assistant_tools_do_not_push_web_purchase(env, monkeypatch)
         finally:
             mcp_server._token.reset(reset)
     assert "timeiq.app/pricing" not in text
+
+
+async def test_an_unpaid_hold_cancelled_after_its_start_uses_nothing(env):
+    u = env.users[1]
+    _, (hold,) = await meetings(u, 1, past=True, price=5000)
+    async with async_session() as db:
+        b = await db.get(Booking, hold.id)
+        b.status, b.cancelled_at, b.stripe_payment_intent_id = "cancelled", datetime.now(timezone.utc), None
+        await db.commit()
+        assert await billing.meetings_used(db, u.id) == 0
+        b.stripe_payment_intent_id = "pi_paid"  # paid and held
+        await db.commit()
+        assert await billing.meetings_used(db, u.id) == 1

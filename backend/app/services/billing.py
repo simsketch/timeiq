@@ -78,7 +78,8 @@ async def meetings_used(db: AsyncSession, user_id) -> int:
         # Cancelled only after it started means it was held: it stays used.
         .where(Booking.host_user_id == user_id, or_(
             Booking.status == "confirmed",
-            and_(Booking.status == "cancelled", Booking.cancelled_at >= Booking.starts_at),
+            and_(Booking.status == "cancelled", Booking.cancelled_at >= Booking.starts_at,
+                 or_(Booking.price_cents.is_(None), Booking.stripe_payment_intent_id.is_not(None))),  # an unpaid hold never was
         ))
     )
     return count or 0
