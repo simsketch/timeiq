@@ -56,8 +56,8 @@ export function BookingScenePicker({ username, initial }: { username: string; in
 
   return (
     <Card id="look" className="scroll-mt-6">
-      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
-        <div className="space-y-1.5">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0">
+        <div className="min-w-0 flex-[1_1_14rem] space-y-1.5">
           <CardTitle>{t("look.title")}</CardTitle>
           <p className="text-sm text-muted-foreground">
             {t("look.body")}

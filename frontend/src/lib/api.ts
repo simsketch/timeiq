@@ -57,7 +57,8 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   // Sync user from Clerk once per session on first authenticated request
   const authHeader = (options?.headers as Record<string, string>)?.Authorization;
-  if (!userSynced && authHeader && !path.includes("/api/me/sync")) {
+  // "Bearer null": asked before the session was ready. The sync that sets a new account's time zone waits for a real token.
+  if (!userSynced && authHeader && authHeader !== "Bearer null" && !path.includes("/api/me/sync")) {
     userSynced = true;
     const syncUrl = `${API_BASE}/api/me/sync?tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`;
     fetch(syncUrl, {

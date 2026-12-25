@@ -331,3 +331,27 @@ test("every invoice in the list is a link the keyboard can reach", async () => {
   await page.mount();
   assert.equal(find(page.render(), (node) => node.type === "Link").props.href, "/invoices/i1");
 });
+
+// ---------------------------------------------------------------------------
+// Layout
+// ---------------------------------------------------------------------------
+
+test("the page keeps its place when the billing check returns", async () => {
+  const layout = load(`${pages}/layout.tsx`, {
+    "@clerk/nextjs/server": { auth: async () => ({ userId: "u1" }) }, "@clerk/nextjs": { UserButton: "UserButton" }, "next/navigation": { redirect() {} },
+    "next-intl": { NextIntlClientProvider: "NextIntlClientProvider" }, "next-intl/server": { getMessages: async () => ({}) },
+    "@/i18n/clerk-provider": { LocalizedClerkProvider: "LocalizedClerkProvider" }, "@/components/landing/bw/bw.css": {},
+  }).default;
+  // The gate shows its page first alone, then after a notice; only a key keeps React from starting the page over.
+  const gate = find(await layout({ children: "page" }), (node) => node.type === "SubscriptionGate");
+  assert.equal([gate.props.children].flat().find((child) => child?.props?.children === "page")?.key, "page");
+});
+
+test("a request made before the session is ready doesn't use up the sync that sets a new account's time zone", async () => {
+  const calls = [];
+  const { apiFetch } = load("lib/api.ts", {}, { fetch: async (url, init) => { calls.push([url.split("?")[0], init.headers.Authorization]); return { ok: true, status: 200, json: async () => ({}) }; } });
+  await apiFetch("/api/calendars", { headers: { Authorization: "Bearer null" } });
+  assert.ok(!calls.some(([url]) => url === "/api/me/sync"));
+  await apiFetch("/api/me", { headers: { Authorization: "Bearer real" } });
+  assert.deepEqual(calls.filter(([url]) => url === "/api/me/sync"), [["/api/me/sync", "Bearer real"]]);
+});

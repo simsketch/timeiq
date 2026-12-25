@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
@@ -47,7 +48,9 @@ export default async function DashboardLayout({
                 <CalendarHealthBanner />
                 {/* Settings stays reachable when unpaid: billing, export and account deletion live there. */}
                 <SubscriptionGate exemptPaths={UNGATED_PATHS}>
-                  {children}
+                  {/* Keyed, because the gate renders its page alone and then beside a notice: without a key React
+                      starts the page over when the billing check returns, losing what it did in between. */}
+                  <Fragment key="page">{children}</Fragment>
                 </SubscriptionGate>
               </div>
             </div>

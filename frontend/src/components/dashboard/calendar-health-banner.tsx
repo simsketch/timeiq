@@ -18,7 +18,7 @@ const brokenOf = (cals: Health[]) => cals.filter((c) => c.sync_status === "broke
 // can't quietly stop blocking time on the booking page.
 export function CalendarHealthBanner() {
   const t = useTranslations("calendars");
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [broken, setBroken] = useState<{ id: string; name: string }[]>([]);
@@ -27,6 +27,7 @@ export function CalendarHealthBanner() {
     (async () => {
       try {
         const token = await getToken();
+        if (!token) return; // right after sign-up the session isn't ready yet; this runs again when it is
         const cals = await apiFetch<Health[]>("/api/calendars", {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -38,7 +39,7 @@ export function CalendarHealthBanner() {
     const onLoaded = (e: Event) => setBroken(brokenOf((e as CustomEvent<Health[]>).detail));
     window.addEventListener(CALENDARS_LOADED_EVENT, onLoaded);
     return () => window.removeEventListener(CALENDARS_LOADED_EVENT, onLoaded);
-  }, [getToken]);
+  }, [getToken, userId]);
 
   if (broken.length === 0) return null;
 

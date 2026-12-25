@@ -322,7 +322,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       {isDraft && missing && missing.entry_count > 0 && (
         <div className="rounded-[var(--bw-r-block)] bg-amber-50 text-amber-900 p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">
-            {t("missingEntries", { count: missing.entry_count, hours: parseFloat(String(missing.total_hours)) })}
+            {t("missingEntries", { count: missing.entry_count, hours: parseFloat(String(missing.total_hours)).toLocaleString(locale) })}
           </p>
           <Button
             size="sm"
@@ -348,7 +348,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
             e.preventDefault();
             action(`/api/invoices/${invoice.id}`, "PATCH", { ...draft, notes: draft.notes || null }, tc("saved"));
           }}
-          className="grid gap-3 sm:grid-cols-[10rem_10rem_1fr_auto] items-end rounded-xl border p-4"
+          className="grid gap-3 lg:grid-cols-[10rem_10rem_1fr_auto] items-end rounded-xl border p-4"
         >
           <div className="space-y-2">
             <Label htmlFor="issue-date">{t("issueDate")}</Label>
@@ -433,7 +433,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
             </ul>
           )}
 
-          <form onSubmit={addExpense} className="grid gap-3 sm:grid-cols-[1fr_9rem_auto] items-end">
+          <form onSubmit={addExpense} className="grid gap-3 lg:grid-cols-[1fr_9rem_auto] items-end">
             <div className="space-y-2">
               <Label htmlFor="expense-desc">{t("description")}</Label>
               <Input

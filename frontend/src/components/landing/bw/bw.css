@@ -181,6 +181,8 @@ body:has(.bw-app) [data-variant="ghost"]:hover { background: var(--bw-base); }
 body:has(.bw-app) [data-variant]:active { box-shadow: inset 0 0 0 1.5px var(--bw-line); }
 body:has(.bw-app) [data-variant="ghost"]:active, body:has(.bw-app) [data-variant="link"]:active { box-shadow: none; transform: none; }
 @media (prefers-reduced-motion: reduce) { body:has(.bw-app) [data-variant]:active { transform: none; } }
+/* The blocks' shadows above replace the focus ring, so the keyboard gets an outline. */
+body:has(.bw-app) [data-variant]:focus-visible { outline: 2px solid var(--bw-ink); outline-offset: 2px; --tw-ring-color: transparent; }
 
 /* Fields: a clear line, ink focus ring. Tabs: a grey tray with the active tab as a white block. */
 body:has(.bw-app) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), body:has(.bw-app) textarea, body:has(.bw-app) button[role="combobox"] { border: 1.5px solid var(--bw-line); border-radius: var(--bw-r-chip); background: var(--bw-ground); }

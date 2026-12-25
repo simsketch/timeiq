@@ -293,7 +293,7 @@ export default function DashboardPage() {
           {[
             {
               label: t("hoursThisWeek"),
-              values: [t("hours", { hours: money.hours_this_week.toFixed(1) })],
+              values: [t("hours", { hours: money.hours_this_week.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })],
               sub: money.weekly_hours_target ? t("ofTarget", { hours: money.weekly_hours_target }) : "",
               href: "/time",
             },
