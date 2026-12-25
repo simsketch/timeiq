@@ -192,3 +192,23 @@ test("every status an emailed schedule can end in has a label", () => {
   assert.ok(statuses.size >= 6);
   assert.deepEqual([...statuses].filter((status) => !en.emailSchedules.status[status]), []);
 });
+
+test("input patterns compile the way browsers compile them", () => {
+  const src = new URL("../src/", import.meta.url).pathname;
+  const patterns = readdirSync(src, { recursive: true }).filter((file) => file.endsWith(".tsx"))
+    .flatMap((file) => [...readFileSync(src + file, "utf8").matchAll(/\spattern="([^"]+)"/g)].map((match) => match[1]));
+  assert.ok(patterns.length);
+  for (const pattern of patterns) assert.doesNotThrow(() => new RegExp(pattern, "v"), pattern);
+});
+
+test("every page that asks for the session sits under a layout that provides it", () => {
+  const app = new URL("../src/app/[locale]/", import.meta.url).pathname.replaceAll("%5B", "[").replaceAll("%5D", "]");
+  const missing = readdirSync(app, { recursive: true }).filter((file) => {
+    if (!file.endsWith("page.tsx") || !/import \{[^}]*\} from "@clerk\/nextjs"/.test(readFileSync(app + file, "utf8"))) return false;
+    for (let dir = dirname(file); ; dir = dirname(dir)) {
+      if (existsSync(join(app, dir, "layout.tsx")) && /<LocalizedClerkProvider>/.test(readFileSync(join(app, dir, "layout.tsx"), "utf8"))) return false;
+      if (dir === ".") return true;
+    }
+  });
+  assert.deepEqual(missing, []);
+});

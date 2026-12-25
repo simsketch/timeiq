@@ -73,7 +73,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[var(--bw-r-tray)] bg-[var(--bw-base)] text-[var(--bw-ink)]">
       <div className="relative z-10 flex h-full min-h-0 flex-col py-7">
         <div className="px-6 mb-5">
-          <Link href="/" onClick={onNavigate} className="flex items-center gap-2.5">
+          <Link href="/" prefetch={false} onClick={onNavigate} className="flex items-center gap-2.5">
             <LogoIcon className="h-14 w-14 shrink-0 rounded-[24%]" />
             <span className="font-[family-name:var(--bw-display)] text-[26px] font-extrabold tracking-[-0.04em]">TimeIQ</span>
           </Link>
