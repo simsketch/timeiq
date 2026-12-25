@@ -412,7 +412,7 @@
       "tentative": "Peut-être",
       "none": "Pas encore de réponse"
     },
-    "suggestedTime": "Proposition : {when}",
+    "suggestedTime": "Proposition : {when}",
     "title": "Réservations",
     "subtitle": "Consultez et gérez vos rendez-vous planifiés",
     "loading": "Chargement des réservations",
