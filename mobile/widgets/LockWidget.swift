@@ -58,17 +58,19 @@ struct LockView: View {
         .foregroundStyle(tint(slot))
         .widgetAccentable()
         #if os(watchOS)
-        if let agenda = entry.current, let next = agenda.today(at: entry.date).first {
-          HStack(spacing: 4) {
-            if !next.allDay { Text(next.start > entry.date ? agenda.time(next.start) : "Until \(agenda.time(next.end))").layoutPriority(1) }
-            Text(next.title).privacySensitive()
+        Group {
+          if let agenda = entry.current, let next = agenda.today(at: entry.date).first {
+            HStack(spacing: 4) {
+              if !next.allDay { Text(next.start > entry.date ? agenda.time(next.start) : "Until \(agenda.time(next.end))").layoutPriority(1) }
+              Text(next.title).privacySensitive()
+            }
+            .accessibilityElement(children: .combine)
+          } else {
+            ForEach(details.prefix(1), id: \.self) { Text($0) }
           }
-          .font(.caption)
-          .accessibilityElement(children: .combine)
-        } else {
-          ForEach(details.prefix(1), id: \.self) { Text($0).font(.caption) }
+          ForEach(details.dropFirst(), id: \.self) { Text($0).foregroundStyle(.secondary) }
         }
-        ForEach(details.dropFirst(), id: \.self) { Text($0).font(.caption) }
+        .font(.body)
         #else
         ForEach(details, id: \.self) { Text($0).font(.caption) }
         #endif
