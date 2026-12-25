@@ -22,6 +22,8 @@ platform :ios do
     "ShareExtension" => "app.timeiq.share-extension",
     "TimeIQWidgets" => "app.timeiq.widgets",
     "TimeIQLockWidgets" => "app.timeiq.lock-widgets",
+    "TimeIQWatch" => "app.timeiq.watchkitapp",
+    "TimeIQWatchWidgets" => "app.timeiq.watchkitapp.widgets",
   }
 
   def sign_with_profiles

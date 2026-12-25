@@ -151,6 +151,25 @@
                       "group.app.timeiq"
                     ]
                   }
+                },
+                {
+                  "targetName": "TimeIQWatch",
+                  "bundleIdentifier": "app.timeiq.watchkitapp",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.app.timeiq"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "TimeIQWatchWidgets",
+                  "bundleIdentifier": "app.timeiq.watchkitapp.widgets",
+                  "parentBundleIdentifier": "app.timeiq.watchkitapp",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.app.timeiq"
+                    ]
+                  }
                 }
               ]
             }

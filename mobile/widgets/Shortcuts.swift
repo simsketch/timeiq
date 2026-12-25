@@ -1,6 +1,6 @@
 import AppIntents
 
-// Compiled into the app itself: iOS only finds App Shortcuts there.
+// Compiled into the iPhone app and the watch app themselves: Siri only finds App Shortcuts there.
 
 struct NextFreeHourIntent: AppIntent {
   static let title: LocalizedStringResource = "What's my next free hour?"
@@ -12,6 +12,8 @@ struct NextFreeHourIntent: AppIntent {
   }
 }
 
+// The share sheet is on the phone.
+#if os(iOS)
 struct ShareAvailabilityIntent: AppIntent {
   static let title: LocalizedStringResource = "Share my availability"
   static let description = IntentDescription("Opens your open times as text and an image, ready to send.")
@@ -26,6 +28,7 @@ struct ShareAvailabilityIntent: AppIntent {
     return .result()
   }
 }
+#endif
 
 struct TimeIQShortcuts: AppShortcutsProvider {
   // Apple requires the app's name in every phrase.
@@ -42,6 +45,7 @@ struct TimeIQShortcuts: AppShortcutsProvider {
       shortTitle: "Next free hour",
       systemImageName: "clock"
     )
+    #if os(iOS)
     AppShortcut(
       intent: ShareAvailabilityIntent(),
       phrases: [
@@ -53,5 +57,6 @@ struct TimeIQShortcuts: AppShortcutsProvider {
       shortTitle: "Share availability",
       systemImageName: "square.and.arrow.up"
     )
+    #endif
   }
 }

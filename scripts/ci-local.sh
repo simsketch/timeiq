@@ -35,7 +35,7 @@ for part in "${parts[@]}"; do
       step "mobile: doctor"; npx expo-doctor
       step "mobile: widgets"
       check="$(mktemp -d)/check"
-      swiftc -parse-as-library widgets/Agenda.swift widgets/check.swift -o "$check" && "$check"
+      swiftc -parse-as-library widgets/Agenda.swift modules/widget-snapshot/ios/WatchMessage.swift widgets/check.swift -o "$check" && "$check"
       ;;
     *) echo "unknown part: $part" >&2; exit 2 ;;
   esac

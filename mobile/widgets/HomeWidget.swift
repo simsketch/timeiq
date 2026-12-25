@@ -66,7 +66,7 @@ struct HomeView: View {
         }
       }
     } else if let old = entry.agenda {
-      Message(title: "Out of date", detail: "Last updated \(old.date(old.savedAt)), \(old.time(old.savedAt)). Open TimeIQ to refresh.")
+      Message(title: "Out of date", detail: "Last updated \(old.date(old.savedAt)), \(old.time(old.savedAt)). Open TimeIQ.")
     } else {
       Message(title: "TimeIQ", detail: "Open the app to see your day here.")
     }
@@ -160,23 +160,17 @@ struct FreeBlock: View {
   let now: Date
 
   var body: some View {
-    if let slot = agenda.nextFree(at: now) {
-      let isNow = slot.start == now
+    let words = agenda.freeBlock(at: now)
+    if let slot = words.slot {
       // "Free now" leaves the start out, and the New booking screen then picks the next half hour.
-      let start = isNow ? "" : "?start=\(slot.start.formatted(.iso8601))"
+      let start = slot.start == now ? "" : "?start=\(slot.start.formatted(.iso8601))"
       Link(destination: URL(string: "timeiq://new-booking\(start)")!) {
-        block(
-          isNow ? "Free now" : ["Free", agenda.dayName(slot.start, at: now)].compactMap { $0 }.joined(separator: " · "),
-          isNow ? "Until \(agenda.time(slot.end))" : agenda.range(slot.start, slot.end),
-          ink: .brandInk, fill: .brand, edge: .brandEdge
-        )
-        // The tint colour in tinted mode goes to free time, as tangerine does in full colour.
-        .widgetAccentable()
+        block(words.label, words.value, ink: .brandInk, fill: .brand, edge: .brandEdge)
+          // The tint colour in tinted mode goes to free time, as tangerine does in full colour.
+          .widgetAccentable()
       }
-    } else if agenda.free == nil {
-      block("Free time unknown", "Calendar not syncing", ink: .ink, fill: .tray, edge: .trayEdge)
     } else {
-      block("No free time", "Through \(agenda.date(agenda.freeThrough.addingTimeInterval(-1)))", ink: .ink, fill: .tray, edge: .trayEdge)
+      block(words.label, words.value, ink: .ink, fill: .tray, edge: .trayEdge)
     }
   }
 

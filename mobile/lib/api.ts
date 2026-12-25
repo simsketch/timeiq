@@ -177,6 +177,7 @@ export interface CachedEvent {
   end_date: string | null;
   source_name: string | null;
   source_color?: string | null;
+  meeting_url?: string | null;
   travel_minutes?: number;
 }
 
