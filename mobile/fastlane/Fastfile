@@ -1,13 +1,10 @@
 default_platform(:ios)
 
 # Run from mobile/ after `npx expo prebuild -p ios --clean` (ios/ is generated and gitignored).
-# Uses the team's App Store Connect API key, so no Apple ID login is needed, and lets
-# xcodebuild create the provisioning profiles for the app and its three extensions itself.
+# Uses the team's App Store Connect API key, so no Apple ID login is needed.
 KEY_ID = "3XWAXD7WXH"
 ISSUER_ID = "69a6de7e-d8cf-47e3-e053-5b8c7c11a4d1"
 KEY_PATH = File.expand_path("~/.private_keys/AuthKey_#{KEY_ID}.p8")
-XCODE_AUTH = "-allowProvisioningUpdates -authenticationKeyPath #{KEY_PATH} " \
-  "-authenticationKeyID #{KEY_ID} -authenticationKeyIssuerID #{ISSUER_ID}"
 
 platform :ios do
   before_all do
@@ -17,19 +14,41 @@ platform :ios do
   # The app and its extensions must carry the same build number. The extensions
   # read CURRENT_PROJECT_VERSION from xcargs; prebuild writes a literal "1" into the
   # app's Info.plist, so that one is set directly.
+  # Signed with named App Store profiles, made through the API key when missing: xcodebuild's own
+  # registration ("automatic" signing) is refused with this key. A new extension also needs its bundle ID
+  # registered and group.app.timeiq ticked for it on developer.apple.com, which no API can do.
+  SIGNED = {
+    "TimeIQ" => "app.timeiq",
+    "ShareExtension" => "app.timeiq.share-extension",
+    "TimeIQWidgets" => "app.timeiq.widgets",
+    "TimeIQLockWidgets" => "app.timeiq.lock-widgets",
+  }
+
+  def sign_with_profiles
+    SIGNED.to_h do |target, id|
+      name = "#{id} AppStore"
+      get_provisioning_profile(app_identifier: id, provisioning_name: name, ignore_profiles_with_different_name: true, output_path: "build")
+      update_code_signing_settings(use_automatic_signing: false, path: "ios/TimeIQ.xcodeproj", team_id: "8836WUYZD5", targets: [target],
+                                   build_configurations: ["Release"], code_sign_identity: "Apple Distribution", profile_name: name)
+      [id, name]
+    end
+  end
+
   def build_timeiq
     # Sample data and the sign-in bypass are inlined when this is "1"; never let a store build inherit it from the shell.
     ENV["EXPO_PUBLIC_SCREENSHOT_MODE"] = ""
     build_num = Time.now.strftime('%Y%m%d%H%M')
     set_info_plist_value(path: "ios/TimeIQ/Info.plist", key: "CFBundleVersion", value: build_num)
+    profiles = sign_with_profiles
     build_app(
       workspace: "ios/TimeIQ.xcworkspace",
       scheme: "TimeIQ",
       export_method: "app-store",
+      export_options: { signingStyle: "manual", provisioningProfiles: profiles },
       clean: true,
       output_directory: "./build",
       output_name: "TimeIQ.ipa",
-      xcargs: "#{XCODE_AUTH} CURRENT_PROJECT_VERSION=#{build_num}"
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_num}"
     )
   end
 
