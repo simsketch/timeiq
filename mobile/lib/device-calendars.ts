@@ -6,12 +6,11 @@ import { useEffect } from "react";
 import { AppState, Platform } from "react-native";
 import DeviceCalendar, { type DeviceEvent } from "@/modules/device-calendar";
 import { ApiError, type useApi } from "./api";
-import { SCREENSHOT_MODE } from "./config";
 import { getPref, setPref } from "./prefs";
 import { onForget } from "./use-me";
 
 /** Sharing the phone's own calendars works on iPhone and iPad. */
-export const CAN_SHARE_CALENDARS = DeviceCalendar !== null && !SCREENSHOT_MODE;
+export const CAN_SHARE_CALENDARS = DeviceCalendar !== null;
 export const THIS_DEVICE = Platform.OS === "ios" && Platform.isPad ? "iPad" : "iPhone";
 
 type Api = ReturnType<typeof useApi>;

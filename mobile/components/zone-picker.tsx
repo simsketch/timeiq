@@ -61,7 +61,7 @@ export function ZonePicker({
   }, [query, zones, home]);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top", "bottom"]}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
         <View style={styles.sheetHead}>
           <Text style={{ color: t.text, fontSize: 18, fontWeight: "700", flex: 1 }}>Time zone</Text>
           <Pressable onPress={onClose} hitSlop={10}>

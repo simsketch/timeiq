@@ -7,7 +7,9 @@ import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet } from "reac
 import { Text } from "@/components/text";
 import { Button, Card, Notice, ToggleRow, readable } from "@/components/ui";
 import { type CalendarSource, useApi } from "@/lib/api";
+import { SCREENSHOT_MODE } from "@/lib/config";
 import { THIS_DEVICE, askForCalendars, deviceCalendars, getChoice, shareCalendars } from "@/lib/device-calendars";
+import { screenshotDeviceCalendars } from "@/lib/screenshot-fixtures";
 import { useTheme } from "@/lib/theme";
 
 type Item = { id: string; title: string; account: string; direct: boolean };
@@ -24,6 +26,11 @@ export default function DeviceCalendars() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    if (SCREENSHOT_MODE) {
+      setItems(screenshotDeviceCalendars);
+      setOn(new Set(screenshotDeviceCalendars.filter((c) => c.busy && !c.direct).map((c) => c.id)));
+      return;
+    }
     if (!userId) return;
     // iOS asks once; after that this answers straight away.
     const granted = await askForCalendars();

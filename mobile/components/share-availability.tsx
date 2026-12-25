@@ -397,7 +397,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
     <>
       <Button title="Share availability" kind="secondary" icon={<Ionicons name="share-outline" size={18} color={t.text} />} onPress={() => setOpen(true)} />
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setOpen(false)}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }} edges={["top", "bottom"]}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: t.bg }}>
           <View style={styles.head}>
             <Text style={{ color: t.text, fontSize: 18, fontWeight: "700", flex: 1 }}>Share your availability</Text>
             <Pressable onPress={() => setOpen(false)} hitSlop={10} accessibilityRole="button">
