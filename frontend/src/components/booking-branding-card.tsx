@@ -63,7 +63,7 @@ export function BookingBrandingCard({ username, initialLogo, initialWhiteLabel }
       } finally { bitmap.close(); }
       await save(data, true);
     } catch (error) {
-      toast({ title: t("uploadFailed"), description: error instanceof Error ? error.message : t("tryAnother"), variant: "destructive" });
+      toast({ title: t("uploadFailed"), description: error instanceof Error && !(error instanceof DOMException) ? error.message : t("tryAnother"), variant: "destructive" });
     } finally { setBusy(false); }
   }
 

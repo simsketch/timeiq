@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { EmailChips, splitEmails } from "@/components/clients/email-chips";
+import { EmailChips, LOOKS_LIKE_EMAIL, splitEmails } from "@/components/clients/email-chips";
 import { apiFetch } from "@/lib/api";
 import { viewerZone, whenLabel, type MeetingDetail, type MeetingSummary } from "@/lib/group-meetings";
 
@@ -74,6 +74,7 @@ export default function MeetingsPage() {
   const { toast } = useToast();
   const router = useRouter();
   const t = useTranslations("meetings");
+  const tb = useTranslations("bookings.new");
   const tc = useTranslations("common");
   const locale = useLocale();
   const [meetings, setMeetings] = useState<MeetingSummary[] | null>(null);
@@ -130,6 +131,8 @@ export default function MeetingsPage() {
     const emails = splitEmails(form.people);
     if (!form.title.trim()) return setError(t("needTitle"));
     if (!emails.length) return setError(t("needPeople"));
+    const bad = emails.find((email) => !LOOKS_LIKE_EMAIL.test(email));
+    if (bad) return setError(tb("notAnEmail", { value: bad }));
     setSaving(true);
     try {
       const token = await getToken();
@@ -213,7 +216,7 @@ export default function MeetingsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {meetings.map((m) => (
             <Link key={m.id} href={`/meetings/${m.id}`}>
               <Card className="transition-colors hover:bg-foreground/[0.02]">
@@ -255,7 +258,7 @@ export default function MeetingsPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="gm-people">{t("whoInvited")}</Label>
-              <EmailChips id="gm-people" value={form.people} onChange={(people) => setForm({ ...form, people })} />
+              <EmailChips id="gm-people" placeholder="bea@example.com, cy@example.com" value={form.people} onChange={(people) => setForm({ ...form, people })} />
               <p className="text-xs text-muted-foreground">{t("whoHelp")}</p>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

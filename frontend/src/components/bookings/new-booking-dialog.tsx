@@ -162,7 +162,7 @@ export function NewBookingDialog({
             ) : (
               <div className="space-y-2">
                 <Label>{t("eventType")}</Label>
-                <Select value={eventTypeId} onValueChange={setEventTypeId}>
+                <Select value={eventTypeId} onValueChange={(id) => { setEventTypeId(id); setConflict(null); }}>
                   <SelectTrigger aria-label={t("eventType")}>
                     <SelectValue placeholder={eventTypes ? t("eventType") : t("loading")} />
                   </SelectTrigger>
@@ -181,7 +181,7 @@ export function NewBookingDialog({
                 )}
               </div>
             )}
-            <div className="grid grid-cols-[1fr_1fr_5.5rem] gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_1fr_5.5rem]">
               <div className="space-y-2">
                 <Label htmlFor="nb-date">{t("date")}</Label>
                 <Input id="nb-date" type="date" value={date} onChange={(e) => { setDate(e.target.value); setConflict(null); }} required />

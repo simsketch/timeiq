@@ -29,7 +29,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { Plus, Copy, CopyPlus, Edit, Trash2 } from "lucide-react";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { BookingExtrasFields, DEFAULT_BOOKING_EXTRAS } from "@/components/booking-extras-fields";
+import { BookingExtrasFields, DEFAULT_BOOKING_EXTRAS, withCurrent } from "@/components/booking-extras-fields";
 import { EmbedSnippets } from "@/components/embed-snippets";
 import { BookingLinkCard } from "@/components/booking-link-card";
 import { BookingScenePicker } from "@/components/booking-scene-picker";
@@ -82,6 +82,7 @@ export default function EventTypesPage() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [price, setPrice] = useState("");
   const [currency, setCurrency] = useState("usd");
   const [formData, setFormData] = useState({
@@ -137,6 +138,8 @@ export default function EventTypesPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return;
+    setSaving(true);
     try {
       const token = await getToken();
       const original = eventTypes.find((et) => et.id === editingId);
@@ -170,6 +173,8 @@ export default function EventTypesPage() {
       fetchEventTypes();
     } catch (error: any) {
       toast({ title: tc("error"), description: error.message, variant: "destructive" });
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -346,7 +351,7 @@ export default function EventTypesPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {DURATION_OPTIONS.map((dur) => (
+                      {withCurrent(DURATION_OPTIONS, formData.duration_minutes).map((dur) => (
                         <SelectItem key={dur} value={dur.toString()}>
                           {t("minutes", { count: dur })}
                         </SelectItem>
@@ -477,14 +482,14 @@ export default function EventTypesPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="submit">{editingId ? t("update") : t("create")}</Button>
+                <Button type="submit" disabled={saving}>{editingId ? t("update") : t("create")}</Button>
               </DialogFooter>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {eventTypes.map((eventType) => (
           <Card key={eventType.id}>
             <CardHeader>

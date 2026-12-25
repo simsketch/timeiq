@@ -32,21 +32,20 @@ interface AvailabilityRule {
 const dayNames = (locale: string) =>
   Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: "long" }));
 
-const timeSlots = (locale: string) => Array.from({ length: 48 }, (_, i) => {
-  const hour = Math.floor(i / 2);
-  const minute = i % 2 === 0 ? "00" : "30";
-  return {
-    value: `${String(hour).padStart(2, "0")}:${minute}:00`,
-    label: new Date(2000, 0, 1, hour, Number(minute)).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
-  };
-});
+/** Every half hour, plus the saved time when it's another one: the app picks quarter hours, which a select would show blank. */
+const timeSlots = (locale: string, current: string) => {
+  const halfHours = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}:00`);
+  return [...new Set([...halfHours, current])].sort().map((value) => {
+    const [hour, minute] = value.split(":").map(Number);
+    return { value, label: new Date(2000, 0, 1, hour, minute).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }) };
+  });
+};
 
 export default function AvailabilityPage() {
   const t = useTranslations("availability");
   const tc = useTranslations("common");
   const locale = useLocale();
   const DAYS = useMemo(() => dayNames(locale), [locale]);
-  const TIME_SLOTS = useMemo(() => timeSlots(locale), [locale]);
   const { getToken } = useAuth();
   const { toast } = useToast();
   const [availability, setAvailability] = useState<AvailabilityRule[]>([]);
@@ -189,7 +188,7 @@ export default function AvailabilityPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {TIME_SLOTS.map((slot) => (
+                            {timeSlots(locale, rule.start_time).map((slot) => (
                               <SelectItem key={slot.value} value={slot.value}>
                                 {slot.label}
                               </SelectItem>
@@ -207,7 +206,7 @@ export default function AvailabilityPage() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            {TIME_SLOTS.map((slot) => (
+                            {timeSlots(locale, rule.end_time).map((slot) => (
                               <SelectItem key={slot.value} value={slot.value}>
                                 {slot.label}
                               </SelectItem>

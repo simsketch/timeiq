@@ -56,17 +56,19 @@ const rowKey = (clientId: string, description: string) =>
 
 /** 4.5 -> "4h 30m", 2 -> "2h", 0 -> "" */
 function fmtHm(hours: number): string {
-  if (!hours) return "";
-  const h = Math.floor(hours);
-  const m = Math.round((hours - h) * 60);
+  // Whole minutes first: a sum like 0.7 + 0.1 + 0.2 lands just under 1 and would read "60m".
+  const minutes = Math.round(hours * 60);
+  if (!minutes) return "";
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   if (m === 0) return `${h}h`;
   if (h === 0) return `${m}m`;
   return `${h}h ${m}m`;
 }
 
-/** Accepts "2", "2.5", "2h", "2h 30m", "30m", "1:30" */
+/** Accepts "2", "2.5", "2,5", "2h", "2h 30m", "30m", "1:30" */
 function parseHours(raw: string): number | null {
-  const s = raw.trim().toLowerCase();
+  const s = raw.trim().toLowerCase().replace(",", ".");
   if (!s) return 0;
   if (/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
   const colon = s.match(/^(\d+):(\d{1,2})$/);
@@ -577,7 +579,7 @@ export default function TimePage() {
           </div>
 
           <Card>
-            <CardContent className="p-0 overflow-x-auto">
+            <CardContent className="p-0 overflow-x-auto rounded-[var(--bw-r-card)]">
               <table className="w-full text-sm min-w-[56rem]">
                 <thead>
                   <tr className="text-[11px] uppercase tracking-wide text-muted-foreground border-b">
@@ -725,7 +727,8 @@ export default function TimePage() {
       )}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-md">
+        {/* The task list opens past the dialog's edge. */}
+        <DialogContent className="max-w-md overflow-visible">
           <form onSubmit={addRow}>
             <DialogHeader>
               <DialogTitle>{t("addRow")}</DialogTitle>
@@ -793,7 +796,7 @@ export default function TimePage() {
                     others: pending.allWeeks.length - pending.thisWeek.length,
                   })}
                   {pending.allWeeks.some(isLocked) &&
-                    ` ${t("renameBilled", { count: pending.allWeeks.filter(isLocked).length, invoices: invoiceList(pending.allWeeks) })}`}
+                    ` ${t("renameBilled", { count: pending.allWeeks.filter(isLocked).length, invoices: invoiceList(pending.allWeeks.filter(isLocked)) })}`}
                   {pending.merges && ` ${t("renameMerges")}`}
                 </>
               ) : pending?.kind === "delete" ? (
@@ -808,7 +811,7 @@ export default function TimePage() {
               {t("sentWarning")}
             </p>
           )}
-          <DialogFooter className="gap-2 sm:gap-2">
+          <DialogFooter className="gap-2 sm:flex-wrap sm:space-x-0">
             <Button variant="outline" onClick={() => setPending(null)} disabled={busy}>
               {tc("cancel")}
             </Button>

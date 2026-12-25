@@ -62,6 +62,7 @@ export default function MeetingPage() {
   const locale = useLocale();
   const [m, setM] = useState<MeetingDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -78,8 +79,11 @@ export default function MeetingPage() {
   const load = useCallback(async () => {
     try {
       setM(await call<MeetingDetail>(`/api/group-meetings/${id}`));
-    } catch {
-      setNotFound(true);
+      setLoadFailed(false);
+    } catch (e) {
+      // Only the server can say a meeting is gone; an outage is worth another try. 422: not a meeting id at all.
+      if ([404, 422].includes((e as { status?: number }).status ?? 0)) setNotFound(true);
+      else setLoadFailed(true);
     }
   }, [call, id]);
 
@@ -128,7 +132,7 @@ export default function MeetingPage() {
   }
 
   async function remove() {
-    if (!m) return;
+    if (!m || !confirm(td("confirmDelete"))) return;
     setBusy(true);
     try {
       await call(`/api/group-meetings/${id}`, { method: "DELETE" });
@@ -146,6 +150,14 @@ export default function MeetingPage() {
           <ArrowLeft className="h-4 w-4" /> {t("title")}
         </Link>
         <p>{td("notFound")}</p>
+      </div>
+    );
+  }
+  if (!m && loadFailed) {
+    return (
+      <div role="alert" className="space-y-4">
+        <p>{t("loadFailed")}</p>
+        <Button variant="outline" onClick={load}>{tc("retry")}</Button>
       </div>
     );
   }
@@ -188,7 +200,11 @@ export default function MeetingPage() {
             <Button
               variant="outline"
               disabled={busy}
-              onClick={() => act(`/api/group-meetings/${id}/cancel`, { method: "POST" }, m.status === "booked" && m.source !== "accepted" ? td("cancelledInvitesWithdrawn") : td("meetingCancelled"))}
+              onClick={() => {
+                const invited = m.status === "booked" && m.source !== "accepted";
+                if (confirm(td(invited ? "confirmCancelBooked" : "confirmCancel")))
+                  act(`/api/group-meetings/${id}/cancel`, { method: "POST" }, td(invited ? "cancelledInvitesWithdrawn" : "meetingCancelled"));
+              }}
             >
               <XCircle className="h-4 w-4" /> {td("cancel")}
             </Button>

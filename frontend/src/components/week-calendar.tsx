@@ -259,8 +259,8 @@ export function WeekCalendar({
   onSlotClick?: (start: Date, zone: string, minutes?: number) => void;
   /** A movable event was dragged to a new start. */
   onEventMove?: (ev: CalEvent, start: Date, zone: string) => void;
-  /** The instants shown; giving it turns on the month view, which can reach past the parent's week. */
-  onRangeChange?: (start: Date, end: Date) => void;
+  /** The instants shown and the grid's zone; giving it turns on the month view, which can reach past the parent's week. */
+  onRangeChange?: (start: Date, end: Date, zone: string) => void;
   /** The N shortcut. */
   onNew?: () => void;
   emptyHint?: string;
@@ -372,7 +372,7 @@ export function WeekCalendar({
   // Three days can run into the next week, so that view fetches two weeks.
   const rangeEnd = addDays(rangeStart, mode === "month" ? 42 : mode === "3day" ? 14 : 7);
   useEffect(() => {
-    onRangeChange?.(calendarInstant(rangeStart, viewZone), calendarInstant(rangeEnd, viewZone));
+    onRangeChange?.(calendarInstant(rangeStart, viewZone), calendarInstant(rangeEnd, viewZone), viewZone);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeStart.getTime(), rangeEnd.getTime(), viewZone]);
 
@@ -696,13 +696,13 @@ export function WeekCalendar({
               {hours.map((h) => (
                 <div key={h} className="relative text-right" style={{ height: HOUR_PX }}>
                   <span className="absolute -top-2 right-1.5 text-[11px] text-muted-foreground">
-                    {h === startHour ? "" : new Date(2000, 0, 1, h).toLocaleTimeString(locale, { hour: "numeric" })}
+                    {h === startHour || (nowVisible && Math.abs(h - nowHours) < 0.4) ? "" : new Date(2000, 0, 1, h).toLocaleTimeString(locale, { hour: "numeric" })}
                   </span>
                 </div>
               ))}
               {nowVisible && (
                 <span
-                  className="pointer-events-none absolute right-1 z-10 -translate-y-1/2 rounded bg-red-500 px-1 text-[10px] font-semibold leading-4 text-white"
+                  className="pointer-events-none absolute right-1 z-10 -translate-y-1/2 whitespace-nowrap rounded bg-red-500 px-1 text-[10px] font-semibold leading-4 text-white"
                   style={{ top: (nowHours - startHour) * HOUR_PX }}
                 >
                   {fmtTime(displayNow!, locale)}

@@ -27,7 +27,7 @@ import { ApiTokensCard } from "@/components/api-tokens-card";
 import { LanguagePicker } from "@/components/language-picker";
 
 interface UserSettings {
-  name: string;
+  name: string | null;
   timezone: string;
   weekly_hours_target: number;
   weekly_summary_enabled: boolean;
@@ -210,7 +210,7 @@ export default function SettingsPage() {
               <Label htmlFor="name">{t("displayName")}</Label>
               <Input
                 id="name"
-                value={settings.name}
+                value={settings.name ?? ""}
                 onChange={(e) =>
                   setSettings({ ...settings, name: e.target.value })
                 }

@@ -245,7 +245,7 @@ export default function ClientsPage() {
       {clients.length === 0 ? (
         <div className="rounded-[var(--bw-r-card)] bg-[var(--bw-base)] px-6 py-12 text-center font-[family-name:var(--bw-display)] text-lg font-semibold">{t("empty")}</div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {clients.map((c) => (
             <Card key={c.id}>
               <CardContent className="py-5">

@@ -52,9 +52,12 @@ async def _check_ics_link(ics_url: str) -> Calendar:
     try:
         return await fetch_ics(ics_url)
     except CalendarSyncError as err:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=err.message)
+        message = err.message
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=classify(exc).message)
+        message = classify(exc).message
+    # Nothing was saved, so there is nothing TimeIQ will retry by itself.
+    message = message.replace("It will retry.", "Try again in a moment.").replace("TimeIQ will retry.", "Try again in a moment.")
+    raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=message)
 
 
 async def _sync_in_request(db: AsyncSession, source: CalendarSource, cal: Calendar | None = None) -> None:

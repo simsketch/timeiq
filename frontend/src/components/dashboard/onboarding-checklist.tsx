@@ -99,7 +99,7 @@ export function OnboardingChecklist() {
         <Button asChild>
           <Link href={next.href}>
             {t(`${next.key}.title`)}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>
       </div>

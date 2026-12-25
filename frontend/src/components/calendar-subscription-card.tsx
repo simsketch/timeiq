@@ -103,10 +103,14 @@ export function CalendarSubscriptionCard() {
     }
   }
 
-  function copyFeedLink() {
+  async function copyFeedLink() {
     if (!feed) return;
-    navigator.clipboard.writeText(feed.url);
-    toast({ title: t("copied") });
+    try {
+      await navigator.clipboard.writeText(feed.url);
+      toast({ title: t("copied") });
+    } catch {
+      toast({ title: tc("copyFailed"), description: feed.url, variant: "destructive" });
+    }
   }
 
   return (

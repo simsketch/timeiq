@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
-const LOOKS_LIKE_EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+export const LOOKS_LIKE_EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 
 /** "a@x.com, b@y.com" -> ["a@x.com", "b@y.com"]; commas, semicolons or spaces split. */
 export const splitEmails = (raw: string | null | undefined) =>
@@ -24,10 +24,12 @@ export function EmailChips({
   id,
   value,
   onChange,
+  placeholder = "billing@company.com",
 }: {
   id?: string;
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
 }) {
   const t = useTranslations("clients.emails");
   const [draft, setDraft] = useState("");
@@ -89,7 +91,7 @@ export function EmailChips({
         inputMode="email"
         autoComplete="off"
         value={draft}
-        placeholder={emails.length ? t("addAnother") : "billing@company.com"}
+        placeholder={emails.length ? t("addAnother") : placeholder}
         onChange={(e) => {
           // A pasted or typed separator commits what came before it.
           const v = e.target.value;
@@ -105,7 +107,7 @@ export function EmailChips({
           }
         }}
         onBlur={() => draft.trim() && add(draft)}
-        className="min-w-[10rem] flex-1 bg-transparent px-1 py-0.5 outline-none placeholder:text-muted-foreground"
+        className="min-w-[10rem] flex-1 !border-0 bg-transparent px-1 py-0.5 !shadow-none outline-none placeholder:text-muted-foreground"
       />
     </div>
   );

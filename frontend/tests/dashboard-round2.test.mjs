@@ -322,12 +322,15 @@ test("cancelling a time that was only accepted by email doesn't claim invites we
   const toast = toaster();
   const meeting = { id: "m1", title: "Sync", status: "booked", source: "accepted", duration_minutes: 30, starts_at: "2026-11-03T15:00:00Z",
     location: null, note: null, timezone: "UTC", participants: [], slots: [] };
+  const asked = [];
   const page = harness("app/[locale]/(dashboard)/meetings/[id]/page.tsx", "default", {}, {
     modules: meetingsModules(async (_path, init) => (init?.method === "POST" ? { ...meeting, status: "cancelled" } : meeting), toast),
+    globals: { confirm: (question) => { asked.push(question); return true; } },
   });
   await page.mount();
   find(page.render(), (node) => node.type === "Button" && text(node).includes(en.meetings.detail.cancel)).props.onClick();
   await settle();
+  assert.deepEqual(asked, [en.meetings.detail.confirmCancel]);
   assert.equal(toast.toasts[0].title, en.meetings.detail.meetingCancelled);
 });
 

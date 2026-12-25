@@ -8,6 +8,7 @@ import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
+import httpx
 import pytest
 from icalendar import Calendar
 from sqlalchemy import delete, select
@@ -114,3 +115,19 @@ async def test_sync_all_counts_only_calendars_that_have_a_feed(monkeypatch):
             await db.rollback()
             await db.execute(delete(User).where(User.id == user_id))
             await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_a_refused_link_does_not_promise_a_retry(monkeypatch):
+    """Adding or replacing a link saves nothing when the check fails, so nothing will retry it."""
+    from fastapi import HTTPException
+
+    from app.routers import calendars
+
+    async def unreachable(_url):
+        raise httpx.ConnectError("no route")
+
+    monkeypatch.setattr(calendars, "fetch_ics", unreachable)
+    with pytest.raises(HTTPException) as refused:
+        await calendars._check_ics_link("https://example.com/a.ics")
+    assert refused.value.detail == "TimeIQ couldn't reach the calendar's server. Try again in a moment."

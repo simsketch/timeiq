@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { format, startOfWeek } from "date-fns";
-import { allDayDate } from "@/lib/calendar-time";
+import { allDayDate, calendarDate, calendarInstant } from "@/lib/calendar-time";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
@@ -65,17 +65,22 @@ function guestAnswers(b: Booking) {
 
 function BookingCard({
   booking,
+  zone,
   onCancel,
   onMove,
 }: {
   booking: Booking;
+  /** The zone its times are shown and changed in: the calendar's, so the card matches the grid. The browser's when omitted. */
+  zone?: string;
   onCancel?: (id: number) => void;
   onMove?: (id: string, start: Date) => Promise<void>;
 }) {
   const t = useTranslations("bookings");
   const tc = useTranslations("common");
   const locale = useLocale();
-  const [when, setWhen] = useState(() => format(new Date(booking.starts_at), "yyyy-MM-dd'T'HH:mm"));
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const timeZone = zone ?? browserZone;
+  const [when, setWhen] = useState(() => format(calendarDate(new Date(booking.starts_at), timeZone), "yyyy-MM-dd'T'HH:mm"));
   const [saving, setSaving] = useState(false);
   return (
     <Card>
@@ -101,13 +106,14 @@ function BookingCard({
             {booking.status === "pending_payment" && <p className="text-sm text-muted-foreground">{t("waitingForPayment")}</p>}
             {booking.price_cents != null && <p className="text-sm">{bookingPrice(booking.price_cents, booking.currency, locale)}</p>}
             <p className="text-sm font-medium">
-              {new Date(booking.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
+              {new Date(booking.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone })}
             </p>
             <p className="text-sm text-muted-foreground">
               {t("timeRange", {
-                start: new Date(booking.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
-                end: new Date(booking.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+                start: new Date(booking.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone }),
+                end: new Date(booking.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone }),
               })}
+              {timeZone !== browserZone && ` · ${timeZone.replace(/_/g, " ")}`}
             </p>
             {booking.visitor_phone && (
               <p className="text-sm mt-1 text-muted-foreground">
@@ -135,7 +141,7 @@ function BookingCard({
                 onSubmit={async (e) => {
                   e.preventDefault();
                   setSaving(true);
-                  await onMove(String(booking.id), new Date(when));
+                  await onMove(String(booking.id), calendarInstant(new Date(when), timeZone));
                   setSaving(false);
                 }}
               >
@@ -148,7 +154,7 @@ function BookingCard({
                   onChange={(e) => setWhen(e.target.value)}
                   className="rounded-md border px-2 py-1 text-sm"
                 />
-                <Button size="sm" type="submit" disabled={saving || new Date(when).getTime() === new Date(booking.starts_at).getTime()}>
+                <Button size="sm" type="submit" disabled={saving || (!!when && calendarInstant(new Date(when), timeZone).getTime() === new Date(booking.starts_at).getTime())}>
                   {saving ? tc("saving") : tc("save")}
                 </Button>
               </form>
@@ -197,7 +203,11 @@ export default function BookingsPage() {
     setNewOpen(true);
   }
 
-  const onRangeChange = useCallback((start: Date, end: Date) => setRange({ start, end }), []);
+  const [gridZone, setGridZone] = useState<string | undefined>(undefined);
+  const onRangeChange = useCallback((start: Date, end: Date, zone: string) => {
+    setRange({ start, end });
+    setGridZone(zone);
+  }, []);
   // A new range object refetches the events shown.
   const reloadEvents = () => setRange((r) => r && { ...r });
 
@@ -335,8 +345,9 @@ export default function BookingsPage() {
 
       {selectedBooking && (
         <BookingCard
-          key={`${selectedBooking.id}-${selectedBooking.starts_at}`}
+          key={`${selectedBooking.id}-${selectedBooking.starts_at}-${view === "calendar" ? gridZone : ""}`}
           booking={selectedBooking}
+          zone={view === "calendar" ? gridZone : undefined}
           onCancel={
             ["confirmed", "pending_payment"].includes(selectedBooking.status) && new Date(selectedBooking.starts_at) >= new Date()
               ? handleCancel
@@ -400,9 +411,9 @@ export default function BookingsPage() {
                     {selectedSynced.is_all_day
                       ? t("allDayOn", { day: allDayDate(new Date(selectedSynced.starts_at)).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                       : t("timeRangeOn", {
-                          day: new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }),
-                          start: new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
-                          end: new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+                          day: new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: gridZone }),
+                          start: new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
+                          end: new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
                         })}
                   </p>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -412,7 +423,7 @@ export default function BookingsPage() {
                     <div className="mt-3">
                       <JoinMeeting
                         url={selectedSynced.meeting_url}
-                        invite={[selectedSynced.title || "", `${new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })} · ${new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })} – ${new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" })}`].filter(Boolean)}
+                        invite={[selectedSynced.title || "", `${new Date(selectedSynced.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: gridZone })} · ${new Date(selectedSynced.starts_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone })} – ${new Date(selectedSynced.ends_at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone })}`].filter(Boolean)}
                       />
                     </div>
                   )}

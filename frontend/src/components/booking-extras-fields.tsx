@@ -12,6 +12,10 @@ export const DEFAULT_BOOKING_EXTRAS = {
   remind_host: false,
 };
 
+/** The usual choices plus the saved one: the app and API accept values this list doesn't have, and a select shows those blank. */
+export const withCurrent = (options: number[], current: number | null) =>
+  current === null || options.includes(current) ? options : [...options, current].sort((a, b) => a - b);
+
 export function BookingExtrasFields({ value, onChange }: {
   value: typeof DEFAULT_BOOKING_EXTRAS;
   onChange: (change: Partial<typeof DEFAULT_BOOKING_EXTRAS>) => void;
@@ -24,7 +28,7 @@ export function BookingExtrasFields({ value, onChange }: {
         <Select value={String(value.min_notice_minutes)} onValueChange={(v) => onChange({ min_notice_minutes: Number(v) })}>
           <SelectTrigger id="min-notice"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {[0, 60, 240, 720, 1440, 2880].map((minutes) => <SelectItem key={minutes} value={String(minutes)}>{minutes ? t("hours", { count: minutes / 60 }) : t("none")}</SelectItem>)}
+            {withCurrent([0, 60, 240, 720, 1440, 2880], value.min_notice_minutes).map((minutes) => <SelectItem key={minutes} value={String(minutes)}>{minutes ? t("hours", { count: minutes / 60 }) : t("none")}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
@@ -34,7 +38,7 @@ export function BookingExtrasFields({ value, onChange }: {
           <SelectTrigger id="booking-window"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="none">{t("none")}</SelectItem>
-            {[7, 14, 30, 60, 90].map((days) => <SelectItem key={days} value={String(days)}>{t("daysAhead", { count: days })}</SelectItem>)}
+            {withCurrent([7, 14, 30, 60, 90], value.max_days_ahead).map((days) => <SelectItem key={days} value={String(days)}>{t("daysAhead", { count: days })}</SelectItem>)}
           </SelectContent>
         </Select>
         <p className="mt-1 text-xs text-muted-foreground">{t("windowHelp")}</p>

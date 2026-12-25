@@ -342,7 +342,7 @@ export function AssistantChat({ firstName }: { firstName?: string | null }) {
             ) : (
               <div key={i} className="flex gap-3">
                 <LogoMark className="mt-0.5 h-7 w-7 shrink-0 text-foreground" />
-                <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
+                <div className="min-w-0 flex-1 text-[15px] leading-relaxed [overflow-wrap:anywhere]">
                   {turn.steps?.some((s) => s.ok) && (
                     <div className="mb-2 flex flex-wrap gap-1.5">
                       {/* Only what worked: a refused Confirm must not read "Booked the meeting". */}

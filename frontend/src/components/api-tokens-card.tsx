@@ -104,6 +104,7 @@ export function ApiTokensCard() {
   async function revoke(token: ApiToken) {
     try {
       await apiFetch(`/api/me/tokens/${token.id}`, { method: "DELETE", headers: await authed() });
+      setCreated((c) => (c?.startsWith(token.prefix) ? null : c));
       toast({ title: t("revoked", { name: token.name }), description: t("revokedBody") });
       await load();
     } catch (error) {
@@ -215,7 +216,7 @@ export function ApiTokensCard() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="absolute right-1.5 top-1.5"
+                className="absolute right-1.5 top-1.5 bg-white"
                 onClick={() => copy(setupSnippet(client, created), "setup")}
                 aria-label={t("copySetup")}
               >

@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useRef, useState } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -47,6 +47,9 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState({ issue_date: "", due_date: "", notes: "" });
+  // What the server last had, so a reload keeps edits that aren't saved yet.
+  const savedDraft = useRef(draft);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [expense, setExpense] = useState({ description: "", amount: "" });
   const today = localDate(new Date());
   const [paidOn, setPaidOn] = useState(today);
@@ -88,10 +91,20 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
       } else {
         setMissing(null);
       }
-      setDraft({ issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" });
+      const before = savedDraft.current;
+      const now = { issue_date: inv.issue_date, due_date: inv.due_date, notes: inv.notes ?? "" };
+      savedDraft.current = now;
+      setDraft((d) => ({
+        issue_date: d.issue_date === before.issue_date ? now.issue_date : d.issue_date,
+        due_date: d.due_date === before.due_date ? now.due_date : d.due_date,
+        notes: d.notes === before.notes ? now.notes : d.notes,
+      }));
+      setLoadFailed(false);
       // Paid dates are stored at noon UTC, so the UTC date is the day that was picked.
       setPaidOn(inv.paid_at ? inv.paid_at.slice(0, 10) : localDate(new Date()));
     } catch (e: any) {
+      // 404 and 422 mean there's no such invoice; anything else is worth another try.
+      setLoadFailed(![404, 422].includes(e.status));
       toast({ title: t("loadFailed"), description: e.message, variant: "destructive" });
     } finally {
       setLoading(false);
@@ -104,7 +117,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
     load();
   }, [load]);
 
-  async function action(path: string, method: string, body?: unknown, successMsg?: string) {
+  async function action(path: string, method: string, body?: unknown, successMsg?: string, reload = true) {
     setBusy(true);
     try {
       const token = await getToken();
@@ -114,7 +127,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         body: body ? JSON.stringify(body) : undefined,
       });
       if (successMsg) toast({ title: successMsg });
-      await load();
+      if (reload) await load();
       return true;
     } catch (e: any) {
       toast({ title: tc("error"), description: e.message, variant: "destructive" });
@@ -146,6 +159,9 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 
   async function confirmSend(recipients: string[], copyMe: boolean, senderName: string, remember: boolean) {
     if (!invoice || !sending) return;
+    // What's typed in the draft's details goes out with it.
+    const unsaved = JSON.stringify(draft) !== JSON.stringify(savedDraft.current);
+    if (invoice.status === "draft" && unsaved && !(await action(`/api/invoices/${invoice.id}`, "PATCH", { ...draft, notes: draft.notes || null }))) return;
     const who = recipients.length === 1 ? recipients[0] : t("recipients", { count: recipients.length });
     const ok = await action(
       `/api/invoices/${invoice.id}/${sending}`,
@@ -165,7 +181,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   async function remove() {
     if (!invoice) return;
     if (!confirm(t("confirmDelete", { number: invoice.number }))) return;
-    if (await action(`/api/invoices/${invoice.id}`, "DELETE", undefined, t("deleted"))) {
+    if (await action(`/api/invoices/${invoice.id}`, "DELETE", undefined, t("deleted"), false)) {
       router.push("/invoices");
     }
   }
@@ -174,6 +190,14 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <ClockLoader size="lg" label={t("loading")} />
+      </div>
+    );
+  }
+  if (!invoice && loadFailed) {
+    return (
+      <div role="alert" className="space-y-4">
+        <p>{t("loadFailed")}</p>
+        <Button variant="outline" onClick={load}>{tc("retry")}</Button>
       </div>
     );
   }

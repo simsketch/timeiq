@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { endOfMonth, format, startOfMonth, subMonths } from "date-fns";
 import { Plus } from "lucide-react";
@@ -262,11 +263,11 @@ export default function InvoicesPage() {
           {invoices.map((inv) => (
             <Card
               key={inv.id}
-              className="cursor-pointer hover:bg-muted/30 transition"
-              onClick={() => router.push(`/invoices/${inv.id}`)}
+              className="relative cursor-pointer hover:bg-muted/30 transition"
             >
               <CardContent className="py-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <span className="font-mono font-semibold w-24">{inv.number}</span>
+                {/* Stretched over the card, so the whole row opens it and the keyboard can reach it. */}
+                <Link href={`/invoices/${inv.id}`} className="font-mono font-semibold w-24 after:absolute after:inset-0">{inv.number}</Link>
                 <span className="flex-1 min-w-[10rem] break-words">{inv.client_name}</span>
                 <span className="text-sm text-muted-foreground">
                   {t("periodRange", { start: fmtDate(inv.period_start, locale), end: fmtDate(inv.period_end, locale) })}

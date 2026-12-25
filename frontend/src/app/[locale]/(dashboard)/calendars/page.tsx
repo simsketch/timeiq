@@ -67,7 +67,11 @@ export default function CalendarsPage() {
   const [weekVersion, setWeekVersion] = useState(0);
   // What the calendar shows: its week, or six weeks in the month view.
   const [range, setRange] = useState<{ start: Date; end: Date } | null>(null);
-  const onRangeChange = useCallback((start: Date, end: Date) => setRange({ start, end }), []);
+  const [gridZone, setGridZone] = useState<string | undefined>(undefined);
+  const onRangeChange = useCallback((start: Date, end: Date, zone: string) => {
+    setRange({ start, end });
+    setGridZone(zone);
+  }, []);
   // A new range object refetches the events shown.
   const reloadEvents = () => setRange((r) => r && { ...r });
 
@@ -165,13 +169,13 @@ export default function CalendarsPage() {
 
   // "Fix it" in the broken-calendar banner: start this calendar's repair.
   // Each request gets a number so a second click on the same calendar runs again.
-  const [fixRequest, setFixRequest] = useState<{ id: string; n: number } | null>(() => {
-    if (typeof window === "undefined") return null;
-    const id = new URLSearchParams(window.location.search).get("fix");
-    return id ? { id, n: 0 } : null;
-  });
+  const [fixRequest, setFixRequest] = useState<{ id: string; n: number } | null>(null);
   const fixHandled = useRef(-1);
   useEffect(() => {
+    // Read here, not while rendering: coming from another page, the address changes only after the first render.
+    const id = new URLSearchParams(window.location.search).get("fix");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (id) setFixRequest({ id, n: 0 });
     const onFix = (e: Event) => setFixRequest((r) => ({ id: (e as CustomEvent<string>).detail, n: (r?.n ?? 0) + 1 }));
     window.addEventListener(FIX_CALENDAR_EVENT, onFix);
     return () => window.removeEventListener(FIX_CALENDAR_EVENT, onFix);
@@ -572,9 +576,9 @@ export default function CalendarsPage() {
                       {selected.allDay
                         ? t("allDayOn", { day: allDayDate(selected.start).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }) })
                         : t("timeRangeOn", {
-                            day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }),
-                            start: selected.start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
-                            end: selected.end.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+                            day: selected.start.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", timeZone: gridZone }),
+                            start: selected.start.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
+                            end: selected.end.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", timeZone: gridZone }),
                           })}
                     </p>
                     {selected.label && (
@@ -654,8 +658,8 @@ export default function CalendarsPage() {
           calendars.map((calendar) => (
             <Card key={calendar.id} id={`calendar-${calendar.id}`} className="scroll-mt-24">
               <CardContent className="py-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 flex-[1_1_14rem]">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                       <button type="button" onClick={() => setColoring(coloring === calendar.id ? null : calendar.id)}
                         className="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 ring-offset-2 transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2"
