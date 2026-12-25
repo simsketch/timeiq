@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
 
-from sqlalchemy import and_, or_, select, func, union
+from sqlalchemy import String, and_, cast, or_, select, func, union
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -12,6 +12,7 @@ from app.models.booking import Booking, BookingSeries
 from app.models.cached_event import CachedEvent
 from app.models.calendar_source import CONNECTED_SOURCE_TYPES, DEVICE_SOURCE_TYPE, CalendarSource
 from app.models.event_type import EventType
+from app.models.group_meeting import GroupMeeting, GroupMeetingParticipant
 from app.models.user import User
 
 import zoneinfo
@@ -41,7 +42,8 @@ def not_device_duplicate(user_id: uuid.UUID):
     """Leave out an iPhone's copy of an event that also comes from a working direct connection,
     or from another phone that was read more recently, or twice from one phone. Matched by invite
     UID whatever the time, so the old copy of a moved meeting goes too. A phone that has the event
-    more often than the better source (the whole series, not one invited week) keeps the rest."""
+    more often than the better source (the whole series, not one invited week) keeps the rest.
+    A group meeting TimeIQ put on this user's calendar itself is never read from a phone."""
     source = CalendarSource
     copy = aliased(CachedEvent)
     # Best first. False sorts first. An emailed schedule or a group meeting is no live copy, so it doesn't count.
@@ -62,9 +64,11 @@ def not_device_duplicate(user_id: uuid.UUID):
     ranked = select(
         copies, func.count().filter(copies.c.place == 1).over(partition_by=copies.c.ical_uid).label("best_times"),
     ).subquery()
+    own_groups = select("group-" + cast(GroupMeeting.id, String) + "@timeiq.app").where(or_(
+        GroupMeeting.organizer_id == user_id, GroupMeeting.participants.any(GroupMeetingParticipant.user_id == user_id)))
     return CachedEvent.id.not_in(select(ranked.c.id).where(
         ranked.c.type == DEVICE_SOURCE_TYPE,
-        or_(ranked.c.nth_at_start > 1, and_(ranked.c.place > 1, ranked.c.times <= ranked.c.best_times)),
+        or_(ranked.c.ical_uid.in_(own_groups), ranked.c.nth_at_start > 1, and_(ranked.c.place > 1, ranked.c.times <= ranked.c.best_times)),
     ))
 
 

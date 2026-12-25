@@ -266,3 +266,22 @@ async def test_one_event_in_two_of_the_phones_calendars_counts_once(env):  # noq
     twice = event(at(10), uid="shared@corp.com")
     await send(env, [twice, twice, event(at(12), uid=None), event(at(12), uid=None)], connect=True)
     assert await shown(env) == [("iPhone 17", 10), ("iPhone 17", 12), ("iPhone 17", 12)]
+
+
+async def test_the_phones_copy_of_a_group_meeting_is_timeiqs_own(env):  # noqa: F811
+    """TimeIQ holds the time itself. The phone's copy would show it twice, and keep it busy after a cancel."""
+    user, et = await host_with_type(env)
+    m = (await env.client.post("/api/group-meetings", json={
+        "title": "Sync", "duration_minutes": 60, "participants": [{"email": "a@example.com"}],
+        "window_start": str(DAY), "window_end": str(DAY)})).json()
+    assert (await env.client.post(f"/api/group-meetings/{m['id']}/book", json={"starts_at": at(10).isoformat()})).status_code == 200
+    copy = event(at(10), uid=f"group-{m['id']}@timeiq.app")
+    await send(env, [copy], connect=True)
+    assert await shown(env) == [("TimeIQ group meetings", 10)] and 10 not in await slots(user, et)
+    # Someone invited by an address TimeIQ doesn't know as theirs has only the phone's copy.
+    env.as_user(env.users[2])
+    await send(env, [copy], connect=True, user=env.users[2])
+    assert await shown(env) == [("iPhone 17", 10)]
+    env.as_user(user)
+    assert (await env.client.post(f"/api/group-meetings/{m['id']}/cancel")).status_code == 200
+    assert await shown(env) == [] and 10 in await slots(user, et)
