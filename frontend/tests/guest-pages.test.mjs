@@ -212,3 +212,8 @@ test("every page that asks for the session sits under a layout that provides it"
   });
   assert.deepEqual(missing, []);
 });
+
+test("decorative clips are not a tab stop (Firefox focuses any video)", () => {
+  const { HeroTray, HeroTrayPhone } = load("components/landing/bw/hero-tray.tsx", { react: { useRef: () => ({}), useState: (value) => [value], useEffect() {} } });
+  for (const tray of [HeroTray(), HeroTrayPhone()]) assert.equal(find(tray, (node) => node.type === "video").props.tabIndex, -1);
+});
