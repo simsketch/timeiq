@@ -54,7 +54,7 @@
     "logoAlt": "Logotipo de {name}",
     "withHost": "Con {name}",
     "minutes": "{count, plural, one {# minuto} other {# minutos}}",
-    "refundPolicy": "Si cancelas con más de 24 horas de antelación, recibes un reembolso completo. Si cancelas con menos de 24 horas, no hay reembolso. Si el anfitrión cancela, recibes un reembolso completo.",
+    "refundPolicy": "Si cancelas con más de 24 horas de antelación, recibes un reembolso completo. Si cancelas con menos de 24 horas, no hay reembolso, y una reserva pagada ya no se puede cambiar de hora. Si el anfitrión cancela, recibes un reembolso completo.",
     "pickDate": "Elige una fecha",
     "availableTimes": "Horarios disponibles",
     "slotsFailed": "No se pudieron cargar los horarios de esta fecha.",
@@ -143,7 +143,9 @@
       "willRefund": "Si cancelas ahora, recibirás un reembolso completo.",
       "wontRefund": "Si cancelas ahora, tu pago no se reembolsará.",
       "cancelling": "Cancelando…",
-      "confirm": "Sí, cancelar esta reserva"
+      "confirm": "Sí, cancelar esta reserva",
+      "refundFailed": "Tu reembolso no se pudo completar. Contacta con el anfitrión para recuperar tu dinero.",
+      "refundDisputed": "Este pago está en disputa con el emisor de tu tarjeta, que decidirá sobre el reembolso."
     },
     "payment": {
       "loadFailed": "No se pudo cargar el estado del pago. Recarga la página para intentarlo de nuevo.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "¿Ningún horario te sirve? <link>Cancela esta reserva</link>",
       "pickDate": "Elige una nueva fecha",
       "confirmDetails": "Confirma tus datos",
-      "submit": "Confirmar cambio"
+      "submit": "Confirmar cambio",
+      "paidTooLate": "Esta reserva está pagada, y una reserva pagada no se puede cambiar en las 24 horas previas a su inicio. Contacta con el anfitrión si necesitas otra hora."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "Continúa la configuración abajo para activar cobros y pagos.",
       "statusFailed": "No se cargó el estado de la cuenta. Recarga la página de reservas para intentarlo de nuevo.",
       "openFailed": "Stripe no se abrió. Inténtalo de nuevo."
+    },
+    "refund": {
+      "refunded": "Reembolsado",
+      "refundPending": "Reembolso en camino",
+      "refundFailed": "El reembolso no se pudo completar. Reembolsa este pago en tu panel de Stripe.",
+      "refundDisputed": "Pago en disputa con el emisor de la tarjeta, que decidirá sobre el reembolso."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "Un último paso: crea tu cuenta con <b>{email}</b> para abrir tu espacio de trabajo.",
     "lastStep": "Un último paso: crea tu cuenta para abrir tu espacio de trabajo.",
-    "confirmingPayment": "Confirmando tu pago"
+    "confirmingPayment": "Confirmando tu pago",
+    "duplicateStopped": "Esta cuenta ya tiene un plan, así que detuvimos la renovación del segundo. Escribe a hello@timeiq.app y te reembolsaremos ese pago.",
+    "duplicateLeft": "Esta cuenta ya tiene un plan y no necesitaba este pago. Si era para otra cuenta de TimeIQ, inicia sesión en ella y vuelve a abrir esta página. Si no, escribe a hello@timeiq.app: te lo reembolsaremos y nos aseguraremos de que no se renueve.",
+    "checkoutLimit": "Se abrieron demasiados pagos desde tu red. Inténtalo de nuevo en una hora."
   },
   "time": {
     "loadFailed": "No se pudo cargar tu hoja de horas",

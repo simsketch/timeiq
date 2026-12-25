@@ -31,7 +31,7 @@ export default function CheckoutRedirectPage() {
         }
         window.location.href = await startCheckout(token);
       } catch (e: any) {
-        setError(e.message || t("checkoutFailed"));
+        setError(e.status === 429 ? t("checkoutLimit") : e.message || t("checkoutFailed"));
       }
     })();
   }, [isLoaded, isSignedIn, getToken, t]);

@@ -158,6 +158,7 @@ export interface Booking {
   timezone: string;
   status: string;
   price_cents: number | null;
+  refund_status?: string | null;
   currency: string;
   rescheduled_from_id?: string | null;
   title?: string | null;
@@ -234,5 +235,7 @@ export interface BillingStatus {
   status?: string;
   plan?: string | null;
   current_period_end?: string | null;
+  /** Set when the plan ends instead of renewing. */
+  cancel_at?: string | null;
   has_customer?: boolean;
 }

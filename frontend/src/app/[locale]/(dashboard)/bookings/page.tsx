@@ -15,13 +15,14 @@ import { LoadFailed } from "@/components/load-failed";
 import { TravelTime } from "@/components/travel-time";
 import { CalEvent, JoinMeeting, ViewToggle, WeekCalendar, colorFor, useCalendarView } from "@/components/week-calendar";
 import { ClockLoader } from "@/components/ui/clock-loader";
-import { bookingPrice } from "@/lib/booking-payments";
+import { bookingPrice, refundMessage } from "@/lib/booking-payments";
 import { Plus } from "lucide-react";
 import { NewBookingDialog, nextHalfHour } from "@/components/bookings/new-booking-dialog";
 
 interface Booking {
   price_cents: number | null;
   currency: string;
+  refund_status?: string | null;
   id: number;
   title?: string | null;
   visitor_name: string;
@@ -88,6 +89,7 @@ function BookingCard({
   const timeZone = zone ?? browserZone;
   const [when, setWhen] = useState(() => format(calendarDate(new Date(booking.starts_at), timeZone), "yyyy-MM-dd'T'HH:mm"));
   const [saving, setSaving] = useState(false);
+  const refund = refundMessage(booking.refund_status);
   return (
     <Card>
       <CardContent className="py-4">
@@ -115,7 +117,10 @@ function BookingCard({
               ))}
             </ul>
             {booking.status === "pending_payment" && <p className="text-sm text-muted-foreground">{t("waitingForPayment")}</p>}
-            {booking.price_cents != null && <p className="text-sm">{bookingPrice(booking.price_cents, booking.currency, locale)}</p>}
+            {booking.price_cents != null && <p className="text-sm">
+              {bookingPrice(booking.price_cents, booking.currency, locale)}
+              {refund && refund !== "noRefund" && <span className={refund === "refundFailed" ? "text-destructive" : "text-muted-foreground"}>{" · "}{t(`refund.${refund}`)}</span>}
+            </p>}
             <p className="text-sm font-medium">
               {new Date(booking.starts_at).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone })}
             </p>
@@ -306,11 +311,13 @@ export default function BookingsPage() {
     if (!confirm(t("confirmCancel"))) return;
     try {
       const token = await getToken();
-      await apiFetch(`/api/bookings/${id}`, {
+      const { refund_status } = await apiFetch<Booking>(`/api/bookings/${id}`, {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });
-      toast({ title: t("cancelled") });
+      const refund = refundMessage(refund_status);
+      const problem = refund === "refundFailed" || refund === "refundDisputed";
+      toast({ title: t("cancelled"), ...(problem && { description: t(`refund.${refund}`), variant: "destructive" as const }) });
       fetchBookings();
     } catch (error: any) {
       toast({

@@ -54,7 +54,7 @@
     "logoAlt": "Logo de {name}",
     "withHost": "Com {name}",
     "minutes": "{count, plural, one {# minuto} other {# minutos}}",
-    "refundPolicy": "Cancelamentos do convidado feitos com mais de 24 horas de antecedência recebem reembolso total. Cancelamentos do convidado nas últimas 24 horas não são reembolsados. Cancelamentos do anfitrião recebem reembolso total.",
+    "refundPolicy": "Cancelamentos do convidado feitos com mais de 24 horas de antecedência recebem reembolso total. Cancelamentos do convidado nas últimas 24 horas não são reembolsados, e nesse período o convidado não pode remarcar um agendamento pago. Cancelamentos do anfitrião recebem reembolso total.",
     "pickDate": "Escolha uma data",
     "availableTimes": "Horários disponíveis",
     "slotsFailed": "Não foi possível carregar os horários desta data.",
@@ -143,7 +143,9 @@
       "willRefund": "Se cancelar agora, você receberá reembolso total.",
       "wontRefund": "Se cancelar agora, seu pagamento não será reembolsado.",
       "cancelling": "Cancelando…",
-      "confirm": "Sim, cancelar este agendamento"
+      "confirm": "Sim, cancelar este agendamento",
+      "refundFailed": "Seu reembolso não foi concluído. Fale com o anfitrião para receber seu dinheiro de volta.",
+      "refundDisputed": "Este pagamento está em disputa com o emissor do seu cartão, que decidirá sobre o reembolso."
     },
     "payment": {
       "loadFailed": "O status do pagamento não carregou. Recarregue a página para tentar novamente.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "Nenhum horário serve? <link>Cancele este agendamento</link>",
       "pickDate": "Selecione uma nova data",
       "confirmDetails": "Confirme os detalhes",
-      "submit": "Confirmar remarcação"
+      "submit": "Confirmar remarcação",
+      "paidTooLate": "Este agendamento está pago, e um agendamento pago não pode ser remarcado nas 24 horas antes do início. Fale com o anfitrião se precisar de outro horário."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "Use Continuar cadastro abaixo para ativar cobranças e repasses.",
       "statusFailed": "O status da conta não carregou. Recarregue a página de Agendamentos para tentar novamente.",
       "openFailed": "O Stripe não abriu. Tente novamente."
+    },
+    "refund": {
+      "refunded": "Reembolsado",
+      "refundPending": "Reembolso a caminho",
+      "refundFailed": "O reembolso não foi concluído. Reembolse este pagamento no seu painel do Stripe.",
+      "refundDisputed": "Pagamento em disputa com o emissor do cartão, que decidirá sobre o reembolso."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "Um último passo: crie sua conta com <b>{email}</b> para abrir seu espaço de trabalho.",
     "lastStep": "Um último passo: crie sua conta para abrir seu espaço de trabalho.",
-    "confirmingPayment": "Confirmando seu pagamento"
+    "confirmingPayment": "Confirmando seu pagamento",
+    "duplicateStopped": "Esta conta já tem um plano, então interrompemos a renovação do segundo. Envie um e-mail para hello@timeiq.app e reembolsaremos esse pagamento.",
+    "duplicateLeft": "Esta conta já tem um plano e não precisava deste pagamento. Se era para outra conta do TimeIQ, entre nela e abra esta página de novo. Caso contrário, envie um e-mail para hello@timeiq.app: vamos reembolsar e garantir que não seja renovado.",
+    "checkoutLimit": "Muitos pagamentos foram abertos a partir da sua rede. Tente novamente em uma hora."
   },
   "time": {
     "loadFailed": "Não foi possível carregar sua planilha de horas",

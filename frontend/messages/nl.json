@@ -54,7 +54,7 @@
     "logoAlt": "Logo van {name}",
     "withHost": "Met {name}",
     "minutes": "{count, plural, one {# minuut} other {# minuten}}",
-    "refundPolicy": "Annuleert de gast meer dan 24 uur voor de start, dan volgt een volledige terugbetaling. Bij annulering door de gast binnen 24 uur volgt geen terugbetaling. Annuleert de host, dan volgt altijd een volledige terugbetaling.",
+    "refundPolicy": "Annuleert de gast meer dan 24 uur voor de start, dan volgt een volledige terugbetaling. Bij annulering door de gast binnen 24 uur volgt geen terugbetaling, en een betaalde boeking kan de gast dan ook niet meer verzetten. Annuleert de host, dan volgt altijd een volledige terugbetaling.",
     "pickDate": "Kies een datum",
     "availableTimes": "Beschikbare tijden",
     "slotsFailed": "De tijden voor deze datum zijn niet geladen.",
@@ -143,7 +143,9 @@
       "willRefund": "Als je nu annuleert, krijg je het volledige bedrag terug.",
       "wontRefund": "Als je nu annuleert, wordt je betaling niet terugbetaald.",
       "cancelling": "Annuleren…",
-      "confirm": "Ja, annuleer deze boeking"
+      "confirm": "Ja, annuleer deze boeking",
+      "refundFailed": "Je terugbetaling is niet gelukt. Neem contact op met de host om je geld terug te krijgen.",
+      "refundDisputed": "Deze betaling wordt betwist bij je kaartuitgever, die over de terugbetaling beslist."
     },
     "payment": {
       "loadFailed": "De betaalstatus is niet geladen. Laad deze pagina opnieuw om het nog eens te proberen.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "Komt geen enkel tijdstip uit? <link>Annuleer deze boeking</link>",
       "pickDate": "Kies een nieuwe datum",
       "confirmDetails": "Gegevens bevestigen",
-      "submit": "Verzetten bevestigen"
+      "submit": "Verzetten bevestigen",
+      "paidTooLate": "Deze boeking is betaald, en een betaalde boeking kan in de laatste 24 uur voor de start niet meer worden verzet. Neem contact op met de host als je een ander tijdstip nodig hebt."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "Ga hieronder verder met instellen om betalingen en uitbetalingen mogelijk te maken.",
       "statusFailed": "De accountstatus is niet geladen. Laad de pagina Boekingen opnieuw om het nog eens te proberen.",
       "openFailed": "Stripe is niet geopend. Probeer het opnieuw."
+    },
+    "refund": {
+      "refunded": "Terugbetaald",
+      "refundPending": "Terugbetaling onderweg",
+      "refundFailed": "De terugbetaling is niet gelukt. Betaal deze betaling terug in je Stripe-dashboard.",
+      "refundDisputed": "Betaling betwist bij de kaartuitgever, die over de terugbetaling beslist."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "Nog één stap: maak je account aan met <b>{email}</b> om je werkruimte te openen.",
     "lastStep": "Nog één stap: maak je account aan om je werkruimte te openen.",
-    "confirmingPayment": "Je betaling wordt bevestigd"
+    "confirmingPayment": "Je betaling wordt bevestigd",
+    "duplicateStopped": "Dit account heeft al een abonnement, dus we hebben de verlenging van het tweede gestopt. Mail naar hello@timeiq.app, dan betalen we die betaling terug.",
+    "duplicateLeft": "Dit account heeft al een abonnement en had deze betaling niet nodig. Was die voor een ander TimeIQ-account, log dan daar in en open deze pagina opnieuw. Mail anders naar hello@timeiq.app: we betalen het terug en zorgen dat het niet wordt verlengd.",
+    "checkoutLimit": "Er zijn te veel betalingen geopend vanaf je netwerk. Probeer het over een uur opnieuw."
   },
   "time": {
     "loadFailed": "Je urenstaat kon niet worden geladen",

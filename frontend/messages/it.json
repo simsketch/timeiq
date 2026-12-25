@@ -54,7 +54,7 @@
     "logoAlt": "Logo di {name}",
     "withHost": "Con {name}",
     "minutes": "{count, plural, one {# minuto} other {# minuti}}",
-    "refundPolicy": "Le cancellazioni dell’ospite effettuate più di 24 ore prima dell’inizio danno diritto al rimborso completo. Le cancellazioni dell’ospite entro le 24 ore non sono rimborsate. Le cancellazioni dell’organizzatore danno diritto al rimborso completo.",
+    "refundPolicy": "Le cancellazioni dell’ospite effettuate più di 24 ore prima dell’inizio danno diritto al rimborso completo. Le cancellazioni dell’ospite entro le 24 ore non sono rimborsate, e nelle stesse 24 ore l’ospite non può spostare una prenotazione pagata. Le cancellazioni dell’organizzatore danno diritto al rimborso completo.",
     "pickDate": "Scegli una data",
     "availableTimes": "Orari disponibili",
     "slotsFailed": "Non è stato possibile caricare gli orari per questa data.",
@@ -143,7 +143,9 @@
       "willRefund": "Se cancelli ora, riceverai un rimborso completo.",
       "wontRefund": "Se cancelli ora, il pagamento non verrà rimborsato.",
       "cancelling": "Cancellazione…",
-      "confirm": "Sì, cancella questa prenotazione"
+      "confirm": "Sì, cancella questa prenotazione",
+      "refundFailed": "Il rimborso non è andato a buon fine. Contatta l’organizzatore per riavere i tuoi soldi.",
+      "refundDisputed": "Questo pagamento è contestato presso l’emittente della tua carta, che deciderà sul rimborso."
     },
     "payment": {
       "loadFailed": "Non è stato possibile caricare lo stato del pagamento. Ricarica la pagina per riprovare.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "Nessun orario va bene? <link>Cancella questa prenotazione</link>",
       "pickDate": "Seleziona una nuova data",
       "confirmDetails": "Conferma i dettagli",
-      "submit": "Conferma la riprogrammazione"
+      "submit": "Conferma la riprogrammazione",
+      "paidTooLate": "Questa prenotazione è pagata, e una prenotazione pagata non può essere spostata nelle 24 ore prima dell’inizio. Contatta l’organizzatore se ti serve un altro orario."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "Continua la configurazione qui sotto per attivare addebiti e pagamenti.",
       "statusFailed": "Non è stato possibile caricare lo stato dell’account. Ricarica la pagina Prenotazioni per riprovare.",
       "openFailed": "Stripe non si è aperto. Riprova."
+    },
+    "refund": {
+      "refunded": "Rimborsato",
+      "refundPending": "Rimborso in corso",
+      "refundFailed": "Il rimborso non è andato a buon fine. Rimborsa questo pagamento dalla tua Dashboard di Stripe.",
+      "refundDisputed": "Pagamento contestato presso l’emittente della carta, che deciderà sul rimborso."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "Un ultimo passo: crea il tuo account con <b>{email}</b> per aprire la tua area di lavoro.",
     "lastStep": "Un ultimo passo: crea il tuo account per aprire la tua area di lavoro.",
-    "confirmingPayment": "Conferma del pagamento"
+    "confirmingPayment": "Conferma del pagamento",
+    "duplicateStopped": "Questo account ha già un piano, quindi abbiamo fermato il rinnovo del secondo. Scrivi a hello@timeiq.app e rimborseremo quel pagamento.",
+    "duplicateLeft": "Questo account ha già un piano e non aveva bisogno di questo pagamento. Se era per un altro account TimeIQ, accedi a quello e riapri questa pagina. Altrimenti scrivi a hello@timeiq.app: lo rimborseremo e faremo in modo che non si rinnovi.",
+    "checkoutLimit": "Dalla tua rete sono stati aperti troppi pagamenti. Riprova tra un’ora."
   },
   "time": {
     "loadFailed": "Impossibile caricare il foglio ore",

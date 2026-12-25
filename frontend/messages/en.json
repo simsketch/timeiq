@@ -54,7 +54,7 @@
     "logoAlt": "{name} logo",
     "withHost": "With {name}",
     "minutes": "{count, plural, one {# minute} other {# minutes}}",
-    "refundPolicy": "Guest cancellations more than 24 hours before the start receive a full refund. Guest cancellations within 24 hours receive no refund. Host cancellations receive a full refund.",
+    "refundPolicy": "Guest cancellations more than 24 hours before the start receive a full refund. Guest cancellations within 24 hours receive no refund, and guests can’t move a paid booking within 24 hours of the start. Host cancellations receive a full refund.",
     "pickDate": "Pick a date",
     "availableTimes": "Available times",
     "slotsFailed": "Times for this date didn’t load.",
@@ -143,7 +143,9 @@
       "willRefund": "If you cancel now, you will receive a full refund.",
       "wontRefund": "If you cancel now, your payment will not be refunded.",
       "cancelling": "Cancelling…",
-      "confirm": "Yes, cancel this booking"
+      "confirm": "Yes, cancel this booking",
+      "refundFailed": "Your refund did not go through. Contact the host to get your money back.",
+      "refundDisputed": "This payment is disputed with your card issuer, who decides on the refund."
     },
     "payment": {
       "loadFailed": "Payment status did not load. Reload this page to try again.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "No time works? <link>Cancel this booking</link>",
       "pickDate": "Select a new date",
       "confirmDetails": "Confirm details",
-      "submit": "Confirm reschedule"
+      "submit": "Confirm reschedule",
+      "paidTooLate": "This booking is paid, and a paid booking can’t be moved within 24 hours of its start. Contact the host if you need another time."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "Continue onboarding below to enable charges and payouts.",
       "statusFailed": "Account status did not load. Reload the Booking page to try again.",
       "openFailed": "Stripe did not open. Try again."
+    },
+    "refund": {
+      "refunded": "Refunded",
+      "refundPending": "Refund on its way",
+      "refundFailed": "The refund did not go through. Refund this payment in your Stripe Dashboard.",
+      "refundDisputed": "Payment disputed with the card issuer, who decides on the refund."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "One last step: create your account with <b>{email}</b> to open your workspace.",
     "lastStep": "One last step: create your account to open your workspace.",
-    "confirmingPayment": "Confirming your payment"
+    "confirmingPayment": "Confirming your payment",
+    "duplicateStopped": "This account already has a plan, so we stopped the second one from renewing. Email hello@timeiq.app and we’ll refund that payment.",
+    "duplicateLeft": "This account already has a plan, so it didn’t need this payment. If you bought it for another TimeIQ account, sign in to that one and open this page again. Otherwise email hello@timeiq.app: we’ll refund it and make sure it doesn’t renew.",
+    "checkoutLimit": "Too many checkouts were opened from your network. Try again in an hour."
   },
   "time": {
     "loadFailed": "Couldn’t load your timesheet",

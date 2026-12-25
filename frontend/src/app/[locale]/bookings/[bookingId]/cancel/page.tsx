@@ -8,6 +8,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { apiFetch, errorKind } from "@/lib/api";
+import { refundMessage } from "@/lib/booking-payments";
 import { timeZoneLabel } from "@/lib/booking-time";
 
 interface BookingDetails {
@@ -113,6 +114,7 @@ export default function CancelBookingPage() {
   }
 
   const start = new Date(booking.starts_at);
+  const refund = refundMessage(booking.refund_status);
   const eventName = booking.event_type_name || t("yourBooking");
   const when = (
     <div className="space-y-1">
@@ -136,7 +138,7 @@ export default function CancelBookingPage() {
           </div>
           <h2 className="text-2xl font-bold tracking-tight mb-6">{t("cancel.doneTitle")}</h2>
           <div className="mb-6">{when}</div>
-          {booking.price_cents != null && <p className="text-sm mb-4">{booking.refund_status === "succeeded" ? t("cancel.refunded") : booking.refund_status === "pending" ? t("cancel.refundPending") : t("cancel.noRefund")}</p>}
+          {refund && <p className="text-sm mb-4">{t(`cancel.${refund}`)}</p>}
           <p className="text-sm text-muted-foreground mb-6">
             {t("cancel.hostNotified")}
           </p>
@@ -208,11 +210,12 @@ export default function CancelBookingPage() {
         >
           {cancelling ? t("cancel.cancelling") : t("cancel.confirm")}
         </Button>
-        <Link href={rescheduleHref} className="block mt-3">
+        {/* A paid booking can't be moved once a refund is off the table. */}
+        {(booking.price_cents == null || booking.refund_eligible) && <Link href={rescheduleHref} className="block mt-3">
           <Button variant="outline" className="w-full h-auto min-h-10 whitespace-normal">
             {t("pickDifferentTime")}
           </Button>
-        </Link>
+        </Link>}
       </div>
     </div>
   );

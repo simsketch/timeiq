@@ -54,7 +54,7 @@
     "logoAlt": "{name} 로고",
     "withHost": "{name} 님과",
     "minutes": "{count, plural, other {#분}}",
-    "refundPolicy": "게스트가 시작 24시간 전까지 취소하면 전액 환불돼요. 시작 24시간 이내에 취소하면 환불되지 않아요. 호스트가 취소하면 전액 환불돼요.",
+    "refundPolicy": "게스트가 시작 24시간 전까지 취소하면 전액 환불돼요. 시작 24시간 이내에 취소하면 환불되지 않고, 결제한 예약의 시간도 바꿀 수 없어요. 호스트가 취소하면 전액 환불돼요.",
     "pickDate": "날짜 선택",
     "availableTimes": "예약 가능한 시간",
     "slotsFailed": "이 날짜의 시간을 불러오지 못했어요.",
@@ -143,7 +143,9 @@
       "willRefund": "지금 취소하면 전액 환불돼요.",
       "wontRefund": "지금 취소하면 결제 금액은 환불되지 않아요.",
       "cancelling": "취소 중…",
-      "confirm": "네, 예약을 취소할게요"
+      "confirm": "네, 예약을 취소할게요",
+      "refundFailed": "환불이 완료되지 않았어요. 환불을 받으려면 호스트에게 연락해 주세요.",
+      "refundDisputed": "이 결제는 카드사에 이의 제기된 상태예요. 환불 여부는 카드사가 결정해요."
     },
     "payment": {
       "loadFailed": "결제 상태를 불러오지 못했어요. 페이지를 새로고침해 다시 시도해 주세요.",
@@ -170,7 +172,8 @@
       "noTimeWorks": "맞는 시간이 없나요? <link>예약 취소하기</link>",
       "pickDate": "새 날짜 선택",
       "confirmDetails": "정보 확인",
-      "submit": "일정 변경 확정"
+      "submit": "일정 변경 확정",
+      "paidTooLate": "결제가 완료된 예약이에요. 결제한 예약은 시작 24시간 이내에는 시간을 바꿀 수 없어요. 다른 시간이 필요하면 호스트에게 연락해 주세요."
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "아래에서 온보딩을 계속해 결제와 정산을 활성화하세요.",
       "statusFailed": "계정 상태를 불러오지 못했어요. 예약 페이지를 새로고침해 다시 시도해 주세요.",
       "openFailed": "Stripe를 열지 못했어요. 다시 시도해 주세요."
+    },
+    "refund": {
+      "refunded": "환불됨",
+      "refundPending": "환불 처리 중",
+      "refundFailed": "환불이 완료되지 않았어요. Stripe 대시보드에서 이 결제를 환불해 주세요.",
+      "refundDisputed": "카드사에 이의 제기된 결제예요. 환불 여부는 카드사가 결정해요."
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "마지막 단계예요. <b>{email}</b>(으)로 계정을 만들고 워크스페이스를 열어 보세요.",
     "lastStep": "마지막 단계예요. 계정을 만들고 워크스페이스를 열어 보세요.",
-    "confirmingPayment": "결제 확인 중"
+    "confirmingPayment": "결제 확인 중",
+    "duplicateStopped": "이 계정에는 이미 요금제가 있어서 두 번째 요금제의 갱신을 중단했어요. hello@timeiq.app으로 이메일을 보내 주시면 그 결제를 환불해 드릴게요.",
+    "duplicateLeft": "이 계정에는 이미 요금제가 있어서 이번 결제가 필요하지 않았어요. 다른 TimeIQ 계정을 위한 결제였다면 그 계정으로 로그인해 이 페이지를 다시 열어 주세요. 아니라면 hello@timeiq.app으로 이메일을 보내 주세요. 환불해 드리고 갱신되지 않게 할게요.",
+    "checkoutLimit": "사용 중인 네트워크에서 결제를 너무 많이 열었어요. 한 시간 뒤에 다시 시도해 주세요."
   },
   "time": {
     "loadFailed": "타임시트를 불러오지 못했어요",

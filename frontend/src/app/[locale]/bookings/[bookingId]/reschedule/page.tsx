@@ -28,6 +28,8 @@ interface BookingDetails {
   username: string;
   event_type_name: string;
   duration_minutes: number;
+  price_cents: number | null;
+  refund_eligible: boolean;
 }
 
 interface EventType {
@@ -73,6 +75,8 @@ export default function ReschedulePage() {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [rescheduled, setRescheduled] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The 24 hours before a paid booking can begin while this page is open.
+  const [tooLate, setTooLate] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
   // Numbers each slots request; only the newest may update the list.
   const [slotRequests] = useState(() => ({ latest: 0 }));
@@ -165,6 +169,9 @@ export default function ReschedulePage() {
       );
       setRescheduled(true);
     } catch (e: any) {
+      if (e?.status === 400 && booking.price_cents != null && new Date(booking.starts_at).getTime() - Date.now() <= 24 * 3600_000) {
+        return setTooLate(true);
+      }
       alert(tc(`errors.${errorKind(e)}`));
       fetchAvailableSlots(selectedDate);
     } finally {
@@ -209,6 +216,19 @@ export default function ReschedulePage() {
           <h1 className="text-2xl font-bold mb-2">{t("reschedule.cannotTitle")}</h1>
           <p className="text-muted-foreground mb-4">
             {t("reschedule.cannotBody")}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!rescheduled && (tooLate || (booking.price_cents != null && !booking.refund_eligible))) {
+    return (
+      <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
+        <div className="text-center max-w-md">
+          <h1 className="text-2xl font-bold mb-2">{t("reschedule.cannotTitle")}</h1>
+          <p className="text-muted-foreground mb-4">
+            {t("reschedule.paidTooLate")}
           </p>
         </div>
       </div>

@@ -54,7 +54,7 @@
     "logoAlt": "{name} 标志",
     "withHost": "与 {name}",
     "minutes": "{count, plural, other {# 分钟}}",
-    "refundPolicy": "访客在开始前 24 小时以上取消可获全额退款；在开始前 24 小时内取消不予退款。主持人取消时全额退款。",
+    "refundPolicy": "访客在开始前 24 小时以上取消可获全额退款；在开始前 24 小时内取消不予退款，已付款的预约也不能再改期。主持人取消时全额退款。",
     "pickDate": "选择日期",
     "availableTimes": "可选时间",
     "slotsFailed": "该日期的时间未能加载。",
@@ -143,7 +143,9 @@
       "willRefund": "现在取消可获得全额退款。",
       "wontRefund": "现在取消，款项将不予退还。",
       "cancelling": "正在取消…",
-      "confirm": "是的，取消此预约"
+      "confirm": "是的，取消此预约",
+      "refundFailed": "退款未能完成。请联系主持人取回款项。",
+      "refundDisputed": "此付款正由你的发卡机构处理争议，是否退款由发卡机构决定。"
     },
     "payment": {
       "loadFailed": "付款状态未能加载。请刷新页面重试。",
@@ -170,7 +172,8 @@
       "noTimeWorks": "没有合适的时间？<link>取消此预约</link>",
       "pickDate": "选择新日期",
       "confirmDetails": "确认信息",
-      "submit": "确认改期"
+      "submit": "确认改期",
+      "paidTooLate": "此预约已付款。已付款的预约在开始前 24 小时内不能改期。如需其他时间，请联系主持人。"
     }
   },
   "invoiceView": {
@@ -496,6 +499,12 @@
       "needsInfoBody": "点击下方“继续开通”以启用收款和提现。",
       "statusFailed": "账户状态未能加载。请刷新预约页面重试。",
       "openFailed": "Stripe 未能打开，请重试。"
+    },
+    "refund": {
+      "refunded": "已退款",
+      "refundPending": "退款处理中",
+      "refundFailed": "退款未能完成。请在你的 Stripe 管理平台中退还此付款。",
+      "refundDisputed": "此付款正由发卡机构处理争议，是否退款由发卡机构决定。"
     }
   },
   "calendars": {
@@ -2219,7 +2228,10 @@
     },
     "lastStepEmail": "最后一步：用 <b>{email}</b> 创建账户，即可打开你的工作区。",
     "lastStep": "最后一步：创建账户，即可打开你的工作区。",
-    "confirmingPayment": "正在确认你的付款"
+    "confirmingPayment": "正在确认你的付款",
+    "duplicateStopped": "此账户已有套餐，因此我们已停止第二个套餐的续订。请发送邮件至 hello@timeiq.app，我们会退还那笔付款。",
+    "duplicateLeft": "此账户已有套餐，不需要这笔付款。如果是为另一个 TimeIQ 账户购买的，请登录该账户并重新打开此页面。否则请发送邮件至 hello@timeiq.app，我们会退款并确保不再续订。",
+    "checkoutLimit": "你的网络打开的结账次数过多。请一小时后再试。"
   },
   "time": {
     "loadFailed": "无法加载你的工时表",
