@@ -45,12 +45,15 @@ export default async function DashboardLayout({
           <main className="relative min-w-0 flex-1 md:pl-72">
             <div className="md:h-full md:overflow-y-auto">
               <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-10 py-6 md:py-10">
-                <CalendarHealthBanner />
                 {/* Settings stays reachable when unpaid: billing, export and account deletion live there. */}
                 <SubscriptionGate exemptPaths={UNGATED_PATHS}>
                   {/* Keyed, because the gate renders its page alone and then beside a notice: without a key React
                       starts the page over when the billing check returns, losing what it did in between. */}
-                  <Fragment key="page">{children}</Fragment>
+                  <Fragment key="page">
+                    {/* Inside the gate: its request would send someone unpaid to pricing before the gate can explain. */}
+                    <CalendarHealthBanner />
+                    {children}
+                  </Fragment>
                 </SubscriptionGate>
               </div>
             </div>

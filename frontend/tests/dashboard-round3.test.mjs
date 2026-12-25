@@ -344,7 +344,10 @@ test("the page keeps its place when the billing check returns", async () => {
   }).default;
   // The gate shows its page first alone, then after a notice; only a key keeps React from starting the page over.
   const gate = find(await layout({ children: "page" }), (node) => node.type === "SubscriptionGate");
-  assert.equal([gate.props.children].flat().find((child) => child?.props?.children === "page")?.key, "page");
+  const page = [gate.props.children].flat().find((child) => [child?.props?.children].flat().includes("page"));
+  assert.equal(page?.key, "page");
+  // The calendar check runs only for people the gate lets in; outside it, a 402 sends them to pricing first.
+  assert.equal([page.props.children].flat().some((child) => /CalendarHealthBanner/.test(child?.type?.name ?? child?.type)), true);
 });
 
 test("a request made before the session is ready doesn't use up the sync that sets a new account's time zone", async () => {
