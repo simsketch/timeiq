@@ -264,6 +264,13 @@ async def handle(db, owner, detail, sender, refs, now, *, request=None) -> str |
             return "ignored"  # A concurrent cancellation or reschedule won.
         return "meeting_cancelled"
 
+    from app.services.booking_payments import TOO_LATE_TO_MOVE, guest_can_move
+
+    by_host = sender in owner_emails
+    if action and action.intent in ("reschedule", "pick") and not by_host and not guest_can_move(booking, now):
+        await ask(db, owner, booking, sender, detail, refs, now, TOO_LATE_TO_MOVE, action.intent, context)
+        return "meeting_reply"
+
     offered = _offer_for(booking, refs, now)
     if action and action.intent == "other" and not action.needs_clarification and not offered:
         return "ignored"
@@ -284,7 +291,7 @@ async def handle(db, owner, detail, sender, refs, now, *, request=None) -> str |
             # Release this thread's row lock before it takes the host lock.
             await db.commit()
             try:
-                await routes.reschedule_booking(booking.id, payload, token=booking.cancel_token, db=db)
+                await routes.move_booking(booking.id, payload, booking.cancel_token, db, by_host=by_host)
             except HTTPException as exc:
                 if exc.status_code not in (400, 409):
                     raise
@@ -292,7 +299,8 @@ async def handle(db, owner, detail, sender, refs, now, *, request=None) -> str |
                 await db.refresh(booking)
                 await db.refresh(owner)
                 await ask(db, owner, booking, sender, detail, refs, now,
-                    "That booking or time is no longer available. Which day would you like to try?", "reschedule", context)
+                    TOO_LATE_TO_MOVE if exc.detail == TOO_LATE_TO_MOVE
+                    else "That booking or time is no longer available. Which day would you like to try?", "reschedule", context)
                 return "meeting_reply"
             return "meeting_rescheduled"
         if reply and reply.none_work:

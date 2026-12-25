@@ -49,6 +49,13 @@ async def list_event_types(
     return result.scalars().all()
 
 
+def _check_minimum(price_cents: int | None, currency: str) -> None:
+    """Below Stripe's minimum every checkout fails. The schema's 0.50 covers the
+    other currencies we offer (docs.stripe.com/currencies#minimum-and-maximum-charge-amounts)."""
+    if currency == "hkd" and price_cents is not None and price_cents < 400:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="The lowest price Stripe accepts in HKD is 4.00.")
+
+
 @router.post("", response_model=EventTypeResponse, status_code=status.HTTP_201_CREATED)
 async def create_event_type(
     payload: EventTypeCreate,
@@ -56,6 +63,7 @@ async def create_event_type(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new event type. Slug is auto-generated from the name."""
+    _check_minimum(payload.price_cents, payload.currency)
     if payload.price_cents is not None or payload.currency != "usd":
         await require_pricing_ready(user)
     # One create at a time per user, so a double submit gets the next free slug instead of a 500.
@@ -148,6 +156,8 @@ async def _do_update_event_type(
         ("price_cents" in update_data or "currency" in update_data)
         and update_data.get("price_cents", event_type.price_cents) is not None
     )
+    if paid_price_changed:
+        _check_minimum(update_data.get("price_cents", event_type.price_cents), update_data.get("currency", event_type.currency))
     if currency_changed or paid_price_changed:
         await require_pricing_ready(user)
 

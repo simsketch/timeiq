@@ -430,6 +430,8 @@ async def reschedule_booking_as_host(
         currency=old.currency,
         stripe_connect_account_id=old.stripe_connect_account_id,
         stripe_payment_intent_id=old.stripe_payment_intent_id,
+        stripe_refund_id=old.stripe_refund_id,
+        refund_status=old.refund_status,
         email_thread_ids=[*(old.email_thread_ids or []), confirmation_id(old, "host"), confirmation_id(old, "guest")][-100:],
     )
     db.add(new)
@@ -549,7 +551,12 @@ async def create_public_booking(
     await lock_host_bookings(db, host.id)
     starts_at, ends_at = _requested_window(payload, event_type)
     await limit_booking_emails(db, host, payload)
-    if await billing.free_meetings_left(db, host) == 0:
+    left = await billing.free_meetings_left(db, host)
+    if left is not None:  # an open checkout uses a free meeting once it's paid
+        left -= await db.scalar(select(func.count(Booking.id)).where(
+            Booking.host_user_id == host.id, Booking.status == "pending_payment",
+        )) or 0
+    if left is not None and left <= 0:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This calendar isn't taking new bookings right now.",
@@ -654,10 +661,19 @@ async def reschedule_booking(
     payload: BookingCreate,
     token: str = Query(..., description="Cancellation token"),
     db: AsyncSession = Depends(get_db),
-    request: Request = None,  # FastAPI injects it; None for the email agent
+    request: Request = None,  # FastAPI injects it
 ):
+    """Public endpoint: Reschedule a booking with its cancel_token."""
+    return await move_booking(booking_id, payload, token, db, request)
+
+
+async def move_booking(
+    booking_id: uuid.UUID, payload: BookingCreate, token: str, db: AsyncSession,
+    request: Request | None = None, *, by_host: bool = False,
+) -> Booking:
     """
-    Public endpoint: Reschedule a booking — cancels the old one and creates a new one.
+    Reschedule a booking — cancels the old one and creates a new one. The email
+    agent calls this too, with by_host when the host wrote the email.
     Uses the same cancel_token for auth. The new booking keeps the original
     invite's UID with a higher SEQUENCE, so calendars move the existing event.
     """
@@ -734,6 +750,8 @@ async def reschedule_booking(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="This booking has already started and can't be rescheduled",
         )
+    if not by_host and not payments.guest_can_move(old_booking):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=payments.TOO_LATE_TO_MOVE)
 
     # The meeting keeps its length, which a host booking or a series may have
     # set apart from the event type's, and all of it has to be free.
@@ -769,6 +787,8 @@ async def reschedule_booking(
         currency=old_booking.currency,
         stripe_connect_account_id=old_booking.stripe_connect_account_id,
         stripe_payment_intent_id=old_booking.stripe_payment_intent_id,
+        stripe_refund_id=old_booking.stripe_refund_id,
+        refund_status=old_booking.refund_status,
         guest_emails=list(old_booking.guest_emails or []),
         email_thread_ids=[*(old_booking.email_thread_ids or []), confirmation_id(old_booking, "host"), confirmation_id(old_booking, "guest")][-100:],
     )
