@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
-import { apiFetch, errorKind } from "@/lib/api";
+import { DoneHeading } from "@/components/booking/done-heading";
+import { LoadFailed } from "@/components/booking/load-failed";
+import { apiFetch, errorKind, isOutage } from "@/lib/api";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, MapPin, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -15,7 +17,7 @@ import { ClockLoader } from "@/components/ui/clock-loader";
 import { describeSlot, guestTimeZone, slotDates, timeZoneLabel } from "@/lib/booking-time";
 import { bookingPrice } from "@/lib/booking-payments";
 
-interface EventType {
+export interface EventType {
   price_cents: number | null;
   currency: string;
   id: number;
@@ -41,7 +43,9 @@ interface AvailableSlot {
   start: string;
 }
 
-export default function BookingFlow({ embed = false }: { embed?: boolean }) {
+const noSubscribe = () => () => {};
+
+export default function BookingFlow({ embed = false, initialEvent = null }: { embed?: boolean; initialEvent?: EventType | null }) {
   const params = useParams();
   const username = params.username as string;
   const eventSlug = params.eventSlug as string;
@@ -49,15 +53,15 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
   const tc = useTranslations("common");
   const locale = useLocale();
 
-  const [eventType, setEventType] = useState<EventType | null>(null);
+  const [eventType, setEventType] = useState<EventType | null>(initialEvent);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [availableSlots, setAvailableSlots] = useState<AvailableSlot[]>([]);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialEvent);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingConfirmed, setBookingConfirmed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   // Bumped when the host's calendars finish re-syncing, so slots refetch quietly.
   const [calendarVersion, setCalendarVersion] = useState(0);
   const [slotsError, setSlotsError] = useState(false);
@@ -65,9 +69,11 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
   // slow response for a previous date never shows up under the current one.
   const [slotRequests] = useState(() => ({ latest: 0 }));
   const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+  // Dates and times are the guest's own, which the server can't know: they wait for the browser.
+  const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   useEffect(() => {
-    fetchEventType();
+    if (!initialEvent) fetchEventType();
     refreshCalendars();
   }, []);
 
@@ -108,8 +114,8 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
         `/api/public/${username}/${eventSlug}`
       );
       setEventType(data);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -187,7 +193,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
     return <ClockLoader fullscreen size="lg" label={t("preparing")} />;
   }
 
-  if (error || !eventType) {
+  if (error && isOutage(error)) return <LoadFailed />;
+
+  if (!eventType) {
     return (
       <div className="relative min-h-screen overflow-hidden flex items-center justify-center px-6">
         <div className="aurora-bg aurora-bg-soft" aria-hidden />
@@ -255,9 +263,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
             <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground mb-2">
               {t("confirmedEyebrow")}
             </div>
-            <h2 className="font-display text-4xl tracking-[-0.025em] mb-6 text-balance">
+            <DoneHeading className="font-display text-4xl tracking-[-0.025em] mb-6 text-balance">
               {t("confirmedTitle")}
-            </h2>
+            </DoneHeading>
 
             <div className="space-y-2 mb-7">
               <p className="font-semibold text-lg">{eventType.name}</p>
@@ -390,10 +398,9 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               </h2>
               <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
             </div>
-            <CalendarPicker
-              selectedDate={selectedDate}
-              onDateSelect={selectDate}
-            />
+            <div className="min-h-[19.5rem]">
+              {inBrowser && <CalendarPicker selectedDate={selectedDate} onDateSelect={selectDate} />}
+            </div>
           </div>
 
           <div className="space-y-5">
@@ -406,10 +413,12 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
                     </h2>
                     <Clock className="h-3.5 w-3.5 text-muted-foreground/70" />
                   </div>
-                  <p className="text-lg font-display mb-1">
-                    {selectedDate.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
+                  <p className="min-h-7 text-lg font-display mb-1">
+                    {inBrowser && selectedDate.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
                   </p>
-                  {slotsError ? (
+                  {!inBrowser ? (
+                    <div className="flex items-center justify-center py-16"><ClockLoader size="md" label={t("slots.checking")} /></div>
+                  ) : slotsError ? (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                       <p className="text-sm text-muted-foreground mb-3">
                         {t("slotsFailed")}
@@ -474,6 +483,7 @@ export default function BookingFlow({ embed = false }: { embed?: boolean }) {
               timeiq: (chunks) => (
                 <Link
                   href="/?utm_source=booking_page&utm_medium=powered_by"
+                  prefetch={false}
                   className="font-medium text-foreground/80 hover:text-foreground transition-colors"
                 >
                   {chunks}

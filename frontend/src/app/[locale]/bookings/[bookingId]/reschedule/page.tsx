@@ -6,7 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { CalendarPicker } from "@/components/booking/calendar-picker";
 import { TimeSlots } from "@/components/booking/time-slots";
 import { BookingForm, BookingFormData } from "@/components/booking/booking-form";
-import { apiFetch, errorKind } from "@/lib/api";
+import { DoneHeading } from "@/components/booking/done-heading";
+import { LoadFailed } from "@/components/booking/load-failed";
+import { apiFetch, errorKind, isOutage } from "@/lib/api";
 import { Calendar, Clock, CheckCircle2, ArrowLeft, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,7 @@ interface BookingDetails {
   status: string;
   event_slug: string;
   username: string;
+  host_name: string | null;
   event_type_name: string;
   duration_minutes: number;
 }
@@ -72,7 +75,7 @@ export default function ReschedulePage() {
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [rescheduled, setRescheduled] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [slotsError, setSlotsError] = useState(false);
   // Numbers each slots request; only the newest may update the list.
   const [slotRequests] = useState(() => ({ latest: 0 }));
@@ -100,15 +103,14 @@ export default function ReschedulePage() {
       );
       setBooking(data);
 
-      // Also fetch event type details for intake field config
+      // Which intake fields to show. An event type switched off since has none to offer; the booking can still move.
       if (data.username && data.event_slug) {
-        const et = await apiFetch<EventType>(
+        setEventType(await apiFetch<EventType>(
           `/api/public/${data.username}/${data.event_slug}`
-        );
-        setEventType(et);
+        ).catch(() => null));
       }
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -189,7 +191,9 @@ export default function ReschedulePage() {
     );
   }
 
-  if (error || !booking) {
+  if (error && isOutage(error)) return <LoadFailed />;
+
+  if (!booking) {
     return (
       <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
         <div className="text-center max-w-md">
@@ -224,7 +228,7 @@ export default function ReschedulePage() {
           <div className="w-16 h-16 bg-green-500/10 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-5">
             <CheckCircle2 className="h-8 w-8 text-green-600" />
           </div>
-          <h2 className="text-2xl font-bold tracking-tight mb-6">{t("reschedule.doneTitle")}</h2>
+          <DoneHeading className="text-2xl font-bold tracking-tight mb-6">{t("reschedule.doneTitle")}</DoneHeading>
           <div className="space-y-1 mb-6">
             <p className="font-medium">{booking.event_type_name}</p>
             <p className="text-sm text-muted-foreground">{booked.date}</p>
@@ -274,7 +278,7 @@ export default function ReschedulePage() {
             </div>
           </div>
           <p className="mt-2 text-muted-foreground">
-            {t("reschedule.intro", { name: booking.event_type_name, host: booking.username })}
+            {t("reschedule.intro", { name: booking.event_type_name, host: booking.host_name || booking.username })}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t.rich("reschedule.noTimeWorks", {

@@ -51,6 +51,12 @@ export function errorKind(error: unknown): "linkInvalid" | "slotTaken" | "generi
   return status === 409 ? "slotTaken" : "generic";
 }
 
+/** The request never got an answer (offline, server down, too busy), so it says nothing about what was asked for. */
+export function isOutage(error: unknown): boolean {
+  const status = (error as { status?: number } | null)?.status;
+  return !status || status === 429 || status >= 500;
+}
+
 /** Throws an Error whose message is the API's own (English) detail and whose `status` is the HTTP status. */
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const url = path.startsWith("http") ? path : `${API_BASE}${path}`;

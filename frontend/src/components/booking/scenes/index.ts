@@ -1,7 +1,7 @@
-import { NO_SCENE, RANDOM_SCENE, type SceneDefinition, type SceneId } from "./types";
+import { NO_SCENE, type SceneDefinition, type SceneId } from "./types";
 
 export type { SceneId } from "./types";
-export { NO_SCENE, RANDOM_SCENE } from "./types";
+export { NO_SCENE, RANDOM_SCENE, SCENE_IDS } from "./types";
 
 export const DEFAULT_SCENE: SceneId = "soft-watches";
 
@@ -168,14 +168,6 @@ export const SCENES: Record<SceneId, SceneDefinition> = {
     load: () => import("./digital-rain"),
   },
 };
-
-export const SCENE_IDS = Object.keys(SCENES) as SceneId[];
-
-/** Resolve a stored choice for one page view: Random picks any scene. */
-export function resolveSceneChoice(id: string | null | undefined): string | null | undefined {
-  if (id !== RANDOM_SCENE) return id;
-  return SCENE_IDS[Math.floor(Math.random() * SCENE_IDS.length)];
-}
 
 /** True when the host chose to show no scene on their booking page. */
 export function isNoScene(id: string | null | undefined): boolean {

@@ -680,6 +680,22 @@ async def test_guest_reschedule_keeps_a_custom_length_and_checks_all_of_it(env):
     assert datetime.fromisoformat(moved["ends_at"]) - datetime.fromisoformat(moved["starts_at"]) == timedelta(minutes=90)
 
 
+async def test_a_booking_can_move_after_its_event_type_is_switched_off(env):
+    event = await make_event(env)
+    await set_hours(env)
+    made = (await env["client"].post("/api/bookings", json=host_payload(event))).json()
+    async with async_session() as db:
+        b = await db.get(Booking, uuid.UUID(made["id"]))
+        host = await db.get(User, b.host_user_id)
+    assert (await env["client"].patch(f"/api/event-types/{event['id']}", json={"is_active": False})).status_code == 200
+    # The guest's page names the host by name, and still offers and accepts times.
+    info = (await env["client"].get(f"/api/public/bookings/{b.id}?token={b.cancel_token}")).json()
+    assert (info["username"], info["host_name"]) == (host.username, host.name)
+    offered = (await env["client"].get(f"/api/public/bookings/{b.id}/slots?date=2026-11-03&token={b.cancel_token}")).json()
+    r = await env["client"].post(f"/api/public/bookings/{b.id}/reschedule?token={b.cancel_token}", json=payload(offered[0]["start"]))
+    assert r.status_code == 201, r.text
+
+
 async def test_editing_an_event_type_without_renaming_keeps_its_link(env):
     first, second = await make_event(env), await make_event(env)
     assert (first["slug"], second["slug"]) == ("call", "call-1")

@@ -32,6 +32,7 @@ function flow(embed, status = "pending_payment", branding = {}) {
   function mockRequire(name) {
     if (name === "react") return {
       useEffect() {},
+      useSyncExternalStore: (_subscribe, get) => get(),
       useState(initial) {
         const index = cursor++;
         if (!(index in states)) states[index] = typeof initial === "function" ? initial() : initial;

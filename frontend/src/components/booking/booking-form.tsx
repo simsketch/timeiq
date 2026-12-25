@@ -86,6 +86,7 @@ export function BookingForm({
           <Input
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            autoComplete="name"
             placeholder={t("namePlaceholder")}
             required
             className={fieldClass}
@@ -97,6 +98,7 @@ export function BookingForm({
             type="email"
             value={formData.email}
             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            autoComplete="email"
             placeholder={t("emailPlaceholder")}
             required
             className={fieldClass}
@@ -114,6 +116,7 @@ export function BookingForm({
                 onChange={(e) =>
                   setFormData({ ...formData, phone: e.target.value })
                 }
+                autoComplete="tel"
                 placeholder="(555) 123-4567"
                 required={requirePhone}
                 className={fieldClass}
@@ -128,6 +131,7 @@ export function BookingForm({
                 onChange={(e) =>
                   setFormData({ ...formData, company: e.target.value })
                 }
+                autoComplete="organization"
                 placeholder={t("companyPlaceholder")}
                 required={requireCompany}
                 className={fieldClass}
@@ -143,6 +147,7 @@ export function BookingForm({
             type="url"
             value={formData.url}
             onChange={(e) => setFormData({ ...formData, url: e.target.value })}
+            autoComplete="url"
             placeholder="https://linkedin.com/in/yourprofile"
             required={requireUrl}
             className={fieldClass}

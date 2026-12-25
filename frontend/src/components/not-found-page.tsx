@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { MarketingShell } from "@/components/marketing-shell";
 
+// Each segment that can 404 re-exports this. In app/[locale] it would add the marketing fonts and CSS to every page, booking pages included.
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("shell.notFound");
   return { title: t("metaTitle") };

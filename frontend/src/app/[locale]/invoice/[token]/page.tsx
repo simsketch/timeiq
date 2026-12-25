@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { ClockLoader } from "@/components/ui/clock-loader";
 import { InvoiceView } from "@/components/invoices/invoice-view";
 import { LogoIcon } from "@/components/logo";
-import { apiFetch } from "@/lib/api";
+import { LoadFailed } from "@/components/booking/load-failed";
+import { apiFetch, isOutage } from "@/lib/api";
 import { API_BASE, PublicInvoice } from "@/lib/invoicing";
 
 export default function PublicInvoicePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = use(params);
   const [invoice, setInvoice] = useState<PublicInvoice | null>(null);
-  const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
+  const [state, setState] = useState<"loading" | "ok" | "missing" | "failed">("loading");
   const t = useTranslations("invoiceView");
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export default function PublicInvoicePage({ params }: { params: Promise<{ token:
         setInvoice(inv);
         setState("ok");
       })
-      .catch(() => setState("missing"));
+      .catch((e) => setState(isOutage(e) ? "failed" : "missing"));
   }, [token]);
 
   return (
@@ -50,6 +51,7 @@ export default function PublicInvoicePage({ params }: { params: Promise<{ token:
             <ClockLoader size="lg" label={t("loading")} />
           </div>
         )}
+        {state === "failed" && <LoadFailed />}
         {state === "missing" && (
           <div className="rounded-2xl border bg-background p-10 text-center text-muted-foreground">
             {t("unavailable")}
@@ -61,7 +63,7 @@ export default function PublicInvoicePage({ params }: { params: Promise<{ token:
           <span>
             {t.rich("poweredBy", {
               timeiq: (chunks) => (
-                <Link href="/?utm_source=invoice&utm_medium=powered_by" className="font-medium text-foreground/80 hover:text-foreground">
+                <Link href="/?utm_source=invoice&utm_medium=powered_by" prefetch={false} className="font-medium text-foreground/80 hover:text-foreground">
                   {chunks}
                 </Link>
               ),
