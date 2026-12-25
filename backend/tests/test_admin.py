@@ -152,7 +152,7 @@ async def test_funnel_counts_steps_stalls_and_leaves_out_the_owner(env, monkeypa
         "emailed": ("none", "email", None, "calendar"),  # TimeIQ's own calendar is not a connected one
         "calendar": ("none", "ics_url", None, "booking"),
         "unpaid_hold": ("none", "google", {"status": "expired", "price_cents": 500}, "booking"),
-        "booked": ("none", "google", {"status": "cancelled"}, "paid"),
+        "booked": ("none", "device", {"status": "cancelled"}, "paid"),
         "guest_paid": ("canceled", "google", {"status": "confirmed", "price_cents": 500, "stripe_payment_intent_id": "pi"}, "paid"),
         "skipped": ("none", None, {"status": "confirmed"}, "calendar"),
         "comp": ("complimentary", "google", {"status": "confirmed"}, None),

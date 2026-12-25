@@ -11,7 +11,7 @@ from app.auth import get_current_user_unrestricted, require_session_auth
 from app.config import settings
 from app.database import get_db
 from app.models import AssistantTurn, AvailabilityRule, Booking, CalendarSource, EmailImport, EventType, GroupMeeting, User
-from app.models.calendar_source import LOCAL_SOURCE_TYPES
+from app.models.calendar_source import CONNECTED_SOURCE_TYPES
 from app.services.billing import FREE_MEETINGS
 
 STARTER_SLUGS = ("30-minute-meeting", "1-hour-meeting")  # every account starts with these
@@ -134,7 +134,7 @@ async def funnel(response: Response, db: AsyncSession = Depends(get_db)):
         source["utm_content"].astext.label("ad"),
         func.date_trunc("week", func.timezone("UTC", User.created_at)).label("week"),
         # Removing a calendar deletes its row, so this is "has one now", including ones that stopped syncing.
-        User.id.in_(select(CalendarSource.user_id).where(CalendarSource.type.not_in(LOCAL_SOURCE_TYPES))).label("calendar"),
+        User.id.in_(select(CalendarSource.user_id).where(CalendarSource.type.in_(CONNECTED_SOURCE_TYPES))).label("calendar"),
         # Cancelled meetings count; a paid booking counts only once its guest has paid.
         User.id.in_(select(Booking.host_user_id).where(
             or_(Booking.price_cents.is_(None), Booking.stripe_payment_intent_id.is_not(None))

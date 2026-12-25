@@ -1,13 +1,13 @@
 """Calendars shared from a phone: which phone each one comes from.
 
 Revision ID: 053_device_calendars
-Revises: 050_guest_responses
+Revises: 054_booking_email_index
 """
 import sqlalchemy as sa
 from alembic import op
 
 revision = "053_device_calendars"
-down_revision = "050_guest_responses"
+down_revision = "054_booking_email_index"
 branch_labels = None
 depends_on = None
 

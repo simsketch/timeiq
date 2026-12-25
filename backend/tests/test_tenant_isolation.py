@@ -92,6 +92,7 @@ OTHER = {
     ("POST", "/api/email-aliases/confirm"),  # test_alias_* in test_agent_address
     ("POST", "/api/billing/confirm"),  # a Stripe Checkout Session id: test_billing
     ("POST", "/api/me/push-devices"),  # the phone's own push token
+    ("PUT", "/api/calendars/device/{device_id}"),  # the phone's own id: test_one_accounts_events_never_reach_another
     ("POST", "/api/me/attribution"),  # Meta's ad_id
 }
 
