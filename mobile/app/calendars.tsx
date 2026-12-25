@@ -17,7 +17,12 @@ const KIND: Record<string, { icon: React.ComponentProps<typeof Ionicons>["name"]
   microsoft: { icon: "logo-microsoft", name: "Outlook" },
   ics_url: { icon: "link-outline", name: "Calendar link" },
   device: { icon: "phone-portrait-outline", name: "Phone" },
+  email: { icon: "mail-outline", name: "From email" },
+  meetings: { icon: "people-outline", name: "Group meetings" },
 };
+
+/** Kept by TimeIQ itself (imported schedules, group meetings): there is no outside calendar to sync. */
+const LOCAL = ["email", "meetings"];
 
 function ago(iso: string | null, did = "Synced"): string {
   if (!iso) return "Not synced yet";
@@ -234,6 +239,7 @@ export default function Calendars() {
           {sources.map((s, i) => {
             const kind = KIND[s.type] ?? KIND.ics_url;
             const failing = s.sync_status !== "ok";
+            const local = LOCAL.includes(s.type);
             const device = s.type === "device";
             const here = device && s.device_id === phone?.deviceId;
             const stale = device && olderThanADay(s.last_synced_at);
@@ -247,8 +253,8 @@ export default function Calendars() {
                 </Pressable>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: t.text, fontSize: 16, fontWeight: "500" }} numberOfLines={1}>{s.name}</Text>
-                  <Text style={{ color: failing ? t.danger : t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
-                    {failing ? s.last_sync_error || "Sync is failing" : `${here ? `This ${THIS_DEVICE}` : kind.name} · ${ago(s.last_synced_at, device ? "Updated" : undefined)}`}
+                  <Text style={{ color: failing ? t.danger : t.muted, fontSize: 13, marginTop: 2 }} numberOfLines={failing ? undefined : 2}>
+                    {failing ? s.last_sync_error || "Sync is failing" : local ? kind.name : `${here ? `This ${THIS_DEVICE}` : kind.name} · ${ago(s.last_synced_at, device ? "Updated" : undefined)}`}
                   </Text>
                 </View>
                 {failing && (s.type === "google" || s.type === "microsoft") && reconnect.enabled[s.type] && (
@@ -261,7 +267,7 @@ export default function Calendars() {
                     <Ionicons name="options-outline" size={20} color={t.muted} />
                   </Pressable>
                 )}
-                {(!device || (here && phone?.problem !== "permission")) && (
+                {!local && (!device || (here && phone?.problem !== "permission")) && (
                   <Pressable accessibilityLabel={`Sync ${s.name}`} hitSlop={8} onPress={() => sync(s.id)} disabled={!!syncing}>
                     {syncing === s.id ? <ActivityIndicator /> : <Ionicons name="refresh" size={20} color={t.primary} />}
                   </Pressable>
