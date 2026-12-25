@@ -39,6 +39,12 @@ export const MONTH_FIRST = /^\D/.test(fmt(new Date(0), "UTC", { month: "short", 
 export const trimHour = (time: string) => time.replace(/:00(?=\s*[ap]\.?m)/i, "");
 /** "9:41" from "9:41 AM", "9:41 pm" or "21:41". */
 export const dropAmPm = (time: string) => time.replace(/\s*[ap]\.?m\.?$/i, "");
+/**
+ * "EST" or "GMT+1" at an instant; "GMT-5" for EST with "shortOffset". Read from the whole string because on the phone
+ * formatToParts splits "GMT+1" and calls only "GMT" the zone, an hour off for Berlin. en-US: other regions say "GMT-5" for EST.
+ */
+export const zoneName = (zone: string, at = new Date(), style: "short" | "shortOffset" = "short") =>
+  fmt(at, zone, { year: "numeric", month: "numeric", day: "numeric", timeZoneName: style }, "en-US").split(", ").pop()!.replace(/^GMT[+-]0$/, "GMT");
 /** "MM/DD/YYYY", for comparing days; always en-US. */
 export const dayKey = (d: Date, zone: string) => fmt(d, zone, { year: "numeric", month: "2-digit", day: "2-digit" }, "en-US");
 

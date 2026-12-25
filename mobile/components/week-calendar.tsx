@@ -803,6 +803,9 @@ export function WeekCalendar({
         onClose={() => setZonePicker(false)}
         onPick={(z) => {
           setZonePicker(false);
+          // Stay on the day shown: the same instant can be the day before or after in the new zone.
+          const [want, have] = [isoDate(anchor, viewZone), isoDate(anchor, z)];
+          if (want !== have) setAnchor(zoneDayStart(anchor, z, want > have ? 1 : -1));
           const next = z === zone ? null : z;
           prefs.zone = next;
           setPickedZone(next);

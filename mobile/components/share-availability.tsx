@@ -15,7 +15,7 @@ import { useApi } from "@/lib/api";
 import { SITE_URL } from "@/lib/config";
 import { getPref, setPref } from "@/lib/prefs";
 import { useTheme } from "@/lib/theme";
-import { dropAmPm, isoDate, trimHour, zoneDayStart } from "@/lib/time";
+import { dropAmPm, isoDate, trimHour, zoneDayStart, zoneName } from "@/lib/time";
 import { useMe } from "@/lib/use-me";
 
 // Ported from frontend/src/lib/availability-share.ts. The image is drawn by the website's own code on timeiq.app/share-image, in a hidden web view.
@@ -46,12 +46,6 @@ function isValidZone(zone: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** "EST", "PDT", "GMT+1". */
-function zoneAbbr(zone: string, at: Date = new Date()): string {
-  const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" }).formatToParts(at).find((p) => p.type === "timeZoneName");
-  return part?.value ?? zone;
 }
 
 /** "9–11 AM", "11 AM–1:30 PM". Built by hand because Hermes lacks formatRange. en-US like the website's English text: other people read this. */
@@ -97,7 +91,7 @@ export function buildText(summary: AvailabilitySummary, zones: string[], booking
   if (!groups.length) {
     lines.push("I'm fully booked for this stretch. Here's my booking link for later dates:");
   } else {
-    lines.push(`Here's when I'm free (times in ${zones.map((z) => zoneAbbr(z, ref)).join(" / ")}):`, "");
+    lines.push(`Here's when I'm free (times in ${zones.map((z) => zoneName(z, ref)).join(" / ")}):`, "");
     for (const g of groups) {
       if (!g.windows.length) {
         lines.push(`${g.label}: no openings`);
@@ -105,7 +99,7 @@ export function buildText(summary: AvailabilitySummary, zones: string[], booking
       }
       lines.push(g.label);
       for (const w of g.windows) {
-        const parts = [primary, ...others].map((z) => `${timeRange(w.start, w.end, z)} ${zoneAbbr(z, w.start)}`);
+        const parts = [primary, ...others].map((z) => `${timeRange(w.start, w.end, z)} ${zoneName(z, w.start)}`);
         lines.push(`  ${parts.join("  ·  ")}`);
       }
     }
@@ -159,6 +153,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
   // The preview is drawn whenever its inputs change; `for` says which inputs the shown PNG was drawn from.
   const [image, setImage] = useState<{ for: string; data: string; ratio: number } | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [imageTry, setImageTry] = useState(0);
 
   useEffect(() => {
     if (!open || !validRange) return;
@@ -198,6 +193,12 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
 
   const imageJob = summary && zones.length ? JSON.stringify({ summary, zones, bookingUrl: `${SITE_URL}/book/${summary.username}`, theme: imageTheme }) : "";
   const imageReady = image?.for === imageJob;
+  useEffect(() => {
+    if (!open || !imageJob || imageReady) return;
+    // The page can load without its script on a bad connection, and then nothing ever comes back.
+    const timer = setTimeout(() => setImageError("Check your connection and try again."), 20_000);
+    return () => clearTimeout(timer);
+  }, [open, imageJob, imageReady, imageTry]);
 
   function receiveImage(job: string, data: string) {
     if (!data.startsWith("data:image/png;base64,")) return setImageError(data.replace(/^error:/, "") || "Couldn't draw the image.");
@@ -277,7 +278,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
               <Card style={{ paddingVertical: 4 }}>
                 {zones.map((z, i) => (
                   <View key={z} style={[styles.zone, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.border }]}>
-                    <Text style={{ color: t.text, fontSize: 16, fontWeight: "600", minWidth: 48 }}>{zoneAbbr(z)}</Text>
+                    <Text style={{ color: t.text, fontSize: 16, fontWeight: "600", minWidth: 48 }}>{zoneName(z)}</Text>
                     <Text style={{ color: t.muted, fontSize: 15, flex: 1 }} numberOfLines={1}>{z.replace(/_/g, " ")}</Text>
                     {i === 0 ? (
                       <Text style={{ color: t.muted, fontSize: 11, letterSpacing: 0.4 }}>MAIN</Text>
@@ -309,7 +310,7 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
                 {imageJob !== "" && !imageReady && (
                   // Off screen: the page draws the website's image from what's injected and posts back a PNG. A new key reloads it for new inputs.
                   <WebView
-                    key={imageJob}
+                    key={`${imageTry}${imageJob}`}
                     style={styles.hidden}
                     source={{ uri: `${SITE_URL}/share-image` }}
                     injectedJavaScriptBeforeContentLoaded={`window.__TIQ_SHARE = ${imageJob}; true;`}
@@ -324,7 +325,12 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
                 <View style={{ gap: 10 }}>
                   <Label>Image</Label>
                   <Chips options={IMAGE_THEMES} value={imageTheme} onChange={setImageTheme} />
-                  {image ? (
+                  {imageError && !imageReady ? (
+                    <>
+                      <Notice tone="error">{imageError}</Notice>
+                      <Button title="Try again" kind="secondary" onPress={() => { setImageError(null); setImageTry((n) => n + 1); }} />
+                    </>
+                  ) : image ? (
                     <Image
                       source={{ uri: image.data }}
                       accessibilityLabel="Your availability as an image"
@@ -334,8 +340,6 @@ export function ShareAvailability({ inline = false }: { inline?: boolean }) {
                       }}
                       style={{ width: "100%", aspectRatio: image.ratio, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: t.border, opacity: imageReady ? 1 : 0.5 }}
                     />
-                  ) : imageError ? (
-                    <Notice tone="error">{imageError}</Notice>
                   ) : (
                     <ActivityIndicator style={{ marginVertical: 32 }} />
                   )}

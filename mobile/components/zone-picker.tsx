@@ -5,6 +5,7 @@ import { Text } from "@/components/text";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Input } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
+import { zoneName } from "@/lib/time";
 
 const COMMON_ZONES = [
   "America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage",
@@ -30,9 +31,7 @@ export function allZones(): string[] {
 export function zoneLabel(zone: string): string {
   const city = zone.split("/").pop()!.replace(/_/g, " ");
   try {
-    const offset = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" })
-      .formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
-    return offset ? `${city} (${offset})` : city;
+    return `${city} (${zoneName(zone, undefined, "shortOffset")})`;
   } catch {
     return city;
   }
