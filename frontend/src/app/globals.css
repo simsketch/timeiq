@@ -544,7 +544,7 @@
 .article ul { list-style: disc; }
 .article ol { list-style: decimal; }
 .article li + li { margin-top: 0.4em; }
-.article a { color: hsl(var(--aurora-1)); text-decoration: underline; text-underline-offset: 3px; }
+.article a { color: #b34409; text-decoration: underline; text-underline-offset: 3px; }
 .article strong { color: hsl(var(--foreground)); font-weight: 650; }
 .article blockquote { border-left: 3px solid hsl(var(--aurora-1) / 0.5); padding-left: 1em; color: hsl(var(--muted-foreground)); }
 

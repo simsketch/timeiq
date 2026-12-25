@@ -39,7 +39,7 @@ function GetTimeIQ() {
   const t = useTranslations("meet.promo");
   return (
     <div className="glass rounded-2xl p-5 sm:p-6">
-      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.15em] text-[hsl(var(--aurora-1))]">
+      <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.15em] text-[#b34409]">
         <Sparkles className="h-3.5 w-3.5" /> {t("eyebrow")}
       </div>
       <div className="mt-2 text-lg font-semibold">{t("title")}</div>
@@ -282,7 +282,7 @@ export default function MeetInvitePage() {
                 <button
                   type="button"
                   onClick={() => setShowAll(true)}
-                  className="mt-3 text-sm font-medium text-[hsl(var(--aurora-1))] hover:underline"
+                  className="mt-3 text-sm font-medium text-[#b34409] hover:underline"
                 >
                   {t("pickDifferent")}
                 </button>

@@ -28,7 +28,7 @@ export default function PublicInvoicePage({ params }: { params: Promise<{ token:
   }, [token]);
 
   return (
-    <div className="relative min-h-screen">
+    <div role="main" className="relative min-h-screen">
       <div className="aurora-bg aurora-bg-soft" aria-hidden />
       <div className="grain" aria-hidden />
       <div className="relative mx-auto max-w-3xl px-4 py-10 space-y-6">
@@ -57,6 +57,7 @@ export default function PublicInvoicePage({ params }: { params: Promise<{ token:
             {t("unavailable")}
           </div>
         )}
+        {state === "ok" && invoice && <h1 className="sr-only">{t("title")} {invoice.number}</h1>}
         {state === "ok" && invoice && <InvoiceView invoice={invoice} />}
         <div className="flex items-center justify-center gap-2 pt-6 text-xs text-muted-foreground">
           <LogoIcon className="w-4 h-4" />

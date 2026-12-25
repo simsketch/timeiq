@@ -180,7 +180,7 @@ export default function ReschedulePage() {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
+      <div role="main" className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
         <div className="text-center max-w-md">
           <h1 className="text-2xl font-bold mb-2">{t("invalidLinkTitle")}</h1>
           <p className="text-muted-foreground mb-4">
@@ -195,7 +195,7 @@ export default function ReschedulePage() {
 
   if (!booking) {
     return (
-      <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
+      <div role="main" className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
         <div className="text-center max-w-md">
           <h1 className="text-2xl font-bold mb-2">{t("notFoundTitle")}</h1>
           <p className="text-muted-foreground mb-4">
@@ -208,7 +208,7 @@ export default function ReschedulePage() {
 
   if (booking.status !== "confirmed") {
     return (
-      <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center">
+      <div role="main" className="min-h-screen bg-[#f5f5f7] flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-2">{t("reschedule.cannotTitle")}</h1>
           <p className="text-muted-foreground mb-4">
@@ -222,7 +222,7 @@ export default function ReschedulePage() {
   if (rescheduled && selectedSlot) {
     const booked = describeSlot(selectedSlot, locale);
     return (
-      <div className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center">
+      <div role="main" className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center">
         <div className="absolute top-1/4 left-1/3 w-[400px] h-[400px] bg-green-200/30 rounded-full blur-3xl" />
         <div className="max-w-md w-full mx-4 bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl shadow-lg shadow-black/[0.03] p-8 text-center relative">
           <div className="w-16 h-16 bg-green-500/10 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-5">
@@ -252,7 +252,7 @@ export default function ReschedulePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] relative overflow-hidden py-8">
+    <div role="main" className="min-h-screen bg-[#f5f5f7] relative overflow-hidden py-8">
       <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-blue-200/20 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-orange-200/15 rounded-full blur-3xl" />
 
@@ -296,7 +296,7 @@ export default function ReschedulePage() {
 
         <div className="grid md:grid-cols-2 gap-6">
           <div className="bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl shadow-lg shadow-black/[0.03] p-6">
-            <h3 className="text-lg font-semibold tracking-tight mb-4">{t("reschedule.pickDate")}</h3>
+            <h2 className="text-lg font-semibold tracking-tight mb-4">{t("reschedule.pickDate")}</h2>
             <CalendarPicker
               selectedDate={selectedDate}
               onDateSelect={selectDate}
@@ -307,7 +307,7 @@ export default function ReschedulePage() {
             {selectedDate ? (
               <>
                 <div className="bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl shadow-lg shadow-black/[0.03] p-6">
-                  <h3 className="text-lg font-semibold tracking-tight mb-1">{tb("availableTimes")}</h3>
+                  <h2 className="text-lg font-semibold tracking-tight mb-1">{tb("availableTimes")}</h2>
                   <p className="text-sm text-muted-foreground mb-1">
                     {selectedDate.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
                   </p>
@@ -337,7 +337,7 @@ export default function ReschedulePage() {
 
                 {selectedSlot && (
                   <div className="bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl shadow-lg shadow-black/[0.03] p-6">
-                    <h3 className="text-lg font-semibold tracking-tight mb-4">{t("reschedule.confirmDetails")}</h3>
+                    <h2 className="text-lg font-semibold tracking-tight mb-4">{t("reschedule.confirmDetails")}</h2>
                     <BookingForm
                       onSubmit={handleReschedule}
                       loading={bookingLoading}

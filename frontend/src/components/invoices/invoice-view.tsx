@@ -85,7 +85,7 @@ export function InvoiceView({ invoice }: { invoice: InvoiceViewData }) {
           <p className="text-xs text-muted-foreground mb-2">
             {t("hoursHelp")}
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-xs text-muted-foreground">
@@ -145,7 +145,7 @@ export function InvoiceView({ invoice }: { invoice: InvoiceViewData }) {
       {grouped.length > 0 && (
         <div>
           <p className="text-xs font-semibold uppercase text-muted-foreground mb-2">{t("services")}</p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b text-left text-xs text-muted-foreground">
@@ -187,7 +187,7 @@ export function InvoiceView({ invoice }: { invoice: InvoiceViewData }) {
       {expenseLines.length > 0 && (
         <div>
           <p className="text-xs font-semibold uppercase text-muted-foreground mb-2">{t("expenses")}</p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">

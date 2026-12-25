@@ -29,7 +29,7 @@ interface BookingDetails {
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
+    <div role="main" className="min-h-screen bg-[#f5f5f7] flex items-center justify-center px-4">
       <div className="text-center max-w-md">
         <h1 className="text-2xl font-bold mb-2">{title}</h1>
         <div className="text-muted-foreground mb-4">{children}</div>
@@ -133,7 +133,7 @@ export default function CancelBookingPage() {
 
   if (cancelled) {
     return (
-      <div className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center">
+      <div role="main" className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center">
         <div className="absolute top-1/4 left-1/3 w-[400px] h-[400px] bg-green-200/30 rounded-full blur-3xl" />
         <div className="max-w-md w-full mx-4 bg-white/60 backdrop-blur-xl border border-white/80 rounded-2xl shadow-lg shadow-black/[0.03] p-8 text-center relative">
           <div className="w-16 h-16 bg-green-500/10 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto mb-5">
@@ -180,7 +180,7 @@ export default function CancelBookingPage() {
   const rescheduleHref = `/bookings/${bookingId}/reschedule?token=${encodeURIComponent(token)}`;
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center py-8">
+    <div role="main" className="min-h-screen bg-[#f5f5f7] relative overflow-hidden flex items-center justify-center py-8">
       <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-red-200/20 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-orange-200/15 rounded-full blur-3xl" />
 
