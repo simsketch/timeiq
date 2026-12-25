@@ -2,6 +2,8 @@ Utilisez les calendriers déjà présents sur votre iPhone ou iPad. Donnez l'aut
 
 Des widgets pour l'écran d'accueil et l'écran verrouillé : votre journée et votre prochain moment libre.
 
+Sur l'Apple Watch : votre journée et votre prochain moment libre, dans l'app et sur le cadran.
+
 Demandez à Siri, en anglais : « What's my next free hour in TimeIQ » ou « Share my availability with TimeIQ ».
 
 Pour chaque réservation et réunion, voyez qui a accepté, refusé ou répondu « peut-être » à votre invitation. Vous êtes prévenu quand quelqu'un refuse.

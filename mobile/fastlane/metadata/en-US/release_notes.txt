@@ -2,6 +2,8 @@ Use the calendars already on your iPhone or iPad. Give permission once and pick 
 
 Widgets for your Home Screen and Lock Screen: your day, and when you're free next.
 
+On Apple Watch: your day and your next free time, in the app and on your watch face.
+
 Ask Siri "What's my next free hour in TimeIQ" or "Share my availability with TimeIQ".
 
 See who accepted, declined or answered maybe to your calendar invites, on each booking and meeting. You're told when someone declines.

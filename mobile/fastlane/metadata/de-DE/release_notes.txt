@@ -2,6 +2,8 @@ Nutze die Kalender, die schon auf deinem iPhone oder iPad sind. Einmal erlauben 
 
 Widgets für Home-Bildschirm und Sperrbildschirm: dein Tag und deine nächste freie Zeit.
 
+Auf der Apple Watch: dein Tag und deine nächste freie Zeit, in der App und auf dem Zifferblatt.
+
 Frag Siri auf Englisch: „What's my next free hour in TimeIQ“ oder „Share my availability with TimeIQ“.
 
 Bei jeder Buchung und jedem Meeting siehst du, wer deine Kalendereinladung angenommen, abgelehnt oder mit „Vielleicht“ beantwortet hat. Lehnt jemand ab, erfährst du es.

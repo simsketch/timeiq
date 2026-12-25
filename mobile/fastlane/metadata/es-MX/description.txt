@@ -23,6 +23,7 @@ Y ADEMÁS
 - Avisos de reservas en el móvil
 - Reuniones de grupo que encuentran una hora para todos
 - Widgets para la pantalla de inicio y la de bloqueo con tu día y tu próximo hueco libre
+- App para el Apple Watch, con complicaciones para la carátula
 - Exporta todos tus datos cuando quieras
 
 Inicia sesión con Apple, Google o correo electrónico. Tus primeras 3 reuniones son gratis.

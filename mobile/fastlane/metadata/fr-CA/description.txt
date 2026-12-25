@@ -23,6 +23,7 @@ ET AUSSI
 - Notifications de réservation sur votre téléphone
 - Réunions de groupe qui trouvent un créneau pour tous
 - Widgets pour l'écran d'accueil et l'écran verrouillé, avec votre journée et votre prochain moment libre
+- App Apple Watch, avec des complications pour votre cadran
 - Exportez toutes vos données quand vous voulez
 
 Connexion avec Apple, Google ou e-mail. Vos 3 premières réunions sont offertes.
