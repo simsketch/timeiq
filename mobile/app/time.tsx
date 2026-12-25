@@ -337,7 +337,7 @@ export default function Timesheet() {
   function more() {
     if (!clients?.length) return;
     Alert.alert("Timesheet", undefined, [
-      { text: "Copy previous week's rows", onPress: copyPreviousWeek },
+      { text: "Copy previous week", onPress: copyPreviousWeek },
       { text: "Import from calendar", onPress: () => setForm({ kind: "import" }) },
       { text: "Cancel", style: "cancel" },
     ]);
