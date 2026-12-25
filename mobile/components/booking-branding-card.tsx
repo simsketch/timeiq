@@ -12,7 +12,8 @@ import { useTheme } from "@/lib/theme";
 import { rememberMe } from "@/lib/use-me";
 
 // Same limits as the web card; the API accepts only a PNG data URL under 128 KB decoded.
-const TYPES = ["image/png", "image/jpeg", "image/webp"];
+// HEIC is what the iPhone camera takes. Every type is sent as PNG.
+const TYPES = ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"];
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_DATA_URL = 175_000;
 
@@ -69,7 +70,7 @@ export function BookingBrandingCard({ me }: { me: BrandedMe }) {
     setBusy(true);
     try {
       if (!asset.mimeType || !TYPES.includes(asset.mimeType) || (asset.fileSize ?? 0) > MAX_BYTES) {
-        throw new Error("Choose a PNG, JPEG or WebP image under 5 MB.");
+        throw new Error("Choose a PNG, JPEG, WebP or HEIC image under 5 MB.");
       }
       await save({ booking_logo: await toLogoDataUrl(asset.uri), booking_white_label: true });
     } catch (e) {
@@ -92,7 +93,7 @@ export function BookingBrandingCard({ me }: { me: BrandedMe }) {
       )}
       <Button title={logo ? "Replace logo" : "Upload your logo"} kind="secondary" busy={busy} onPress={pick} />
       {logo && <Button title="Remove logo" kind="secondary" disabled={busy} onPress={() => update({ booking_logo: null, booking_white_label: whiteLabel })} />}
-      <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>PNG, JPEG or WebP, up to 5 MB. Resized automatically.</Text>
+      <Text style={{ color: t.muted, fontSize: 13, lineHeight: 18 }}>PNG, JPEG, WebP or HEIC, up to 5 MB. Resized automatically.</Text>
       <ToggleRow
         title="Hide TimeIQ branding"
         detail="Remove the TimeIQ logo and “Powered by” footer from public booking pages."
