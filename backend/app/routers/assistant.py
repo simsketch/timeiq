@@ -47,19 +47,20 @@ def _held(message: dict[str, Any] | None) -> bool:
 
 def fit(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Keep a long chat going: first empty what earlier turns' tools returned (calendar dumps,
-    never shown in the chat), then drop the oldest turns, until it fits MAX_BYTES."""
+    never shown in the chat), then drop the oldest turns, then empty this turn's results too (a
+    held Confirm no longer needs them), until it fits MAX_BYTES."""
     size = lambda m: len(json.dumps(m, default=str))
     if size(messages) <= MAX_BYTES:
         return messages
-    starts = [i for i, m in enumerate(messages) if m.get("role") == "user" and isinstance(m.get("content"), str)]
-    last = starts[-1] if starts else len(messages)
-    messages = [{**m, "content": [
+    emptied = lambda before: [{**m, "content": [
         {**b, "content": "(earlier result omitted)"} if isinstance(b, dict) and b.get("type") == "tool_result" else b
-        for b in m["content"]]} if i < last and isinstance(m.get("content"), list) else m for i, m in enumerate(messages)]
+        for b in m["content"]]} if i < before and isinstance(m.get("content"), list) else m for i, m in enumerate(messages)]
+    starts = [i for i, m in enumerate(messages) if m.get("role") == "user" and isinstance(m.get("content"), str)]
+    messages = emptied(starts[-1] if starts else len(messages))
     while size(messages) > MAX_BYTES and len(starts := [i for i, m in enumerate(messages) if i and m.get("role") == "user"
                                                          and isinstance(m.get("content"), str)]):
         messages = messages[starts[0]:]
-    return messages
+    return messages if size(messages) <= MAX_BYTES else emptied(len(messages))
 
 
 def without_tool_results(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:

@@ -555,3 +555,15 @@ def test_long_chats_shrink_old_tool_results_then_drop_old_turns():
     assert "(earlier result omitted)" in str(kept[2]) and len(str(kept)) < MAX_BYTES
     huge = [{"role": "user", "content": "old " + "y" * MAX_BYTES}, {"role": "assistant", "content": "ok"}, {"role": "user", "content": "new"}]
     assert fit(huge) == [{"role": "user", "content": "new"}]
+
+
+def test_confirm_fits_when_the_lookups_behind_it_were_huge():
+    """One question whose own lookups pass the limit: Confirm has to go through, held call intact."""
+    from app.routers.assistant import MAX_BYTES, fit
+
+    held = {"role": "assistant", "content": [{"type": "tool_use", "id": "b", "name": "book_meeting", "input": {"email": "a@example.com"}}]}
+    kept = fit([{"role": "user", "content": "book it"},
+                {"role": "assistant", "content": [{"type": "tool_use", "id": "a", "name": "list_bookings", "input": {}}]},
+                {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "a", "content": "x" * MAX_BYTES}]}, held])
+    assert len(kept) == 4 and kept[0]["content"] == "book it" and kept[-1] == held
+    assert kept[2]["content"][0] == {"type": "tool_result", "tool_use_id": "a", "content": "(earlier result omitted)"}

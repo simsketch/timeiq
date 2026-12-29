@@ -74,7 +74,7 @@ async def _api(method: str, path: str, *, params: dict | None = None, body: Any 
 
 
 def _out(data: Any) -> str:
-    return json.dumps(data, indent=2, default=str)
+    return json.dumps(data, separators=(",", ":"), default=str)
 
 
 # --- Profile, availability & bookings --------------------------------------------------------
@@ -112,7 +112,9 @@ async def list_bookings(status: Optional[str] = None, limit: Optional[int] = Non
     Earliest first. `limit` gives only that many of the latest start times; add `offset` to page further back.
     `guest_responses` holds each person's answer to the calendar invite (accepted, declined or
     tentative); someone missing from it hasn't answered. `proposed_times` holds any new time they suggested with it."""
-    return _out(await _api("GET", "/api/bookings", params={"status": status, "limit": limit, "offset": offset}))
+    bookings = await _api("GET", "/api/bookings", params={"status": status, "limit": limit, "offset": offset})
+    # The guest's own cancel link secret, and the user's id on every row: no use to a model.
+    return _out([{k: v for k, v in b.items() if k not in ("cancel_token", "host_user_id")} for b in bookings])
 
 
 @mcp.tool(annotations=OUTWARD)
